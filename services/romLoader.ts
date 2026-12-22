@@ -1,5 +1,5 @@
 
-import { ROMFile, VersionInfo } from '../types';
+import { ROMFile, RomAnalysis, VersionInfo } from '../types';
 
 export class ROMLoaderService {
   /**
@@ -87,10 +87,18 @@ export class ROMLoaderService {
       .sort((a, b) => b.score - a.score);
   }
 
-  static getFileValidation(size: number): { valid: boolean; message: string } {
-    const sizes = [32768, 65536];
+  /**
+   * File size check, plus what src/rom made of the image when an analysis is given.
+   * 32K files are 412/075 chips at CPU 0x8000; 128K files have a blank upper half.
+   */
+  static getFileValidation(size: number, analysis?: RomAnalysis): { valid: boolean; message: string } {
+    const sizes = [32768, 65536, 131072];
+    if (analysis && analysis.layout.name === 'unknown') {
+      return { valid: false, message: `${size / 1024}KB file, but no Motronic map pointer block found` };
+    }
     if (sizes.includes(size)) {
-      return { valid: true, message: `Standard ${size / 1024}KB Binary` };
+      const layout = analysis ? `, layout ${analysis.layout.name}` : '';
+      return { valid: true, message: `Standard ${size / 1024}KB Binary${layout}` };
     }
     return { valid: false, message: `Non-standard size (${(size / 1024).toFixed(1)}KB)` };
   }

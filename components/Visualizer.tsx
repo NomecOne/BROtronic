@@ -6,9 +6,15 @@ interface VisualizerProps {
   data: number[][];
   xAxis: number[];
   yAxis: number[];
+  /** Name of the input along the horizontal axis (tooltip). */
+  inputLabel?: string;
+  /** Name of each plotted line (multi-line charts), e.g. the second-axis breakpoint. */
+  seriesNames?: string[];
+  /** Name of the plotted value (tooltip). */
+  valueLabel?: string;
 }
 
-const Visualizer: React.FC<VisualizerProps> = ({ data, xAxis, yAxis }) => {
+const Visualizer: React.FC<VisualizerProps> = ({ data, xAxis, yAxis, inputLabel, seriesNames, valueLabel }) => {
   const is1DVertical = data.length > 1 && data[0].length === 1;
   const is1DHorizontal = data.length === 1 && data[0].length > 1;
 
@@ -61,8 +67,12 @@ const Visualizer: React.FC<VisualizerProps> = ({ data, xAxis, yAxis }) => {
           <Tooltip 
             contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #475569', fontSize: '12px' }}
             itemStyle={{ color: '#f1f5f9' }}
-            formatter={(value) => [typeof value === 'number' ? value.toFixed(2) : '0.00', "Value"]}
-            labelFormatter={(label) => `Input: ${label}`}
+            formatter={(value, name) => {
+              const k = typeof name === 'string' && name.startsWith('row_') ? Number(name.slice(4)) : -1;
+              const label = k >= 0 && seriesNames?.[k] ? `${valueLabel ?? 'Value'} @ ${seriesNames[k]}` : valueLabel ?? 'Value';
+              return [typeof value === 'number' ? value.toFixed(2) : '0.00', label];
+            }}
+            labelFormatter={(label) => `${inputLabel ?? 'Input'}: ${label}`}
           />
           {is1DVertical || is1DHorizontal ? (
             <Area 

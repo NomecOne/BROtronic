@@ -1,4 +1,8 @@
 
+import type { RomAnalysis } from './src/rom';
+
+export type { RomAnalysis } from './src/rom';
+
 export enum MapDimension {
   Value = 'Value',
   Curve1D = '1D',
@@ -89,8 +93,12 @@ export interface ROMFile {
   name: string;
   size: number;
   detectedMaps: DMEMap[];
+  /** 16-bit byte sum of the whole file; used to match definitions, not the DME checksum. */
   checksum16: number;
+  /** Every descriptor checksum matches (the DME's own check, see src/rom). */
   checksumValid: boolean;
+  /** Layout, ident, VIN, descriptors and checksums read by src/rom. */
+  analysis: RomAnalysis;
   diagnostics: DiagnosticEntry[];
   version?: { 
     hw: string; 
