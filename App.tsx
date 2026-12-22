@@ -11,7 +11,7 @@ import DiscoveryModule from './components/modules/DiscoveryModule';
 import SurgeryModule from './components/modules/SurgeryModule';
 import LibraryModule from './components/modules/LibraryModule';
 import CompareModule from './components/modules/CompareModule';
-import { downloadFile, getEditLog, prepareExport } from './src/edit';
+import { appendEditLog, downloadFile, EditLogEntry, getEditLog, prepareExport } from './src/edit';
 import ParserViewer from './components/modules/ParserViewer';
 
 // Icons
@@ -105,12 +105,11 @@ const App: React.FC = () => {
     }
   }, [rom, selectedMapId]);
 
-  const handleUpdateValue = (r: number, c: number, val: number) => {
-    if (!editingData) return;
-    const newData = [...editingData];
-    newData[r] = [...newData[r]];
-    newData[r][c] = val;
-    setEditingData(newData);
+  /** Map engine edits: bytes already written through src/edit; keep them and their log entries. */
+  const handleCommitEdit = (data: Uint8Array, entries: EditLogEntry[]) => {
+    if (!rom) return;
+    for (const e of entries) appendEditLog(rom.name, e);
+    setRom({ ...rom, data });
   };
 
   const handleUnloadRom = () => {
@@ -404,8 +403,7 @@ const App: React.FC = () => {
                 activeDefinition={activeDefinition}
                 selectedMapId={selectedMapId} 
                 setSelectedMapId={setSelectedMapId} 
-                editingData={editingData} 
-                onUpdateValue={handleUpdateValue} 
+                onCommitEdit={handleCommitEdit}
               />
             )}
             {activeView === 'discovery' && (
