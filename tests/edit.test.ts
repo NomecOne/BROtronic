@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { analyseRom, activeDescriptor } from '../src/rom';
-import { applyEdit, byteDiff, checkWrite, exportEditLog, mapDiff, protectedRanges, cpuAddressesOf, saveRom } from '../src/edit';
+import { applyEdit, byteDiff, checkWrite, exportEditLog, mapDiff, protectedRanges, cpuAddressesOf, prepareExport, saveRom } from '../src/edit';
 import { le16 } from '../src/rom/bytes';
 import {
   GENERAL_AVAILABLE,
@@ -237,5 +237,28 @@ describe('compare', () => {
     expect(inMaps + outside).toBe(bytes.changedBytes);
     expect(d.changes.length).toBeGreaterThan(0);
     console.log(`tuned ${TUNED_623.slice(0, 8)} vs stock: ${bytes.changedBytes} bytes, maps changed: ${d.changes.map(c => c.no).join(',')}; outside runs: ${d.outside.length}`);
+  });
+});
+
+describe('export (App tuned-ROM download)', () => {
+  it('fixes the checksum of a map edit and logs it', () => {
+    const rom = stock();
+    const edited = rom.slice();
+    edited[0xe4e8] ^= 0x33;
+    const p = prepareExport(rom, edited, 'x.bin');
+    expect(p.refused).toEqual([]);
+    expect(analyseRom(p.data).checksumsOk).toBe(true);
+    expect(JSON.parse(p.logText).edits).toHaveLength(1);
+  });
+
+  it('leaves out bytes in protected areas', () => {
+    const rom = stock();
+    const edited = rom.slice();
+    edited[0xfe14] ^= 0x01;
+    edited[0xe4e8] ^= 0x33;
+    const p = prepareExport(rom, edited, 'x.bin');
+    expect(p.refused).toEqual([0xfe14]);
+    expect(p.data[0xfe14]).toBe(rom[0xfe14]);
+    expect(analyseRom(p.data).checksumsOk).toBe(true);
   });
 });

@@ -11,6 +11,7 @@ import DiscoveryModule from './components/modules/DiscoveryModule';
 import SurgeryModule from './components/modules/SurgeryModule';
 import LibraryModule from './components/modules/LibraryModule';
 import CompareModule from './components/modules/CompareModule';
+import { downloadFile, getEditLog, prepareExport } from './src/edit';
 import ParserViewer from './components/modules/ParserViewer';
 
 // Icons
@@ -161,15 +162,13 @@ const App: React.FC = () => {
         }
     }
 
-    const romBlob = new Blob([newData], { type: 'application/octet-stream' });
-    const romUrl = URL.createObjectURL(romBlob);
-    const romLink = document.createElement('a');
-    romLink.href = romUrl;
-    romLink.download = `tuned_${rom.name}`;
-    document.body.appendChild(romLink);
-    romLink.click();
-    document.body.removeChild(romLink);
-    URL.revokeObjectURL(romUrl);
+    // Every exported ROM goes through the protected-area check, checksum fix and edit log.
+    const prepared = prepareExport(rom.data, newData, rom.name, getEditLog(rom.name));
+    downloadFile(`tuned_${rom.name}`, prepared.data);
+    downloadFile(`tuned_${rom.name}.editlog.json`, prepared.logText, 'application/json');
+    if (prepared.refused.length) {
+      window.alert(`${prepared.refused.length} changed byte(s) were left out because they sit in a protected area (map pointer blocks, ident/VIN block or stored checksum).`);
+    }
 
     const definition: VersionInfo = {
       id: `export_${Date.now()}`,
