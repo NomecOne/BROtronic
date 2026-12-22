@@ -20,7 +20,7 @@ const LEVEL_TEXT: Record<ProofLevel, string> = {
  * Proof badge: the level is always visible, evidence on hover (title) and on
  * click (panel). `what` says what the proof is about ("value scaling", "layout" ...).
  */
-export const ProofBadge: React.FC<{ proof: Proof | null | undefined; what: string; sources?: Record<string, string> }> = ({ proof, what, sources }) => {
+export const ProofBadge: React.FC<{ proof: Proof | null | undefined; what: string; sources?: Record<string, string>; label?: string; className?: string }> = ({ proof, what, sources, label, className }) => {
   const [open, setOpen] = useState(false);
   const level: ProofLevel = proof?.level ?? 'unproven';
   const ev = proof?.evidence ?? [];
@@ -32,9 +32,9 @@ export const ProofBadge: React.FC<{ proof: Proof | null | undefined; what: strin
         type="button"
         title={title}
         onClick={e => { e.stopPropagation(); setOpen(o => !o); }}
-        className={`text-[8px] font-bold px-1.5 py-0.5 rounded border whitespace-nowrap normal-case tracking-normal ${LEVEL_STYLE[level]}`}
+        className={`text-[8px] font-bold px-1.5 py-0.5 rounded border whitespace-nowrap normal-case tracking-normal ${className ?? LEVEL_STYLE[level]}`}
       >
-        {what}: {level}
+        {label ?? `${what}: ${level}`}
       </button>
       {open && (
         <div className="absolute z-[200] left-0 top-full mt-1 w-80 p-3 rounded-lg bg-slate-900 border border-slate-700 shadow-2xl text-[10px] text-slate-300 normal-case tracking-normal font-normal text-left" onClick={e => e.stopPropagation()}>

@@ -114,10 +114,11 @@ const TunerModule: React.FC<TunerModuleProps> = ({ rom, activeDefinition, select
                       key={id}
                       onClick={() => setSelectedMapId(id)}
                       title={`${m.name} (map ${m.no}, ${KIND_LABEL[m.kind]})`}
-                      className={`w-full text-left px-2 py-1.5 text-[11px] rounded flex items-center justify-between gap-1 ${active ? 'bg-cyan-500/20 text-cyan-100 ring-1 ring-cyan-500/30' : 'text-slate-400 hover:bg-slate-900/50'}`}
+                      className={`w-full text-left px-2 py-1.5 text-[11px] rounded flex items-center justify-between gap-1 ${active ? 'bg-cyan-500/20 text-cyan-100 ring-1 ring-cyan-500/30' : 'text-slate-400 hover:bg-slate-900/50'} ${m.used ? '' : 'opacity-50 italic'}`}
                     >
                       <span className="truncate">{m.no}. {m.name}</span>
                       <span className="flex items-center gap-1 shrink-0">
+                        {!m.used && <span className="text-[8px] px-1 rounded bg-slate-700 text-slate-300 not-italic">NOT USED</span>}
                         {m.inUpdateArea && <span className="text-[8px] px-1 rounded bg-amber-500/20 text-amber-300">UPDATE</span>}
                         <span className="text-[8px] font-mono px-1 rounded bg-slate-950 text-slate-500">{KIND_LABEL[m.kind]}</span>
                       </span>
@@ -135,9 +136,9 @@ const TunerModule: React.FC<TunerModuleProps> = ({ rom, activeDefinition, select
                     <button
                       key={id}
                       onClick={() => setSelectedMapId(id)}
-                      className={`w-full text-left px-2 py-1.5 text-[11px] rounded truncate ${selectedMapId === id ? 'bg-cyan-500/20 text-cyan-100' : 'text-slate-400 hover:bg-slate-900/50'}`}
+                      className={`w-full text-left px-2 py-1.5 text-[11px] rounded truncate ${selectedMapId === id ? 'bg-cyan-500/20 text-cyan-100' : 'text-slate-400 hover:bg-slate-900/50'} ${a.used ? '' : 'opacity-50 italic'}`}
                     >
-                      {a.name}
+                      {a.name}{a.used ? '' : ' (not used)'}
                     </button>
                   );
                 })}
@@ -167,6 +168,11 @@ const TunerModule: React.FC<TunerModuleProps> = ({ rom, activeDefinition, select
     </div>
   );
 };
+
+/** Grey badge for items this program never reads; evidence on hover/click. */
+const UnusedBadge: React.FC<{ proof: DecodedMap['unusedEvidence']; sources: Record<string, string> }> = ({ proof, sources }) => (
+  <ProofBadge proof={proof} what="not used by this program" label="not used by this program" sources={sources} className="bg-slate-700/60 text-slate-200 border-slate-500" />
+);
 
 const MapHeader: React.FC<{ title: string; subtitle: string; children?: React.ReactNode; showRaw: boolean; setShowRaw: (b: boolean) => void }> = ({ title, subtitle, children, showRaw, setShowRaw }) => (
   <div className="flex items-start justify-between gap-4">
@@ -208,6 +214,7 @@ const MapView: React.FC<{
       <MapHeader title={map.name} subtitle={where} showRaw={showRaw} setShowRaw={setShowRaw}>
         <ProofBadge proof={map.proof.structure} what="layout" sources={sources} />
         <ProofBadge proof={map.proof.meaning} what="meaning" sources={sources} />
+        {!map.used && <UnusedBadge proof={map.unusedEvidence} sources={sources} />}
         {map.kind === 'data_only' && !map.interpolated && <span className="text-[9px] text-slate-400">read cell by cell, no interpolation</span>}
       </MapHeader>
       {map.description && <p className="text-[11px] text-slate-400">{map.description}</p>}
@@ -238,7 +245,7 @@ const MapView: React.FC<{
               />
             </div>
           )}
-          <div className="flex-1 min-h-[300px]">
+          <div className={`flex-1 min-h-[300px] ${map.used ? "" : "opacity-60 grayscale"}`}>
             <MapTableEditor map={map} sources={sources} showRaw={showRaw} onWriteCell={onWriteCell} />
           </div>
         </>
@@ -260,6 +267,7 @@ const ArrayView: React.FC<{ array: DecodedArray; sources: Record<string, string>
         <ProofBadge proof={array.proof.structure} what="layout" sources={sources} />
         <ProofBadge proof={array.proof.meaning} what="meaning" sources={sources} />
         {array.scaling && <ProofBadge proof={array.scaling.proof} what="value scaling" sources={sources} />}
+        {!array.used && <UnusedBadge proof={array.unusedEvidence} sources={sources} />}
       </MapHeader>
       {array.description && <p className="text-[11px] text-slate-400">{array.description}</p>}
       {array.inUpdateArea && <div className="text-[11px] px-3 py-2 rounded border border-amber-500/40 bg-amber-500/10 text-amber-200">This table sits in the OEM update area.</div>}

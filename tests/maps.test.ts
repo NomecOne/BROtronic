@@ -246,7 +246,7 @@ describe('definition matching', () => {
     for (let no = 138; no <= 145; no++) {
       expect(axisView(s1.byNo.get(no)!)).toEqual(axisView(s2.byNo.get(no)!));
       expect(s1.byNo.get(no)!.raw).toEqual(s2.byNo.get(no)!.raw);
-      expect(s1.byNo.get(no)!.warnings).toEqual([]);
+      expect(s1.byNo.get(no)!.warnings.filter(w => /axis/i.test(w))).toEqual([]);
     }
   });
 
@@ -265,6 +265,21 @@ describe('definition matching', () => {
       }
       expect(got.scaled?.every(Number.isFinite) ?? true, ar.id).toBe(true);
     }
+  });
+
+  it('maps 144 and 145 (spare cylinder 7/8 slots) are marked unused, warned and still editable', () => {
+    const rom = readCommittedRom(STOCK_623);
+    const a = analyseRom(rom);
+    const s = decodeMaps(rom, a, definitionFor(a)!)!;
+    expect(s.maps.filter(m => !m.used).map(m => m.no)).toEqual([144, 145]);
+    for (const no of [144, 145]) {
+      const m = s.byNo.get(no)!;
+      expect(m.unusedEvidence?.evidence?.length, `map ${no}`).toBeGreaterThan(0);
+      expect(m.warnings.join(' ')).toMatch(/does not read this map/);
+      expect(writeCellRaw(rom, m, 0, 0, (m.raw[0] + 1) & 0xff).ok).toBe(true);
+    }
+    expect(s.maps.filter(m => m.used).every(m => m.unusedEvidence === null)).toBe(true);
+    expect(s.arrays.filter(x => !x.used).map(x => [x.id, x.unusedEvidence?.level])).toEqual([['cylinder_trim_spare', 'disasm-confirmed']]);
   });
 
   it('reads arrays (schema 0.2) through the base register', () => {

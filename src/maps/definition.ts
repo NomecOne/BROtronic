@@ -82,6 +82,10 @@ export interface DefMap {
   community_ids?: string[];
   proof: { structure: Proof; meaning: Proof };
   notes?: string;
+  /** 0.2: false = in the calibration layout but not read by this program (default true). */
+  used?: boolean;
+  /** 0.2: why the item is believed unused (required when used is false). */
+  unused_evidence?: Proof;
 }
 
 export interface DefArrayInput {
@@ -115,6 +119,8 @@ export interface DefArray {
   community_ids?: string[];
   notes?: string;
   proof: { structure: Proof; meaning: Proof };
+  used?: boolean;
+  unused_evidence?: Proof;
 }
 
 export interface Definition {

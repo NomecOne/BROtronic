@@ -89,6 +89,10 @@ export interface DecodedMap {
   codeSites: string[];
   /** Header or data lies in the OEM update area (beyond the original calibration end). */
   inUpdateArea: boolean;
+  /** False when the definition says this program never reads the map. */
+  used: boolean;
+  /** Why it is believed unused (null when used). */
+  unusedEvidence: Proof | null;
   /** Plain-language warnings for the user. */
   warnings: string[];
 }
@@ -109,6 +113,8 @@ export interface DecodedArray {
   indexInputs: string[];
   proof: { structure: Proof; meaning: Proof };
   inUpdateArea: boolean;
+  used: boolean;
+  unusedEvidence: Proof | null;
 }
 
 export interface MapSet {
@@ -317,6 +323,10 @@ export function decodeMaps(data: Uint8Array, analysis: RomAnalysis, def: Definit
     const scaling = scalingInfo(def, m.scaling);
     const dataEnd = dataAddr === null ? 0 : dataAddr + rows * cols * eb;
     const inUpdateArea = (header !== null && inUpdate(header.start, header.end)) || (dataAddr !== null && inUpdate(dataAddr, dataEnd));
+    const used = m.used !== false;
+    if (!used) {
+      warnings.push('This program does not read this map: changing it has no effect on the engine. It is still editable.');
+    }
     if (inUpdateArea) {
       warnings.push('This map sits in the OEM update area: the factory moved it there when the chip was updated. The DME reads this copy, not the original one.');
     }
@@ -351,6 +361,8 @@ export function decodeMaps(data: Uint8Array, analysis: RomAnalysis, def: Definit
       lookupRoutines: m.lookup?.routines ?? [],
       codeSites: m.lookup?.code_sites ?? [],
       inUpdateArea,
+      used,
+      unusedEvidence: used ? null : m.unused_evidence ?? { level: 'unproven' },
       warnings,
     };
   };
@@ -385,6 +397,8 @@ export function decodeMaps(data: Uint8Array, analysis: RomAnalysis, def: Definit
       indexInputs: (ar.index_inputs ?? []).map(i => i.name ?? (i.source === 'ram' ? `RAM ${i.ram}` : i.source === 'adc' ? `ADC channel ${i.adc_channel}` : i.source)),
       proof: ar.proof,
       inUpdateArea: inUpdate(a, a + n * eb),
+      used: ar.used !== false,
+      unusedEvidence: ar.used === false ? ar.unused_evidence ?? { level: 'unproven' } : null,
     };
   });
 
