@@ -54,11 +54,12 @@ export interface MapIndexEntry {
 export type MapKindHints = ReadonlyMap<number, MapKind>;
 
 /** The entry words of the active descriptor's index (self pointer skipped). */
-function indexPointers(cpu: Uint8Array, d: Descriptor): { entryAddr: number; pointer: number }[] {
+function indexPointers(cpu: Uint8Array, d: Descriptor, calStart: number): { entryAddr: number; pointer: number }[] {
   const out: { entryAddr: number; pointer: number }[] = [];
   for (let a = d.index + 2; a < d.end - 2; a += 2) {
     const p = le16(cpu, a);
-    if (!(d.scalar <= p && p < d.index)) break;
+    // an OEM update's index points relocated maps back into the original area, below its own scalar base
+    if (!(calStart <= p && p < d.index)) break;
     out.push({ entryAddr: a, pointer: p });
   }
   return out;
@@ -72,9 +73,11 @@ function axisAt(cpu: Uint8Array, p: number): MapAxis {
  * Reads the map index of descriptor `d` from a 64K CPU image.
  * With `hints` (kinds from the code) the result is exact; without, kinds are
  * inferred from the spacing of the pointers (unproven, see tests/mapIndex).
+ * `calStart` is the start of the whole calibration (RomLayout.calStart): on an
+ * OEM-updated chip the active descriptor's own base is higher.
  */
-export function readMapIndex(cpu: Uint8Array, d: Descriptor, hints?: MapKindHints): MapIndexEntry[] {
-  const raw = indexPointers(cpu, d);
+export function readMapIndex(cpu: Uint8Array, d: Descriptor, hints?: MapKindHints, calStart: number = d.scalar): MapIndexEntry[] {
+  const raw = indexPointers(cpu, d, calStart);
   const sorted = Array.from(new Set(raw.map(r => r.pointer))).sort((a, b) => a - b);
   const spanOf = (p: number) => (sorted[sorted.indexOf(p) + 1] ?? d.index) - p;
 
