@@ -4,6 +4,7 @@ import { ROMFile, VersionInfo } from '../types';
 import { ROMParser } from '../services/romParser';
 import { ROMLoaderService } from '../services/romLoader';
 import { DEFINITION_LIBRARY } from '../constants';
+import { definitionFor } from '../src/maps';
 
 interface ROMLoaderProps {
   onLoad: (rom: ROMFile, definition?: VersionInfo) => void;
@@ -17,7 +18,7 @@ type SourceType = 'upload' | 'link' | 'reference';
 const REFERENCE_ROMS = [
   { 
     name: 'BMW DME413 SW623 D466.29 C16x900A 94 RedLabel', 
-    path: 'rom/BMW DME413 SW623 D466.29 C16x900A 94 RedLabel.bin',
+    path: 'rom/413_623_466.29_stock_b7ae88a5.bin',
     hw: '0261200413',
     sw: '1267357623'
   }
@@ -274,7 +275,7 @@ const ROMLoader: React.FC<ROMLoaderProps> = ({ onLoad, onCancel, themeColor = '#
                       <div className="text-xs font-black text-white uppercase truncate italic">Heuristic Discovery Mode</div>
                       <div className="flex items-center space-x-2 mt-1">
                         <span className="text-[9px] text-slate-500 font-mono">Dynamic Analysis</span>
-                        <span className="text-[9px] text-lime-600 font-black uppercase tracking-tighter">[{tempRom.detectedMaps.length} MAPS DISCOVERED]</span>
+                        <span className="text-[9px] text-lime-600 font-black uppercase tracking-tighter">{(() => { const d = definitionFor(tempRom.analysis); return d ? `[${d.maps.length} MAPS FROM THE TABLE INDEX]` : `[${tempRom.detectedMaps.length} MAPS DISCOVERED]`; })()}</span>
                       </div>
                     </div>
                   </button>
