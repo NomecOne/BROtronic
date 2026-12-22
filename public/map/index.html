@@ -77,6 +77,16 @@ svg text{font-family:"Segoe UI",system-ui,sans-serif}
 details summary{cursor:pointer;color:var(--acc)}
 .why li{margin-bottom:4px}
 @media (max-width:1100px){#layout{flex-direction:column}aside{width:auto;position:static;max-height:none;border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:700px){
+body{font-size:13.5px}main{padding:10px 8px 50px}header{padding:6px 8px;gap:6px}header nav{display:flex;flex-wrap:wrap;gap:2px 0}#searchwrap{min-width:0;flex-basis:100%;order:5;max-width:none}
+#crumbs{padding:5px 8px}#recent{float:none;display:block}h1{font-size:18px}.grid{grid-template-columns:1fr}.toolbar input[type=text]{width:100%}
+table.list th{position:static}.asm td.c{min-width:140px}.asm,.maptbl,table.list{display:block;overflow-x:auto}.hexdump{max-width:100%}aside{padding:10px 8px}}
+#romban{display:none;padding:8px 14px;font-size:13px;border-bottom:1px solid var(--line)}
+#romban.ok{display:block;background:#e6f4ea;border-color:#b9dcc2}#romban.no{display:block;background:#fdeeee;border-color:#e3b0b0}
+#romban .warn{background:#fff3cd;border:1px solid #e2c15a;border-radius:4px;padding:5px 9px;margin:6px 0}
+#romban table{font-size:12px;margin:4px 0}#romban td,#romban th{padding:1px 10px 1px 0;text-align:left}
+#romban button{margin-left:8px;font-size:12px;padding:2px 8px;cursor:pointer}
+.yours{background:#e6f4ea;border:1px solid #b9dcc2;border-radius:4px;padding:3px 8px;font-size:12.5px;margin:4px 0;display:inline-block}
 code{font-family:var(--mono);font-size:12.5px;background:#f0efea;padding:0 3px;border-radius:3px}
 </style>
 </head>
@@ -85,18 +95,21 @@ code{font-family:var(--mono);font-size:12.5px;background:#f0efea;padding:0 3px;b
   <span class="t">M3.3.1 &middot; 413 / 623 code explorer</span>
   <button id="bk" title="Back (Alt+Left)">&#9664;</button><button id="fw" title="Forward (Alt+Right)">&#9654;</button>
   <div id="searchwrap"><input id="search" placeholder="Search: address (5885, D032, D0), routine, map title, variable..." autocomplete="off"><div id="results"></div></div>
-  <nav><a href="#/">System map</a><a href="#/list/routines">Routines</a><a href="#/list/maps">Maps</a><a href="#/list/cals">Constants</a><a href="#/list/ram">RAM</a><a href="#/list/io">I/O</a><a href="#/help">Help</a></nav>
+  <nav><a href="#/">Start</a><a href="#/map">System map</a><a href="#/list/routines">Routines</a><a href="#/list/maps">Maps</a><a href="#/list/cals">Constants</a><a href="#/list/ram">RAM</a><a href="#/list/io">I/O</a><a href="#/help">Help</a></nav>
+  <button id="loadrom" title="Open your own ROM file (it stays in this browser, nothing is uploaded)">Load my ROM</button><input type="file" id="romfile" accept=".bin,.rom,.ori,.std,.stage,application/octet-stream" style="display:none">
   <button id="whyt" title="Show / hide the evidence panel">Why?</button>
 </header>
 <div id="crumbs"></div>
+<div id="romban"></div>
 <div id="layout"><main id="main"><div class="card">Loading data.js ...</div></main><aside id="why"></aside></div>
 <script src="data.js"></script>
+<script src="rom.js"></script>
 <script>
 (function () {
 'use strict';
 var E = window.ECU;
 var main = document.getElementById('main'), why = document.getElementById('why'), crumbs = document.getElementById('crumbs');
-if (!E) { main.innerHTML = '<div class="err">data.js did not load. Keep index.html and data.js in the same folder, or run <code>python -I tools/build_explorer.py</code>.</div>'; return; }
+if (!E) { main.innerHTML = '<div class="err">data.js did not load. Keep index.html and data.js in the same folder.</div>'; return; }
 
 // ------------------------------------------------------------------ helpers
 function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -105,6 +118,7 @@ function arr(x) { return Array.isArray(x) ? x : []; }
 function obj(x) { return x && typeof x === 'object' ? x : {}; }
 var SYS = {}; arr(obj(E.systems).list).forEach(function (s) { SYS[s.id] = s; });
 var R = obj(E.routines), M = obj(E.maps), C = obj(E.cals), V = obj(E.ram), IO = obj(E.io), INS = obj(E.insns), NOTES = arr(E.notes);
+var M0 = Object.assign({}, M), C0 = Object.assign({}, C), userRom = null;   // built-in entries, kept so "back to built-in values" works
 var STATUS_TXT = {'unknown':'nobody knows yet','inferred':'a guess made while building the knowledge base','unproven':'stated by a source, not proven',
   'disasm-confirmed':'shown by reading the disassembly','sim-confirmed':'shown in the simulator','car-confirmed':'shown on a car'};
 function badge(st) { st = st || 'unknown'; return '<span class="badge" style="background:var(--s-' + esc(st) + ')" title="' + esc(STATUS_TXT[st] || '') + '">' + esc(st) + '</span>'; }
@@ -140,7 +154,8 @@ document.addEventListener('keydown', function (e) {
   if (e.key === '/' && document.activeElement !== search) { e.preventDefault(); search.focus(); }
 });
 function setCrumbs(parts, title) {
-  var h = '<a href="#/">System map</a>';
+  var h = '<a href="#/">Start</a>';
+  if (parts.length && parts[0][0] !== 'System map') h += ' &rsaquo; <a href="#/map">System map</a>';
   parts.forEach(function (p) { h += ' &rsaquo; ' + (p[1] ? '<a href="' + esc(p[1]) + '">' + esc(p[0]) + '</a>' : esc(p[0])); });
   if (title) {
     var cur = location.hash || '#/';
@@ -155,7 +170,8 @@ function render() {
   var h = (location.hash || '#/').slice(1), p = h.split('/').filter(function (x) { return x; });
   try {
     window.scrollTo(0, 0);
-    if (!p.length) viewSystems();
+    if (!p.length) viewHome();
+    else if (p[0] === 'map') viewSystems();
     else if (p[0] === 'sys') viewSystem(p[1]);
     else if (p[0] === 'r') viewRoutine(h4(p[1]), p[2] ? h4(p[2]) : null);
     else if (p[0] === 'm') viewMap(h4(p[1]));
@@ -164,7 +180,7 @@ function render() {
     else if (p[0] === 'io') viewIO(h4(p[1]));
     else if (p[0] === 'list') viewList(p[1]);
     else if (p[0] === 'help') viewHelp();
-    else viewSystems();
+    else viewHome();
   } catch (err) {
     main.innerHTML = '<div class="err"><b>Display error.</b> ' + esc(err && err.message) + '<br>Route: ' + esc(h) + '</div>';
     if (window.console) console.error(err);
@@ -213,9 +229,9 @@ function viewSystems() {
     g.addEventListener('mouseenter', function () { Array.prototype.forEach.call(main.querySelectorAll('.edge'), function (p) { if (p.getAttribute('data-a') === id || p.getAttribute('data-b') === id) p.classList.add('hot'); }); });
     g.addEventListener('mouseleave', function () { Array.prototype.forEach.call(main.querySelectorAll('.edge.hot'), function (p) { p.classList.remove('hot'); }); });
   });
-  setCrumbs([], 'System map');
-  setWhy('<p>Routines are placed in a system by, in this order:</p><ol class="why"><li>an entry in <code>annotations/symbols.yaml</code> (solid square);</li><li>code notes inside the routine;</li><li>an automatic guess from the maps and constants it reads (dashed square, the reason is shown on the routine page);</li><li>small helpers called from many places go to "Core helpers".</li></ol>' +
-    '<p>Colours are the evidence status of the routine’s annotation; grey means no annotation yet.</p><p>Links between systems are counted from calls and tail-jumps found by the disassembler (<code>tools/disasm.py</code>).</p>' + countsHtml());
+  setCrumbs([['System map']], 'System map');
+  setWhy('<p>Routines are placed in a system by, in this order:</p><ol class="why"><li>a hand-written annotation (solid square);</li><li>code notes inside the routine;</li><li>an automatic guess from the maps and constants it reads (dashed square, the reason is shown on the routine page);</li><li>small helpers called from many places go to "Core helpers".</li></ol>' +
+    '<p>Colours are the evidence status of the routine’s annotation; grey means no annotation yet.</p><p>Links between systems are counted from calls and tail-jumps found by the disassembler (a disassembler).</p>' + countsHtml());
 }
 function countsHtml() {
   var c = obj(obj(E.meta).counts);
@@ -249,7 +265,7 @@ function viewSystem(id) {
     '<h2>Routines (' + rs.length + ')</h2><table class="list"><tr><th>name</th><th>addr</th><th>kind</th><th>insns</th><th>status</th><th>what it does</th></tr>' + rows + '</table>';
   setCrumbs([[s.name]], s.name);
   var links = arr(obj(E.systems).edges).filter(function (e) { return e[0] === id || e[1] === id; });
-  setWhy('<p>' + rs.filter(function (r) { return r.sys_how === 'annotation'; }).length + ' of ' + rs.length + ' routines are here because <code>symbols.yaml</code> says so; the rest were auto-guessed (reasons in the table).</p>' +
+  setWhy('<p>' + rs.filter(function (r) { return r.sys_how === 'annotation'; }).length + ' of ' + rs.length + ' routines are here because a hand-written annotation says so; the rest were auto-guessed (reasons in the table).</p>' +
     '<h3>Links to other systems</h3><ul>' + links.map(function (e) { var o = e[0] === id ? e[1] : e[0]; return '<li>' + (e[0] === id ? 'calls into ' : 'called from ') + sysBadge(o) + ' ×' + e[2] + '</li>'; }).join('') + '</ul>');
 }
 function nodeSvg(a, x, y, w, h, extra) {
@@ -278,10 +294,10 @@ function viewRoutine(a, hl) {
   main.innerHTML = html;
   setCrumbs([[(SYS[r.system] || {}).name || r.system, '#/sys/' + r.system], [r.name]], r.name);
   setWhy('<p>Status ' + badge(routineStatus(r)) + ' – ' + esc(STATUS_TXT[routineStatus(r)] || '') + '</p>' +
-    (r.ann ? '<h3>Sources for the description</h3>' + srcList(ann.sources) : '<p>No hand-written annotation yet. Add one under <code>routines:</code> in <code>annotations/symbols.yaml</code>.</p>') +
+    (r.ann ? '<h3>Sources for the description</h3>' + srcList(ann.sources) : '<p>No hand-written annotation yet.</p>') +
     '<h3>Why in "' + esc((SYS[r.system] || {}).name) + '"</h3><p>' + esc(r.sys_how) + '</p>' +
     (ni.length ? '<h3>Code notes</h3><ul class="why">' + ni.map(function (k) { var n = NOTES[k] || {}; return '<li>' + esc(n.address) + ' ' + badge(n.status) + srcList(n.sources) + '</li>'; }).join('') + '</ul>' : '') +
-    '<h3>Mechanical facts</h3><p class="small">Callers, callees, map lookups, constants and RAM accesses come straight from the disassembly (<code>tools/disasm.py</code> + <code>xref/</code>). Map numbers come from <code>LD R1A,#n</code> before a lookup call; "chosen above" means several loads lead to the same call.</p>');
+    '<h3>Mechanical facts</h3><p class="small">Callers, callees, map lookups, constants and RAM accesses come straight from the disassembly (a disassembler and a map/constant cross-reference built from the ROM). Map numbers come from <code>LD R1A,#n</code> before a lookup call; "chosen above" means several loads lead to the same call.</p>');
   if (hl) { var el = document.getElementById('i' + hl); if (el) { el.scrollIntoView({block: 'center'}); } }
 }
 function neighbourhood(r) {
@@ -364,6 +380,7 @@ function viewMap(id) {
   var ann = obj(m.ann), axes = arr(m.axes), vals = arr(m.values), sc = m.scale;
   var html = '<h1>' + esc(m.title) + ' <span class="mute">' + esc(m.id) + '</span>' + (m.ann ? badge(ann.status) : badge('unknown')) + (ann.system ? sysBadge(ann.system) : '') + '</h1>';
   if (m.xdf_title) html += '<div class="small">Master XDF title: <b>' + esc(m.xdf_title) + '</b></div>';
+  if (userRom && m.user) html += '<div class="yours">Values from your file ' + esc(userRom.name) + (m.user.changed ? ': <b>differs</b> from the built-in 466.29 stock image' : ': same as the built-in 466.29 stock image') + (m.user.relocated ? '; the map sits at a different address (' + esc(m.header) + ' instead of ' + esc(M0[id].header) + ')' : '') + '.</div>';
   html += ann.meaning ? '<div class="card plain">' + esc(ann.meaning) + '</div>' : '<div class="card auto">No plain-language meaning written yet. ' + (m.xdf_title ? 'The master XDF title above is the best name we have.' : '') + '</div>';
   html += '<table class="kv card"><tr><td>header address</td><td>' + esc(m.header) + ' (pointer at index entry ' + esc(m.index_entry) + ', map no. ' + (parseInt(m.offset, 16) / 2) + ', <code>LD R1A,#' + esc(m.offset) + 'h</code>)</td></tr>' +
     '<tr><td>data</td><td>' + esc(m.data) + '–' + esc(h4((parseInt(m.end, 16) - 1).toString(16))) + ' (' + vals.length + ' bytes)</td></tr>' +
@@ -401,15 +418,14 @@ function viewMap(id) {
     '<h3>Layout</h3><p>' + esc(m.layout_why) + '. xref dims column: <code>' + esc(m.dims_csv) + '</code>.</p>' +
     '<h3>Axis decoding</h3>' + srcList(obj(obj(E.meta).axis_encoding).sources) +
     axes.map(function (ax) { return ax.scale_eq ? '<p>Axis input ' + esc(ax.desc) + ': ' + esc(ax.scale_eq) + ' ' + badge(ax.scale_status) + '</p>' + srcList(ax.scale_sources) : ''; }).join('') +
-    '<h3>Master tracker</h3>' + (arr(m.tracker).length ? '<ul>' + arr(m.tracker).map(function (t) { return '<li>' + esc(t.id) + ' ' + badge(t.status) + ' ' + esc(t.title) + (t.owner_notes ? '<div class="small">owner notes: ' + esc(t.owner_notes) + '</div>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="mute">No master XDF entry inside this map.</p>'));
+    '<h3>Master XDF entries</h3>' + (arr(m.tracker).length ? '<ul>' + arr(m.tracker).map(function (t) { return '<li>' + esc(t.id) + ' ' + badge(t.status) + ' ' + esc(t.title) + '</li>'; }).join('') + '</ul>' : '<p class="mute">No master XDF entry inside this map.</p>'));
 }
 function trackerHtml(items) {
-  items = arr(items); if (!items.length) return '<h2>Master XDF / tracker</h2><p class="mute">No entry in proof/master_tracker.csv for these bytes.</p>';
-  return '<h2>Master XDF / tracker (' + items.length + ')</h2>' + items.map(function (t) {
+  items = arr(items); if (!items.length) return '<h2>Master XDF entries</h2><p class="mute">No master XDF entry for these bytes.</p>';
+  return '<h2>Master XDF entries (' + items.length + ')</h2>' + items.map(function (t) {
     return '<div class="card"><b>' + esc(t.id) + '</b> ' + badge(t.status) + ' <b>' + esc(t.title) + '</b><table class="kv small"><tr><td>address</td><td>' + esc(t.address) + ' (' + esc(t.type) + ', ' + esc(t.size_bits) + ' bit, ' + esc(t.dims) + ')</td></tr>' +
       (t.equation ? '<tr><td>equation</td><td>' + esc(t.equation) + ' ' + esc(t.units) + '</td></tr>' : '') + (t.category ? '<tr><td>category</td><td>' + esc(t.category) + '</td></tr>' : '') +
-      (t.ozzy_title ? '<tr><td>ozzyybr</td><td>' + esc(t.ozzy_title) + ' ' + esc(t.ozzy_marker) + '</td></tr>' : '') + (t.owner_notes ? '<tr><td>owner notes</td><td>' + esc(t.owner_notes) + '</td></tr>' : '') +
-      (t.conflicts ? '<tr><td>conflicts</td><td>' + esc(t.conflicts) + '</td></tr>' : '') + '</table>' + (t.master_description ? '<details class="small"><summary>master description</summary>' + esc(t.master_description) + '</details>' : '') + '</div>';
+      (Number(t.n_conflicts) > 0 ? '<tr><td>disagreements</td><td>' + esc(t.n_conflicts) + ' community definitions differ on scaling or title</td></tr>' : '') + '</table></div>';
   }).join('');
 }
 
@@ -421,6 +437,7 @@ function viewCal(id) {
   var html = '<h1>' + esc(c.title || 'constant ' + c.id) + ' <span class="mute">' + esc(c.id) + '</span>' + (c.ann ? badge(ann.status) : badge('unknown')) + (ann.system ? sysBadge(ann.system) : '') + '</h1>';
   if (c.xdf_title) html += '<div class="small">Master XDF title: <b>' + esc(c.xdf_title) + '</b></div>';
   html += ann.meaning ? '<div class="card plain">' + esc(ann.meaning) + '</div>' : '<div class="card auto">No plain-language meaning written yet.</div>';
+  if (userRom && c.user) html += '<div class="yours">Value from your file ' + esc(userRom.name) + (c.user.changed ? ': <b>differs</b> from the built-in 466.29 stock image' : ': same as the built-in 466.29 stock image') + (c.user.addr !== c.id ? '; read at ' + esc(c.user.addr) + ' (the stock address is ' + esc(c.id) + ')' : '') + '.</div>';
   html += '<table class="kv card"><tr><td>size</td><td>' + esc(c.size) + ' byte(s)</td></tr>' + (c.value !== null && c.value !== undefined ? '<tr><td>value</td><td><b>' + esc(c.value) + '</b> (0x' + esc(c.value.toString(16).toUpperCase()) + ')' + (c.size === 2 ? ' little-endian word' : '') + '</td></tr>' : '') +
     (c.scaled !== null && c.scaled !== undefined ? '<tr><td>scaled</td><td><b>' + esc(c.scaled) + ' ' + esc(c.units || '') + '</b> using ' + esc(c.scale_eq) + ' (' + esc(c.scale_src) + ')</td></tr>' : '') +
     '<tr><td>bytes</td><td><code>' + b.slice(0, 64).map(function (x) { return h4(x.toString(16)).slice(2); }).join(' ') + (b.length > 64 ? ' …' : '') + '</code></td></tr>' +
@@ -484,26 +501,59 @@ function viewList(kind) {
   } else if (kind === 'io') {
     title = 'Hardware I/O'; head = '<th>addr</th><th>name</th><th>meaning</th><th>reads</th><th>writes</th><th>status</th>';
     Object.keys(IO).sort().forEach(function (id) { var x = IO[id]; rows.push([id + ' ' + x.label, '<td>' + esc(id) + '</td><td>' + ioLink(id) + '</td><td class="small">' + esc(x.ann ? x.ann.meaning : '') + '</td><td>' + arr(x.r).length + '</td><td>' + arr(x.w).length + '</td><td>' + (x.ann ? badge(x.ann.status) : '') + '</td>']); });
-  } else { viewSystems(); return; }
+  } else { viewHome(); return; }
   main.innerHTML = '<h1>' + title + ' (' + rows.length + ')</h1><div class="toolbar"><input type="text" id="flt" placeholder="filter..."> ' + (kind === 'ram' ? '<label><input type="checkbox" id="onlyann"> only named</label>' : '') + '</div><table class="list" id="lt"><tr>' + head + '</tr>' +
     rows.map(function (r, k) { return '<tr data-k="' + k + '">' + r[1] + '</tr>'; }).join('') + '</table>';
   var flt = document.getElementById('flt'), only = document.getElementById('onlyann'), trs = main.querySelectorAll('#lt tr[data-k]');
   function apply() { var q = flt.value.toLowerCase(); Array.prototype.forEach.call(trs, function (tr) { var r = rows[+tr.getAttribute('data-k')]; var ok = r[0].toLowerCase().indexOf(q) >= 0; if (only && only.checked && r[1].indexOf('class="badge"') < 0) ok = false; tr.style.display = ok ? '' : 'none'; }); }
   flt.oninput = apply; if (only) only.onchange = apply;
   setCrumbs([[title.replace(/ \(.*/, '')]], title.replace(/ \(.*/, ''));
-  setWhy(countsHtml() + '<p class="small">Everything listed is generated from the ROM and <code>annotations/symbols.yaml</code> by <code>tools/build_explorer.py</code>.</p>');
+  setWhy(countsHtml() + '<p class="small">Everything listed is generated from the stock ROM plus hand-written annotations.</p>');
+}
+
+
+// ------------------------------------------------------------------ start page
+var STATUS_PLAIN = {
+  'unknown': 'Nobody knows yet. The code is listed, but we cannot say what it does.',
+  'inferred': 'A guess. We looked at the code and think this is what it does, but have no proof.',
+  'unproven': 'Somebody (a forum post, a tuning-tool help file, a community definition) says so. Nobody has checked it against the code.',
+  'disasm-confirmed': 'We read the actual instructions and they do what is claimed. Not yet run.',
+  'sim-confirmed': 'We ran the ROM in a software model of the engine computer and it behaves as claimed.',
+  'car-confirmed': 'Checked on a real engine computer or car. The strongest level.'
+};
+function viewHome() {
+  var c = obj(obj(E.meta).counts), sts = arr(obj(E.meta).statuses);
+  var proof = sts.map(function (s) { return '<tr><td><span class="sb" style="background:' + color(s) + '"></span><b>' + esc(s) + '</b></td><td>' + esc(STATUS_PLAIN[s] || STATUS_TXT[s] || '') + '</td></tr>'; }).join('');
+  main.innerHTML = '<h1>What is inside the engine computer of a BMW M3.3.1?</h1>' +
+    '<div class="card plain">The <b>DME</b> (Digital Motor Electronics) is the engine computer: the box that reads the air-flow meter, the temperature and throttle sensors and the crank signal, then decides how much fuel to inject, when to fire each spark, how to hold the idle and when to move the VANOS cam. ' +
+    'This one is a Bosch Motronic M3.3.1, part number 0261200413, with the program chip 1267357623 (data set 466.29). This page is a clickable map of its program.</div>' +
+    '<div class="card"><b>See your own ROM.</b> Press <b>Load my ROM</b> (top bar) and pick a 64 KB image of a 623 chip: every map and constant on these pages then shows the values from your file. The file is read inside your browser only; nothing is uploaded. Other program versions are recognised but not shown yet.</div>' +
+    '<p><a href="#/map"><b>Open the system map &rarr;</b></a> &nbsp; <a href="#/list/maps">Maps (tables)</a> &middot; <a href="#/list/cals">Constants</a> &middot; <a href="#/list/routines">All routines</a> &middot; <a href="#/help">How to read the code</a></p>' +
+    '<h2>How to read it</h2><div class="card"><ol style="margin:0;padding-left:20px">' +
+    '<li><b>System map.</b> One box per engine job (fuel, ignition, knock, idle, VANOS, ...). Click a box to see its routines.</li>' +
+    '<li><b>Routine.</b> A routine is a block of program that does one job. Its page explains it in plain words, shows who calls it, and lists the maps, constants and sensor values it uses.</li>' +
+    '<li><b>Instructions.</b> Below that is the real program, every instruction with its bytes and a one-line comment.</li>' +
+    '<li><b>Maps and constants.</b> The tables and numbers a tuner edits. Each page shows where the program reads it.</li>' +
+    '<li><b>Colours.</b> Every square and badge shows how well a statement is proven (below).</li></ol></div>' +
+    '<h2>How sure are we? The proof levels</h2><div class="card"><table class="kv">' + proof + '</table>' +
+    '<p class="small mute">Nothing here is shown as fact unless its badge says so. Click &ldquo;Why?&rdquo; on any page to see the evidence behind it.</p></div>' +
+    '<h2>At a glance</h2><div class="card small">' + esc(c.instructions) + ' instructions, ' + esc(c.routines_total) + ' routines, ' + esc(c.maps_total) + ' maps, ' + esc(c.cals_total) + ' constants, ' + esc(c.ram_seen) + ' RAM variables seen. ' +
+    'Many routines have no hand-written description yet: they are listed with automatic clues only.</div>' +
+    '<h2>More</h2><div class="card small">This explorer is part of the open BROtronic project: <a href="https://nomecone.github.io/BROtronic/">nomecone.github.io/BROtronic</a>. ' +
+    'Descriptions are written in our own words from community findings and from reading the code; sources are named as references. The program bytes are from a stock ROM image. No BMW or Bosch documents are reproduced.</div>';
+  setCrumbs([], null); crumbs.innerHTML = 'Start'; setWhy(countsHtml());
 }
 
 // ------------------------------------------------------------------ help
 function viewHelp() {
   main.innerHTML = '<h1>How to read this</h1><div class="card plain">The DME is a small computer. Its program is a long list of very simple instructions (copy a number, compare two numbers, jump somewhere else). ' +
-    'Groups of instructions that do one job are <b>routines</b>. Routines read <b>sensors</b> (via RAM variables), look things up in <b>maps</b> (the tables you edit in TunerPro) and <b>constants</b>, and finally drive <b>outputs</b> (injectors, coils, idle valve, VANOS solenoid).</div>' +
+    'Groups of instructions that do one job are <b>routines</b>. Routines read <b>sensors</b> (via RAM variables), look things up in <b>maps</b> (the tables a tuner edits in TunerPro) and <b>constants</b>, and finally drive <b>outputs</b> (injectors, coils, idle valve, VANOS solenoid).</div>' +
     '<div class="card"><b>Levels.</b> System map → system → routine (graph, what it uses, plain explanation) → every instruction with its bytes and a plain comment. Maps, constants and RAM variables have their own pages showing who reads and writes them.</div>' +
     '<div class="card"><b>Evidence colours.</b> ' + legend() + 'Grey routines have no hand-written description yet; their page still shows automatic clues. Nothing in this tool is promoted above the status of its source.</div>' +
     '<div class="card"><b>Reading the comments.</b> <code>R40</code>, <code>RD0</code> are RAM cells inside the CPU; <code>0030h[R68]</code> means "constant at D002 + 30 = D032"; <code>LD R1A,#24h ; LCALL 20C7</code> means "look up map number 0x12 in the table of tables". ' +
     'Jumps are the program’s decisions ("if engine speed is above the limit, go to ..."). After a compare, <i>at or above</i> uses the carry flag (unsigned).</div>' +
     '<div class="card"><b>Keys.</b> <code>/</code> focuses search, Alt+← / Alt+→ go back / forward. Search accepts hex addresses (5885, D032, D0, 1038), names and map titles.</div>' +
-    '<div class="card"><b>Editing.</b> Add knowledge to <code>annotations/symbols.yaml</code> and run <code>python -I tools/build_explorer.py</code>. See <code>explorer/README.md</code>.</div>';
+    '<div class="card"><b>Contributing.</b> This explorer is part of the BROtronic project: <a href="https://nomecone.github.io/BROtronic/">nomecone.github.io/BROtronic</a>.</div>';
   setCrumbs([['Help']], 'Help'); setWhy(countsHtml());
 }
 
@@ -543,6 +593,59 @@ search.addEventListener('keydown', function (e) {
 });
 results.addEventListener('mousedown', function (e) { var d = e.target.closest('[data-i]'); if (d && cur[+d.getAttribute('data-i')]) { results.style.display = 'none'; go(cur[+d.getAttribute('data-i')].h); } });
 search.addEventListener('blur', function () { setTimeout(function () { results.style.display = 'none'; }, 150); });
+
+// ------------------------------------------------------------------ load your own ROM (all in this browser; nothing is uploaded)
+var romban = document.getElementById('romban'), romfile = document.getElementById('romfile');
+function hex2(v, w) { var s = v.toString(16).toUpperCase(); while (s.length < (w || 4)) s = '0' + s; return s; }
+function resetBuiltIn() { Object.keys(M0).forEach(function (k) { M[k] = M0[k]; }); Object.keys(C0).forEach(function (k) { C[k] = C0[k]; }); userRom = null; }
+function restoreBuiltIn() { resetBuiltIn(); romban.className = ''; romban.innerHTML = ''; romfile.value = ''; render(); }
+function descTable(info) {
+  if (!info.descriptors.length) return '<div class="small">No descriptor table found.</div>';
+  return '<table><tr><th>descriptor</th><th>constants (R68)</th><th>map index (R6E)</th><th>end</th><th>checksum</th><th></th></tr>' + info.descriptors.map(function (d, i) {
+    return '<tr><td>' + hex2(d.addr) + '</td><td>' + hex2(d.scalar) + '</td><td>' + hex2(d.index) + '</td><td>' + hex2(d.end) + '</td><td>' + (d.ok ? 'OK' : '<b>BAD</b> (sum ' + hex2(d.sum) + ', stored ' + hex2(d.stored) + ')') + '</td><td>' + (i === info.active ? '<b>active</b>' : '') + '</td></tr>';
+  }).join('') + '</table>';
+}
+function showRom(name, info) {
+  var id = info.ident, S = obj(obj(E.meta).rom_support), h = '';
+  h += '<b>' + (info.supported ? 'Values from your file ' + esc(name) : 'Your file ' + esc(name) + ': ' + esc(info.reason || 'not supported')) + '</b>';
+  h += ' <button id="rombk">' + (info.supported ? 'Back to the built-in values' : 'Close') + '</button>';
+  h += '<div class="small">' + esc(info.size) + ' bytes' + (id ? ' &middot; Bosch HW ' + esc(id.bosch_hw) + ', SW ' + esc(id.bosch_sw) + ', BMW HW ' + esc(id.bmw_hw) + ', data version ' + esc(id.data_ver) : '') + '</div>';
+  if (info.descriptors.length) {
+    h += '<div class="small">Checksum: ' + (info.checksum_ok ? '<b>OK</b>' : '<b>BAD</b> in at least one descriptor') + ' &middot; ' + (info.oem_update ? 'OEM update present (' + info.descriptors.length + ' descriptors)' : 'no OEM update (1 descriptor)') + '</div>' + descTable(info);
+  }
+  if (info.supported) {
+    var R = info.result, moved = Object.keys(R.maps).filter(function (k) { return R.maps[k].relocated; }).length;
+    if (info.oem_update) h += '<div class="warn"><b>This chip carries an OEM update.</b> The factory moved the active maps and constants into the update area, so their addresses differ from the stock image (' + moved + ' maps sit elsewhere). The values shown are read through the active (lowest) descriptor. Constants are assumed to keep the same position relative to their base; that is not proven.</div>';
+    if (!info.active_checksum_ok) h += '<div class="warn">The checksum of the active descriptor is bad: this file was edited without correcting the checksum, or is damaged. The values are shown as found.</div>';
+    if (!info.program_same) h += '<div class="warn">The program code in your file differs from the built-in 623 image. The maps and constants are read through the descriptors as usual, but the explanations on these pages describe the stock program.</div>';
+    h += '<div class="small">' + Object.keys(R.maps).length + ' maps and ' + Object.keys(R.cals).length + ' constants re-read from your file: <b>' + R.changed_maps.length + ' maps and ' + R.changed_cals.length + ' constants differ</b> from the built-in ' + esc(S.data_ver) + ' stock image. The scalings are the same unproven ones as for the built-in image.</div>';
+    if (R.warnings.length) h += '<details class="small"><summary>' + R.warnings.length + ' item(s) could not be read</summary>' + R.warnings.map(esc).join('<br>') + '</details>';
+  }
+  h += '<div class="small mute">The file stays in this browser tab: nothing is uploaded or stored.</div>';
+  romban.className = info.supported ? 'ok' : 'no'; romban.innerHTML = h;
+  document.getElementById('rombk').onclick = restoreBuiltIn;
+}
+function applyRom(name, bytes) {
+  var info = window.ECU_ROM.analyse(bytes, E);
+  resetBuiltIn();
+  if (info.supported) {
+    var R = info.result;
+    Object.keys(R.maps).forEach(function (k) { var o = R.maps[k]; M[k] = Object.assign({}, M0[k], { header: o.header, index_entry: o.index_entry, data: o.data, end: o.end, bound: o.bound, shape: o.shape, axes: o.axes, values: o.values, scale: o.scale, header_bytes: o.header_bytes, user: {changed: o.changed, relocated: o.relocated} }); });
+    Object.keys(R.cals).forEach(function (k) { var o = R.cals[k]; C[k] = Object.assign({}, C0[k], { bytes: o.bytes, value: o.value, scaled: o.scaled, user: {changed: o.changed, addr: o.user_addr} }); });
+    userRom = { name: name };
+  }
+  showRom(name, info); render();
+}
+document.getElementById('loadrom').onclick = function () { romfile.click(); };
+romfile.onchange = function () {
+  var f = romfile.files && romfile.files[0]; if (!f) return;
+  if (!window.ECU_ROM) { romban.className = 'no'; romban.innerHTML = 'rom.js did not load. Keep index.html, data.js and rom.js in the same folder.'; return; }
+  if (f.size > 1048576) { romban.className = 'no'; romban.innerHTML = 'Your file ' + esc(f.name) + ' is ' + f.size + ' bytes: too big for an ECU image (expected 32, 64 or 128 KB).'; return; }
+  var rd = new FileReader();
+  rd.onload = function () { applyRom(f.name, new Uint8Array(rd.result)); };
+  rd.onerror = function () { romban.className = 'no'; romban.innerHTML = 'Could not read ' + esc(f.name) + '.'; };
+  rd.readAsArrayBuffer(f);
+};
 
 render();
 })();
