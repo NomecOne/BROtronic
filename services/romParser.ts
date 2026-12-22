@@ -1,82 +1,113 @@
-
 import { ROMFile, DMEMap, MapDimension, Axis, Endian, MapType, AxisSource, DiagnosticEntry } from '../types';
+import { analyseRom, fixChecksums, RomAnalysis } from '../src/rom';
+
+const hex4 = (n: number) => `0x${n.toString(16).toUpperCase().padStart(4, '0')}`;
+
+/** File offset of a CPU address (32K files start at CPU 0x8000). */
+const fileOffset = (a: RomAnalysis, cpuAddr: number) => cpuAddr - a.layout.cpuStart;
 
 export class ROMParser {
   /**
-   * Scans binary for Bosch Hardware/Software signatures and initializes ROM object
-   * Specifically tuned for Motronic 3.1/3.3/3.3.1 identification.
+   * Reads ident, VIN, descriptors and checksums with src/rom (the same logic
+   * as brotronic-general tools/catalog_roms.py) and builds the ROM object.
    */
   static async parse(buffer: ArrayBuffer, fileName: string): Promise<ROMFile> {
     const data = new Uint8Array(buffer);
     const diagnostics: DiagnosticEntry[] = [];
     const structuralMaps: DMEMap[] = [];
-    
-    // Captured Identity Values
-    let detectedHW: string = 'Unknown';
-    let detectedSW: string = 'Unknown';
-    let detectedID: string | undefined;
-    let detectedLabel: string | undefined;
+    const analysis = analyseRom(data);
 
-    // 1. Calculate Checksum-16
+    // 1. Checksums: whole-file sum (definition matching) and the DME's descriptor checksums
     const checksum16 = this.calculateSummation16(data);
-    const checksumValid = this.verifyChecksum(data);
+    const checksumValid = analysis.checksumsOk;
     diagnostics.push({
       id: 'checksum_16',
-      label: 'Checksum (16-bit Sum)',
-      value: `0x${checksum16.toString(16).toUpperCase()}`,
+      label: 'Whole-file sum (for definition matching)',
+      value: hex4(checksum16),
       type: 'integrity',
       actions: [],
-      size: 2,
-      offset: data.length - 2
     });
+    diagnostics.push({
+      id: 'layout',
+      label: 'Chip layout',
+      value: `${analysis.layout.name}${analysis.layout.calStart !== null ? `, calibration from ${hex4(analysis.layout.calStart)}` : ''}`,
+      type: 'structure',
+      actions: [],
+    });
+    analysis.descriptors.forEach((d, i) => {
+      const role = i === analysis.active ? 'active' : 'original';
+      diagnostics.push({
+        id: `descriptor_${d.addr.toString(16)}`,
+        label: `Map pointer block @ ${hex4(d.addr)} (${role})`,
+        value: `maps table ${hex4(d.index)}, calibration end ${hex4(d.end)}`,
+        offset: fileOffset(analysis, d.addr),
+        size: 16,
+        type: 'structure',
+        actions: ['hexEdit'],
+      });
+      diagnostics.push({
+        id: `checksum_${d.addr.toString(16)}`,
+        label: `Checksum @ ${hex4(d.end - 2)} (${role})`,
+        value: d.ok ? `${hex4(d.stored)} OK` : `stored ${hex4(d.stored)}, should be ${hex4(d.sum)}`,
+        offset: fileOffset(analysis, d.end - 2),
+        size: 2,
+        type: 'integrity',
+        actions: ['hexEdit'],
+      });
+    });
+    if (analysis.oemUpdate) {
+      diagnostics.push({
+        id: 'oem_update',
+        label: 'BMW factory update',
+        value: 'Yes: the active maps live in the update area, not at the original addresses',
+        type: 'structure',
+        actions: [],
+      });
+    }
 
-    // 2. Identity Discovery (Convert to Maps & Capture for version object)
-    const identityPatterns = [
-      { id: 'hw_id', label: 'Hardware ID', prefix: '0261', regex: null },
-      { id: 'sw_id', label: 'Software ID', prefix: '1267', regex: null },
-      { id: 'id_num', label: 'ID / Release', prefix: null, regex: /\d{3}\.\d{2}/ },
-      { id: 'label1_num', label: 'Production Label1', prefix: null, regex: /\d{5}[A-Z]{2}\d{4}/ }
-    ];
+    // 2. Identity (Bosch ident string and VIN record)
+    const ident = analysis.ident;
+    const identFields: { id: string; label: string; val: string; offset: number | null }[] = ident ? [
+      { id: 'hw_id', label: 'Bosch hardware number', val: ident.boschHw, offset: ident.fields.boschHw },
+      { id: 'sw_id', label: 'Bosch software number', val: ident.boschSw, offset: ident.fields.boschSw },
+      { id: 'bmw_hw', label: 'BMW part number', val: ident.bmwHw, offset: ident.fields.bmwHw },
+      { id: 'id_num', label: 'Data version (per-chip stamp)', val: ident.dataVer, offset: ident.fields.dataVer },
+    ] : [];
+    if (analysis.vin && analysis.layout.vinAddr !== null) {
+      identFields.push({
+        id: 'vin',
+        label: 'VIN record',
+        val: analysis.vin.decoded ?? 'blank (never programmed)',
+        offset: fileOffset(analysis, analysis.layout.vinAddr),
+      });
+    }
 
-    identityPatterns.forEach(pattern => {
-      let result: { val: string, offset: number } | undefined;
-      
-      if (pattern.prefix) {
-        result = this.findBoschIDWithOffset(data, pattern.prefix) || this.findBoschIDWithOffset(data, pattern.prefix, true);
-      } else if (pattern.regex) {
-        result = this.findPatternWithOffset(data, pattern.regex);
-      }
-
-      if (result) {
-        const { val, offset } = result;
-        // Update local state for the version object
-        if (pattern.id === 'hw_id') detectedHW = val;
-        if (pattern.id === 'sw_id') detectedSW = val;
-        if (pattern.id === 'id_num') detectedID = val;
-        if (pattern.id === 'label1_num') detectedLabel = val;
-
-        diagnostics.push({ 
-          id: pattern.id, 
-          label: pattern.label, 
-          value: val, 
-          offset: offset,
-          size: val.length,
-          type: 'identity', 
-          actions: ['hexEdit'] 
-        });
+    identFields.forEach(({ id, label, val, offset }) => {
+      diagnostics.push({
+        id,
+        label,
+        value: val,
+        offset: offset ?? undefined,
+        size: offset === null ? undefined : id === 'vin' ? 13 : val.length,
+        type: 'identity',
+        actions: offset === null ? [] : ['hexEdit'],
+      });
+      // The ident digits are stored reversed and the VIN is bit-packed, so only
+      // the data version reads as plain text in the hex view.
+      if (id === 'id_num' && offset !== null) {
         structuralMaps.push({
-          id: `ident_${pattern.id}`,
-          name: pattern.label,
-          description: `Extracted identification marker from ROM header area.`,
+          id: `ident_${id}`,
+          name: label,
+          description: 'Data version from the Bosch ident string.',
           type: MapType.STRING,
-          offset: offset,
+          offset,
           dimension: MapDimension.Value,
           dataSize: 8,
           rows: 1,
           cols: val.length,
           unit: 'ASCII',
           category: 'Header / Identity',
-          formula: 'X'
+          formula: 'X',
         });
       }
     });
@@ -153,12 +184,13 @@ export class ROMParser {
       detectedMaps: structuralMaps, 
       checksum16,
       checksumValid,
+      analysis,
       diagnostics,
-      version: { 
-        hw: detectedHW,
-        sw: detectedSW,
-        id: detectedID,
-        label: detectedLabel
+      version: {
+        hw: ident?.boschHw ?? 'Unknown',
+        sw: ident?.boschSw ?? 'Unknown',
+        id: ident && ident.dataVer !== 'nodata' ? ident.dataVer : undefined,
+        label: ident?.bmwHw,
       }
     };
   }
@@ -257,67 +289,6 @@ export class ROMParser {
     return lists.sort((a, b) => b.length - a.length).slice(0, 10);
   }
 
-  private static findPatternWithOffset(data: Uint8Array, regex: RegExp): { val: string, offset: number } | undefined {
-    const textDecoder = new TextDecoder('ascii');
-    const content = textDecoder.decode(data);
-    const match = content.match(regex);
-    if (match && match.index !== undefined) {
-      return { val: match[0], offset: match.index };
-    }
-    return undefined;
-  }
-
-  private static findBoschIDWithOffset(data: Uint8Array, prefix: string, reversed: boolean = false): { val: string, offset: number } | undefined {
-    const searchPrefix = reversed ? prefix.split('').reverse().join('') : prefix;
-    const prefixBytes = Array.from(searchPrefix).map(c => c.charCodeAt(0));
-
-    for (let i = 0; i < data.length - 15; i++) {
-      let match = true;
-      for (let j = 0; j < prefixBytes.length; j++) {
-        if (data[i + j] !== prefixBytes[j]) {
-          match = false;
-          break;
-        }
-      }
-      
-      if (match) {
-        if (reversed) {
-          let foundCount = 0;
-          let tempString = "";
-          let p = i + prefixBytes.length - 1;
-          while (foundCount < 10 && p >= 0) {
-            const charCode = data[p];
-            if (charCode >= 48 && charCode <= 57) {
-              tempString += String.fromCharCode(charCode);
-              foundCount++;
-            } else if (foundCount > 0) break;
-            p--;
-          }
-          if (foundCount === 10) {
-            // In reversed search, 'p+1' is the start of the 10-digit ID string
-            return { val: tempString, offset: p + 1 };
-          }
-        } else {
-          let result = prefix;
-          let foundCount = prefix.length;
-          let p = i + prefixBytes.length;
-          while (foundCount < 10 && p < data.length) {
-            const charCode = data[p];
-            if (charCode >= 48 && charCode <= 57) {
-              result += String.fromCharCode(charCode);
-              foundCount++;
-            } else if (charCode !== 32 && charCode !== 46 && charCode !== 45 && charCode !== 0) break;
-            p++;
-          }
-          if (foundCount === 10) {
-            return { val: result, offset: i };
-          }
-        }
-      }
-    }
-    return undefined;
-  }
-
   static evaluateFormula(formula: string | undefined, x: number): number {
     if (!formula) return x;
     const f = formula.trim().toUpperCase();
@@ -372,19 +343,14 @@ export class ROMParser {
     return result;
   }
 
-  static calculateCorrectChecksum(data: Uint8Array): number {
-    let sum = 0;
-    const limit = data.length - 2;
-    for (let i = 0; i < limit; i++) { sum = (sum + data[i]) & 0xFFFF; }
-    return sum;
+  /** True when every descriptor checksum matches (src/rom). */
+  static verifyChecksum(data: Uint8Array): boolean {
+    return analyseRom(data).checksumsOk;
   }
 
-  static verifyChecksum(data: Uint8Array): boolean {
-    if (data.length < 0x4000) return false;
-    const calculated = this.calculateCorrectChecksum(data);
-    const lastByte = data.length - 1;
-    const stored = (data[lastByte - 1] << 8) | data[lastByte];
-    return calculated === stored;
+  /** Copy of the file with every descriptor checksum rewritten (src/rom). */
+  static fixChecksums(data: Uint8Array): Uint8Array {
+    return fixChecksums(data);
   }
 
   static getAxisValues(rom: Uint8Array, axis?: Axis): number[] {

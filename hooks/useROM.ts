@@ -48,6 +48,14 @@ export const useROM = (library: VersionInfo[], initialDefId: string | null) => {
     });
   }, []);
 
+  /** Rewrites every descriptor checksum (src/rom) and re-reads the ROM. */
+  const fixChecksums = useCallback(async () => {
+    if (!rom) return;
+    const fixed = ROMParser.fixChecksums(rom.data);
+    const reparsed = await ROMParser.parse(fixed.buffer as ArrayBuffer, rom.name);
+    setRom({ ...reparsed, detectedMaps: rom.detectedMaps, version: rom.version });
+  }, [rom]);
+
   const unloadRom = useCallback(() => {
     setRom(null);
     setSelectedMapId(null);
@@ -64,6 +72,7 @@ export const useROM = (library: VersionInfo[], initialDefId: string | null) => {
     handleFileUpload,
     updateMapDefinition,
     addMapDefinition,
+    fixChecksums,
     unloadRom
   };
 };
