@@ -96,3 +96,43 @@ describe('readMapIndex on stock 413/623 (466.29)', () => {
     expect(wrong).toEqual([]);
   });
 });
+
+describe('readMapIndex on an OEM-updated 413/623', () => {
+  const OEM = '1fc4570fbb770068ab4abf27d0e5f4dcd2fbc7af';
+  const rom = readCommittedRom(OEM);
+  const a = analyseRom(rom);
+  const d = activeDescriptor(a)!;
+  const cpu = cpuImage(rom).cpu;
+  const stockIdx = readMapIndex(setup().cpu, setup().d);
+
+  it('reads all 149 entries', () => {
+    expect(a.oemUpdate).toBe(true);
+    expect(readMapIndex(cpu, d, undefined, a.layout.calStart!)).toHaveLength(149);
+  });
+
+  it('relocated maps point into the update area, the rest stay in the original area', () => {
+    const idx = readMapIndex(cpu, d, undefined, a.layout.calStart!);
+    const orig = a.descriptors[0];
+    const moved = idx.filter(e => e.pointer >= orig.end);
+    console.log('relocated entries:', moved.length);
+    expect(moved).toHaveLength(17);
+    for (const e of moved) expect(e.pointer).toBeLessThan(d.index);
+    expect(idx.filter(e => e.pointer < orig.end)).toHaveLength(149 - 17);
+    expect(idx.map(e => e.entryAddr - d.index)).toEqual(stockIdx.map(e => e.entryAddr - setup().d.index));
+  });
+});
+
+describe('mapDiff on an OEM-updated chip', () => {
+  it('compares a relocated map edit', async () => {
+    const { mapDiff } = await import('../src/edit');
+    const rom = readCommittedRom('1fc4570fbb770068ab4abf27d0e5f4dcd2fbc7af');
+    const a = analyseRom(rom);
+    const idx = readMapIndex(cpuImage(rom).cpu, activeDescriptor(a)!, undefined, a.layout.calStart!);
+    const e = idx.find(x => x.pointer >= a.descriptors[0].end && x.kind === 'table2')!;
+    const edited = rom.slice();
+    edited[e.data!.start] ^= 1;
+    const d = mapDiff(rom, edited);
+    if (!d.comparable) throw new Error(d.reason);
+    expect(d.changes.map(c => c.no)).toContain(e.no);
+  });
+});

@@ -65,7 +65,7 @@ export type MapDiff =
 function maps(data: Uint8Array, a: RomAnalysis): MapIndexEntry[] | null {
   const d = activeDescriptor(a);
   if (!d || a.layout.name !== 'M331') return null;
-  return readMapIndex(cpuImage(data).cpu, d);
+  return readMapIndex(cpuImage(data).cpu, d, undefined, a.layout.calStart ?? d.scalar);
 }
 
 const same = (x: AddrRange | null, y: AddrRange | null) => (x === null ? y === null : y !== null && x.start === y.start && x.end === y.end);
