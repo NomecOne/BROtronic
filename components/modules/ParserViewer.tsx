@@ -1,10 +1,9 @@
 
 import React from 'react';
-import { ROMFile, DiagnosticType, VersionInfo } from '../../types';
+import { ROMFile, DiagnosticType } from '../../types';
 
 interface ParserViewerProps {
   rom: ROMFile;
-  activeDefinition?: VersionInfo | null;
   onNavigate: (module: 'tuner' | 'hexEdit' | 'discovery', offset?: number, mapId?: string) => void;
 }
 
@@ -16,22 +15,22 @@ const PageID = ({ id }: { id: string }) => (
   </div>
 );
 
-const ActiveContextBar = ({ rom, def }: { rom: ROMFile, def?: VersionInfo | null }) => (
+const ActiveContextBar = ({ rom }: { rom: ROMFile }) => (
   <div className="flex items-center space-x-4 px-4 py-1 bg-slate-900 border-b border-slate-800 text-[9px] font-black uppercase tracking-widest italic shrink-0">
     <div className="flex items-center space-x-2">
       <span className="text-slate-600">ROM:</span>
       <span className="text-emerald-400">{rom.name}</span>
     </div>
-    {def && (
+    {rom.analysis.ident && (
       <div className="flex items-center space-x-2 border-l border-slate-800 pl-4">
-        <span className="text-slate-600">Protocol:</span>
-        <span className="text-indigo-400">{def.hw} / {def.sw}</span>
+        <span className="text-slate-600">DME:</span>
+        <span className="text-indigo-400">{rom.analysis.ident.boschHw} / {rom.analysis.ident.boschSw}</span>
       </div>
     )}
   </div>
 );
 
-const ParserViewer: React.FC<ParserViewerProps> = ({ rom, activeDefinition, onNavigate }) => {
+const ParserViewer: React.FC<ParserViewerProps> = ({ rom, onNavigate }) => {
   const getTypeColor = (type: DiagnosticType) => {
     switch (type) {
       case 'identity': return 'text-blue-400 bg-blue-500/10 border-blue-500/20';
@@ -44,7 +43,7 @@ const ParserViewer: React.FC<ParserViewerProps> = ({ rom, activeDefinition, onNa
 
   return (
     <div className="flex-1 flex flex-col overflow-hidden relative z-10">
-      <ActiveContextBar rom={rom} def={activeDefinition} />
+      <ActiveContextBar rom={rom} />
       <div className="flex-1 flex flex-col p-6 space-y-6 overflow-hidden">
         <PageID id="07" />
         

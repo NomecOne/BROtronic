@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { ROMFile, DMEMap, VersionInfo } from '../../types';
+import { ROMFile, DMEMap } from '../../types';
 import HexViewer from '../HexViewer';
 
 const PageID = ({ id }: { id: string }) => (
@@ -11,16 +11,16 @@ const PageID = ({ id }: { id: string }) => (
   </div>
 );
 
-const ActiveContextBar = ({ rom, def }: { rom: ROMFile, def?: VersionInfo | null }) => (
+const ActiveContextBar = ({ rom }: { rom: ROMFile }) => (
   <div className="flex items-center space-x-4 px-4 py-1 bg-slate-900 border-b border-slate-800 text-[9px] font-black uppercase tracking-widest italic shrink-0">
     <div className="flex items-center space-x-2">
       <span className="text-slate-600">ROM:</span>
       <span className="text-emerald-400">{rom.name}</span>
     </div>
-    {def && (
+    {rom.analysis.ident && (
       <div className="flex items-center space-x-2 border-l border-slate-800 pl-4">
-        <span className="text-slate-600">Protocol:</span>
-        <span className="text-indigo-400">{def.hw} / {def.sw}</span>
+        <span className="text-slate-600">DME:</span>
+        <span className="text-indigo-400">{rom.analysis.ident.boschHw} / {rom.analysis.ident.boschSw}</span>
       </div>
     )}
   </div>
@@ -28,15 +28,14 @@ const ActiveContextBar = ({ rom, def }: { rom: ROMFile, def?: VersionInfo | null
 
 interface DiscoveryModuleProps {
   rom: ROMFile | null;
-  activeDefinition?: VersionInfo | null;
   onAddMapDefinition: (map: DMEMap) => void;
   lastNavRequest?: { offset?: number };
 }
 
-const DiscoveryModule: React.FC<DiscoveryModuleProps> = ({ rom, activeDefinition, onAddMapDefinition, lastNavRequest }) => {
+const DiscoveryModule: React.FC<DiscoveryModuleProps> = ({ rom, onAddMapDefinition, lastNavRequest }) => {
   return (
     <div className="flex-1 flex flex-col overflow-hidden relative z-10">
-      {rom && <ActiveContextBar rom={rom} def={activeDefinition} />}
+      {rom && <ActiveContextBar rom={rom} />}
       <div className="flex-1 p-6 flex flex-col overflow-hidden">
         <PageID id="03" />
         <HexViewer 

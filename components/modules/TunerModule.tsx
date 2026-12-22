@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { ROMFile, VersionInfo } from '../../types';
+import { ROMFile } from '../../types';
 import type { EditLogEntry } from '../../src/edit';
 import { DecodedArray, DecodedMap, loadMaps, writeCellRaw } from '../../src/maps';
 import Visualizer from '../Visualizer';
 import MapTableEditor, { axisValue, AxisLabel, formatValue, ProofBadge } from '../MapTableEditor';
 
-const ActiveContextBar = ({ rom, def }: { rom: ROMFile; def?: VersionInfo | null }) => (
+const ActiveContextBar = ({ rom }: { rom: ROMFile }) => (
   <div className="flex items-center space-x-4 px-4 py-1 bg-slate-900 border-b border-slate-800 text-[9px] font-black uppercase tracking-widest italic shrink-0">
     <div className="flex items-center space-x-2">
       <span className="text-slate-600">ROM:</span>
@@ -15,12 +15,6 @@ const ActiveContextBar = ({ rom, def }: { rom: ROMFile; def?: VersionInfo | null
       <div className="flex items-center space-x-2 border-l border-slate-800 pl-4">
         <span className="text-slate-600">DME:</span>
         <span className="text-indigo-400">{rom.analysis.ident.boschHw} / {rom.analysis.ident.boschSw}</span>
-      </div>
-    )}
-    {def && !rom.analysis.ident && (
-      <div className="flex items-center space-x-2 border-l border-slate-800 pl-4">
-        <span className="text-slate-600">Protocol:</span>
-        <span className="text-indigo-400">{def.hw} / {def.sw}</span>
       </div>
     )}
   </div>
@@ -37,7 +31,6 @@ const hex4 = (n: number) => '0x' + n.toString(16).toUpperCase().padStart(4, '0')
 
 interface TunerModuleProps {
   rom: ROMFile;
-  activeDefinition?: VersionInfo | null;
   selectedMapId: string | null;
   setSelectedMapId: (id: string | null) => void;
   /** Stores bytes written through src/edit and their edit-log entries. */
@@ -45,7 +38,7 @@ interface TunerModuleProps {
 }
 
 /** Map browser and editor driven by the map engine (src/maps). */
-const TunerModule: React.FC<TunerModuleProps> = ({ rom, activeDefinition, selectedMapId, setSelectedMapId, onCommitEdit }) => {
+const TunerModule: React.FC<TunerModuleProps> = ({ rom, selectedMapId, setSelectedMapId, onCommitEdit }) => {
   const [showRaw, setShowRaw] = useState(false);
   const [filter, setFilter] = useState('');
   const engine = useMemo(() => loadMaps(rom.data, rom.analysis), [rom.data, rom.analysis]);
@@ -53,7 +46,7 @@ const TunerModule: React.FC<TunerModuleProps> = ({ rom, activeDefinition, select
   if (!engine.ok) {
     return (
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative z-10">
-        <ActiveContextBar rom={rom} def={activeDefinition} />
+        <ActiveContextBar rom={rom} />
         <div className="flex-1 flex items-center justify-center p-12 text-center">
           <div className="max-w-lg space-y-4">
             <h3 className="text-xl font-black text-slate-300 uppercase tracking-widest italic">Map definitions not available yet</h3>
@@ -83,7 +76,7 @@ const TunerModule: React.FC<TunerModuleProps> = ({ rom, activeDefinition, select
 
   return (
     <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative z-10">
-      <ActiveContextBar rom={rom} def={activeDefinition} />
+      <ActiveContextBar rom={rom} />
       <div className="flex-1 flex min-w-0 overflow-hidden">
         <aside className="w-72 bg-black/40 border-r border-slate-900/50 flex flex-col shrink-0">
           <div className="p-3 border-b border-slate-900/50 space-y-2">

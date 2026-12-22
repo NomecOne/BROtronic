@@ -1,13 +1,12 @@
 
 import React, { useState, useCallback, useMemo } from 'react';
-import { ROMFile, VersionInfo } from '../types';
+import { ROMFile } from '../types';
 import { ROMParser } from '../services/romParser';
 import { ROMLoaderService } from '../services/romLoader';
-import { DEFINITION_LIBRARY } from '../constants';
-import { definitionFor } from '../src/maps';
+import { generateDefinition } from '../src/defgen';
 
 interface ROMLoaderProps {
-  onLoad: (rom: ROMFile, definition?: VersionInfo) => void;
+  onLoad: (rom: ROMFile) => void;
   onCancel: () => void;
   themeColor?: string;
 }
@@ -29,8 +28,6 @@ const ROMLoader: React.FC<ROMLoaderProps> = ({ onLoad, onCancel, themeColor = '#
   const [sourceType, setSourceType] = useState<SourceType>('reference');
   const [error, setError] = useState<string | null>(null);
   const [tempRom, setTempRom] = useState<ROMFile | null>(null);
-  const [selectedDefId, setSelectedDefId] = useState<string | null>(null);
-  const [customDef, setCustomDef] = useState<VersionInfo | null>(null);
   const [activeReference, setActiveReference] = useState<typeof REFERENCE_ROMS[0] | null>(null);
 
   const handleProcessBuffer = useCallback(async (buffer: ArrayBuffer, name: string) => {
@@ -40,14 +37,6 @@ const ROMLoader: React.FC<ROMLoaderProps> = ({ onLoad, onCancel, themeColor = '#
       await new Promise(r => setTimeout(r, 1200));
       const parsed = await ROMParser.parse(buffer, name);
       setTempRom(parsed);
-      
-      const suggestions = ROMLoaderService.getSuggestedDefinitions(parsed, DEFINITION_LIBRARY);
-      if (suggestions.length > 0 && suggestions[0].score >= 80) {
-        setSelectedDefId(suggestions[0].match.id);
-      } else {
-        setSelectedDefId('heuristic');
-      }
-      
       setStep('review');
     } catch (err: any) {
       setError(err.message || 'Failed to process binary');
@@ -81,11 +70,8 @@ const ROMLoader: React.FC<ROMLoaderProps> = ({ onLoad, onCancel, themeColor = '#
     }
   };
 
-  const selectedDef = useMemo(() => {
-    if (!selectedDefId || selectedDefId === 'heuristic') return null;
-    if (customDef && selectedDefId === 'custom') return customDef;
-    return DEFINITION_LIBRARY.find(d => d.id === selectedDefId) || null;
-  }, [selectedDefId, customDef]);
+  /** The definition generated live from this file (src/defgen). */
+  const generated = useMemo(() => (tempRom ? generateDefinition(tempRom.data, tempRom.analysis) : null), [tempRom]);
 
   const validation = useMemo(() => {
     if (!tempRom) return null;
@@ -101,9 +87,9 @@ const ROMLoader: React.FC<ROMLoaderProps> = ({ onLoad, onCancel, themeColor = '#
     const size = tempRom.size;
     const cs16 = tempRom.checksum16;
 
-    const hwMatch = selectedDef ? hw.includes(selectedDef.hw) || selectedDef.hw.includes(hw) : true;
-    const swMatch = selectedDef ? sw.includes(selectedDef.sw) || selectedDef.sw.includes(sw) : true;
-    
+    const hwMatch = hw !== 'Unknown';
+    const swMatch = sw !== 'Unknown';
+
     const isReferenceVerified = activeReference 
       ? (hw.includes(activeReference.hw.slice(-3)) && sw.includes(activeReference.sw.slice(-3)))
       : false;
@@ -118,16 +104,11 @@ const ROMLoader: React.FC<ROMLoaderProps> = ({ onLoad, onCancel, themeColor = '#
       cs16: { val: `0x${cs16.toString(16).toUpperCase()}` },
       isReferenceVerified
     };
-  }, [tempRom, selectedDef, activeReference]);
+  }, [tempRom, activeReference]);
 
   const handleFinalConfirm = () => {
     if (!tempRom) return;
-    let finalDef = selectedDef;
-    const finalRom = { ...tempRom };
-    if (finalDef) {
-      finalRom.detectedMaps = JSON.parse(JSON.stringify(finalDef.maps));
-    }
-    onLoad(finalRom, finalDef || undefined);
+    onLoad({ ...tempRom });
   };
 
   return (
@@ -259,51 +240,24 @@ const ROMLoader: React.FC<ROMLoaderProps> = ({ onLoad, onCancel, themeColor = '#
                 </div>
               </div>
 
-              <div className="space-y-4">
-                <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] italic">Protocol Definition Registry</h4>
-                <div className="space-y-2 max-h-48 overflow-y-auto pr-2 scrollbar-hide">
-                  <button 
-                    onClick={() => { setSelectedDefId('heuristic'); setCustomDef(null); }}
-                    className={`w-full flex items-center p-4 rounded-2xl border transition-all text-left group
-                      ${selectedDefId === 'heuristic' ? 'bg-lime-600/20 border-lime-500 shadow-lg shadow-lime-900/20' : 'bg-slate-950 border-slate-800 hover:border-slate-700'}`}
-                  >
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mr-4 border transition-colors
-                      ${selectedDefId === 'heuristic' ? 'bg-lime-500 border-lime-400 text-white' : 'bg-slate-900 border-slate-800 text-slate-600'}`}>
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+              <div className="bg-slate-950 p-5 rounded-3xl border border-slate-800 shadow-inner space-y-2">
+                <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Definition (generated from this file)</span>
+                {generated?.ok ? (
+                  <>
+                    <div className="text-xs font-black text-white">
+                      {generated.report.mapCount} maps from the table index at {generated.definition.version.layout.table_index.address}
+                      {generated.report.unknowns.length > 0 && <span className="text-amber-400">, {generated.report.unknowns.length} entries not understood</span>}
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-xs font-black text-white uppercase truncate italic">Heuristic Discovery Mode</div>
-                      <div className="flex items-center space-x-2 mt-1">
-                        <span className="text-[9px] text-slate-500 font-mono">Dynamic Analysis</span>
-                        <span className="text-[9px] text-lime-600 font-black uppercase tracking-tighter">{(() => { const d = definitionFor(tempRom.analysis); return d ? `[${d.maps.length} MAPS FROM THE TABLE INDEX]` : `[${tempRom.detectedMaps.length} MAPS DISCOVERED]`; })()}</span>
-                      </div>
+                    <div className={`text-[11px] ${generated.report.mode === 'knowledge' ? 'text-cyan-400' : 'text-amber-300'}`}>
+                      {generated.report.mode === 'knowledge'
+                        ? `Names and scalings from the knowledge file ${generated.report.knowledgeId}.`
+                        : 'Structure only: no knowledge file for this program, every meaning and scaling unproven.'}
                     </div>
-                  </button>
-
-                  {DEFINITION_LIBRARY.map((match) => {
-                    const isSelected = selectedDefId === match.id;
-                    return (
-                      <button 
-                        key={match.id}
-                        onClick={() => { setSelectedDefId(match.id); setCustomDef(null); }}
-                        className={`w-full flex items-center p-4 rounded-2xl border transition-all text-left group
-                          ${isSelected ? 'bg-cyan-600/20 border-cyan-500 shadow-lg shadow-cyan-900/20' : 'bg-slate-950 border-slate-800 hover:border-slate-700'}`}
-                      >
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mr-4 border transition-colors
-                          ${isSelected ? 'bg-cyan-500 border-cyan-400 text-white' : 'bg-slate-900 border-slate-800 text-slate-600'}`}>
-                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="text-xs font-black text-white uppercase truncate italic">{match.description}</div>
-                          <div className="flex items-center space-x-2 mt-1">
-                            <span className="text-[9px] text-slate-500 font-mono">HW: {match.hw}</span>
-                            <span className="text-[9px] text-cyan-600 font-black uppercase tracking-tighter">[{match.maps.length} REGISTERS]</span>
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
+                    <div className="text-[10px] text-slate-500">Details and downloads for TunerPro / RomRaider on the DEFMAN page.</div>
+                  </>
+                ) : (
+                  <div className="text-[11px] text-red-400">{generated && !generated.ok ? generated.reason : 'No definition'}</div>
+                )}
               </div>
             </div>
           )}

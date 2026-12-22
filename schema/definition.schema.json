@@ -1,0 +1,566 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/NomecOne/brotronic-general/schema/definition.schema.json",
+  "title": "BMW Bosch Motronic M3.x definition (one file per software version)",
+  "description": "Machine-readable description of one software version (one Bosch SW number with its program and calibration layout): identity, layout, checksums, maps, scalings, constants, flags, patches and protected areas. Every fact carries a proof level and evidence. See docs/definition-schema.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "format_version", "version", "sources", "scalings", "axis_inputs", "maps", "constants", "flags", "patches", "protected_areas"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "format": {"const": "brotronic-definition"},
+    "format_version": {"type": "string", "pattern": "^\\d+\\.\\d+$", "description": "Version of this schema the file follows (current: 0.2). Minor = backwards-compatible additions; 0.1 files stay valid."},
+    "generated_by": {"type": "string", "description": "Tool or person that wrote the file, e.g. 'tools/export_definitions.py' or 'hand-written'."},
+    "version": {"$ref": "#/$defs/version"},
+    "sources": {
+      "type": "object",
+      "description": "Evidence keys used in proof.evidence[].source, with what they point to.",
+      "propertyNames": {"pattern": "^[A-Z][A-Z0-9]*$"},
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "scalings": {
+      "type": "object",
+      "description": "Named conversions from raw ROM/RAM values to physical values. Maps, axes and constants refer to them by key.",
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/scaling"}
+    },
+    "axis_inputs": {
+      "type": "object",
+      "description": "Meaning of a map axis input, keyed by the header descriptor byte (the RAM register the axis reads), e.g. \"D0\".",
+      "propertyNames": {"pattern": "^[0-9A-F]{2}$"},
+      "additionalProperties": {"$ref": "#/$defs/axisInput"}
+    },
+    "maps": {"type": "array", "items": {"$ref": "#/$defs/map"}},
+    "arrays": {"type": "array", "items": {"$ref": "#/$defs/array"}, "description": "Calibration tables outside the table index, read by code with their own index (MAF table, cylinder trims, blink codes). Optional (added in format 0.2)."},
+    "constants": {"type": "array", "items": {"$ref": "#/$defs/constant"}},
+    "flags": {"type": "array", "items": {"$ref": "#/$defs/flag"}},
+    "patches": {"type": "array", "items": {"$ref": "#/$defs/patch"}},
+    "protected_areas": {"type": "array", "items": {"$ref": "#/$defs/protectedArea"}}
+  },
+
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "addr": {"type": "string", "pattern": "^0x[0-9A-F]{4}$", "description": "Absolute CPU address (64 KB space), upper-case hex. Base-relative operands such as 002Eh[R68] are always resolved to absolute addresses."},
+    "ramAddr": {"type": "string", "pattern": "^0x[0-9A-F]{2,4}$", "description": "RAM / register address, e.g. 0xD0 or 0x14CC."},
+    "hexBytes": {"type": "string", "pattern": "^[0-9A-F]{2}( [0-9A-F]{2})*$", "description": "Raw bytes in address order, upper-case, space separated."},
+    "range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": {"$ref": "#/$defs/addr"},
+        "end": {"$ref": "#/$defs/addr", "description": "Last byte of the range (inclusive)."}
+      }
+    },
+    "elementType": {
+      "enum": ["u8", "s8", "u16le", "s16le", "u16be", "s16be"],
+      "description": "Raw storage of one value. le = low byte first (how the 8096 CPU reads words); be = high byte first."
+    },
+    "proofLevel": {"enum": ["unproven", "disasm-confirmed", "sim-confirmed", "car-confirmed"]},
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "ref"],
+      "properties": {
+        "source": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*$", "description": "Key from the top-level 'sources' object."},
+        "ref": {"type": "string", "minLength": 1, "description": "Where inside the source: code address range, section, claim number, post, test name."},
+        "note": {"type": "string"}
+      }
+    },
+    "proof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "evidence"],
+      "properties": {
+        "level": {"$ref": "#/$defs/proofLevel"},
+        "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence"}},
+        "conflicts": {"type": "array", "items": {"type": "string"}, "description": "Sources that say something different, in one line each."}
+      }
+    },
+    "equation": {
+      "type": "string",
+      "pattern": "^[x0-9.+\\-*/() ]+$",
+      "description": "Arithmetic in the single variable x (the raw integer value): numbers, + - * / and brackets only."
+    },
+
+    "version": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "family", "bosch_hw", "bosch_sw", "description", "ident", "image", "layout", "descriptors", "checksums"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[0-9]{3}-[0-9]{3}$", "description": "Short id: last 3 digits of Bosch HW and SW, e.g. 413-623."},
+        "family": {"enum": ["M3.1", "M3.3", "M3.3.1"]},
+        "bosch_hw": {"type": "string", "pattern": "^[0-9]{10}$"},
+        "bosch_sw": {"type": "string", "pattern": "^[0-9]{10}$"},
+        "bmw_hw": {"type": "string", "pattern": "^[0-9]{7}$"},
+        "ident_revision": {"type": "string", "pattern": "^[0-9]{4}$", "description": "4-digit field after 011/163 in the ident (0701 on 623)."},
+        "description": {"type": "string"},
+        "ident": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["address", "regex", "digits_reversed"],
+          "properties": {
+            "address": {"$ref": "#/$defs/addr"},
+            "regex": {"type": "string", "description": "Regular expression (ASCII, valid in Python re and JavaScript) that matches the ident of this version at 'address'."},
+            "digits_reversed": {"type": "boolean", "description": "true when the HW/SW/BMW-number digit groups are stored back to front."},
+            "example": {"type": "string"},
+            "other_copies": {"type": "array", "items": {"$ref": "#/$defs/addr"}}
+          }
+        },
+        "image": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["size_bytes", "cpu_address_of_file_start"],
+          "properties": {
+            "size_bytes": {"enum": [32768, 65536, 131072]},
+            "cpu_address_of_file_start": {"$ref": "#/$defs/addr", "description": "CPU address of file offset 0 (0x0000 on 64K M3.3.1 images, 0x8000 on 32K images)."},
+            "reference_images": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["sha1", "path"],
+                "properties": {
+                  "sha1": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+                  "path": {"type": "string"},
+                  "data_ver": {"type": "string"},
+                  "calibration_group": {"type": "string"},
+                  "classification": {"type": "string"}
+                }
+              }
+            }
+          }
+        },
+        "layout": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["program", "calibration_start", "calibration_end_exclusive", "table_index", "base_registers"],
+          "properties": {
+            "mask_rom_image": {"$ref": "#/$defs/range"},
+            "program": {"$ref": "#/$defs/range"},
+            "calibration_start": {"$ref": "#/$defs/addr"},
+            "calibration_start_pointer": {"$ref": "#/$defs/addr", "description": "Program word that holds the calibration start (0x40B0 and 0x40AC on 623)."},
+            "calibration_end_exclusive": {"$ref": "#/$defs/addr", "description": "END word of the original descriptor: first byte after the calibration (checksum word sits at END-2)."},
+            "table_index": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["address", "entry_count", "self_pointer"],
+              "properties": {
+                "address": {"$ref": "#/$defs/addr"},
+                "entry_count": {"type": "integer", "minimum": 1},
+                "self_pointer": {"type": "boolean", "description": "true when the first word holds the index's own address (entry 0, ignored by the ECU); map entries start at address+2."},
+                "proof": {"$ref": "#/$defs/proof"}
+              }
+            },
+            "base_registers": {
+              "type": "object",
+              "description": "Value of each calibration base register with the active descriptor (R68 scalars, R6A, R6C, R6E table index).",
+              "propertyNames": {"enum": ["R68", "R6A", "R6C", "R6E"]},
+              "additionalProperties": {"$ref": "#/$defs/addr"}
+            }
+          }
+        },
+        "descriptors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["search", "word_endian", "word_order", "stock"],
+          "properties": {
+            "search": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["start_pointer", "start_adjust", "step", "max_steps_pointer", "max_steps", "window"],
+              "properties": {
+                "start_pointer": {"$ref": "#/$defs/addr"},
+                "start_adjust": {"type": "integer"},
+                "step": {"type": "integer"},
+                "max_steps_pointer": {"$ref": "#/$defs/addr"},
+                "max_steps": {"type": "integer", "minimum": 1},
+                "window": {"$ref": "#/$defs/range"},
+                "rule": {"type": "string"}
+              }
+            },
+            "word_endian": {"enum": ["be", "le"]},
+            "word_order": {"type": "array", "items": {"enum": ["R68", "R6A", "R6C", "R6E", "END"]}, "minItems": 5, "maxItems": 5},
+            "stock": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["address", "raw"],
+                "properties": {
+                  "address": {"$ref": "#/$defs/addr"},
+                  "raw": {"$ref": "#/$defs/hexBytes"},
+                  "active": {"type": "boolean"}
+                }
+              }
+            },
+            "proof": {"$ref": "#/$defs/proof"}
+          }
+        },
+        "checksums": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/checksum"}}
+      }
+    },
+
+    "checksum": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "algorithm", "range", "stored_at", "stored_endian", "proof"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string"},
+        "algorithm": {"enum": ["byte_sum_16"], "description": "byte_sum_16: add every byte of the range, keep the low 16 bits."},
+        "range": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["start", "end_rule"],
+          "properties": {
+            "start": {"$ref": "#/$defs/addr"},
+            "start_pointer": {"$ref": "#/$defs/addr"},
+            "end": {"$ref": "#/$defs/addr", "description": "Last byte summed (inclusive), for the stock image."},
+            "end_rule": {"type": "string", "description": "How the end is found, e.g. 'descriptor END - 3' (repeat for every descriptor)."}
+          }
+        },
+        "per_descriptor": {"type": "boolean", "description": "true when every descriptor (original and OEM update) has its own sum and stored word."},
+        "stored_at": {"type": "string", "description": "Address of the stored word, or a rule such as 'descriptor END - 2'."},
+        "stored_endian": {"enum": ["be", "le"]},
+        "stock_value": {"type": "string", "pattern": "^0x[0-9A-F]{4}$"},
+        "checked_by": {"type": "string", "description": "Code address range that computes and compares the sum."},
+        "proof": {"$ref": "#/$defs/proof"}
+      }
+    },
+
+    "scaling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["equation", "units", "proof"],
+      "properties": {
+        "equation": {"$ref": "#/$defs/equation"},
+        "inverse": {"$ref": "#/$defs/equation", "description": "Physical value back to raw (x = physical value). Optional: an editor may invert linear equations itself."},
+        "units": {"type": "string"},
+        "decimals": {"type": "integer", "minimum": 0, "maximum": 6},
+        "description": {"type": "string"},
+        "alt_views": {
+          "type": "array",
+          "description": "Other ways to show the same bytes (other units, community equations). Not conflicts.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["equation", "units"],
+            "properties": {
+              "equation": {"$ref": "#/$defs/equation"},
+              "units": {"type": "string"},
+              "note": {"type": "string"},
+              "proof": {"$ref": "#/$defs/proof"}
+            }
+          }
+        },
+        "proof": {"$ref": "#/$defs/proof"}
+      }
+    },
+
+    "axisInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ram", "name", "scaling", "proof"],
+      "properties": {
+        "ram": {"$ref": "#/$defs/ramAddr"},
+        "name": {"type": "string"},
+        "description": {"type": "string"},
+        "scaling": {"$ref": "#/$defs/id"},
+        "proof": {"$ref": "#/$defs/proof"}
+      }
+    },
+
+    "headerAxis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "descriptor_address", "input", "count", "breakpoints_address", "encoding"],
+      "properties": {
+        "source": {"const": "header"},
+        "descriptor_address": {"$ref": "#/$defs/addr", "description": "Address of the header descriptor byte (count follows at +1, breakpoints at +2)."},
+        "input": {"type": "string", "pattern": "^[0-9A-F]{2}$", "description": "Descriptor byte = RAM register the axis reads. Key into axis_inputs."},
+        "count": {"type": "integer", "minimum": 1, "maximum": 255},
+        "breakpoints_address": {"$ref": "#/$defs/addr"},
+        "encoding": {"enum": ["m3_delta"], "description": "m3_delta: stored bytes b0..b(n-1); v(n-1) = 256 - b(n-1), v(i) = v(i+1) - b(i). Values are raw input units."},
+        "stock_raw": {"$ref": "#/$defs/hexBytes"},
+        "stock_values": {"type": "array", "items": {"type": "integer", "minimum": 0, "maximum": 255}, "description": "Decoded raw breakpoints of the reference image (before the input scaling)."}
+      }
+    },
+    "reuseAxis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "from_map", "interpolated", "evidence_site"],
+      "properties": {
+        "source": {"const": "reuse_previous"},
+        "from_map": {"type": "integer", "minimum": 1, "description": "Index number of the map whose axis position the code computed just before (the code path decides, not the index order)."},
+        "interpolated": {"type": "boolean", "description": "true for lookup routines 0x33AE/0x3431 (interpolate with the saved fraction); false for code that reads the cell directly."},
+        "dimensions": {"enum": [1, 2], "description": "1 = reuses one axis (0x33AE), 2 = reuses a two-axis position (0x3431)."},
+        "second_map": {"type": "integer", "minimum": 1, "description": "Index number of the axis-only map that gives the second dimension (columns) when the two-axis position was built from two one-axis lookups (623: rows from map 136, columns from map 137, combined at 0x6BC4-0x6BD4). Only with dimensions 2."},
+        "evidence_site": {"$ref": "#/$defs/addr", "description": "Code address of the read that reuses the position."}
+      },
+      "allOf": [{"if": {"required": ["second_map"]}, "then": {"required": ["dimensions"], "properties": {"dimensions": {"const": 2}}}}]
+    },
+
+    "map": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "kind", "index", "pointer", "axes", "proof"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string"},
+        "description": {"type": "string"},
+        "category": {"type": "string"},
+        "system": {"enum": ["start", "fuel", "ignition", "knock", "idle", "vanos", "lambda", "limits", "diag", "comms", "eprom", "sched", "core", "unknown"]},
+        "kind": {
+          "enum": ["2d", "3d", "data_only", "axis_only"],
+          "description": "2d = curve, one header axis. 3d = grid, two header axes. data_only = no header, reuses the axis position of an earlier lookup. axis_only = header with an axis but no data of its own (routine 0x3563)."
+        },
+        "index": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["number", "entry_address", "offset"],
+          "properties": {
+            "number": {"type": "integer", "minimum": 1, "description": "1-based position in the table index (entry 1 = first word after the self pointer)."},
+            "entry_address": {"$ref": "#/$defs/addr"},
+            "offset": {"type": "string", "pattern": "^0x[0-9A-F]{4}$", "description": "Byte offset from the index start: the value the code loads into R1A before the lookup call."}
+          }
+        },
+        "pointer": {"$ref": "#/$defs/addr", "description": "Word stored in the index entry: header address, or data address for data_only."},
+        "header_address": {"$ref": "#/$defs/addr"},
+        "axes": {
+          "type": "array",
+          "maxItems": 2,
+          "description": "Header order: the first axis selects the row, the second the column.",
+          "items": {"oneOf": [{"$ref": "#/$defs/headerAxis"}, {"$ref": "#/$defs/reuseAxis"}]}
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["address", "element", "rows", "cols", "size_bytes"],
+          "properties": {
+            "address": {"$ref": "#/$defs/addr"},
+            "element": {"$ref": "#/$defs/elementType"},
+            "rows": {"type": "integer", "minimum": 1, "description": "Count of the first axis."},
+            "cols": {"type": "integer", "minimum": 1, "description": "Count of the second axis (1 for curves)."},
+            "size_bytes": {"type": "integer", "minimum": 1},
+            "order": {"enum": ["first_axis_major"], "description": "cell offset = i_first * cols + i_second (MULUB R4E,R52 at 0x34CC)."},
+            "stock_raw": {"$ref": "#/$defs/hexBytes"}
+          }
+        },
+        "scaling": {"$ref": "#/$defs/id"},
+        "lookup": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code_sites"],
+          "properties": {
+            "routines": {"type": "array", "items": {"enum": ["0x33C2", "0x343C", "0x33AE", "0x3431", "0x3563"]}},
+            "code_sites": {"type": "array", "items": {"$ref": "#/$defs/addr"}, "description": "LCALL sites (or direct reads) that use this map. Empty when no site is known yet."}
+          }
+        },
+        "community_ids": {"type": "array", "items": {"type": "string"}, "description": "Row ids in proof/master_tracker.csv (M001...)."},
+        "used": {"type": "boolean", "default": true, "description": "false = present in the calibration layout but not read by this program (e.g. the spare cylinder 7/8 slots of the 8-cylinder layout on the inline-six 623: maps 144/145, trim bytes 0xD100/0xD101). Absent = true."},
+        "unused_evidence": {"$ref": "#/$defs/proof", "description": "Why the item is believed unused (required when used is false)."},
+        "proof": {"$ref": "#/$defs/factProof"},
+        "notes": {"type": "string"}
+      },
+      "allOf": [
+        {"if": {"required": ["used"], "properties": {"used": {"const": false}}}, "then": {"required": ["unused_evidence"]}},
+        {
+          "if": {"properties": {"kind": {"const": "2d"}}},
+          "then": {
+            "required": ["header_address", "data", "scaling"],
+            "properties": {"axes": {"minItems": 1, "maxItems": 1, "items": {"$ref": "#/$defs/headerAxis"}}, "data": {"properties": {"cols": {"const": 1}}}}
+          }
+        },
+        {
+          "if": {"properties": {"kind": {"const": "3d"}}},
+          "then": {
+            "required": ["header_address", "data", "scaling"],
+            "properties": {"axes": {"minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/headerAxis"}}}
+          }
+        },
+        {
+          "if": {"properties": {"kind": {"const": "data_only"}}},
+          "then": {
+            "required": ["data", "scaling"],
+            "not": {"required": ["header_address"]},
+            "properties": {"axes": {"minItems": 1, "maxItems": 1, "items": {"$ref": "#/$defs/reuseAxis"}}}
+          }
+        },
+        {
+          "if": {"properties": {"kind": {"const": "axis_only"}}},
+          "then": {
+            "required": ["header_address"],
+            "not": {"required": ["data"]},
+            "properties": {"axes": {"minItems": 1, "maxItems": 1, "items": {"$ref": "#/$defs/headerAxis"}}}
+          }
+        }
+      ]
+    },
+
+    "factProof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["structure", "meaning"],
+      "description": "Separate proof for WHERE and HOW the bytes are stored (structure) and WHAT they do in the engine (meaning). Scalings carry their own proof.",
+      "properties": {
+        "structure": {"$ref": "#/$defs/proof"},
+        "meaning": {"$ref": "#/$defs/proof"}
+      }
+    },
+
+    "indexInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source"],
+      "description": "What selects the element along one dimension of an array.",
+      "properties": {
+        "source": {"enum": ["ram", "adc", "loop", "code"], "description": "ram = a RAM byte/word; adc = an ADC channel result; loop = a loop counter (e.g. cylinder number); code = a constant or computed value chosen by the code (e.g. fault number)."},
+        "ram": {"$ref": "#/$defs/ramAddr"},
+        "adc_channel": {"type": "integer", "minimum": 0, "maximum": 7},
+        "resolution_bits": {"type": "integer", "minimum": 1, "maximum": 16, "description": "Bits of the input used for indexing (8 for an 8-bit ADC value)."},
+        "transform": {"$ref": "#/$defs/equation", "description": "Element index from the input value x (default \"x\"). Example: \"x / 4\" when the code shifts the input right by 2."},
+        "interpolated": {"type": "boolean", "description": "true when the code interpolates between neighbouring elements."},
+        "name": {"type": "string"},
+        "note": {"type": "string"}
+      },
+      "allOf": [
+        {"if": {"properties": {"source": {"const": "ram"}}}, "then": {"required": ["ram"]}},
+        {"if": {"properties": {"source": {"const": "adc"}}}, "then": {"required": ["adc_channel"]}}
+      ]
+    },
+
+    "array": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "address", "element", "rows", "cols", "size_bytes", "index_inputs", "scaling", "proof"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string"},
+        "description": {"type": "string"},
+        "category": {"type": "string"},
+        "system": {"$ref": "#/$defs/map/properties/system"},
+        "address": {"$ref": "#/$defs/addr"},
+        "base_relative": {"$ref": "#/$defs/constant/properties/base_relative"},
+        "element": {"$ref": "#/$defs/elementType"},
+        "rows": {"type": "integer", "minimum": 1, "description": "Element count of the first dimension (the length for a one-dimensional array)."},
+        "cols": {"type": "integer", "minimum": 1, "description": "Element count of the second dimension (1 for a one-dimensional array)."},
+        "size_bytes": {"type": "integer", "minimum": 1},
+        "order": {"enum": ["first_axis_major"], "description": "element offset = (i_first * cols + i_second) * element size."},
+        "index_inputs": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"$ref": "#/$defs/indexInput"}, "description": "One entry per dimension, first dimension first."},
+        "scaling": {"$ref": "#/$defs/id"},
+        "stock_raw": {"$ref": "#/$defs/hexBytes"},
+        "code_refs": {"type": "array", "items": {"$ref": "#/$defs/addr"}, "description": "Code sites that read the array (evidence sites)."},
+        "community_ids": {"type": "array", "items": {"type": "string"}},
+        "used": {"type": "boolean", "default": true, "description": "false = present in the calibration layout but not read by this program (e.g. the spare cylinder 7/8 slots of the 8-cylinder layout on the inline-six 623: maps 144/145, trim bytes 0xD100/0xD101). Absent = true."},
+        "unused_evidence": {"$ref": "#/$defs/proof", "description": "Why the item is believed unused (required when used is false)."},
+        "proof": {"$ref": "#/$defs/factProof"},
+        "notes": {"type": "string"}
+      },
+      "allOf": [{"if": {"required": ["used"], "properties": {"used": {"const": false}}}, "then": {"required": ["unused_evidence"]}}]
+    },
+
+    "constant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "address", "element", "scaling", "proof"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string"},
+        "description": {"type": "string"},
+        "category": {"type": "string"},
+        "system": {"$ref": "#/$defs/map/properties/system"},
+        "address": {"$ref": "#/$defs/addr"},
+        "element": {"$ref": "#/$defs/elementType"},
+        "base_relative": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["register", "displacement"],
+          "description": "How the code addresses it: address = base register value + displacement.",
+          "properties": {
+            "register": {"enum": ["R68", "R6A", "R6C", "R6E"]},
+            "displacement": {"type": "string", "pattern": "^0x[0-9A-F]{4}$"}
+          }
+        },
+        "scaling": {"$ref": "#/$defs/id"},
+        "stock_raw": {"$ref": "#/$defs/hexBytes"},
+        "stock_value": {"type": "integer", "description": "Raw integer value in the reference image (after applying the element type)."},
+        "code_refs": {"type": "array", "items": {"$ref": "#/$defs/addr"}},
+        "community_ids": {"type": "array", "items": {"type": "string"}},
+        "used": {"type": "boolean", "default": true, "description": "false = present in the calibration layout but not read by this program (e.g. the spare cylinder 7/8 slots of the 8-cylinder layout on the inline-six 623: maps 144/145, trim bytes 0xD100/0xD101). Absent = true."},
+        "unused_evidence": {"$ref": "#/$defs/proof", "description": "Why the item is believed unused (required when used is false)."},
+        "proof": {"$ref": "#/$defs/factProof"},
+        "notes": {"type": "string"}
+      },
+      "allOf": [{"if": {"required": ["used"], "properties": {"used": {"const": false}}}, "then": {"required": ["unused_evidence"]}}]
+    },
+
+    "flag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "kind", "address", "mask", "proof"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string"},
+        "description": {"type": "string"},
+        "kind": {"enum": ["switch", "input_polarity"], "description": "switch = calibration on/off bit read by the code. input_polarity = byte XORed with a digital input port before use (D00D for port 0x0440, D00E for 0x0441): a set bit inverts that input line."},
+        "address": {"$ref": "#/$defs/addr"},
+        "mask": {"type": "string", "pattern": "^0x[0-9A-F]{2}$"},
+        "port": {"type": "string", "pattern": "^0x[0-9A-F]{4}$", "description": "Input port the polarity byte applies to (input_polarity only)."},
+        "set_means": {"type": "string"},
+        "clear_means": {"type": "string"},
+        "stock_raw": {"$ref": "#/$defs/hexBytes"},
+        "code_refs": {"type": "array", "items": {"$ref": "#/$defs/addr"}},
+        "community_ids": {"type": "array", "items": {"type": "string"}},
+        "proof": {"$ref": "#/$defs/factProof"}
+      },
+      "allOf": [{"if": {"properties": {"kind": {"const": "input_polarity"}}}, "then": {"required": ["port"]}}]
+    },
+
+    "patch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "description", "changes", "proof"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string"},
+        "description": {"type": "string"},
+        "changes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["address", "original", "patched"],
+            "properties": {
+              "address": {"$ref": "#/$defs/addr"},
+              "original": {"$ref": "#/$defs/hexBytes", "description": "Bytes that must be present before patching (refuse otherwise)."},
+              "patched": {"$ref": "#/$defs/hexBytes"}
+            }
+          }
+        },
+        "requires": {"type": "array", "items": {"$ref": "#/$defs/id"}, "description": "Other patches that must be applied first."},
+        "checksums_to_update": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+        "proof": {"$ref": "#/$defs/proof"}
+      }
+    },
+
+    "protectedArea": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "range", "rule", "reason"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string"},
+        "range": {"$ref": "#/$defs/range"},
+        "rule": {
+          "enum": ["never_edit", "patch_only", "recompute", "append_only", "keep_blank", "structure"],
+          "description": "never_edit: refuse any change. patch_only: change only through a listed patch. recompute: written by the editor (checksums), never by hand. append_only: EPROM list, bytes may only go from FF to a value. keep_blank: must stay FF (descriptor search needs it). structure: pointers/headers; edit only with a layout-aware tool."
+        },
+        "reason": {"type": "string"},
+        "proof": {"$ref": "#/$defs/proof"}
+      }
+    }
+  }
+}
