@@ -2,6 +2,7 @@
 import { useState, useCallback } from 'react';
 import { ROMFile, DMEMap, VersionInfo } from '../types';
 import { ROMParser } from '../services/romParser';
+import { appendEditLog, applyEdit, clearEditLog, downloadFile, exportEditLog, getEditLog, saveRom } from '../src/edit';
 
 /**
  * useROM Hook
@@ -56,11 +57,33 @@ export const useROM = (library: VersionInfo[], initialDefId: string | null) => {
     setRom({ ...reparsed, detectedMaps: rom.detectedMaps, version: rom.version });
   }, [rom]);
 
+  /** Writes one byte unless the area is protected; returns the refusal reason or null. Logs the edit. */
+  const writeByte = useCallback((offset: number, value: number): string | null => {
+    if (!rom) return 'no ROM loaded';
+    const r = applyEdit(rom.data, offset, value);
+    if (!r.ok) return r.refusal.reason;
+    if (r.entry) {
+      appendEditLog(rom.name, r.entry);
+      setRom({ ...rom, data: r.data });
+    }
+    return null;
+  }, [rom]);
+
+  /** Recomputes the checksum(s) the edits reach and downloads the ROM and its edit log. */
+  const saveEdited = useCallback(() => {
+    if (!rom) return;
+    const log = getEditLog(rom.name);
+    const saved = saveRom(rom.data, log);
+    downloadFile(`edited_${rom.name}`, saved.data);
+    downloadFile(`edited_${rom.name}.editlog.json`, exportEditLog(rom.name, log, saved.fixes), 'application/json');
+  }, [rom]);
+
   const unloadRom = useCallback(() => {
+    if (rom) clearEditLog(rom.name);
     setRom(null);
     setSelectedMapId(null);
     setActiveDefinitionId(null);
-  }, []);
+  }, [rom]);
 
   return {
     rom,
@@ -73,6 +96,8 @@ export const useROM = (library: VersionInfo[], initialDefId: string | null) => {
     updateMapDefinition,
     addMapDefinition,
     fixChecksums,
+    writeByte,
+    saveEdited,
     unloadRom
   };
 };
