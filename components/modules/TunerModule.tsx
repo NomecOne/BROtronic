@@ -151,7 +151,7 @@ const TunerModule: React.FC<TunerModuleProps> = ({
                     <div className="bg-black/60 p-5 rounded-2xl border border-cyan-500/30 shadow-2xl ring-1 ring-cyan-500/10">
                        <span className="text-[8px] font-black text-cyan-400 uppercase italic tracking-[0.3em] mb-3 block">Identity Marker (ASCII)</span>
                        <div className="mt-2 text-2xl font-mono text-cyan-500 font-black tracking-[0.2em] leading-none break-all drop-shadow-[0_0_10px_rgba(6,182,212,0.5)]">
-                         "{inspectorData.value}"
+                         "{String(inspectorData.value)}"
                        </div>
                     </div>
                   )}
