@@ -1,20 +1,49 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# BROtronic
 
-# Run and deploy your AI Studio app
+BROtronic is a tuning suite and live system map for the Bosch Motronic M3.3 and M3.3.1 engine computers (DMEs) used in BMW cars. The first target is part number 0261200413, software version 623. Other versions come after that one is solid.
 
-This contains everything you need to run your app locally.
+You load a ROM file (the dump read from the DME chip). The app finds the maps and constants in it, such as fuel, ignition and rev limit, and shows them in readable form. The system map shows how the parts of the DME program fit together: which routine reads which sensor, which tables it uses and what it drives.
 
-View your app in AI Studio: https://ai.studio/apps/drive/1cK3YR3EqJs8Kuh4ax06IBx461wqHS-uJ
+## Live links
 
-## Run Locally
+- App: https://nomecone.github.io/BROtronic/
+- System map: https://nomecone.github.io/BROtronic/map/
 
-**Prerequisites:**  Node.js
+## Run it on your PC
 
+You need Node.js installed.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+```
+npm install
+npm run dev
+```
+
+Open the address that `npm run dev` prints. Your ROM file stays on your PC; nothing is uploaded.
+
+## Tests
+
+```
+npm test
+```
+
+The test setup is being added. If the command is missing in your copy, it has not landed yet.
+
+## Publish a new version
+
+```
+npm run deploy
+```
+
+This builds the app and pushes the result to the `gh-pages` branch, which GitHub Pages serves. There are no automatic builds; deploying is always done by hand. Details are in `DEPLOY.md`.
+
+## How sure are we? (proof levels)
+
+Every fact in the app carries a proof level, from least to most certain: unproven, disasm-confirmed (seen in the disassembled code), sim-confirmed (reproduced in the emulator), car-confirmed (checked on a real car). Do not treat an unproven value as fact.
+
+## Research
+
+The reverse-engineering notes, tools and evidence live in a separate private repository. Only the app and stock ROMs are public. BMW and Bosch documents and files posted by other people are not copied here.
+
+## Licence
+
+Licence to be chosen by the owner. Until then, no licence is granted.
