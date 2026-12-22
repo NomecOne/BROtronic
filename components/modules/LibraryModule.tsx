@@ -1,6 +1,5 @@
-
 import React from 'react';
-import { ROMFile, DMEMap, VersionInfo } from '../../types';
+import { ROMFile } from '../../types';
 import DefinitionManager from '../DefinitionManager';
 
 const PageID = ({ id }: { id: string }) => (
@@ -11,78 +10,34 @@ const PageID = ({ id }: { id: string }) => (
   </div>
 );
 
-const ActiveContextBar = ({ rom, def }: { rom: ROMFile, def?: VersionInfo | null }) => (
+const ActiveContextBar = ({ rom }: { rom: ROMFile }) => (
   <div className="flex items-center space-x-4 px-4 py-1 bg-slate-900 border-b border-slate-800 text-[9px] font-black uppercase tracking-widest italic shrink-0">
     <div className="flex items-center space-x-2">
       <span className="text-slate-600">ROM:</span>
       <span className="text-emerald-400">{rom.name}</span>
     </div>
-    {def && (
+    {rom.analysis.ident && (
       <div className="flex items-center space-x-2 border-l border-slate-800 pl-4">
-        <span className="text-slate-600">Protocol:</span>
-        <span className="text-indigo-400">{def.hw} / {def.sw}</span>
+        <span className="text-slate-600">DME:</span>
+        <span className="text-indigo-400">{rom.analysis.ident.boschHw} / {rom.analysis.ident.boschSw}</span>
       </div>
     )}
   </div>
 );
 
 interface LibraryModuleProps {
-  library: VersionInfo[];
   rom: ROMFile | null;
-  activeDefinition?: VersionInfo | null;
-  onSelectMap: (id: string) => void;
-  onAddActiveMap: (map: DMEMap) => void;
-  onUpdateActiveMap: (updates: Partial<DMEMap>, id: string) => void;
-  onDeleteActiveMap: (id: string) => void;
-  onUpdateLibraryMap: (vid: string, mid: string, up: Partial<DMEMap>) => void;
-  onDeleteLibraryMap: (vid: string, mid: string) => void;
-  onAddLibraryMap: (vid: string, nm: DMEMap) => void;
-  onAddVersion: (v: VersionInfo) => void;
-  onUpdateFullVersion: (v: VersionInfo) => void;
-  onApplyLibrary: (maps: DMEMap[]) => void;
-  onSaveActiveToLibrary: (maps: DMEMap[]) => void;
 }
 
-const LibraryModule: React.FC<LibraryModuleProps> = ({ 
-  library, 
-  rom, 
-  activeDefinition,
-  onSelectMap,
-  onAddActiveMap,
-  onUpdateActiveMap,
-  onDeleteActiveMap,
-  onUpdateLibraryMap,
-  onDeleteLibraryMap,
-  onAddLibraryMap,
-  onAddVersion,
-  onUpdateFullVersion,
-  onApplyLibrary,
-  onSaveActiveToLibrary
-}) => {
-  return (
-    <div className="flex-1 flex flex-col overflow-hidden relative z-10">
-      {rom && <ActiveContextBar rom={rom} def={activeDefinition} />}
-      <div className="flex-1 p-6 flex flex-col overflow-hidden">
-        <PageID id="05" />
-        <DefinitionManager 
-          library={library} 
-          maps={rom?.detectedMaps || []} 
-          romLoaded={!!rom} 
-          onSelect={onSelectMap} 
-          onAddActive={onAddActiveMap} 
-          onUpdateActive={onUpdateActiveMap} 
-          onDeleteActive={onDeleteActiveMap} 
-          onUpdateLibrary={onUpdateLibraryMap} 
-          onDeleteLibrary={onDeleteLibraryMap} 
-          onAddLibrary={onAddLibraryMap} 
-          onAddVersion={onAddVersion} 
-          onUpdateFullVersion={onUpdateFullVersion} 
-          onApplyLibrary={onApplyLibrary}
-          onSaveActiveToLibrary={onSaveActiveToLibrary}
-        />
-      </div>
+/** DEFMAN page: the definition generated from the loaded ROM, with downloads. */
+const LibraryModule: React.FC<LibraryModuleProps> = ({ rom }) => (
+  <div className="flex-1 flex flex-col overflow-hidden relative z-10">
+    {rom && <ActiveContextBar rom={rom} />}
+    <div className="flex-1 p-6 flex flex-col overflow-hidden">
+      <PageID id="05" />
+      <DefinitionManager rom={rom} />
     </div>
-  );
-};
+  </div>
+);
 
 export default LibraryModule;

@@ -1,6 +1,6 @@
 
 import React, { useMemo, useState } from 'react';
-import { ROMFile, VersionInfo } from '../../types';
+import { ROMFile } from '../../types';
 import { byteDiff, mapDiff } from '../../src/edit';
 
 const PageID = ({ id }: { id: string }) => (
@@ -11,16 +11,16 @@ const PageID = ({ id }: { id: string }) => (
   </div>
 );
 
-const ActiveContextBar = ({ rom, def }: { rom: ROMFile, def?: VersionInfo | null }) => (
+const ActiveContextBar = ({ rom }: { rom: ROMFile }) => (
   <div className="flex items-center space-x-4 px-4 py-1 bg-slate-900 border-b border-slate-800 text-[9px] font-black uppercase tracking-widest italic shrink-0 w-full">
     <div className="flex items-center space-x-2">
       <span className="text-slate-600">Active ROM:</span>
       <span className="text-emerald-400">{rom.name}</span>
     </div>
-    {def && (
+    {rom.analysis.ident && (
       <div className="flex items-center space-x-2 border-l border-slate-800 pl-4">
-        <span className="text-slate-600">Protocol:</span>
-        <span className="text-indigo-400">{def.hw} / {def.sw}</span>
+        <span className="text-slate-600">DME:</span>
+        <span className="text-indigo-400">{rom.analysis.ident.boschHw} / {rom.analysis.ident.boschSw}</span>
       </div>
     )}
   </div>
@@ -28,13 +28,12 @@ const ActiveContextBar = ({ rom, def }: { rom: ROMFile, def?: VersionInfo | null
 
 interface CompareModuleProps {
   rom: ROMFile;
-  activeDefinition?: VersionInfo | null;
 }
 
 const hex = (n: number, w = 4) => n.toString(16).toUpperCase().padStart(w, '0');
 const MAX_RUNS = 200;
 
-const CompareModule: React.FC<CompareModuleProps> = ({ rom, activeDefinition }) => {
+const CompareModule: React.FC<CompareModuleProps> = ({ rom }) => {
   const [other, setOther] = useState<{ name: string; data: Uint8Array } | null>(null);
 
   const loadOther = async (file: File) => {
@@ -48,7 +47,7 @@ const CompareModule: React.FC<CompareModuleProps> = ({ rom, activeDefinition }) 
 
   return (
     <div className="flex-1 flex flex-col relative z-10 overflow-hidden">
-      <ActiveContextBar rom={rom} def={activeDefinition} />
+      <ActiveContextBar rom={rom} />
       <div className="flex-1 p-6 flex flex-col space-y-4 overflow-auto text-slate-300 text-sm">
         <PageID id="06" />
         <h2 className="text-xl font-black uppercase italic tracking-widest">Compare two ROM files</h2>

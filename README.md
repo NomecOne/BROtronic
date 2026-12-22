@@ -2,7 +2,7 @@
 
 BROtronic is a tuning suite and live system map for the Bosch Motronic M3.3 and M3.3.1 engine computers (DMEs) used in BMW cars. The first target is part number 0261200413, software version 623. Other versions come after that one is solid.
 
-You load a ROM file (the dump read from the DME chip). The app finds the maps and constants in it, such as fuel, ignition and rev limit, and shows them in readable form. The system map shows how the parts of the DME program fit together: which routine reads which sensor, which tables it uses and what it drives.
+You load a ROM file (the dump read from the DME chip). The app finds the maps and constants in it, such as fuel, ignition and rev limit, and shows them in readable form. The DEFMAN page shows the definition the app wrote from your file and lets you download it for TunerPro, RomRaider or as JSON. The system map shows how the parts of the DME program fit together: which routine reads which sensor, which tables it uses and what it drives.
 
 ## Live links
 

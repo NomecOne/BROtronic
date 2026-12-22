@@ -213,16 +213,24 @@ describe('OEM-updated 413/623 (372.08, two descriptors)', () => {
 });
 
 describe('definition matching', () => {
-  it('only 623 has a definition; other versions get a plain message', () => {
+  it('only 623 has a knowledge file; other versions get structure-only maps from their own table index', () => {
     const other = readCommittedRom('1340a3466c2acd9c1615f93d54fc96eb50c90355');
     const a = analyseRom(other);
-    if (a.ident?.boschSw !== '1267357623') {
-      expect(definitionFor(a)).toBeNull();
-      const r = loadMaps(other, a);
-      expect(r.ok).toBe(false);
-      if (!r.ok) expect(r.reason).toMatch(/not available yet/);
+    expect(a.ident?.boschSw).not.toBe('1267357623');
+    expect(definitionFor(a)).toBeNull();
+    const r = loadMaps(other, a);
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.set.maps.length).toBeGreaterThan(100);
+      expect(r.set.maps.every(m => m.proof.meaning.level === 'unproven')).toBe(true);
     }
     expect(definitionFor(analyseRom(readCommittedRom(STOCK_623)))?.version.bosch_sw).toBe('1267357623');
+  });
+
+  it('a file without a Bosch ident gets a plain message', () => {
+    const blank = new Uint8Array(65536).fill(0xff);
+    const r = loadMaps(blank, analyseRom(blank));
+    expect(r.ok).toBe(false);
   });
 
   it('supports second_map (schema 0.2) and the 0.1 fallback the same way', () => {

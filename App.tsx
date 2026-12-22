@@ -1,9 +1,8 @@
 
 import React, { useState, useEffect } from 'react';
-import { ROMFile, DMEMap, VersionInfo } from './types';
+import { ROMFile } from './types';
 import { ROMParser } from './services/romParser';
 import ROMLoader from './components/ROMLoader';
-import { DEFINITION_LIBRARY } from './constants';
 
 // Modules
 import TunerModule from './components/modules/TunerModule';
@@ -13,6 +12,7 @@ import LibraryModule from './components/modules/LibraryModule';
 import CompareModule from './components/modules/CompareModule';
 import { appendEditLog, downloadFile, EditLogEntry, getEditLog, prepareExport } from './src/edit';
 import ParserViewer from './components/modules/ParserViewer';
+import { baseName, exportJson, generateDefinition } from './src/defgen';
 
 // Icons
 const IconTuner = () => (
@@ -85,9 +85,7 @@ const VIEW_CONFIG: Record<ViewMode, { label: string; icon: React.FC; color: stri
 const App: React.FC = () => {
   const [activeView, setActiveView] = useState<ViewMode>('parview'); 
   const [rom, setRom] = useState<ROMFile | null>(null);
-  const [activeDefinition, setActiveDefinition] = useState<VersionInfo | null>(null);
   const [selectedMapId, setSelectedMapId] = useState<string | null>(null);
-  const [library, setLibrary] = useState<VersionInfo[]>(DEFINITION_LIBRARY);
   const [editingData, setEditingData] = useState<number[][] | null>(null);
   const [navLevel, setNavLevel] = useState<NavLevel>(0);
   const [showLoader, setShowLoader] = useState(false);
@@ -114,24 +112,9 @@ const App: React.FC = () => {
 
   const handleUnloadRom = () => {
     setRom(null);
-    setActiveDefinition(null);
     setSelectedMapId(null);
     setEditingData(null);
     setShowUnloadConfirm(false);
-  };
-
-  const handleSaveActiveToLibrary = (mapsToSave: DMEMap[]) => {
-    if (!rom) return;
-    const newDef: VersionInfo = {
-      id: `user_${Date.now()}`,
-      hw: rom.version?.hw || 'Unknown',
-      sw: rom.version?.sw || 'Unknown',
-      description: `Saved Workspace: ${rom.name}`,
-      maps: JSON.parse(JSON.stringify(mapsToSave)),
-      version: 1,
-      isBuiltIn: false
-    };
-    setLibrary(prev => [newDef, ...prev]);
   };
 
   const handleSaveRom = () => {
@@ -169,23 +152,9 @@ const App: React.FC = () => {
       window.alert(`${prepared.refused.length} changed byte(s) were left out because they sit in a protected area (map pointer blocks, ident/VIN block or stored checksum).`);
     }
 
-    const definition: VersionInfo = {
-      id: `export_${Date.now()}`,
-      hw: rom.version?.hw || 'Unknown',
-      sw: rom.version?.sw || 'Unknown',
-      description: `Project Definition exported for ${rom.name}`,
-      maps: rom.detectedMaps,
-      version: 1
-    };
-    const defBlob = new Blob([JSON.stringify(definition, null, 2)], { type: 'application/json' });
-    const defUrl = URL.createObjectURL(defBlob);
-    const defLink = document.createElement('a');
-    defLink.href = defUrl;
-    defLink.download = `def_${rom.version?.hw || 'HW'}_${rom.version?.sw || 'SW'}.json`;
-    document.body.appendChild(defLink);
-    defLink.click();
-    document.body.removeChild(defLink);
-    URL.revokeObjectURL(defUrl);
+    // The definition of the exported file, generated from it (src/defgen).
+    const gen = generateDefinition(prepared.data);
+    if (gen.ok) downloadFile(`${baseName(gen.definition)}.json`, exportJson(gen.definition), 'application/json');
   };
 
   const toggleNav = (e?: React.MouseEvent) => {
@@ -240,26 +209,7 @@ const App: React.FC = () => {
     );
   };
 
-  const handleRomLoaded = (loadedRom: ROMFile, definition?: VersionInfo) => {
-    // If definition is undefined, user chose Heuristic Discovery
-    if (!definition) {
-      const heuristicDef: VersionInfo = {
-        id: `heuristic_${Date.now()}`,
-        hw: loadedRom.version?.hw || 'Unknown',
-        sw: loadedRom.version?.sw || 'Unknown',
-        description: `Heuristic Discovery: ${loadedRom.name}`,
-        maps: JSON.parse(JSON.stringify(loadedRom.detectedMaps)),
-        version: 1,
-        isBuiltIn: false
-      };
-      setLibrary(prev => [heuristicDef, ...prev]);
-      setActiveDefinition(heuristicDef);
-    } else {
-      // Use the chosen definition
-      loadedRom.detectedMaps = JSON.parse(JSON.stringify(definition.maps));
-      setActiveDefinition(definition);
-    }
-
+  const handleRomLoaded = (loadedRom: ROMFile) => {
     setRom(loadedRom);
     setShowLoader(false);
     setSelectedMapId(null);
@@ -374,33 +324,12 @@ const App: React.FC = () => {
 
       <main className="flex-1 flex flex-col min-w-0 bg-slate-950 relative overflow-hidden">
         {activeView === 'library' ? (
-          <LibraryModule 
-            library={library} 
-            rom={rom} 
-            activeDefinition={activeDefinition}
-            onSelectMap={(id) => setSelectedMapId(id)}
-            onAddActiveMap={m => setRom(p => p ? {...p, detectedMaps: [m, ...p.detectedMaps]} : null)}
-            onUpdateActiveMap={(up, id) => setRom(p => p ? {...p, detectedMaps: p.detectedMaps.map(m => m.id === id ? {...m, ...up} : m)} : null)}
-            onDeleteActiveMap={id => setRom(p => p ? {...p, detectedMaps: p.detectedMaps.filter(m => m.id !== id)} : null)}
-            onUpdateLibraryMap={(vid, mid, up) => setLibrary(prev => prev.map(v => v.id === vid ? { ...v, maps: v.maps.map(m => m.id === mid ? { ...m, ...up } : m) } : v))}
-            onDeleteLibraryMap={(vid, mid) => setLibrary(prev => prev.map(v => v.id === vid ? { ...v, maps: v.maps.filter(m => m.id !== mid) } : v))}
-            onAddLibraryMap={(vid, nm) => setLibrary(prev => prev.map(v => v.id === vid ? { ...v, maps: [nm, ...v.maps] } : v))}
-            onAddVersion={v => setLibrary(prev => [v, ...prev])}
-            onUpdateFullVersion={v => setLibrary(prev => prev.map(o => o.id === v.id ? v : o))}
-            onApplyLibrary={maps => { 
-               setRom(prev => prev ? {...prev, detectedMaps: JSON.parse(JSON.stringify(maps))} : null); 
-               const match = library.find(v => v.maps === maps);
-               if (match) setActiveDefinition(match);
-               setActiveView('tuner'); 
-            }}
-            onSaveActiveToLibrary={handleSaveActiveToLibrary}
-          />
+          <LibraryModule rom={rom} />
         ) : rom ? (
           <>
             {activeView === 'tuner' && (
               <TunerModule 
                 rom={rom} 
-                activeDefinition={activeDefinition}
                 selectedMapId={selectedMapId} 
                 setSelectedMapId={setSelectedMapId} 
                 onCommitEdit={handleCommitEdit}
@@ -408,8 +337,7 @@ const App: React.FC = () => {
             )}
             {activeView === 'discovery' && (
               <DiscoveryModule 
-                rom={rom} 
-                activeDefinition={activeDefinition} 
+                rom={rom}  
                 lastNavRequest={lastNavRequest?.module === 'discovery' ? lastNavRequest : undefined}
                 onAddMapDefinition={m => setRom(p => p ? {...p, detectedMaps: [m, ...p.detectedMaps]} : null)} 
               />
@@ -417,7 +345,6 @@ const App: React.FC = () => {
             {activeView === 'hexEdit' && (
               <SurgeryModule 
                 rom={rom} 
-                activeDefinition={activeDefinition}
                 lastNavRequest={lastNavRequest?.module === 'hexEdit' ? lastNavRequest : undefined}
                 onUpdateByte={(o, v) => {
                   const newData = new Uint8Array(rom.data);
@@ -426,8 +353,8 @@ const App: React.FC = () => {
                 }} 
               />
             )}
-            {activeView === 'parview' && <ParserViewer rom={rom} activeDefinition={activeDefinition} onNavigate={handleTeleport} />}
-            {activeView === 'compare' && <CompareModule rom={rom} activeDefinition={activeDefinition} />}
+            {activeView === 'parview' && <ParserViewer rom={rom} onNavigate={handleTeleport} />}
+            {activeView === 'compare' && <CompareModule rom={rom} />}
           </>
         ) : (
           <div className="flex-1 flex items-center justify-center p-12 text-center">

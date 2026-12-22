@@ -123,7 +123,69 @@ export interface DefArray {
   unused_evidence?: Proof;
 }
 
+export interface DefConstant {
+  id: string;
+  name: string;
+  description?: string;
+  category?: string;
+  system?: string;
+  address: string;
+  element: ElementType;
+  base_relative?: { register: string; displacement: string };
+  scaling: string;
+  stock_raw?: string;
+  stock_value?: number;
+  code_refs?: string[];
+  community_ids?: string[];
+  used?: boolean;
+  unused_evidence?: Proof;
+  proof: { structure: Proof; meaning: Proof };
+  notes?: string;
+}
+
+export interface DefFlag {
+  id: string;
+  name: string;
+  description?: string;
+  kind: string;
+  address: string;
+  mask: string;
+  port?: string;
+  set_means?: string;
+  clear_means?: string;
+  stock_raw?: string;
+  code_refs?: string[];
+  community_ids?: string[];
+  proof: { structure: Proof; meaning: Proof };
+}
+
+export type ProtectionRule = 'never_edit' | 'patch_only' | 'recompute' | 'append_only' | 'keep_blank' | 'structure';
+
+export interface DefProtectedArea {
+  id: string;
+  name: string;
+  /** end inclusive */
+  range: { start: string; end: string };
+  rule: ProtectionRule;
+  reason: string;
+  proof?: Proof;
+}
+
+export interface DefChecksum {
+  id: string;
+  name: string;
+  algorithm: 'byte_sum_16';
+  range: { start: string; start_pointer?: string; end?: string; end_rule: string };
+  per_descriptor?: boolean;
+  stored_at: string;
+  stored_endian: 'be' | 'le';
+  stock_value?: string;
+  checked_by?: string;
+  proof: Proof;
+}
+
 export interface Definition {
+  $schema?: string;
   format: 'brotronic-definition';
   format_version: string;
   generated_by?: string;
@@ -133,18 +195,49 @@ export interface Definition {
     bosch_hw: string;
     bosch_sw: string;
     bmw_hw?: string;
+    ident_revision?: string;
     description?: string;
-    layout: {
-      calibration_start: string;
-      calibration_end_exclusive: string;
-      table_index: { address: string; entry_count: number; self_pointer: boolean; proof: Proof };
+    ident?: { address: string; regex: string; digits_reversed: boolean; example?: string; other_copies?: string[] };
+    image?: {
+      size_bytes: number;
+      cpu_address_of_file_start: string;
+      reference_images?: { sha1: string; path: string; data_ver?: string; calibration_group?: string; classification?: string }[];
     };
+    layout: {
+      mask_rom_image?: { start: string; end: string };
+      program?: { start: string; end: string };
+      calibration_start: string;
+      calibration_start_pointer?: string;
+      calibration_end_exclusive: string;
+      table_index: { address: string; entry_count: number; self_pointer: boolean; proof?: Proof };
+      base_registers?: Record<string, string>;
+    };
+    descriptors?: {
+      search: {
+        start_pointer: string;
+        start_adjust: number;
+        step: number;
+        max_steps_pointer: string;
+        max_steps: number;
+        window: { start: string; end: string };
+        rule?: string;
+      };
+      word_endian: 'be' | 'le';
+      word_order: string[];
+      stock: { address: string; raw: string; active?: boolean }[];
+      proof?: Proof;
+    };
+    checksums?: DefChecksum[];
   };
   sources: Record<string, string>;
   scalings: Record<string, DefScaling>;
   axis_inputs: Record<string, DefAxisInput>;
   maps: DefMap[];
   arrays?: DefArray[];
+  constants?: DefConstant[];
+  flags?: DefFlag[];
+  patches?: unknown[];
+  protected_areas?: DefProtectedArea[];
 }
 
 /** "0xD74A" -> 0xD74A */
