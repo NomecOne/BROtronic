@@ -231,7 +231,7 @@ const ManualHexEditor: React.FC<ManualHexEditorProps> = ({ data, detectedMaps, o
           </div>
         </div>
 
-        {/* Forensic Multi-Column Minimap Sidebar */}
+        {/* Multi-Column Minimap Sidebar */}
         <div className="w-16 bg-black/60 border-l border-red-900/20 relative group/minimap overflow-hidden shrink-0 flex flex-col p-1">
           <div className="grid grid-cols-4 gap-[1px] flex-1">
             {minimapBlocks.map((block, i) => (
@@ -265,7 +265,7 @@ const ManualHexEditor: React.FC<ManualHexEditorProps> = ({ data, detectedMaps, o
          <div className="flex space-x-4">
            <span>Surgery Live @ 0x{toAddr(offset)}</span>
            <span className="text-red-900 opacity-40">/</span>
-           <span className="text-cyan-600">Minimap: Forensic Block Interaction</span>
+           <span className="text-cyan-600">Minimap: Block View</span>
          </div>
          <div className="flex items-center space-x-2">
             <span className="text-red-900/40">GEO_RADAR::ACTIVE</span>

@@ -196,8 +196,8 @@ const ROMLoader: React.FC<ROMLoaderProps> = ({ onLoad, onCancel, themeColor = '#
                   </div>
                </div>
                <div className="text-center space-y-2">
-                  <h3 className="text-xl font-black text-white uppercase italic tracking-tighter">Forensic Pattern Match</h3>
-                  <p className="text-slate-500 text-xs font-bold uppercase tracking-widest animate-pulse">Scanning Memory Registers...</p>
+                  <h3 className="text-xl font-black text-white uppercase italic tracking-tighter">Reading ROM</h3>
+                  <p className="text-slate-500 text-xs font-bold uppercase tracking-widest animate-pulse">Identifying Software Version...</p>
                </div>
             </div>
           )}

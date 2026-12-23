@@ -94,7 +94,7 @@ const HexViewer: React.FC<HexViewerProps> = ({ data, onAddDefinition, initialOff
     return ROMParser.extractMapData(data, activeDiscovery as DMEMap);
   }, [data, activeDiscovery]);
 
-  if (!data) return <div className="flex-1 flex items-center justify-center text-slate-500 font-black italic">Load Binary To Begin Discovery</div>;
+  if (!data) return <div className="flex-1 flex items-center justify-center text-slate-500 font-black italic">Load A Binary To Browse It</div>;
 
   return (
     <div className="flex-1 flex space-x-4 min-h-0 overflow-hidden">
@@ -184,7 +184,7 @@ const HexViewer: React.FC<HexViewerProps> = ({ data, onAddDefinition, initialOff
       </div>
 
       <aside className="w-80 flex flex-col bg-slate-950 border border-slate-800 rounded-2xl p-5 shadow-2xl">
-          <h3 className="text-[11px] font-black text-indigo-400 uppercase italic border-b border-slate-800 pb-2 mb-4">Discovery Lab</h3>
+          <h3 className="text-[11px] font-black text-indigo-400 uppercase italic border-b border-slate-800 pb-2 mb-4">Region Preview</h3>
           {activeDiscovery ? (
             <div className="space-y-4 flex-1 flex flex-col overflow-hidden">
                <div className="h-40 bg-black rounded-xl border border-slate-800 overflow-hidden">
