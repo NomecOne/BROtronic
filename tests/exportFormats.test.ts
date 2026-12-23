@@ -268,7 +268,7 @@ describe('stock 623 map 1 in both downloads', () => {
     expect(num(d.getAttribute('mmedrowcount'))).toBe(1);
     expect(Array.from(rom.subarray(0xd59f, 0xd59f + 5))).toEqual([0, 0, 4, 4, 2]);
     const x = kids(t, 'XDFAXIS').find(a => a.getAttribute('id') === 'x')!;
-    expect(kids(x, 'LABEL').map(l => l.getAttribute('value'))).toEqual(['-18', '0', '17', '35', '87']);
+    expect(kids(x, 'LABEL').map(l => l.getAttribute('value'))).toEqual(['-30.75', '-9.75', '9.75', '30', '90']);
   });
 
   it('RomRaider: map 1 is a 2D table of 5 uint8 at 0xD59F', () => {
@@ -278,6 +278,6 @@ describe('stock 623 map 1 in both downloads', () => {
     expect(t.getAttribute('storagetype')).toBe('uint8');
     expect(hexAttr(t, 'storageaddress')).toBe(0xd59f);
     expect(num(t.getAttribute('sizey'))).toBe(5);
-    expect(kids(kid(t, 'table'), 'data').map(d => d.textContent)).toEqual(['-18', '0', '17', '35', '87']);
+    expect(kids(kid(t, 'table'), 'data').map(d => d.textContent)).toEqual(['-30.75', '-9.75', '9.75', '30', '90']);
   });
 });

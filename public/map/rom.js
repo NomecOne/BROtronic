@@ -63,6 +63,7 @@ function round4(v) {
   if (Math.abs(t - f) === 0.5) { return ((f % 2 === 0) ? f : f + 1) / 10000; }   // Python rounds exact ties to even
   return Number(v.toFixed(4));
 }
+function evalScale(eq, x) { return String(eq).trim().toLowerCase() === 'x' ? x : evalEquation(eq, x); }   // identity scaling shows the raw value (build_explorer does the same)
 function evalEquation(eq, x) {
   if (!eq) return null;
   var s = String(eq).trim().replace(/X/g, 'x');
@@ -141,7 +142,7 @@ function axis(b, a, S, tmpl) {
   var key = hex(d, 2), sc = (S.axis_scaling || {})[key];
   var ax = { desc: key, count: n, bytes: bs, raw: vals, addr: hex(a), label: (tmpl && tmpl.desc === key) ? tmpl.label : 'RAM ' + key,
     scaled: sc && sc.equation ? vals.map(function (v) { return evalEquation(sc.equation, v); }) : null,
-    units: sc ? sc.units : null, scale_eq: sc ? sc.equation : null, scale_status: sc ? sc.status : null, scale_sources: sc ? sc.sources : null };
+    units: sc ? sc.units : null, scale_eq: sc ? sc.equation : null, scale_status: sc ? sc.status : null, scale_sources: sc ? sc.sources : null, scale_scope: sc ? sc.scope : null };
   return ax;
 }
 
@@ -175,8 +176,8 @@ function decode(b, ECU, d) {
     var vals = Array.prototype.slice.call(b, data, end);
     var scale = null;
     if (m.scale) {
-      var sv = vals.map(function (v) { return evalEquation(m.scale.equation, v); });
-      if (sv.some(function (v) { return v !== null; })) scale = { equation: m.scale.equation, units: m.scale.units, from: m.scale.from, values: sv };
+      var sv = vals.map(function (v) { return evalScale(m.scale.equation, v); });
+      if (sv.some(function (v) { return v !== null; })) scale = { equation: m.scale.equation, units: m.scale.units, from: m.scale.from, level: m.scale.level, values: sv };
     }
     r.data = hex(data); r.end = hex(end); r.shape = shape; r.axes = axes; r.values = vals; r.scale = scale;
     r.header_bytes = Array.prototype.slice.call(b, p, data);
@@ -194,7 +195,7 @@ function decode(b, ECU, d) {
     if (ua + Math.min(c.size, 512) > b.length) { warnings.push('constant ' + cid + ': outside the image, showing the built-in value'); return; }
     var raw = Array.prototype.slice.call(b, ua, ua + Math.min(c.size, 512)), val = null;
     if (c.size === 1) val = raw[0]; else if (c.size === 2) val = le16(b, ua);
-    var scaled = (c.scale_eq && val !== null) ? evalEquation(c.scale_eq, val) : null;
+    var scaled = (c.scale_eq && val !== null) ? evalScale(c.scale_eq, val) : null;
     var same = JSON.stringify(raw) === JSON.stringify(c.bytes);
     out.cals[cid] = { bytes: raw, value: val, scaled: scaled, user_addr: hex(ua), changed: !same };
     if (!same) out.changed_cals.push(cid);

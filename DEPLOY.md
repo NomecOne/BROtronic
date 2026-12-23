@@ -18,8 +18,20 @@ In the repository settings, Pages source must be the `gh-pages` branch, folder `
 
 ## System map
 
-`public/map/` is a copy of the explorer in brotronic-general (`explorer/index.html`, `explorer/data.js`).
-Vite copies it unchanged to `dist/map/`. Update it by hand for now; issue #37 in brotronic-general will automate it.
+`public/map/` is a filtered copy of the explorer in brotronic-general (`explorer/index.html`, `data.js`, `rom.js`). Vite copies it unchanged to `dist/map/`.
+
+Update it with the publish tool, run in brotronic-general on `main`:
+
+```
+python -I tools/publish_explorer.py          # dry run, prints the public-text hits
+python -I tools/publish_explorer.py --push   # branch, commit, push and pull request in this repo
+```
+
+The tool regenerates the explorer and writes `data.js` through the public-text filter. The public-text check (`tools/public_text.py`) gates it: a hit refuses the publish. Never pass `--deploy`; deploy only from this repo, as above, after the pull request is merged.
+
+## Definition file
+
+`definitions/623.json` and `schema/definition.schema.json` are copied byte for byte from brotronic-general `main` (no sync script). Name the brotronic-general commit in the pull request. The app takes names, scalings, proof levels and `used` flags from this file; no scaling is hard-coded. After a copy, refresh the fixture with `python -I scripts/export_explorer_maps.py --ref origin/main`, then run `npm test` and `npm run build`. Check the published text from brotronic-general: `python -I tools/public_text.py --check <this repo>/definitions <this repo>/public/map`.
 
 ## Book
 
@@ -29,7 +41,7 @@ The book is a third static part of the site, served at `/BROtronic/book/`. `publ
 
 Who may run it: the owner, or an agent only after the owner has said go. Publishing edition 1 also waits for the editorial pass.
 
-1. Publish the map (only if the explorer changed): copy `explorer/index.html` and `explorer/data.js` into `public/map/` (see "System map").
+1. Publish the map (only if the explorer changed): run the publish tool in the research repository (see "System map"); it opens a pull request here with the filtered `public/map/`.
 2. Publish the book, in the research repository:
    - `python -I tools/build_book.py --check` must pass. This is the book's own rule check, and it includes the public-text check (no wording from other people's files, no personal names, e-mail addresses or drive paths). If either fails, stop and fix the book; do not copy anything.
    - `python -I tools/publish_book.py` is a dry run: it lists the files it would copy.
