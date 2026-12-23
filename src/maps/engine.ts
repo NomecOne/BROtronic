@@ -15,7 +15,7 @@
 import { le16, be16 } from '../rom/bytes';
 import type { Descriptor, RomAnalysis } from '../rom';
 import { cpuImage } from '../rom/layout';
-import { addr, DefArray, DefHeaderAxis, DefMap, DefMapKind, DefReusedAxis, DefScaling, Definition, ElementType, Proof } from './definition';
+import { addr, DefArray, DefConstant, DefFlag, DefHeaderAxis, DefMap, DefMapKind, DefReusedAxis, DefScaling, Definition, ElementType, Proof } from './definition';
 import { compileEquation } from './scaling';
 
 /** A scaling with its proof, ready to show. */
@@ -60,6 +60,8 @@ export interface DecodedMap {
   id: string;
   name: string;
   description: string;
+  /** Notes of the definition (where proof results are written). */
+  notes: string;
   category: string;
   system: string;
   kind: DefMapKind;
@@ -101,6 +103,7 @@ export interface DecodedArray {
   id: string;
   name: string;
   description: string;
+  notes: string;
   category: string;
   system: string;
   address: number;
@@ -117,6 +120,52 @@ export interface DecodedArray {
   unusedEvidence: Proof | null;
 }
 
+/** One single value (constant) read from the ROM. */
+export interface DecodedConstant {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  system: string;
+  /** CPU address in this file. */
+  address: number;
+  element: ElementType;
+  /** Value as stored. */
+  raw: number;
+  /** Raw through the scaling (null without a scaling). */
+  scaled: number | null;
+  scaling: ScalingInfo | null;
+  /** True when the scaling is proven beyond "unproven": only then is the scaled value the one to trust. */
+  scalingProven: boolean;
+  proof: { structure: Proof; meaning: Proof };
+  notes: string;
+  inUpdateArea: boolean;
+  used: boolean;
+  unusedEvidence: Proof | null;
+}
+
+/** One switch (one bit of a byte) read from the ROM. */
+export interface DecodedFlag {
+  id: string;
+  name: string;
+  description: string;
+  kind: string;
+  address: number;
+  mask: number;
+  /** The whole byte. */
+  byte: number;
+  /** Masked bits are set. */
+  set: boolean;
+  setMeans: string;
+  clearMeans: string;
+  /** What the current state means (set_means or clear_means), when the definition gives it. */
+  stateMeaning: string;
+  port?: string;
+  proof: { structure: Proof; meaning: Proof };
+  notes: string;
+  inUpdateArea: boolean;
+}
+
 export interface MapSet {
   definition: Definition;
   /** Descriptor whose table index was read. */
@@ -125,6 +174,10 @@ export interface MapSet {
   updateAreaStart: number | null;
   maps: DecodedMap[];
   arrays: DecodedArray[];
+  /** Single values, in definition order. */
+  constants: DecodedConstant[];
+  /** Switches, in definition order. */
+  flags: DecodedFlag[];
   /** Maps by index number. */
   byNo: Map<number, DecodedMap>;
 }
@@ -341,6 +394,7 @@ export function decodeMaps(data: Uint8Array, analysis: RomAnalysis, def: Definit
       id: m.id,
       name: m.name,
       description: m.description ?? '',
+      notes: m.notes ?? '',
       category: m.category ?? 'Unknown',
       system: m.system ?? 'unknown',
       kind: m.kind,
@@ -385,6 +439,7 @@ export function decodeMaps(data: Uint8Array, analysis: RomAnalysis, def: Definit
       id: ar.id,
       name: ar.name,
       description: ar.description ?? '',
+      notes: ar.notes ?? '',
       category: ar.category ?? 'Unknown',
       system: ar.system ?? 'unknown',
       address: a,
@@ -402,12 +457,69 @@ export function decodeMaps(data: Uint8Array, analysis: RomAnalysis, def: Definit
     };
   });
 
+  const constants = (def.constants ?? []).map((c: DefConstant): DecodedConstant => {
+    let a = addr(c.address);
+    if (c.base_relative) {
+      const base = baseRegister(d, c.base_relative.register);
+      if (base !== null) a = base + addr(c.base_relative.displacement);
+    }
+    const raw = readElement(cpu, a, c.element);
+    const scaling = scalingInfo(def, c.scaling);
+    const scaled = applyScaling(scaling, [raw]);
+    return {
+      id: c.id,
+      name: c.name,
+      description: c.description ?? '',
+      category: c.category ?? 'Unknown',
+      system: c.system ?? 'unknown',
+      address: a,
+      element: c.element,
+      raw,
+      scaled: scaled ? scaled[0] : null,
+      scaling,
+      scalingProven: !!scaling && scaling.proof.level !== 'unproven',
+      proof: c.proof,
+      notes: c.notes ?? '',
+      inUpdateArea: inUpdate(a, a + ELEMENT_BYTES[c.element]),
+      used: c.used !== false,
+      unusedEvidence: c.used === false ? c.unused_evidence ?? { level: 'unproven' } : null,
+    };
+  });
+
+  const flags = (def.flags ?? []).map((f: DefFlag): DecodedFlag => {
+    const a = addr(f.address);
+    const mask = addr(f.mask);
+    const byte = cpu[a];
+    const set = (byte & mask) !== 0;
+    const setMeans = f.set_means ?? '';
+    const clearMeans = f.clear_means ?? '';
+    return {
+      id: f.id,
+      name: f.name,
+      description: f.description ?? '',
+      kind: f.kind,
+      address: a,
+      mask,
+      byte,
+      set,
+      setMeans,
+      clearMeans,
+      stateMeaning: set ? setMeans : clearMeans,
+      port: f.port,
+      proof: f.proof,
+      notes: (f as { notes?: string }).notes ?? '',
+      inUpdateArea: inUpdate(a, a + 1),
+    };
+  });
+
   return {
     definition: def,
     descriptor: d,
     updateAreaStart,
     maps: ordered.map(m => byNo.get(m.index.number)!),
     arrays,
+    constants,
+    flags,
     byNo,
   };
 }
