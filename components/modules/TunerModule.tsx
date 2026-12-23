@@ -3,6 +3,7 @@ import { ROMFile } from '../../types';
 import type { EditLogEntry } from '../../src/edit';
 import { DecodedArray, DecodedMap, loadMaps, writeCellRaw } from '../../src/maps';
 import Visualizer from '../Visualizer';
+import { ConstantPanel, FlagPanel, NotesBlock } from '../SingleValuePanel';
 import MapTableEditor, { axisValue, AxisLabel, formatValue, ProofBadge } from '../MapTableEditor';
 
 const ActiveContextBar = ({ rom }: { rom: ROMFile }) => (
@@ -62,10 +63,15 @@ const TunerModule: React.FC<TunerModuleProps> = ({ rom, selectedMapId, setSelect
   const sources = set.definition.sources;
   const selectedMap = selectedMapId?.startsWith('map:') ? set.byNo.get(Number(selectedMapId.slice(4))) : undefined;
   const selectedArray = selectedMapId?.startsWith('array:') ? set.arrays.find(a => a.id === selectedMapId.slice(6)) : undefined;
+  const selectedConstant = selectedMapId?.startsWith('const:') ? set.constants.find(c => c.id === selectedMapId.slice(6)) : undefined;
+  const selectedFlag = selectedMapId?.startsWith('flag:') ? set.flags.find(f => f.id === selectedMapId.slice(5)) : undefined;
   const q = filter.trim().toLowerCase();
   const match = (s: string) => !q || s.toLowerCase().includes(q);
   const maps = set.maps.filter(m => match(`${m.no} ${m.name} ${m.category} ${m.system} ${m.id}`));
   const categories = Array.from(new Set(maps.map(m => m.category))).sort();
+  const constants = set.constants.filter(c => match(`${c.name} ${c.id} ${c.category} ${c.system} ${c.description}`));
+  const constCategories = Array.from(new Set(constants.map(c => c.category))).sort();
+  const flags = set.flags.filter(f => match(`${f.name} ${f.id} ${f.kind} ${f.description}`));
 
   const writeCell = (m: DecodedMap) => (r: number, c: number, raw: number): string | null => {
     const w = writeCellRaw(rom.data, m, r, c, raw);
@@ -91,7 +97,7 @@ const TunerModule: React.FC<TunerModuleProps> = ({ rom, selectedMapId, setSelect
             <input
               value={filter}
               onChange={e => setFilter(e.target.value)}
-              placeholder="Search maps"
+              placeholder="Search maps, values, switches"
               className="w-full px-2 py-1 text-[11px] bg-slate-900 border border-slate-800 rounded text-slate-200"
             />
           </div>
@@ -137,6 +143,49 @@ const TunerModule: React.FC<TunerModuleProps> = ({ rom, selectedMapId, setSelect
                 })}
               </div>
             )}
+            {constants.length > 0 && (
+              <div data-testid="group-single-values">
+                <div className="px-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">Single values ({constants.length})</div>
+                {constCategories.map(cat => (
+                  <div key={cat}>
+                    <div className="px-2 text-[9px] font-black text-slate-600 uppercase tracking-widest">{cat}</div>
+                    {constants.filter(c => c.category === cat).map(c => {
+                      const id = `const:${c.id}`;
+                      return (
+                        <button
+                          key={id}
+                          onClick={() => setSelectedMapId(id)}
+                          title={`${c.name} (${hex4(c.address)})`}
+                          className={`w-full text-left px-2 py-1.5 text-[11px] rounded flex items-center justify-between gap-1 ${selectedMapId === id ? 'bg-cyan-500/20 text-cyan-100 ring-1 ring-cyan-500/30' : 'text-slate-400 hover:bg-slate-900/50'} ${c.used ? '' : 'opacity-50 italic'}`}
+                        >
+                          <span className="truncate">{c.name}</span>
+                          <span className="text-[8px] font-mono px-1 rounded bg-slate-950 text-slate-500 shrink-0">{c.raw}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            )}
+            {flags.length > 0 && (
+              <div data-testid="group-switches">
+                <div className="px-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">Switches ({flags.length})</div>
+                {flags.map(f => {
+                  const id = `flag:${f.id}`;
+                  return (
+                    <button
+                      key={id}
+                      onClick={() => setSelectedMapId(id)}
+                      title={`${f.name} (${hex4(f.address)}, mask 0x${f.mask.toString(16).toUpperCase()})`}
+                      className={`w-full text-left px-2 py-1.5 text-[11px] rounded flex items-center justify-between gap-1 ${selectedMapId === id ? 'bg-cyan-500/20 text-cyan-100 ring-1 ring-cyan-500/30' : 'text-slate-400 hover:bg-slate-900/50'}`}
+                    >
+                      <span className="truncate">{f.name}</span>
+                      <span className="text-[8px] font-mono px-1 rounded bg-slate-950 text-slate-500 shrink-0">{f.set ? 'set' : 'clear'}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </aside>
 
@@ -145,10 +194,14 @@ const TunerModule: React.FC<TunerModuleProps> = ({ rom, selectedMapId, setSelect
             <MapView map={selectedMap} sources={sources} showRaw={showRaw} setShowRaw={setShowRaw} onWriteCell={writeCell(selectedMap)} />
           ) : selectedArray ? (
             <ArrayView array={selectedArray} sources={sources} showRaw={showRaw} setShowRaw={setShowRaw} />
+          ) : selectedConstant ? (
+            <ConstantPanel item={selectedConstant} sources={sources} />
+          ) : selectedFlag ? (
+            <FlagPanel item={selectedFlag} sources={sources} />
           ) : (
             <div className="flex-1 flex items-center justify-center p-12 text-center">
               <div className="max-w-md space-y-3">
-                <h3 className="text-xl font-black text-slate-400 uppercase tracking-widest italic">Pick a map</h3>
+                <h3 className="text-xl font-black text-slate-400 uppercase tracking-widest italic">Pick a map, single value or switch</h3>
                 <p className="text-slate-500 text-sm leading-relaxed">
                   Axes are read from each map's own header in this file. Every value shows how well its meaning is proven:
                   unproven, disasm-confirmed, sim-confirmed or car-confirmed.
@@ -211,6 +264,7 @@ const MapView: React.FC<{
         {map.kind === 'data_only' && !map.interpolated && <span className="text-[9px] text-slate-400">read cell by cell, no interpolation</span>}
       </MapHeader>
       {map.description && <p className="text-[11px] text-slate-400">{map.description}</p>}
+      <NotesBlock notes={map.notes} />
       {map.warnings.map((w, i) => (
         <div key={i} className="text-[11px] px-3 py-2 rounded border border-amber-500/40 bg-amber-500/10 text-amber-200">{w}</div>
       ))}
@@ -263,6 +317,7 @@ const ArrayView: React.FC<{ array: DecodedArray; sources: Record<string, string>
         {!array.used && <UnusedBadge proof={array.unusedEvidence} sources={sources} />}
       </MapHeader>
       {array.description && <p className="text-[11px] text-slate-400">{array.description}</p>}
+      <NotesBlock notes={array.notes} />
       {array.inUpdateArea && <div className="text-[11px] px-3 py-2 rounded border border-amber-500/40 bg-amber-500/10 text-amber-200">This table sits in the OEM update area.</div>}
       <div className="flex flex-wrap gap-1 font-mono text-[11px]">
         {array.raw.map((r, i) => (
