@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { ROMFile } from './types';
+import { bookHref } from './src/bookLink';
 import { ROMParser } from './services/romParser';
 import ROMLoader from './components/ROMLoader';
 
@@ -33,6 +34,11 @@ const IconSurgery = () => (
 const IconLibrary = () => (
   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+  </svg>
+);
+const IconBook = () => (
+  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 19.5A2.5 2.5 0 016.5 17H20M4 19.5A2.5 2.5 0 006.5 22H20V2H6.5A2.5 2.5 0 004 4.5v15z" />
   </svg>
 );
 const IconCompare = () => (
@@ -298,6 +304,18 @@ const App: React.FC = () => {
              <NavItem mode="discovery" />
              <NavItem mode="hexEdit" />
              <NavItem mode="library" />
+             <a
+               href={bookHref(import.meta.env.BASE_URL)}
+               onClick={(e) => e.stopPropagation()}
+               title="Book (opens the book page)"
+               data-testid="nav-book"
+               className="w-full flex items-center p-3 rounded-xl transition-all duration-300 text-slate-500 hover:bg-slate-900/50 hover:text-slate-300"
+             >
+               <div className={`flex items-center justify-center shrink-0 ${navLevel === 1 ? 'mx-auto' : 'mr-3'}`}>
+                 <IconBook />
+               </div>
+               {navLevel === 0 && <span className="text-xs font-black uppercase italic tracking-wider truncate">Book</span>}
+             </a>
           </div>
           <div className={`p-4 border-t border-slate-900 shrink-0 space-y-2 transition-opacity duration-300 ${navLevel === 2 ? 'opacity-0' : 'opacity-100'}`}>
              <button 
