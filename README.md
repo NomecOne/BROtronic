@@ -8,6 +8,7 @@ You load a ROM file (the dump read from the DME chip). The app finds the maps an
 
 - App: https://nomecone.github.io/BROtronic/
 - System map: https://nomecone.github.io/BROtronic/map/
+- Book: https://nomecone.github.io/BROtronic/book/ (a placeholder page until the first edition is published; also linked as "Book" in the app navigation)
 
 ## Run it on your PC
 
