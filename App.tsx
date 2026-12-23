@@ -314,7 +314,7 @@ const App: React.FC = () => {
                <div className={`flex items-center justify-center shrink-0 ${navLevel === 1 ? 'mx-auto' : 'mr-3'}`}>
                  <IconBook />
                </div>
-               {navLevel === 0 && <span className="text-xs font-black uppercase italic tracking-wider truncate">Book</span>}
+               {navLevel === 0 && <span className="text-xs font-black uppercase italic tracking-wider truncate">Book (draft)</span>}
              </a>
           </div>
           <div className={`p-4 border-t border-slate-900 shrink-0 space-y-2 transition-opacity duration-300 ${navLevel === 2 ? 'opacity-0' : 'opacity-100'}`}>
