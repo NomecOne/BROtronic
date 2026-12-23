@@ -51,7 +51,7 @@ const ParserViewer: React.FC<ParserViewerProps> = ({ rom, onNavigate }) => {
           <header className="p-6 bg-slate-900 border-b border-slate-800 flex justify-between items-center">
             <div>
               <h3 className="text-sm font-black text-white uppercase tracking-widest italic">Dynamic Diagnostic Ledger</h3>
-              <p className="text-[9px] text-slate-500 font-bold uppercase mt-1 italic">Heuristic Crawl Results & Identity Mapping</p>
+              <p className="text-[9px] text-slate-500 font-bold uppercase mt-1 italic">Identity, Integrity & Structure Findings Read From The Loaded ROM</p>
             </div>
             <div className="flex items-center space-x-4">
                <div className="flex items-center space-x-2 px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 rounded-lg text-emerald-400 text-[10px] font-black uppercase tracking-widest">
@@ -124,14 +124,14 @@ const ParserViewer: React.FC<ParserViewerProps> = ({ rom, onNavigate }) => {
             
             {rom.diagnostics.length === 0 && (
               <div className="p-20 text-center text-slate-700 font-black uppercase italic tracking-[0.4em] opacity-20">
-                No Forensics Detected
+                No Findings
               </div>
             )}
           </div>
 
           <footer className="p-4 bg-slate-900 border-t border-slate-800 flex justify-between items-center text-[9px] font-bold text-slate-500 uppercase italic">
-             <span>Heuristic Analysis Completed in 1.4ms</span>
-             <span className="text-cyan-500">M3.3.1 Forensic Engine v1.0.2</span>
+             <span>{rom.diagnostics.length} findings</span>
+             <span className="text-cyan-500">M3.3.1 ROM Reader</span>
           </footer>
         </div>
       </div>
