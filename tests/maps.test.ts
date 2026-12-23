@@ -45,6 +45,22 @@ function load(sha: string) {
   return { rom, analysis, set: r.set };
 }
 
+/** Axes of an axis-only map, read from its bytes in the ROM (the explorer lists these maps as raw, without axes):
+ *  per axis one descriptor byte (the input), a count and that many m3_delta bytes. */
+function axesFromBytes(bytes: number[]): { input: string; count: number; raw: number[] }[] {
+  const out: { input: string; count: number; raw: number[] }[] = [];
+  for (let i = 0; i < bytes.length;) {
+    const count = bytes[i + 1];
+    out.push({
+      input: bytes[i].toString(16).toUpperCase().padStart(2, '0'),
+      count,
+      raw: decodeBreakpoints(bytes.slice(i + 2, i + 2 + count)),
+    });
+    i += 2 + count;
+  }
+  return out;
+}
+
 const axisView = (m: DecodedMap) => m.axes.map(a => ({ input: a.input, count: a.count, raw: a.raw }));
 
 describe('m3_delta breakpoints', () => {
@@ -100,7 +116,7 @@ describe('map engine on stock 413/623 (466.29) equals the explorer', () => {
     const maps = set.maps.filter(m => m.kind === 'axis_only');
     expect(maps.map(m => m.no)).toEqual([128, 136, 137]);
     for (const m of maps) {
-      expect(axisView(m), `map ${m.no}`).toEqual(byNo.get(m.no)!.axes);
+      expect(axisView(m), `map ${m.no}`).toEqual(axesFromBytes(byNo.get(m.no)!.values));
       expect(m.dataAddr).toBeNull();
       expect(m.raw).toEqual([]);
     }
@@ -117,7 +133,7 @@ describe('map engine on stock 413/623 (466.29) equals the explorer', () => {
       expect(m.raw, `map ${m.no} data`).toEqual(bytes.slice(0, m.raw.length));
       expect(m.raw.length, `map ${m.no} size`).toBe(m.no <= 135 ? 10 : 32);
       const axisMaps = m.no <= 135 ? [128] : [136, 137];
-      expect(axisView(m), `map ${m.no} axes`).toEqual(axisMaps.flatMap(n => byNo.get(n)!.axes));
+      expect(axisView(m), `map ${m.no} axes`).toEqual(axisMaps.flatMap(n => axesFromBytes(byNo.get(n)!.values)));
       expect([m.rows, m.cols]).toEqual(m.no <= 135 ? [10, 1] : [16, 2]);
     }
   });
@@ -127,10 +143,10 @@ describe('map engine on stock 413/623 (466.29) equals the explorer', () => {
     expect(m.axes[0].input).toBe('D0');
     expect(m.axes[0].inputName).toMatch(/engine speed/i);
     expect(m.axes[0].scaling?.id).toBe('rpm_x40');
-    expect(m.axes[0].scaling?.proof.level).toBe('unproven');
+    expect(m.axes[0].scaling?.proof.level).toBe('car-confirmed');
     expect(m.axes[0].scaled?.[0]).toBe(17 * 40);
     expect(m.proof.structure.level).toBe('disasm-confirmed');
-    expect(m.proof.meaning.level).toBe('unproven');
+    expect(m.proof.meaning.level).toBe('disasm-confirmed');
   });
 
   it('no map is flagged as OEM update area on a chip without update', () => {
