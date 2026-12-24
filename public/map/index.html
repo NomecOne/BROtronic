@@ -137,6 +137,9 @@ function axisCarPoints(ax) { var sc = obj(obj(obj(E.meta).rom_support).axis_scal
 function axisAtCarPoint(ax) { var cp = axisCarPoints(ax); return !cp || arr(ax.raw).some(function (v) { return cp.some(function (p) { return Math.abs(v - p) <= CAR_TOL; }); }); }
 function axBadge(ax) { return axisAtCarPoint(ax) ? badge(ax.scale_status) : '<span class="badge" style="background:var(--s-unproven)" title="no breakpoint of this axis lies at a point checked on a car">unproven outside the car points</span>'; }
 function sysBadge(id) { var s = SYS[id]; return s ? '<a href="#/sys/' + esc(id) + '"><span class="badge sys">' + esc(s.name) + '</span></a>' : ''; }
+// secondary systems ("also" in annotations/symbols.yaml): the item belongs to these too, its primary system stays first
+function alsoBadges(list) { return arr(list).map(function (id) { var s = SYS[id]; return s ? '<a href="#/sys/' + esc(id) + '"><span class="badge sys" style="opacity:.75" title="secondary system">also ' + esc(s.name) + '</span></a>' : ''; }).join(''); }
+function annAlso(o) { return arr(obj(obj(o).ann).also); }
 function rLink(a, label) { var r = R[a]; return '<a href="#/r/' + esc(a) + '">' + esc(label || (r ? r.name + ' (' + a + ')' : a)) + '</a>'; }
 function insLink(a, label) { var r = owner(a); return r ? '<a href="#/r/' + esc(r) + '/' + esc(a) + '">' + esc(label || a) + '</a>' : esc(label || a); }
 function mLink(id) { var m = M[id]; return '<a href="#/m/' + esc(id) + '">' + esc(m ? m.title : id) + '</a> <span class="mute small">' + esc(id) + '</span>'; }
@@ -151,7 +154,7 @@ function srcList(list) {
   list = arr(list); if (!list.length) return '<span class="mute">no source given</span>';
   return '<ul>' + list.map(function (s) { var k = String(s).split(/[\s§]/)[0]; var f = obj(E.sources)[k]; return '<li>' + esc(s) + (f ? ' <span class="mute small">(' + esc(f) + ')</span>' : '') + '</li>'; }).join('') + '</ul>';
 }
-function legend() { return '<div class="legend">' + arr(obj(E.meta).statuses).map(function (s) { return '<span><span class="sb" style="background:' + color(s) + '"></span>' + esc(s) + '</span>'; }).join('') + '<span class="mute">dashed = system auto-guessed</span></div>'; }
+function legend() { return '<div class="legend">' + arr(obj(E.meta).statuses).map(function (s) { return '<span><span class="sb" style="background:' + color(s) + '"></span>' + esc(s) + '</span>'; }).join('') + '<span class="mute">dashed = system auto-guessed; pale with a dark edge = the routine’s main system is another one (also here)</span></div>'; }
 function trunc(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 function svgEl(w, h, inner) { return '<svg width="100%" viewBox="0 0 ' + w + ' ' + h + '" style="max-width:' + w + 'px;background:#fff;border:1px solid var(--line);border-radius:6px">' + inner + '</svg>'; }
 
@@ -217,26 +220,29 @@ function viewSystems() {
   });
   arr(obj(E.systems).list).forEach(function (s) {
     var q = pos[s.id]; if (!q) return;
-    var rs = arr(s.routines), x = q[0], y = q[1];
+    var prim = arr(s.routines), sec = arr(s.also), rs = prim.concat(sec), x = q[0], y = q[1];
     svg += '<g class="sysbox" data-sys="' + esc(s.id) + '" style="cursor:pointer"><rect class="box" x="' + x + '" y="' + y + '" width="' + BW + '" height="' + BH + '" rx="8"/>';
     svg += '<text x="' + (x + 10) + '" y="' + (y + 20) + '" font-size="15" font-weight="600">' + esc(s.name) + '</text>';
-    svg += '<text x="' + (x + 10) + '" y="' + (y + 37) + '" font-size="11.5" fill="#666">' + rs.length + ' routine' + (rs.length === 1 ? '' : 's') + '</text>';
+    svg += '<text x="' + (x + 10) + '" y="' + (y + 37) + '" font-size="11.5" fill="#666">' + rs.length + ' routine' + (rs.length === 1 ? '' : 's') + (sec.length ? ' (' + sec.length + ' also in another system)' : '') + '</text>';
     var desc = trunc(s.desc, 84), l1 = desc.slice(0, 42), l2 = desc.slice(42);
     svg += '<text x="' + (x + 10) + '" y="' + (y + 54) + '" font-size="10.5" fill="#555">' + esc(l1) + '</text><text x="' + (x + 10) + '" y="' + (y + 67) + '" font-size="10.5" fill="#555">' + esc(l2) + '</text>';
     var cols = 15, sz = 13, shown = rs.slice(0, 60);
     shown.forEach(function (rid, k) {
       var r = R[rid] || {}, cx = x + 10 + (k % cols) * (sz + 2), cy = y + 76 + Math.floor(k / cols) * (sz + 2);
+      var isSec = k >= prim.length;
       var dash = String(r.sys_how || '').indexOf('auto') === 0 ? ' stroke="#333" stroke-dasharray="2,1.5"' : ' stroke="#fff"';
-      svg += '<a href="#/r/' + esc(rid) + '"><rect x="' + cx + '" y="' + cy + '" width="' + sz + '" height="' + sz + '" fill="' + color(routineStatus(r)) + '"' + dash + ' rx="2"><title>' + esc(r.name + ' (' + rid + ') – ' + routineStatus(r) + '\n' + trunc((r.ann && r.ann.summary) || r.auto_summary, 160)) + '</title></rect></a>';
+      if (isSec) dash = ' stroke="#333" stroke-width="1.5" fill-opacity="0.45"';
+      svg += '<a href="#/r/' + esc(rid) + '"><rect x="' + cx + '" y="' + cy + '" width="' + sz + '" height="' + sz + '" fill="' + color(routineStatus(r)) + '"' + dash + ' rx="2"><title>' + esc(r.name + ' (' + rid + ') – ' + routineStatus(r) + (isSec ? ' – also in ' + ((SYS[r.system] || {}).name || r.system) : '') + '\n' + trunc((r.ann && r.ann.summary) || r.auto_summary, 160)) + '</title></rect></a>';
     });
     if (rs.length > shown.length) svg += '<text x="' + (x + BW - 40) + '" y="' + (y + BH - 8) + '" font-size="11" fill="#666">+' + (rs.length - shown.length) + '</text>';
     svg += '</g>';
   });
-  var c = obj(obj(E.meta).counts);
+  var c = obj(obj(E.meta).counts), nAlso = -(c.routines_total || 0);
+  Object.keys(obj(c.routines_by_system_incl_also)).forEach(function (k) { nAlso += c.routines_by_system_incl_also[k]; });
   main.innerHTML = '<h1>Engine systems</h1><div class="card plain">This map shows the DME program grouped the way a mechanic thinks about the engine. Each box is one job (fuel, spark, idle...). ' +
     'Each small square is one routine (a piece of the program); its colour says how sure we are what it does. Lines show which jobs hand work to which (one routine calling another). ' +
     'Click a box to see its routines, or a square to open the routine.</div>' + legend() + svgEl(W, H, svg) +
-    '<p class="small mute">' + esc(c.routines_total) + ' routines/blocks (+' + esc(c.stubs) + ' jump stubs), ' + esc(c.instructions) + ' instructions, ' + esc(c.maps_total) + ' maps in the table of tables, ' + esc(c.cals_total) + ' calibration constants/tables seen. ROM ' + esc(obj(E.meta).rom) + ' (SHA-1 ' + esc(obj(E.meta).rom_sha1) + ').</p>';
+    '<p class="small mute">' + esc(c.routines_total) + ' routines/blocks (' + esc(nAlso) + ' also listed under a second system; +' + esc(c.stubs) + ' jump stubs), ' + esc(c.instructions) + ' instructions, ' + esc(c.maps_total) + ' maps in the table of tables, ' + esc(c.cals_total) + ' calibration constants/tables seen. ROM ' + esc(obj(E.meta).rom) + ' (SHA-1 ' + esc(obj(E.meta).rom_sha1) + ').</p>';
   Array.prototype.forEach.call(main.querySelectorAll('.sysbox'), function (g) {
     var id = g.getAttribute('data-sys');
     g.addEventListener('click', function (ev) { if (ev.target.tagName.toLowerCase() === 'rect' && ev.target.getAttribute('class') !== 'box') return; go('#/sys/' + id); });
@@ -245,7 +251,8 @@ function viewSystems() {
   });
   setCrumbs([['System map']], 'System map');
   setWhy('<p>Routines are placed in a system by, in this order:</p><ol class="why"><li>a hand-written annotation (solid square);</li><li>code notes inside the routine;</li><li>an automatic guess from the maps and constants it reads (dashed square, the reason is shown on the routine page);</li><li>small helpers called from many places go to "Core helpers".</li></ol>' +
-    '<p>Colours are the evidence status of the routine’s annotation; grey means no annotation yet.</p><p>Links between systems are counted from calls and tail-jumps found by the disassembler (a disassembler).</p>' + countsHtml());
+    '<p>A routine that does work for more than one job keeps one main system and is listed under the others as well (a hand-written “also” list; pale square with a dark edge). Each box counts both kinds.</p>' +
+    '<p>Colours are the evidence status of the routine’s annotation; grey means no annotation yet.</p><p>Links between systems are counted from calls and tail-jumps found by the disassembler; a routine with a secondary system adds the links that system opens.</p>' + countsHtml());
 }
 function countsHtml() {
   var c = obj(obj(E.meta).counts);
@@ -256,7 +263,8 @@ function countsHtml() {
 // ------------------------------------------------------------------ system view
 function viewSystem(id) {
   var s = SYS[id]; if (!s) { main.innerHTML = '<div class="err">Unknown system ' + esc(id) + '</div>'; return; }
-  var rs = arr(s.routines).map(function (a) { return R[a]; }).filter(Boolean);
+  var nPrim = arr(s.routines).length;
+  var rs = arr(s.routines).concat(arr(s.also)).map(function (a) { return R[a]; }).filter(Boolean);
   var inSys = {}; rs.forEach(function (r) { inSys[r.a] = 1; });
   // layered call graph inside the system
   var depth = {}, q = [];
@@ -270,16 +278,31 @@ function viewSystem(id) {
   var svg = '';
   rs.forEach(function (r) { arr(r.callees).forEach(function (c) { if (P[r.a] && P[c[0]]) { var a = P[r.a], b = P[c[0]]; svg += '<path class="edge" d="M' + (a[0] + NW) + ',' + (a[1] + NH / 2) + ' C' + (a[0] + NW + 30) + ',' + (a[1] + NH / 2) + ' ' + (b[0] - 30) + ',' + (b[1] + NH / 2) + ' ' + b[0] + ',' + (b[1] + NH / 2) + '" stroke-width="1.3"/>'; } }); });
   Object.keys(P).forEach(function (a) { svg += nodeSvg(a, P[a][0], P[a][1], NW, NH); });
-  var rows = rs.map(function (r) {
-    return '<tr><td>' + rLink(r.a, r.name) + '</td><td class="mute">' + esc(r.a) + '</td><td>' + esc(r.kind) + '</td><td>' + esc(r.n) + '</td><td>' + badge(routineStatus(r)) + '</td><td>' +
-      esc(trunc((r.ann && r.ann.summary) || r.auto_summary, 220)) + (String(r.sys_how).indexOf('auto') === 0 ? '<div class="small mute">placed here by ' + esc(r.sys_how) + '</div>' : '') + '</td></tr>';
+  var rows = rs.map(function (r, k) {
+    var sec = k >= nPrim;
+    // for a secondary routine: the code notes of this system inside it name the block that does this job
+    var here = sec ? arr(r.notes_in).filter(function (j) { var n = NOTES[j] || {}; return n.system === id || arr(n.also).indexOf(id) >= 0; }) : [];
+    return '<tr><td>' + rLink(r.a, r.name) + (sec ? ' <span class="small mute">also in</span> ' + sysBadge(r.system) : '') + '</td><td class="mute">' + esc(r.a) + '</td><td>' + esc(r.kind) + '</td><td>' + esc(r.n) + '</td><td>' + badge(routineStatus(r)) + '</td><td>' +
+      esc(trunc((r.ann && r.ann.summary) || r.auto_summary, 220)) + (String(r.sys_how).indexOf('auto') === 0 ? '<div class="small mute">placed here by ' + esc(r.sys_how) + '</div>' : '') +
+      (here.length ? '<ul class="small">' + here.map(function (j) { var n = NOTES[j] || {}; return '<li>' + insLink(h4(String(n.address).replace(/^0x/i, '').split('-')[0]), String(n.address)) + ' ' + esc(n.text) + '</li>'; }).join('') + '</ul>' : '') + '</td></tr>';
   }).join('');
+  function itemTable(title, prim, sec, link, kind) {
+    var ids = arr(prim).concat(arr(sec)), np = arr(prim).length, coll = {maps: M, cals: C, ram: V}[kind];
+    if (!ids.length) return '<h2>' + title + ' (0)</h2><p class="mute">None tagged with this system yet.</p>';
+    return '<h2>' + title + ' (' + ids.length + ')</h2><table class="list"><tr><th>item</th><th>status</th><th>main system</th></tr>' + ids.map(function (k, i) {
+      var o = coll[k] || {}, a = obj(o.ann);
+      return '<tr><td>' + link(k) + '</td><td>' + badge(a.status) + '</td><td>' + (i >= np ? '<span class="small mute">also in</span> ' : '') + sysBadge(a.system) + '</td></tr>';
+    }).join('') + '</table>';
+  }
+  var notesHtml = arr(s.notes).length ? '<h2>Code blocks and notes (' + arr(s.notes).length + ')</h2><ul>' + arr(s.notes).map(function (k) { var n = NOTES[k] || {}; return '<li>' + insLink(h4(String(n.address).replace(/^0x/i, '').split('-')[0]), String(n.address)) + ' ' + badge(n.status) + (n.system !== id ? ' <span class="small mute">also in</span> ' + sysBadge(n.system) : '') + ' ' + esc(n.text) + '</li>'; }).join('') + '</ul>' : '';
   main.innerHTML = '<h1>' + esc(s.name) + '</h1><div class="card plain">' + esc(s.desc) + '</div>' + legend() +
     '<h2>Who calls whom inside this system</h2>' + (rs.length ? svgEl(W, H, svg) : '<p class="mute">No routines placed here yet.</p>') +
-    '<h2>Routines (' + rs.length + ')</h2><table class="list"><tr><th>name</th><th>addr</th><th>kind</th><th>insns</th><th>status</th><th>what it does</th></tr>' + rows + '</table>';
+    '<h2>Routines (' + rs.length + (rs.length > nPrim ? ', ' + (rs.length - nPrim) + ' of them also in another system' : '') + ')</h2><table class="list"><tr><th>name</th><th>addr</th><th>kind</th><th>insns</th><th>status</th><th>what it does</th></tr>' + rows + '</table>' +
+    notesHtml + itemTable('Maps', s.maps, s.maps_also, mLink, 'maps') + itemTable('Constants', s.cals, s.cals_also, cLink, 'cals') + itemTable('RAM cells', s.ram, s.ram_also, vLink, 'ram');
   setCrumbs([[s.name]], s.name);
   var links = arr(obj(E.systems).edges).filter(function (e) { return e[0] === id || e[1] === id; });
   setWhy('<p>' + rs.filter(function (r) { return r.sys_how === 'annotation'; }).length + ' of ' + rs.length + ' routines are here because a hand-written annotation says so; the rest were auto-guessed (reasons in the table).</p>' +
+    (rs.length > nPrim ? '<p>' + (rs.length - nPrim) + ' routine(s) have their main system elsewhere and are listed here as a secondary system (“also” in the annotation): the part of them that does this job is named in their notes and code notes.</p>' : '') +
     '<h3>Links to other systems</h3><ul>' + links.map(function (e) { var o = e[0] === id ? e[1] : e[0]; return '<li>' + (e[0] === id ? 'calls into ' : 'called from ') + sysBadge(o) + ' ×' + e[2] + '</li>'; }).join('') + '</ul>');
 }
 function nodeSvg(a, x, y, w, h, extra) {
@@ -295,7 +318,7 @@ function viewRoutine(a, hl) {
   var r = R[a];
   if (!r) { var o = owner(a); if (o) { go('#/r/' + o + '/' + a); return; } main.innerHTML = '<div class="err">No routine or instruction at ' + esc(a) + '. It may be data, or code the static disassembler did not reach.</div>' + notesAt(a); setCrumbs([[a]]); setWhy(''); return; }
   var ann = obj(r.ann), html = '';
-  html += '<h1>' + esc(r.name) + ' <span class="mute">' + esc(r.a) + '</span><span class="badge kind">' + esc(r.kind) + '</span>' + sysBadge(r.system) + badge(routineStatus(r)) + '</h1>';
+  html += '<h1>' + esc(r.name) + ' <span class="mute">' + esc(r.a) + '</span><span class="badge kind">' + esc(r.kind) + '</span>' + sysBadge(r.system) + alsoBadges(r.also) + badge(routineStatus(r)) + '</h1>';
   html += '<div class="small mute">' + esc(r.n) + ' instructions, ' + esc(r.lo) + '–' + esc(r.hi) + (r.vector ? ' &middot; interrupt/reset vector ' + esc(r.vector) : '') + (r.stub_to ? ' &middot; jump stub to ' + rLink(r.stub_to) : '') + '</div>';
   if (ann.summary) html += '<div class="card plain">' + esc(ann.summary) + '</div>';
   html += '<div class="card auto"><b>Auto-generated clues</b> (from the disassembly, not checked by a person): ' + esc(r.auto_summary) + '</div>';
@@ -309,7 +332,7 @@ function viewRoutine(a, hl) {
   setCrumbs([[(SYS[r.system] || {}).name || r.system, '#/sys/' + r.system], [r.name]], r.name);
   setWhy('<p>Status ' + badge(routineStatus(r)) + ' – ' + esc(STATUS_TXT[routineStatus(r)] || '') + '</p>' +
     (r.ann ? '<h3>Sources for the description</h3>' + srcList(ann.sources) : '<p>No hand-written annotation yet.</p>') +
-    '<h3>Why in "' + esc((SYS[r.system] || {}).name) + '"</h3><p>' + esc(r.sys_how) + '</p>' +
+    '<h3>Why in "' + esc((SYS[r.system] || {}).name) + '"</h3><p>' + esc(r.sys_how) + '</p>' + (arr(r.also).length ? '<p>Also listed under ' + alsoBadges(r.also) + ' by a hand-written annotation (secondary system); the notes say which part of the routine does that job.</p>' : '') +
     (ni.length ? '<h3>Code notes</h3><ul class="why">' + ni.map(function (k) { var n = NOTES[k] || {}; return '<li>' + esc(n.address) + ' ' + badge(n.status) + srcList(n.sources) + '</li>'; }).join('') + '</ul>' : '') +
     '<h3>Mechanical facts</h3><p class="small">Callers, callees, map lookups, constants and RAM accesses come straight from the disassembly (a disassembler and a map/constant cross-reference built from the ROM). Map numbers come from <code>LD R1A,#n</code> before a lookup call; "chosen above" means several loads lead to the same call.</p>');
   if (hl) { var el = document.getElementById('i' + hl); if (el) { el.scrollIntoView({block: 'center'}); } }
@@ -392,7 +415,7 @@ function viewMap(id) {
   var m = M[id];
   if (!m) { var hit = null; Object.keys(M).forEach(function (k) { var x = M[k]; if (parseInt(x.header, 16) <= parseInt(id, 16) && parseInt(id, 16) < parseInt(x.end, 16)) hit = k; }); if (hit && hit !== id) { go('#/m/' + hit); return; } main.innerHTML = '<div class="err">No map at ' + esc(id) + '</div>'; return; }
   var ann = obj(m.ann), axes = arr(m.axes), vals = arr(m.values), sc = m.scale;
-  var html = '<h1>' + esc(m.title) + ' <span class="mute">' + esc(m.id) + '</span>' + (m.ann ? badge(ann.status) : badge('unknown')) + (ann.system ? sysBadge(ann.system) : '') + '</h1>';
+  var html = '<h1>' + esc(m.title) + ' <span class="mute">' + esc(m.id) + '</span>' + (m.ann ? badge(ann.status) : badge('unknown')) + (ann.system ? sysBadge(ann.system) : '') + alsoBadges(ann.also) + '</h1>';
   if (userRom && m.user) html += '<div class="yours">Values from your file ' + esc(userRom.name) + (m.user.changed ? ': <b>differs</b> from the built-in 466.29 stock image' : ': same as the built-in 466.29 stock image') + (m.user.relocated ? '; the map sits at a different address (' + esc(m.header) + ' instead of ' + esc(M0[id].header) + ')' : '') + '.</div>';
   html += ann.meaning ? '<div class="card plain">' + esc(ann.meaning) + '</div>' : '<div class="card auto">No plain-language meaning written yet.</div>';
   html += '<table class="kv card"><tr><td>header address</td><td>' + esc(m.header) + ' (pointer at index entry ' + esc(m.index_entry) + ', map no. ' + (parseInt(m.offset, 16) / 2) + ', <code>LD R1A,#' + esc(m.offset) + 'h</code>)</td></tr>' +
@@ -470,7 +493,7 @@ function viewCal(id) {
   var c = C[id];
   if (!c) { main.innerHTML = '<div class="err">No constant at ' + esc(id) + '</div>'; return; }
   var ann = obj(c.ann), b = arr(c.bytes);
-  var html = '<h1>' + esc(c.title || 'constant ' + c.id) + ' <span class="mute">' + esc(c.id) + '</span>' + (c.ann ? badge(ann.status) : badge('unknown')) + (ann.system ? sysBadge(ann.system) : '') + '</h1>';
+  var html = '<h1>' + esc(c.title || 'constant ' + c.id) + ' <span class="mute">' + esc(c.id) + '</span>' + (c.ann ? badge(ann.status) : badge('unknown')) + (ann.system ? sysBadge(ann.system) : '') + alsoBadges(ann.also) + '</h1>';
   html += ann.meaning ? '<div class="card plain">' + esc(ann.meaning) + '</div>' : '<div class="card auto">No plain-language meaning written yet.</div>';
   if (userRom && c.user) html += '<div class="yours">Value from your file ' + esc(userRom.name) + (c.user.changed ? ': <b>differs</b> from the built-in 466.29 stock image' : ': same as the built-in 466.29 stock image') + (c.user.addr !== c.id ? '; read at ' + esc(c.user.addr) + ' (the stock address is ' + esc(c.id) + ')' : '') + '.</div>';
   html += '<table class="kv card"><tr><td>size</td><td>' + esc(c.size) + ' byte(s)</td></tr>' + (c.value !== null && c.value !== undefined ? '<tr><td>value</td><td><b>' + esc(c.value) + '</b> (0x' + esc(c.value.toString(16).toUpperCase()) + ')' + (c.size === 2 ? ' little-endian word' : '') + '</td></tr>' : '') +
@@ -495,7 +518,7 @@ function viewVar(id) {
   var v = V[id];
   if (!v) { main.innerHTML = '<div class="err">No RAM variable ' + esc(id) + ' seen in the code.</div>'; return; }
   var ann = obj(v.ann);
-  var html = '<h1>' + esc(v.label) + ' <span class="mute">RAM ' + esc(id) + '</span>' + (v.ann ? badge(ann.status) : badge('unknown')) + '</h1>';
+  var html = '<h1>' + esc(v.label) + ' <span class="mute">RAM ' + esc(id) + '</span>' + (v.ann ? badge(ann.status) : badge('unknown')) + (ann.system ? sysBadge(ann.system) : '') + alsoBadges(ann.also) + '</h1>';
   html += ann.meaning ? '<div class="card plain">' + esc(ann.meaning) + '</div>' : '<div class="card auto">Meaning unknown. Seen in ' + arr(v.r).length + ' reads and ' + arr(v.w).length + ' writes.</div>';
   html += '<table class="kv card"><tr><td>where</td><td>' + esc(v.area) + (parseInt(id, 16) < 0x100 ? ' (register R' + esc(id.slice(2)) + ')' : '') + '</td></tr><tr><td>access size</td><td>' + esc(v.width === 'w' ? 'word (16-bit) at first use' : v.width === 'b' ? 'byte' : v.width || '?') + '</td></tr>' +
     (ann.name ? '<tr><td>name</td><td>' + esc(ann.name) + '</td></tr>' : '') + (ann.units ? '<tr><td>units</td><td>' + esc(ann.units) + '</td></tr>' : '') + (ann.scale ? '<tr><td>scaling</td><td>' + esc(ann.scale) + '</td></tr>' : '') + (ann.role ? '<tr><td>role</td><td>' + esc(ann.role) + '</td></tr>' : '') + '</table>';
@@ -523,7 +546,7 @@ function viewList(kind) {
   var rows = [], head = '', title = '';
   if (kind === 'routines') {
     title = 'Routines'; head = '<th>addr</th><th>name</th><th>system</th><th>kind</th><th>insns</th><th>status</th><th>what it does</th>';
-    Object.keys(R).sort().forEach(function (a) { var r = R[a]; rows.push([a + ' ' + r.name + ' ' + r.system + ' ' + r.kind + ' ' + ((r.ann && r.ann.summary) || r.auto_summary), '<td>' + esc(a) + '</td><td>' + rLink(a, r.name) + '</td><td>' + sysBadge(r.system) + '</td><td>' + esc(r.kind) + '</td><td>' + esc(r.n) + '</td><td>' + badge(routineStatus(r)) + '</td><td class="small">' + esc(trunc((r.ann && r.ann.summary) || r.auto_summary, 160)) + '</td>']); });
+    Object.keys(R).sort().forEach(function (a) { var r = R[a]; rows.push([a + ' ' + r.name + ' ' + r.system + ' ' + arr(r.also).join(' ') + ' ' + r.kind + ' ' + ((r.ann && r.ann.summary) || r.auto_summary), '<td>' + esc(a) + '</td><td>' + rLink(a, r.name) + '</td><td>' + sysBadge(r.system) + alsoBadges(r.also) + '</td><td>' + esc(r.kind) + '</td><td>' + esc(r.n) + '</td><td>' + badge(routineStatus(r)) + '</td><td class="small">' + esc(trunc((r.ann && r.ann.summary) || r.auto_summary, 160)) + '</td>']); });
   } else if (kind === 'maps') {
     title = 'Maps (table of tables at ' + esc(obj(obj(E.meta).base).R6E) + ')'; head = '<th>no.</th><th>header</th><th>title</th><th>layout</th><th>inputs</th><th>read at</th><th>status</th><th>master rows</th>';
     Object.keys(M).sort(function (x, y) { return parseInt(M[x].offset, 16) - parseInt(M[y].offset, 16); }).forEach(function (id) { var m = M[id]; rows.push([id + ' ' + m.title + ' ' + (m.xdf_title || '') + ' ' + m.data, '<td>' + (parseInt(m.offset, 16) / 2) + '</td><td>' + esc(id) + '</td><td>' + mLink(id) + '</td><td>' + esc(m.layout === '3' ? m.shape.join('x') : m.layout === '2' ? m.shape[0] + 'x1' : m.layout) + '</td><td class="small">' + arr(m.axes).map(function (a) { return esc(vLabel(h4(a.desc))); }).join(' × ') + '</td><td class="small">' + arr(m.sites).concat(arr(m.cand_sites)).map(function (s) { return insLink(s); }).join(' ') + '</td><td>' + badge(m.ann ? m.ann.status : 'unknown') + '</td><td>' + arr(m.tracker).map(function (t) { return vbadge(t.verdict); }).join('') + '</td>']); });
