@@ -1,20 +1,24 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>13. Serial protocol (draft)</title><style>body{font:16px/1.5 Georgia,serif;margin:0;color:#1d1d1f;background:#fbfbf8}
-.wrap{display:flex;min-height:100vh}nav{width:17em;flex:none;background:#eeeee6;padding:1em;font:14px/1.4 system-ui,sans-serif;border-right:1px solid #ccc}
-nav h2{font-size:13px;text-transform:uppercase;margin:1em 0 .3em;color:#555}nav a{display:block;color:#1f3a5f;text-decoration:none;padding:1px 0}
-nav a.cur{font-weight:bold}nav a.stub{color:#888}main{max-width:62em;padding:1em 2em 4em;overflow-x:auto}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>13. Serial protocol (draft)</title><link rel="prev" href="12-diagnosis-fault-memory.html"><link rel="next" href="14-checksums-eprom.html"><style>body{font:16px/1.5 Georgia,serif;margin:0;color:#1d1d1f;background:#fbfbf8}
+.wrap{display:flex;min-height:100vh}nav.toc{width:17em;flex:none;background:#eeeee6;padding:1em;font:14px/1.4 system-ui,sans-serif;border-right:1px solid #ccc}
+nav.toc h2{font-size:13px;text-transform:uppercase;margin:1em 0 .3em;color:#555}nav.toc a{display:block;color:#1f3a5f;text-decoration:none;padding:1px 0}
+nav.toc a.cur{font-weight:bold}nav.toc a.stub{color:#888}main{max-width:62em;padding:1em 2em 4em;overflow-x:auto}
+nav.tabs{display:flex;flex-wrap:wrap;gap:2px;padding:4px 1em;background:#e2e2d8;font:13px/1.4 system-ui,sans-serif;border-bottom:1px solid #ccc}
+nav.tabs a{padding:2px 8px;color:#1f3a5f;text-decoration:none;border:1px solid #bbb;border-radius:3px;background:#f4f4ee}nav.tabs a.cur{font-weight:bold;background:#fff}
 h1{font-size:1.8em}h2{margin-top:1.8em;border-bottom:1px solid #ccc}code,pre{font:13px/1.4 Consolas,monospace;background:#f0f0ea}pre{padding:.6em;overflow-x:auto}
 table{border-collapse:collapse;margin:1em 0;font:14px/1.35 system-ui,sans-serif}td,th{border:1px solid #bbb;padding:3px 7px;vertical-align:top;text-align:left}th{background:#e8e8e0}
+thead{display:table-header-group}figure{margin:1em 0;break-inside:avoid}figure svg{max-width:100%;height:auto}
 a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-ui,sans-serif;border-radius:3px;padding:0 5px;white-space:nowrap;cursor:help;border:1px solid}
 .badge.car{background:#d6f0d6;border-color:#2e7d32}.badge.sim{background:#d6e6f8;border-color:#1565c0}.badge.disasm{background:#fdf1c7;border-color:#b58900}.badge.unproven{background:#f6d5d5;border-color:#b3261e}
 .foot{margin-top:3em;border-top:1px solid #ccc;font:13px system-ui,sans-serif;color:#555}.stub-note{background:#fff3cd;border:1px solid #e0c36a;padding:.6em 1em}
-@media(max-width:760px){.wrap{display:block}nav{width:auto;border-right:0}main{padding:1em}}
+@media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
 .pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
-</style></head><body><div class="wrap"><nav><h2>Front</h2>
+@media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
+</style></head><body data-page="13-serial-protocol" data-part="I" data-kind="chapter"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a class="cur" aria-current="true" href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary, the calibration reference, the program reference, appendix F (ROM atlas), appendix G (Bit tables) and the figures.</div><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
-<h2>Chapters</h2>
+<h2>Part I: How the control unit works</h2>
 <a href="01-hardware-cpu.html">1. Hardware and CPU</a>
 <a href="02-memory-layout-table-index.html">2. Memory layout and the table index</a>
 <a href="03-axis-and-lookup-rule.html">3. The axis and table lookup rule</a>
@@ -33,15 +37,20 @@ a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-
 <a href="16-how-the-proofs-were-made.html">16. How the proofs were made</a>
 <a href="17-other-versions.html">17. The other software versions</a>
 <a href="18-open-questions.html">18. Open questions</a>
-<h2>Back</h2>
 <a class="stub" href="glossary.html">Glossary</a>
-<h2>Appendices</h2>
+<h2>Part II: Calibration reference</h2>
+<a class="stub" href="cal-index.html">Calibration reference</a>
+<h2>Part III: Program reference</h2>
+<a class="stub" href="prog-2000.html">Program reference</a>
+<h2>Part IV: Appendices</h2>
 <a href="appendix-a.html">Appendix A: Table index</a>
 <a href="appendix-b.html">Appendix B: Routines</a>
 <a href="appendix-c.html">Appendix C: Constants and switches</a>
 <a href="appendix-d.html">Appendix D: RAM cells and flags</a>
-<a href="appendix-e.html">Appendix E: Car checks</a></nav><main>
-<div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin-bottom:1.5em;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Some chapters, the reference parts and the figures are not in this draft. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk.</div>
+<a href="appendix-e.html">Appendix E: Car checks</a>
+<a class="stub" href="atlas.html">Appendix F: ROM atlas</a>
+<a class="stub" href="bits.html">Appendix G: Bit tables</a>
+<h2>Site</h2><a href="../">BROtronic app</a><a href="../map/">System map</a></nav><main id="content">
 <h1 id="chapter-13-the-serial-protocol-diagnostic-line">Chapter 13. The serial protocol (diagnostic line)</h1>
 <p>Software 623, control unit 0261200413, data set 466.29. Each statement ends with a proof marker: the level (car: seen on a car or bench unit; sim: reproduced in the simulator; disasm: read in the program listing; unproven: stated but not shown) and a key that names a row of the evidence table in Drill-down. No fact of this chapter has been seen on a car: the serial port is modelled only in the simulator.</p>
 <h2 id="in-short">In short</h2>
@@ -85,4 +94,4 @@ a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-
 <h2 id="not-settled">Not settled</h2>
 <ul><li>Which connector pin is line A and which line B, and whether line A is the serial receive pin: D01.</li><li>Real-car timing of the slow rate against a real tester (9868 baud against the usual 9600) and of the wake-up (about 3 s): D02.</li><li>Whether a real tester's address 0x10 and the 55 00 81 greeting are what this software expects: D02 (any K-line tester); the simulator tester was written from the ROM.</li><li>Commands 04, 22, 23 and the special paths of 02: mechanics read and executed in scenarios, effect not compared with expected values; no test known.</li><li>The fast-session writes to 13C4 to 13CF other than <a class="addr" href="../map/#/v/13C6">0x13C6</a> and <a class="addr" href="../map/#/v/13C7">0x13C7</a>: no test known.</li><li>Whether command 0C programs the chip as intended: no test known (the emulator ignores chip writes).</li><li>The blank-descriptor start with a real wake-up: no test known; the simulator resets at 0x4D6F 53.7 ms after power-up, long before an address can complete.</li></ul>
 <div class="foot">Proof markers in this chapter: 0 car-confirmed, 37 sim-confirmed, 29 disasm-confirmed, 3 unproven. Hover a marker to see its evidence.</div>
-<div class="pn"><span><a href="12-diagnosis-fault-memory.html">&larr; 12. Diagnosis and fault memory</a></span><span><a href="14-checksums-eprom.html">14. Checksums and EPROM handling &rarr;</a></span></div></main></div></body></html>
+<div class="pn"><span><a rel="prev" href="12-diagnosis-fault-memory.html">&larr; 12. Diagnosis and fault memory</a></span><span><a rel="next" href="14-checksums-eprom.html">14. Checksums and EPROM handling &rarr;</a></span></div></main></div></body></html>
