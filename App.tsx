@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { ROMFile } from './types';
 import { bookHref } from './src/bookLink';
+import { loadRevision, RevisionFooter, RevisionInfo } from './src/revision';
 import { ROMParser } from './services/romParser';
 import ROMLoader from './components/ROMLoader';
 
@@ -99,6 +100,14 @@ const App: React.FC = () => {
   
   // Cross-module teleportation state
   const [lastNavRequest, setLastNavRequest] = useState<{ module: ViewMode; offset?: number; mapId?: string } | null>(null);
+
+  // Data revision of this deploy (revision.json next to the build); stays null when there is no such file.
+  const [revision, setRevision] = useState<RevisionInfo | null>(null);
+  useEffect(() => {
+    let live = true;
+    loadRevision(import.meta.env.BASE_URL).then((info) => { if (live) setRevision(info); });
+    return () => { live = false; };
+  }, []);
 
   useEffect(() => {
     const selectedMap = rom?.detectedMaps.find(m => m.id === selectedMapId);
@@ -395,6 +404,7 @@ const App: React.FC = () => {
             </div>
           </div>
         )}
+        <RevisionFooter info={revision} base={import.meta.env.BASE_URL} showDefinitions={activeView === 'library'} />
       </main>
     </div>
   );
