@@ -98,8 +98,15 @@ describe('book site (public/book)', () => {
     for (const f of files.filter(x => /\.html?$/i.test(x))) {
       const text = readFileSync(join(SITE, f), 'utf-8');
       // the two-page reader is an inline script in every page; a script loaded from a file or the network is a hit
-      if (/<script\b[^>]*\bsrc\s*=/i.test(text)) hits.push(`${f}: script src`);
-      if (/<(?:link|img|iframe)\b[^>]*\b(?:href|src)\s*=\s*["'](?:https?:)?\/\//i.test(text)) hits.push(`${f}: external resource`);
+      const scripts = [...text.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+      if (scripts.some(m => /\bsrc\s*=/i.test(m[1]))) hits.push(`${f}: script src`);
+      if (/<(?:img|iframe|object|embed|video|audio|source|track|frame|base)\b/i.test(text)) hits.push(`${f}: embedded resource`);
+      if (/<link\b(?![^>]*\brel\s*=\s*["']?(?:prev|next)\b)[^>]*>/i.test(text)) hits.push(`${f}: link other than prev/next`);
+      if (/\b(?:href|src|action|data|poster|srcset)\s*=\s*["']?\s*(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(text)) hits.push(`${f}: reference to another host`);
+      const code = scripts.map(m => m[2]).join('\n');
+      if (/\bfetch\s*\(|XMLHttpRequest|\bimport\s*\(|\bimportScripts\b|WebSocket|EventSource|sendBeacon|new\s+Image\b|\.src\s*=|createElement\(\s*['"](?:script|img|iframe|link|object|embed)['"]/i.test(code)) hits.push(`${f}: network call in inline script`);
+      const css = [...text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map(m => m[1]).join('\n') + [...text.matchAll(/\bstyle\s*=\s*"([^"]*)"/gi)].map(m => m[1]).join('\n');
+      if (/@import\b|url\s*\(/i.test(css)) hits.push(`${f}: @import or url() in CSS`);
     }
     expect(hits).toEqual([]);
   });
