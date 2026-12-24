@@ -86,6 +86,7 @@ table.list th{position:static}.asm td.c{min-width:140px}.asm,.maptbl,table.list{
 #romban .warn{background:#fff3cd;border:1px solid #e2c15a;border-radius:4px;padding:5px 9px;margin:6px 0}
 #romban table{font-size:12px;margin:4px 0}#romban td,#romban th{padding:1px 10px 1px 0;text-align:left}
 #romban button{margin-left:8px;font-size:12px;padding:2px 8px;cursor:pointer}
+.rev{margin:2px 0 6px}td.rev{white-space:nowrap}
 .yours{background:#e6f4ea;border:1px solid #b9dcc2;border-radius:4px;padding:3px 8px;font-size:12.5px;margin:4px 0;display:inline-block}
 code{font-family:var(--mono);font-size:12.5px;background:#f0efea;padding:0 3px;border-radius:3px}
 </style>
@@ -157,6 +158,26 @@ function srcList(list) {
 function legend() { return '<div class="legend">' + arr(obj(E.meta).statuses).map(function (s) { return '<span><span class="sb" style="background:' + color(s) + '"></span>' + esc(s) + '</span>'; }).join('') + '<span class="mute">dashed = system auto-guessed; pale with a dark edge = the routine’s main system is another one (also here)</span></div>'; }
 function trunc(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 function svgEl(w, h, inner) { return '<svg width="100%" viewBox="0 0 ' + w + ' ' + h + '" style="max-width:' + w + 'px;background:#fff;border:1px solid var(--line);border-radius:6px">' + inner + '</svg>'; }
+
+// ------------------------------------------------------------------ revision stamps
+// Optional: revision.js next to this page sets window.ECU_REVISION (written at publish time, never part of data.js).
+// Without it, or with a format this page does not know, nothing is shown. Item ids: explorer/README.md.
+var HISTORY_URL = '../book/revision-history.html';
+var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function isStamp(x) { return !!x && typeof x === 'object' && typeof x.revision === 'number' && typeof x.date === 'string'; }
+function revData() { var r = window.ECU_REVISION; return isStamp(r) && r.format === 1 ? r : null; }
+function revDate(d) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d); return m && MONTHS[+m[2] - 1] ? (+m[3]) + ' ' + MONTHS[+m[2] - 1] + ' ' + m[1] : d; }
+function revOf(id) {   // stamp of one item; an item without an entry carries the stamp of the map part
+  var r = revData(); if (!r) return null;
+  var items = obj(obj(r.items).map), it = Object.prototype.hasOwnProperty.call(items, id) ? items[id] : null, part = obj(r.parts).map;
+  return isStamp(it) ? it : isStamp(part) ? part : r;
+}
+function stampText(id) { var s = revOf(id); return s ? 'Last updated ' + revDate(s.date) + ', revision ' + s.revision : ''; }
+function stamp(id) { var t = stampText(id); return t ? '<div class="small mute rev">' + esc(t) + '</div>' : ''; }
+function revHome() {
+  var r = revData(); if (!r) return '';
+  return '<div class="card small rev">Data revision ' + esc(r.revision) + ', ' + esc(revDate(r.date)) + ' &middot; <a href="' + HISTORY_URL + '">Revision history</a></div>';
+}
 
 // ------------------------------------------------------------------ navigation
 var recent = [];
@@ -295,7 +316,7 @@ function viewSystem(id) {
     }).join('') + '</table>';
   }
   var notesHtml = arr(s.notes).length ? '<h2>Code blocks and notes (' + arr(s.notes).length + ')</h2><ul>' + arr(s.notes).map(function (k) { var n = NOTES[k] || {}; return '<li>' + insLink(h4(String(n.address).replace(/^0x/i, '').split('-')[0]), String(n.address)) + ' ' + badge(n.status) + (n.system !== id ? ' <span class="small mute">also in</span> ' + sysBadge(n.system) : '') + ' ' + esc(n.text) + '</li>'; }).join('') + '</ul>' : '';
-  main.innerHTML = '<h1>' + esc(s.name) + '</h1><div class="card plain">' + esc(s.desc) + '</div>' + legend() +
+  main.innerHTML = '<h1>' + esc(s.name) + '</h1>' + stamp('sys/' + id) + '<div class="card plain">' + esc(s.desc) + '</div>' + legend() +
     '<h2>Who calls whom inside this system</h2>' + (rs.length ? svgEl(W, H, svg) : '<p class="mute">No routines placed here yet.</p>') +
     '<h2>Routines (' + rs.length + (rs.length > nPrim ? ', ' + (rs.length - nPrim) + ' of them also in another system' : '') + ')</h2><table class="list"><tr><th>name</th><th>addr</th><th>kind</th><th>insns</th><th>status</th><th>what it does</th></tr>' + rows + '</table>' +
     notesHtml + itemTable('Maps', s.maps, s.maps_also, mLink, 'maps') + itemTable('Constants', s.cals, s.cals_also, cLink, 'cals') + itemTable('RAM cells', s.ram, s.ram_also, vLink, 'ram');
@@ -319,7 +340,7 @@ function viewRoutine(a, hl) {
   if (!r) { var o = owner(a); if (o) { go('#/r/' + o + '/' + a); return; } main.innerHTML = '<div class="err">No routine or instruction at ' + esc(a) + '. It may be data, or code the static disassembler did not reach.</div>' + notesAt(a); setCrumbs([[a]]); setWhy(''); return; }
   var ann = obj(r.ann), html = '';
   html += '<h1>' + esc(r.name) + ' <span class="mute">' + esc(r.a) + '</span><span class="badge kind">' + esc(r.kind) + '</span>' + sysBadge(r.system) + alsoBadges(r.also) + badge(routineStatus(r)) + '</h1>';
-  html += '<div class="small mute">' + esc(r.n) + ' instructions, ' + esc(r.lo) + '–' + esc(r.hi) + (r.vector ? ' &middot; interrupt/reset vector ' + esc(r.vector) : '') + (r.stub_to ? ' &middot; jump stub to ' + rLink(r.stub_to) : '') + '</div>';
+  html += '<div class="small mute">' + esc(r.n) + ' instructions, ' + esc(r.lo) + '–' + esc(r.hi) + (r.vector ? ' &middot; interrupt/reset vector ' + esc(r.vector) : '') + (r.stub_to ? ' &middot; jump stub to ' + rLink(r.stub_to) : '') + '</div>' + stamp('r/' + r.a);
   if (ann.summary) html += '<div class="card plain">' + esc(ann.summary) + '</div>';
   html += '<div class="card auto"><b>Auto-generated clues</b> (from the disassembly, not checked by a person): ' + esc(r.auto_summary) + '</div>';
   if (ann.notes) html += '<div class="card"><b>Technical notes.</b> ' + esc(ann.notes) + '</div>';
@@ -415,7 +436,7 @@ function viewMap(id) {
   var m = M[id];
   if (!m) { var hit = null; Object.keys(M).forEach(function (k) { var x = M[k]; if (parseInt(x.header, 16) <= parseInt(id, 16) && parseInt(id, 16) < parseInt(x.end, 16)) hit = k; }); if (hit && hit !== id) { go('#/m/' + hit); return; } main.innerHTML = '<div class="err">No map at ' + esc(id) + '</div>'; return; }
   var ann = obj(m.ann), axes = arr(m.axes), vals = arr(m.values), sc = m.scale;
-  var html = '<h1>' + esc(m.title) + ' <span class="mute">' + esc(m.id) + '</span>' + (m.ann ? badge(ann.status) : badge('unknown')) + (ann.system ? sysBadge(ann.system) : '') + alsoBadges(ann.also) + '</h1>';
+  var html = '<h1>' + esc(m.title) + ' <span class="mute">' + esc(m.id) + '</span>' + (m.ann ? badge(ann.status) : badge('unknown')) + (ann.system ? sysBadge(ann.system) : '') + alsoBadges(ann.also) + '</h1>' + stamp('m/' + id);
   if (userRom && m.user) html += '<div class="yours">Values from your file ' + esc(userRom.name) + (m.user.changed ? ': <b>differs</b> from the built-in 466.29 stock image' : ': same as the built-in 466.29 stock image') + (m.user.relocated ? '; the map sits at a different address (' + esc(m.header) + ' instead of ' + esc(M0[id].header) + ')' : '') + '.</div>';
   html += ann.meaning ? '<div class="card plain">' + esc(ann.meaning) + '</div>' : '<div class="card auto">No plain-language meaning written yet.</div>';
   html += '<table class="kv card"><tr><td>header address</td><td>' + esc(m.header) + ' (pointer at index entry ' + esc(m.index_entry) + ', map no. ' + (parseInt(m.offset, 16) / 2) + ', <code>LD R1A,#' + esc(m.offset) + 'h</code>)</td></tr>' +
@@ -493,7 +514,7 @@ function viewCal(id) {
   var c = C[id];
   if (!c) { main.innerHTML = '<div class="err">No constant at ' + esc(id) + '</div>'; return; }
   var ann = obj(c.ann), b = arr(c.bytes);
-  var html = '<h1>' + esc(c.title || 'constant ' + c.id) + ' <span class="mute">' + esc(c.id) + '</span>' + (c.ann ? badge(ann.status) : badge('unknown')) + (ann.system ? sysBadge(ann.system) : '') + alsoBadges(ann.also) + '</h1>';
+  var html = '<h1>' + esc(c.title || 'constant ' + c.id) + ' <span class="mute">' + esc(c.id) + '</span>' + (c.ann ? badge(ann.status) : badge('unknown')) + (ann.system ? sysBadge(ann.system) : '') + alsoBadges(ann.also) + '</h1>' + stamp('c/' + id);
   html += ann.meaning ? '<div class="card plain">' + esc(ann.meaning) + '</div>' : '<div class="card auto">No plain-language meaning written yet.</div>';
   if (userRom && c.user) html += '<div class="yours">Value from your file ' + esc(userRom.name) + (c.user.changed ? ': <b>differs</b> from the built-in 466.29 stock image' : ': same as the built-in 466.29 stock image') + (c.user.addr !== c.id ? '; read at ' + esc(c.user.addr) + ' (the stock address is ' + esc(c.id) + ')' : '') + '.</div>';
   html += '<table class="kv card"><tr><td>size</td><td>' + esc(c.size) + ' byte(s)</td></tr>' + (c.value !== null && c.value !== undefined ? '<tr><td>value</td><td><b>' + esc(c.value) + '</b> (0x' + esc(c.value.toString(16).toUpperCase()) + ')' + (c.size === 2 ? ' little-endian word' : '') + '</td></tr>' : '') +
@@ -518,12 +539,12 @@ function viewVar(id) {
   var v = V[id];
   if (!v) { main.innerHTML = '<div class="err">No RAM variable ' + esc(id) + ' seen in the code.</div>'; return; }
   var ann = obj(v.ann);
-  var html = '<h1>' + esc(v.label) + ' <span class="mute">RAM ' + esc(id) + '</span>' + (v.ann ? badge(ann.status) : badge('unknown')) + (ann.system ? sysBadge(ann.system) : '') + alsoBadges(ann.also) + '</h1>';
+  var html = '<h1>' + esc(v.label) + ' <span class="mute">RAM ' + esc(id) + '</span>' + (v.ann ? badge(ann.status) : badge('unknown')) + (ann.system ? sysBadge(ann.system) : '') + alsoBadges(ann.also) + '</h1>' + stamp('v/' + id);
   html += ann.meaning ? '<div class="card plain">' + esc(ann.meaning) + '</div>' : '<div class="card auto">Meaning unknown. Seen in ' + arr(v.r).length + ' reads and ' + arr(v.w).length + ' writes.</div>';
   html += '<table class="kv card"><tr><td>where</td><td>' + esc(v.area) + (parseInt(id, 16) < 0x100 ? ' (register R' + esc(id.slice(2)) + ')' : '') + '</td></tr><tr><td>access size</td><td>' + esc(v.width === 'w' ? 'word (16-bit) at first use' : v.width === 'b' ? 'byte' : v.width || '?') + '</td></tr>' +
     (ann.name ? '<tr><td>name</td><td>' + esc(ann.name) + '</td></tr>' : '') + (ann.units ? '<tr><td>units</td><td>' + esc(ann.units) + '</td></tr>' : '') + (ann.scale ? '<tr><td>scaling</td><td>' + esc(ann.scale) + '</td></tr>' : '') + (ann.role ? '<tr><td>role</td><td>' + esc(ann.role) + '</td></tr>' : '') + '</table>';
-  var bits = obj(v.bits), bk = Object.keys(bits).sort();
-  if (bk.length) html += '<h2>Bit flags</h2><table class="list"><tr><th>bit</th><th>name / meaning</th><th>status</th><th>used at</th></tr>' + bk.map(function (b) { var x = bits[b], a = obj(x.ann); return '<tr><td>' + esc(b) + '</td><td>' + (x.ann ? '<b>' + esc(a.name) + '</b> ' + esc(a.meaning) : '<span class="mute">unknown</span>') + '</td><td>' + (x.ann ? badge(a.status) : '') + '</td><td class="small">' + arr(x.uses).map(function (u) { return insLink(u[0]) + '<span class="mute">(' + esc(u[1]) + ')</span>'; }).join(' ') + '</td></tr>'; }).join('') + '</table>';
+  var bits = obj(v.bits), bk = Object.keys(bits).sort(), rv = !!revData();
+  if (bk.length) html += '<h2>Bit flags</h2><table class="list"><tr><th>bit</th><th>name / meaning</th><th>status</th><th>used at</th>' + (rv ? '<th>last updated</th>' : '') + '</tr>' + bk.map(function (b) { var x = bits[b], a = obj(x.ann); return '<tr><td>' + esc(b) + '</td><td>' + (x.ann ? '<b>' + esc(a.name) + '</b> ' + esc(a.meaning) : '<span class="mute">unknown</span>') + '</td><td>' + (x.ann ? badge(a.status) : '') + '</td><td class="small">' + arr(x.uses).map(function (u) { return insLink(u[0]) + '<span class="mute">(' + esc(u[1]) + ')</span>'; }).join(' ') + '</td>' + (rv ? '<td class="small mute rev">' + esc(stampText('v/' + id + '/' + b)) + '</td>' : '') + '</tr>'; }).join('') + '</table>';
   html += '<h2>Written by</h2>' + accessTable(v.w, 'write') + '<h2>Read by</h2>' + accessTable(v.r, 'read');
   main.innerHTML = html;
   setCrumbs([['RAM', '#/list/ram'], [v.label]], v.label);
@@ -533,7 +554,7 @@ function viewVar(id) {
 function viewIO(id) {
   var x = IO[id]; if (!x) { main.innerHTML = '<div class="err">No I/O entry ' + esc(id) + '</div>'; return; }
   var ann = obj(x.ann);
-  var html = '<h1>' + esc(x.label) + ' <span class="mute">' + esc(id) + '</span>' + (x.ann ? badge(ann.status) : badge('unknown')) + '</h1>' + (ann.meaning ? '<div class="card plain">' + esc(ann.meaning) + '</div>' : '<div class="card auto">Meaning unknown.</div>');
+  var html = '<h1>' + esc(x.label) + ' <span class="mute">' + esc(id) + '</span>' + (x.ann ? badge(ann.status) : badge('unknown')) + '</h1>' + stamp('io/' + id) + (ann.meaning ? '<div class="card plain">' + esc(ann.meaning) + '</div>' : '<div class="card auto">Meaning unknown.</div>');
   if (id === '0002' || id === '0003') html += '<h2>ADC channels</h2><table class="list"><tr><th>channel</th><th>sensor</th><th>CPU pin</th><th>status</th></tr>' + Object.keys(obj(E.adc)).sort().map(function (k) { var a = E.adc[k]; return '<tr><td>' + esc(k) + '</td><td>' + esc(a.name) + '</td><td>' + esc(a.pin) + '</td><td>' + badge(a.status) + '</td></tr>'; }).join('') + '</table>';
   html += '<h2>Written by</h2>' + accessTable(x.w, 'write') + '<h2>Read by</h2>' + accessTable(x.r, 'read');
   main.innerHTML = html;
@@ -585,7 +606,7 @@ function viewHome() {
   var proof = sts.map(function (s) { return '<tr><td><span class="sb" style="background:' + color(s) + '"></span><b>' + esc(s) + '</b></td><td>' + esc(STATUS_PLAIN[s] || STATUS_TXT[s] || '') + '</td></tr>'; }).join('');
   main.innerHTML = '<h1>What is inside the engine computer of a BMW M3.3.1?</h1>' +
     '<div class="card plain">The <b>DME</b> (Digital Motor Electronics) is the engine computer: the box that reads the air-flow meter, the temperature and throttle sensors and the crank signal, then decides how much fuel to inject, when to fire each spark, how to hold the idle and when to move the VANOS cam. ' +
-    'This one is a Bosch Motronic M3.3.1, part number 0261200413, with the program chip 1267357623 (data set 466.29). This page is a clickable map of its program.</div>' +
+    'This one is a Bosch Motronic M3.3.1, part number 0261200413, with the program chip 1267357623 (data set 466.29). This page is a clickable map of its program.</div>' + revHome() +
     '<div class="card"><b>See your own ROM.</b> Press <b>Load my ROM</b> (top bar) and pick a 64 KB image of a 623 chip: every map and constant on these pages then shows the values from your file. The file is read inside your browser only; nothing is uploaded. Other program versions are recognised but not shown yet.</div>' +
     '<p><a href="#/map"><b>Open the system map &rarr;</b></a> &nbsp; <a href="#/list/maps">Maps (tables)</a> &middot; <a href="#/list/cals">Constants</a> &middot; <a href="#/list/routines">All routines</a> &middot; <a href="#/help">How to read the code</a></p>' +
     '<h2>How to read it</h2><div class="card"><ol style="margin:0;padding-left:20px">' +
@@ -710,6 +731,15 @@ romfile.onchange = function () {
 };
 
 render();
+
+// revision.js is optional and is requested by a script element made here, not by a tag in the page:
+// the page works unchanged without the file (also when opened from disk), and the stamps appear once it has loaded.
+if (!revData() && document.createElement) {
+  var revEl = document.createElement('script');
+  revEl.onload = function () { if (revData()) render(); };
+  revEl.src = 'revision.js';
+  (document.head || document.body).appendChild(revEl);
+}
 })();
 </script>
 </body>
