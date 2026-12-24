@@ -97,7 +97,8 @@ describe('book site (public/book)', () => {
     const hits: string[] = [];
     for (const f of files.filter(x => /\.html?$/i.test(x))) {
       const text = readFileSync(join(SITE, f), 'utf-8');
-      if (/<script\b/i.test(text)) hits.push(`${f}: script`);
+      // the two-page reader is an inline script in every page; a script loaded from a file or the network is a hit
+      if (/<script\b[^>]*\bsrc\s*=/i.test(text)) hits.push(`${f}: script src`);
       if (/<(?:link|img|iframe)\b[^>]*\b(?:href|src)\s*=\s*["'](?:https?:)?\/\//i.test(text)) hits.push(`${f}: external resource`);
     }
     expect(hits).toEqual([]);

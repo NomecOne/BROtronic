@@ -14,6 +14,80 @@ a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-
 @media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
 .pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
 @media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
+</style><style>/* Book reader (Issue #240). Every rule applies only once reader.js has set html.rd, and only on screen:
+   without the script, and in print, the page is the plain page of the base style. */
+@media screen {
+html.rd,html.rd body{height:100%;overflow:hidden}
+html.rd body{display:flex;flex-direction:column;background:#d8d4c8}
+html.rd .draft-banner{flex:none}
+html.rd .wrap{position:absolute;left:-40000px;top:0;visibility:hidden;display:block;min-height:0}
+html.rd.rd-ready .wrap{display:none}
+html.rd main#content,.rd-mbox{width:var(--rd-cw);max-width:none;padding:0;margin:0;overflow:visible}
+.rd-mbox .rd-mw2{width:var(--rd-cw2)}.rd-mbox .rd-mnat{width:max-content}
+.rd-flow{font-size:var(--rd-fs);line-height:1.5;display:flow-root}
+.rd-flow>*,.rd-flow>section.entry>*{margin-top:0!important;margin-bottom:.7em}
+.rd-flow>section.entry{margin-bottom:0;padding-top:0;padding-bottom:0}
+.rd-flow h1{font-size:1.55em;line-height:1.2;margin-bottom:.6em}
+.rd-flow h2{font-size:1.3em;line-height:1.25;padding-top:.35em;margin-bottom:.5em}
+.rd-flow h3{font-size:1.12em;line-height:1.3;padding-top:.25em;margin-bottom:.4em}
+.rd-flow h4,.rd-flow h5,.rd-flow h6{font-size:1em;margin-bottom:.3em}
+.rd-flow table{font-size:calc(var(--rd-fs)*.875)}.rd-flow table.rd-tsm{font-size:calc(var(--rd-fs)*.875*var(--rd-tf))}.rd-flow table.rd-tsm td,.rd-flow table.rd-tsm th{padding:2px 4px}.rd-flow table.rd-tsm code{font-size:calc(var(--rd-fs)*.8125*var(--rd-tf))}
+.rd-flow code,.rd-flow pre{font-size:calc(var(--rd-fs)*.8125)}.rd-flow pre code{font-size:1em}
+.rd-flow .badge{font-size:calc(var(--rd-fs)*.69)}
+.rd-flow .foot{font-size:calc(var(--rd-fs)*.8125);padding-top:.4em}
+.rd-flow ul,.rd-flow ol{padding-left:1.6em}.rd-flow li.rd-cont-li{list-style:none}
+.rd-flow table.rd-fx{table-layout:fixed}
+.rd-flow caption.rd-cont{caption-side:top;text-align:left;font:italic calc(var(--rd-fs)*.8) Georgia,serif;color:#555;height:1.6em;line-height:1.6em;padding:0}
+.rd-flow caption.rd-cont>span{display:block;width:0;min-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-flow tr.rd-cont-row>*{border-top-style:dashed}
+.rd-flow figure svg{max-width:100%;height:auto}
+.rd-wide figure svg{display:block;margin:0 auto}.rd-flow figure{text-align:left}.rd-flow .rd-zoom{overflow:hidden}.rd-flow .rd-zoom>*{transform-origin:0 0}
+.rd-flow .rd-fullp{margin:.2em 0 0;font:calc(var(--rd-fs)*.8125)/1.4 system-ui,sans-serif}
+.rd-flow .rd-over{max-height:var(--rd-bh);overflow:auto}
+.rd-flow .rd-scroll{overflow-x:auto;max-width:100%}.rd-flow .rd-scroll>*,.rd-flow .rd-over>*{margin:0}
+.rd-flow .rd-blank{margin-top:40%!important;text-align:center;font-style:italic;color:#777}
+.rd-book{flex:1;display:flex;flex-direction:column;min-height:0;font:13px/1.3 system-ui,sans-serif}
+.rd-bar{flex:none;display:flex;align-items:center;gap:8px;padding:4px 12px;background:#e2e2d8;border-bottom:1px solid #c8c4b6}
+.rd-count{flex:1;text-align:center;font-variant-numeric:tabular-nums;color:#333}
+.rd-btn{font:inherit;padding:3px 10px;border:1px solid #aaa;border-radius:4px;background:#f6f5ef;color:#1f3a5f;cursor:pointer}
+.rd-sizes{display:flex;gap:3px}.rd-sizes .rd-btn{padding:0 8px;line-height:24px;height:28px}
+.rd-sz0{font-size:12px!important}.rd-sz1{font-size:15px!important}.rd-sz2{font-size:19px!important}
+.rd-btn[aria-pressed=true]{background:#1f3a5f;color:#fff;border-color:#1f3a5f}
+.rd-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;touch-action:pan-y;overflow:hidden}
+.rd-spread{position:relative;display:flex;margin:0 calc(var(--rd-tw) + 48px) 0 48px}
+.rd-narrow .rd-spread{margin:0}
+.rd-pages{display:flex;gap:var(--rd-gut)}
+.rd-page{box-sizing:border-box;width:var(--rd-pw);height:var(--rd-ph);padding:0 var(--rd-px);background:#fffefa;box-shadow:0 1px 5px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.rd-page[hidden],.rd-ov[hidden]{display:none!important}
+.rd-page.rd-wide{width:calc(2*var(--rd-pw) + var(--rd-gut))}
+.rd-head,.rd-pfoot{flex:none;height:30px;display:flex;align-items:center;font:12px system-ui,sans-serif;color:#6a675e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-head{border-bottom:1px solid #e3dfd2;font-style:italic;margin-bottom:6px}
+.rd-pfoot{font-variant-numeric:tabular-nums}
+.rd-r .rd-head,.rd-r .rd-pfoot{justify-content:flex-end}
+.rd-body{flex:none;height:var(--rd-bh);overflow:hidden}
+.rd-book .rd-body:focus,.rd-book [tabindex="-1"]:focus{outline:none}
+.rd-arrow{position:absolute;top:50%;margin-top:-40px;width:40px;height:80px;font:36px/1 Georgia,serif;color:#1f3a5f;background:rgba(255,255,255,.55);border:1px solid #b9b4a4;border-radius:6px;cursor:pointer;padding:0}
+.rd-arrow:disabled{opacity:.3;cursor:default}
+.rd-prev{right:calc(100% + 6px)}.rd-next{left:calc(100% + var(--rd-tw) + 6px)}
+html.rd .rd-spread nav.tabs{position:absolute;left:100%;top:14px;bottom:14px;width:var(--rd-tw);display:flex;flex-direction:column;flex-wrap:nowrap;gap:3px;padding:0;margin:0;background:none;border:0;overflow:hidden}
+html.rd .rd-spread nav.tabs.rd-tabsm{width:max-content;right:auto}
+html.rd .rd-spread nav.tabs a{flex:0 1 auto;min-height:18px;padding:6px 8px 6px 7px;border:1px solid #b9b4a4;border-left:0;border-radius:0 7px 7px 0;background:#e8e2cf;white-space:nowrap;overflow:hidden;font-size:12px;box-shadow:1px 1px 2px rgba(0,0,0,.15)}
+html.rd .rd-spread nav.tabs a.cur{background:#fffefa;font-weight:bold;margin-left:-1px;padding-left:8px}
+html.rd .rd-tabstrip nav.tabs{flex-wrap:nowrap;overflow-x:auto;padding:3px 8px}
+html.rd .rd-tabstrip nav.tabs a{white-space:nowrap}
+html.rd nav.toc{width:auto;max-width:24em;border:0;background:none}
+.rd-book :focus-visible,html.rd nav.tabs a:focus-visible{outline:3px solid #1f3a5f;outline-offset:1px}
+.rd-narrow .rd-arrow{top:auto;bottom:0;margin:0;height:30px;width:48px;font-size:24px;border:0;background:none}
+.rd-narrow .rd-prev{left:0;right:auto}.rd-narrow .rd-next{right:0;left:auto}
+.rd-narrow .rd-pfoot{justify-content:center}
+.rd-ov{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.5);display:flex;z-index:10}
+.rd-ovbox{margin:auto;background:#fffefa;max-width:96vw;max-height:94vh;overflow:auto;padding:10px 14px;box-sizing:border-box}
+.rd-close{position:sticky;top:0;float:right;z-index:1}
+.rd-bookbtn{position:fixed;top:6px;right:8px;z-index:5;font:13px system-ui,sans-serif;padding:3px 10px;border:1px solid #aaa;border-radius:4px;background:#f6f5ef;color:#1f3a5f;cursor:pointer}
+.rd-ovbody{font:16px/1.5 Georgia,serif}.rd-natural svg{max-width:none!important;height:auto}
+}
+@media screen and (prefers-reduced-motion:no-preference){.rd-page{animation:rd-in .16s ease-out}@keyframes rd-in{from{opacity:.4}to{opacity:1}}}
+@media print{.rd-book,.rd-bookbtn{display:none!important}}
 </style></head><body data-page="glossary" data-part="I" data-kind="back"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a class="cur" aria-current="true" href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary, the calibration reference, the program reference, appendix F (ROM atlas), appendix G (Bit tables) and the figures.</div><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
@@ -53,4 +127,1002 @@ a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-
 <h2>Site</h2><a href="../">BROtronic app</a><a href="../map/">System map</a></nav><main id="content">
 <h1>Glossary</h1><p class="stub-note">This part has not been written yet.</p>
 
-<div class="pn"><span><a rel="prev" href="18-open-questions.html">&larr; 18. Open questions</a></span><span><a rel="next" href="cal-index.html">Calibration reference &rarr;</a></span></div></main></div></body></html>
+<div class="pn"><span><a rel="prev" href="18-open-questions.html">&larr; 18. Open questions</a></span><span><a rel="next" href="cal-index.html">Calibration reference &rarr;</a></span></div></main></div><script>/* Book reader (Issue #240): shows <main id="content"> as fixed-size pages, two at a time on a wide screen
+   (one on a narrow one), turned a whole spread at a time. Self-contained: no network, no build step.
+   Without this script the page reads top to bottom; print always gives the plain page. */
+(function () {
+  'use strict';
+  var EPS = 0.5;
+
+  /* == pure layout logic (tested in Node) */
+
+  function splittable(it, H) {
+    return !!(it.rows && it.rows.length > 1 && !(it.tallOnly && it.h <= H + EPS));
+  }
+
+  function minChunk(it, H) {
+    return splittable(it, H) ? it.head + it.rows[0] + it.tail : Math.min(it.h, H);
+  }
+
+  /* items: {h, mb, keep, spread, rows, head, cont, tail, tallOnly}; o: {H, wide, breaks: {"i:row": 1}}.
+     Returns pages [{span, blank, frags: [{i, a, b, over}]}]; a..b is the row range (0..0 = the whole block). */
+  function paginate(items, o) {
+    var H = o.H, wide = !!o.wide, br = o.breaks || {}, pages = [], cur = null, used = 0, num = 0;
+    function open(span) { cur = {span: span, frags: []}; pages.push(cur); num += span; used = 0; }
+    function add(f, h, mb) { cur.frags.push(f); used += h + mb; }
+    function forced(i, r) { return br[i + ':' + r]; }
+    /* A wide block starts a spread; a short left page before it becomes the spread's top. */
+    function spreadStart(need) {
+      if (num % 2 === 0 || !cur) return;
+      if (cur.span === 1 && used <= H / 2 && used + need <= H + EPS) { cur.span = 2; num += 1; } else { open(1); cur.blank = true; }
+    }
+    function place(i, span) {
+      var it = items[i];
+      if (!cur || cur.span !== span) open(span);
+      if (splittable(it, H)) {
+        var r = 0, n = it.rows.length;
+        while (r < n) {
+          var top = r ? it.cont : it.head;
+          if (cur.frags.length && (forced(i, r) || used + top + it.rows[r] + it.tail > H + EPS)) open(span);
+          var h = top + it.tail + it.rows[r], k = r + 1;
+          while (k < n && !forced(i, k) && used + h + it.rows[k] <= H + EPS) { h += it.rows[k]; k++; }
+          add({i: i, a: r, b: k, over: h > H + EPS}, h, it.mb);
+          r = k;
+          if (r < n) open(span);
+        }
+      } else {
+        if (cur.frags.length && (forced(i, 0) || used + it.h > H + EPS)) open(span);
+        add({i: i, a: 0, b: 0, over: it.h > H + EPS}, it.h, it.mb);
+      }
+    }
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (wide && it.spread) {
+        if (!cur || cur.span !== 2) spreadStart(minChunk(it, H));
+        place(i, 2);
+        continue;
+      }
+      if (it.keep) {
+        var j = i, need = 0;
+        while (j < items.length && items[j].keep) { need += items[j].h + items[j].mb; j++; }
+        if (j < items.length && wide && items[j].spread) {
+          /* headings that introduce a wide block go on the spread with it */
+          if (!cur || cur.span !== 2) spreadStart(need + minChunk(items[j], H));
+          for (; i <= j; i++) place(i, 2);
+          i--;
+          continue;
+        }
+        need = j < items.length ? need + minChunk(items[j], H) : need - items[j - 1].mb;
+        if (cur && cur.span === 1 && cur.frags.length && used + need > H + EPS && need <= H + EPS) open(1);
+      }
+      place(i, 1);
+    }
+    if (!pages.length) open(1);
+    return pages;
+  }
+
+  /* Page numbers and spreads: a wide page is a spread of its own; narrow pages pair up odd-even. */
+  function spreadsOf(pages, wide) {
+    var out = [], n = 1;
+    for (var k = 0; k < pages.length; k++) {
+      var p = pages[k];
+      p.num = n;
+      n += p.span;
+      if (!wide || p.span === 2 || p.num % 2 === 1 || !out.length) out.push([k]);
+      else out[out.length - 1].push(k);
+    }
+    return {list: out, total: n - 1};
+  }
+
+  /* Figure fit, never split: scaled to a page, or to the spread when clearly larger. */
+  function fitFigure(f, W, W2, H, wide, linkH) {
+    function s(w, rest) { return Math.max(0.05, Math.min(1, w / f.nw, (H - rest) / f.nh)); }
+    var sp = s(W, f.rest), ss = wide ? s(W2, f.rest) : 0;
+    var spread = wide && f.nw > W + 1 && (ss > sp * 1.1 || (f.full && ss >= sp && ss > sp + 1e-6));
+    var w = spread ? W2 : W, sc = spread ? ss : sp, link = sc < 0.95;
+    if (link) sc = s(w, f.rest + linkH);
+    return {s: sc, spread: spread, link: link};
+  }
+
+  /* Page geometry from the stage (the area below the draft banner and the toolbar). */
+  function geometry(vw, stageW, stageH, tabsW, fs) {
+    var g = {wide: vw >= 900, gut: 28, head: 36, foot: 30, tw: tabsW};
+    if (g.wide) {
+      g.ph = Math.floor(Math.min(stageH - 20, 1150));
+      g.pw = Math.floor(Math.min((stageW - 2 * 46 - tabsW - g.gut - 16) / 2, g.ph * 0.8, 46 * fs));
+      if (g.pw < 300 || g.ph < 300) g.wide = false;
+    }
+    if (!g.wide) {
+      g.gut = 0;
+      g.pw = Math.floor(Math.min(stageW - 12, 42 * fs));
+      g.ph = Math.floor(stageH - 10);
+    }
+    g.px = g.wide ? Math.round(Math.max(20, g.pw * 0.055)) : 12;
+    g.cw = g.pw - 2 * g.px;
+    g.cw2 = 2 * g.pw + g.gut - 2 * g.px;
+    g.bh = g.ph - g.head - g.foot;
+    return g;
+  }
+
+  function keyCmp(a, b) { return a[0] - b[0] || a[1] - b[1]; }
+
+  /* Index of the last page whose first block starts at or before key [item, row]. */
+  function pageOfKey(pages, key) {
+    var best = 0;
+    for (var k = 0; k < pages.length; k++) {
+      var f = pages[k].frags[0];
+      if (f && keyCmp([f.i, f.a], key) <= 0) best = k;
+    }
+    return best;
+  }
+
+  function parseHash(h) {
+    h = (h || '').replace(/^#/, '');
+    try { h = decodeURIComponent(h); } catch (e) { /* keep as written */ }
+    if (!h) return {first: true};
+    if (h === 'rd-end') return {last: true};
+    var m = /^rd-(\d+)(?:-(\d+))?$/.exec(h);
+    if (m) return {key: [+m[1], +(m[2] || 0)]};
+    return {id: h};
+  }
+
+  var api = {paginate: paginate, spreadsOf: spreadsOf, fitFigure: fitFigure, geometry: geometry,
+             pageOfKey: pageOfKey, parseHash: parseHash};
+  if (typeof module === 'object' && module.exports) { module.exports = api; return; }
+  if (typeof document === 'undefined') return;
+
+  /* == the reader in the page */
+
+  var D = document, root = D.documentElement, main = D.getElementById('content');
+  if (!main || !root.classList || !window.getComputedStyle || !D.createRange) return;
+  var SIZES = [14, 16, 19], S = {sizeIx: 1, spread: 0, list: [], pages: [], items: [], nodes: [],
+    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}};
+  var el = function (tag, cls, text) {
+    var e = D.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  };
+  var title = (main.querySelector('h1') || {}).textContent || D.title.replace(/ \(draft\)$/, '');
+  var relHref = function (r) { var l = D.querySelector('link[rel="' + r + '"]'); return l ? l.getAttribute('href') : ''; };
+  var tabs = D.querySelector('nav.tabs'), toc = D.querySelector('nav.toc'), wrap = main.parentNode;
+  try { var sv = +localStorage.getItem('rd-size'); if (sv >= 0 && sv < SIZES.length) S.sizeIx = sv; } catch (e) { /* none */ }
+  function remember(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* none */ } }
+
+  /* Plain view (remembered): the page as without the script, plus a button back. */
+  var plain = false;
+  try { plain = localStorage.getItem('rd-plain') === '1'; } catch (e) { /* none */ }
+  if (plain) {
+    var bk = el('button', 'rd-bookbtn', 'Book view');
+    bk.type = 'button';
+    bk.setAttribute('aria-label', 'Show the book as two-page spreads');
+    bk.onclick = function () { remember('rd-plain', null); location.reload(); };
+    D.body.insertBefore(bk, D.body.firstChild);
+    api.state = function () { return {ready: true, plain: true}; };
+    window.bookReader = api;
+    return;
+  }
+
+  /* chrome: toolbar, stage, spread, arrows, overlay */
+  var book = el('div', 'rd-book'), bar = el('div', 'rd-bar'), stage = el('div', 'rd-stage'),
+    spread = el('div', 'rd-spread'), pagesBox = el('div', 'rd-pages');
+  book.setAttribute('role', 'region');
+  book.setAttribute('aria-label', 'Book pages');
+  var tocBtn = el('button', 'rd-btn', 'Contents');
+  tocBtn.type = 'button';
+  tocBtn.setAttribute('aria-expanded', 'false');
+  var count = el('span', 'rd-count');
+  count.setAttribute('aria-live', 'polite');
+  count.setAttribute('aria-atomic', 'true');
+  var sizes = el('span', 'rd-sizes');
+  sizes.setAttribute('role', 'group');
+  sizes.setAttribute('aria-label', 'Text size');
+  ['small', 'medium', 'large'].forEach(function (n, k) {
+    var b = el('button', 'rd-btn rd-sz' + k, 'A');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Text size ' + n);
+    b.onclick = function () { setSize(k); };
+    sizes.appendChild(b);
+  });
+  bar.appendChild(tocBtn);
+  bar.appendChild(count);
+  bar.appendChild(sizes);
+  var plainBtn = el('button', 'rd-btn', 'Plain view');
+  plainBtn.type = 'button';
+  plainBtn.setAttribute('aria-label', 'Show the page as one plain scrolling page');
+  plainBtn.onclick = function () {
+    remember('rd-plain', '1');
+    if (S.ready) setUrl();
+    location.reload();
+  };
+  bar.appendChild(plainBtn);
+  var tabStrip = el('div', 'rd-tabstrip');
+  function arrow(cls, label, sym, fn) {
+    var b = el('button', 'rd-arrow ' + cls, sym);
+    b.type = 'button';
+    b.setAttribute('aria-label', label);
+    b.onclick = fn;
+    return b;
+  }
+  var prevBtn = arrow('rd-prev', 'Previous pages', '‹', function () { turn(-1); });
+  var nextBtn = arrow('rd-next', 'Next pages', '›', function () { turn(1); });
+  spread.appendChild(pagesBox);
+  spread.appendChild(prevBtn);
+  spread.appendChild(nextBtn);
+  stage.appendChild(spread);
+  book.appendChild(bar);
+  book.appendChild(tabStrip);
+  book.appendChild(stage);
+  var ov = el('div', 'rd-ov'), ovBox = el('div', 'rd-ovbox'), ovClose = el('button', 'rd-btn rd-close', 'Close'),
+    ovBody = el('div', 'rd-ovbody');
+  ov.hidden = true;
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  ovClose.type = 'button';
+  ovBox.appendChild(ovClose);
+  ovBox.appendChild(ovBody);
+  ov.appendChild(ovBox);
+  book.appendChild(ov);
+  var mbox = el('div', 'rd-mbox rd-flow');
+  wrap.parentNode.insertBefore(book, wrap);
+  wrap.appendChild(mbox);
+  root.classList.add('rd');
+
+  /* == measuring */
+
+  function ids(on) {
+    var list = on ? main.querySelectorAll('[data-rd-id]') : main.querySelectorAll('[id]');
+    for (var k = 0; k < list.length; k++) {
+      var e = list[k];
+      if (on) { e.id = e.getAttribute('data-rd-id'); e.removeAttribute('data-rd-id'); }
+      else if (e !== main) { e.setAttribute('data-rd-id', e.id); e.removeAttribute('id'); }
+    }
+  }
+
+  function blocksOf() {
+    var out = [], c = main.children;
+    for (var k = 0; k < c.length; k++) {
+      var e = c[k];
+      if (e.classList.contains('pn')) continue;
+      if (e.tagName === 'SECTION' && e.classList.contains('entry') && e.children.length) {
+        for (var j = 0; j < e.children.length; j++) out.push({el: e.children[j], wrap: e});
+      } else out.push({el: e});
+    }
+    return out;
+  }
+
+  function lineBoxes(e) {
+    var rg = D.createRange();
+    rg.selectNodeContents(e);
+    var rs = Array.prototype.slice.call(rg.getClientRects()).filter(function (r) { return r.height > 0; });
+    rs.sort(function (a, b) { return a.top - b.top; });
+    var ls = [];
+    rs.forEach(function (r) {
+      var l = ls[ls.length - 1];
+      if (l && r.top < l.bottom - 2) l.bottom = Math.max(l.bottom, r.bottom);
+      else ls.push({top: r.top, bottom: r.bottom});
+    });
+    return ls;
+  }
+
+  function svgSize(sv) {
+    var w = parseFloat(sv.getAttribute('width')), h = parseFloat(sv.getAttribute('height'));
+    if (!(w > 0 && h > 0) || /%/.test((sv.getAttribute('width') || '') + (sv.getAttribute('height') || ''))) {
+      var vb = (sv.getAttribute('viewBox') || '').split(/[\s,]+/).map(parseFloat);
+      if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) { w = vb[2]; h = vb[3]; } else return null;
+    }
+    return {w: w, h: h};
+  }
+
+  function measure(g) {
+    mbox.textContent = '';
+    var sbx = mbox.appendChild(el('div', 'rd-scroll'));
+    sbx.style.overflowX = 'scroll';
+    sbx.appendChild(el('div')).style.width = '200%';
+    S.sb = sbx.offsetHeight - sbx.clientHeight;
+    sbx.remove();
+    var bl = blocksOf(), items = [], nodes = [], prevHead = '', wideT = [], figT = [];
+    var rects = bl.map(function (b) { return b.el.getBoundingClientRect(); });
+    for (var k = 0; k < bl.length; k++) {
+      var e = bl[k].el, r = rects[k], t = e.tagName, cs = getComputedStyle(e);
+      var it = {h: r.height, mb: parseFloat(cs.marginBottom) || 0}, nd = {el: e, wrap: bl[k].wrap, prev: prevHead};
+      if (bl[k].wrap && e === bl[k].wrap.firstElementChild) {
+        var wr = bl[k].wrap.getBoundingClientRect();
+        it.h += r.top - wr.top;
+      }
+      if (/^H[1-6]$/.test(t)) { it.keep = true; prevHead = e.textContent; }
+      else if (t === 'TABLE') {
+        var rows = [];
+        for (var b = 0; b < e.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(e.tBodies[b].rows));
+        var cap = e.caption ? e.caption.getBoundingClientRect().height : 0;
+        if (rows.length > 1) {
+          var tops = rows.map(function (x) { return x.getBoundingClientRect(); });
+          setRows(it, r, tops);
+          nd.thead = e.tHead ? tops[0].top - e.tHead.getBoundingClientRect().top : 0;
+          nd.cap = cap;
+          nd.rows = rows;
+          nd.cols = colWidths(e);
+          nd.tw = r.width;
+          if (r.width <= g.cw + 1) rowLines(it, nd, tops);
+        }
+        if (r.width > g.cw + 1) { it.spread = true; wideT.push(k); }
+      } else if (t === 'UL' || t === 'OL') {
+        var lis = Array.prototype.filter.call(e.children, function (x) { return x.tagName === 'LI'; });
+        if (lis.length && lis.length === e.children.length && (lis.length > 1 || r.height > g.bh)) {
+          var lr = lis.map(function (x) { return x.getBoundingClientRect(); });
+          setRows(it, r, lr);
+          nd.rows = lis;
+          listLines(it, nd, lr, g.bh);
+        }
+      } else if ((t === 'P' && r.height > g.bh) || t === 'PRE') {
+        var ls = lineBoxes(e);
+        if (ls.length > 1) {
+          setRows(it, r, ls);
+          it.tallOnly = t === 'P';
+          it.cont = it.head;
+          nd.lines = ls.map(function (l) { return l.top - r.top; });
+        }
+      } else if (t === 'FIGURE') {
+        var sv = e.querySelector('svg'), ct = sv || e.querySelector('table');
+        if (ct) {
+          var cr = ct.getBoundingClientRect();
+          nd.fig = {rest: r.height - cr.height, full: e.classList.contains('fig-full'), ct: ct};
+          var sz = sv && svgSize(sv);
+          if (sz) { nd.fig.nw = sz.w; nd.fig.nh = sz.h; } else if (!sv) figT.push(k);
+          else nd.fig = null;
+        }
+      }
+      if ((it.h > g.bh + EPS && !it.rows && !nd.fig) || S.overs[k + ':0']) nd.over = true;
+      items.push(it);
+      nodes.push(nd);
+    }
+    /* Second pass in mbox (kept until the build): wide tables, table figures, sample heights. */
+    var probes = [];
+    var later = [];
+    wideT.forEach(function (k) {
+      /* slightly wide: smaller type on the page; else the spread (or, on one page, a scroll box) */
+      var nd = nodes[k], tw = rects[k].width, n = nd.cols ? nd.cols.length : 1,
+        f = Math.min(1, Math.max(0.78, 0.98 * (g.cw - 9 * n) / Math.max(1, tw - 15 * n))), c1 = null;
+      if (tw <= 1.3 * g.cw) {
+        c1 = nd.el.cloneNode(true);
+        c1.classList.add('rd-tsm');
+        c1.style.setProperty('--rd-tf', f);
+        mbox.appendChild(el('div')).appendChild(c1);
+      }
+      probes.push(function () {
+        if (c1 && c1.getBoundingClientRect().width <= g.cw + 1) {
+          items[k].spread = false;
+          nd.tf = f;
+          measureTable(items[k], nd, c1, g.cw);
+        } else later.push(k);
+      });
+    });
+    figT.forEach(function (k) {
+      var w = el('div', 'rd-mnat'), c = nodes[k].fig.ct.cloneNode(true);
+      w.appendChild(c);
+      mbox.appendChild(w);
+      probes.push(function () { var r = c.getBoundingClientRect(); nodes[k].fig.nw = r.width; nodes[k].fig.nh = r.height; });
+    });
+    var st = el('table', 'rd-fx'), sc = el('caption', 'rd-cont'), sl = el('p', 'rd-fullp', 'x');
+    sc.appendChild(el('span', '', '(continued)'));
+    st.appendChild(sc);
+    mbox.appendChild(st);
+    mbox.appendChild(el('div')).appendChild(sl);
+    probes.forEach(function (f) { f(); });
+    if (later.length) {
+      var w2 = later.map(function (k) {
+        var c = nodes[k].el.cloneNode(true);
+        mbox.appendChild(el('div', g.wide ? 'rd-mw2' : '')).appendChild(c);
+        return c;
+      });
+      later.forEach(function (k, j) { measureTable(items[k], nodes[k], w2[j], g.wide ? g.cw2 : g.cw); });
+    }
+    var contH = sc.getBoundingClientRect().height, linkH = sl.getBoundingClientRect().height +
+      (parseFloat(getComputedStyle(sl).marginTop) || 0);
+    st.remove();
+    sl.parentNode.remove();
+    for (var k2 = 0; k2 < items.length; k2++) {
+      var it2 = items[k2], nd2 = nodes[k2];
+      if (nd2.thead !== undefined && it2.rows) it2.cont = nd2.thead + contH;
+      if (nd2.fig) {
+        var f = nd2.fig, fit = fitFigure(f, g.cw, g.cw2, g.bh, g.wide, linkH);
+        nd2.fit = fit;
+        it2.h = f.nh * fit.s + f.rest + (fit.link ? linkH : 0);
+        it2.spread = fit.spread;
+      }
+      if (nd2.over) it2.h = Math.max(it2.h, g.bh + 1);
+    }
+    return {items: items, nodes: nodes};
+  }
+
+  /* A list item taller than a page breaks between lines; nd.map: row -> [item, line] (-1 = whole). */
+  function listLines(it, nd, lr, bh) {
+    var rows = [], map = [], tall = false;
+    nd.rows.forEach(function (li, j) {
+      var adv = it.rows[j], ls = adv > bh ? lineBoxes(li) : [];
+      if (ls.length > 1) {
+        var base = lr[j].top, end = base + adv;
+        nd.liLines = nd.liLines || {};
+        nd.liLines[j] = ls.map(function (l) { return l.top - base; });
+        for (var m = 0; m < ls.length; m++) {
+          rows.push((m + 1 < ls.length ? ls[m + 1].top : end) - (m ? ls[m].top : base));
+          map.push([j, m]);
+        }
+        tall = true;
+      } else { rows.push(adv); map.push([j, -1]); }
+    });
+    if (tall) { it.rows = rows; nd.map = map; nd.liCuts = {}; }
+  }
+
+  function measureTable(it, nd, c, maxW) {
+    var r = c.getBoundingClientRect(), rows = [];
+    for (var b = 0; b < c.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(c.tBodies[b].rows));
+    nd.scroll = r.width > maxW + 1;
+    it.h = r.height + (nd.scroll ? S.sb : 0);
+    if (nd.rows) {
+      var rr = rows.map(function (x) { return x.getBoundingClientRect(); });
+      setRows(it, r, rr);
+      nd.thead = c.tHead ? rr[0].top - c.tHead.getBoundingClientRect().top : 0;
+      nd.cols = colWidths(c);
+      nd.tw = r.width;
+      nd.rows = rows;
+      if (nd.scroll) it.tail += S.sb;
+      rowLines(it, nd, rr);
+    }
+  }
+
+  /* A row taller than a page breaks at heights where no line of any cell is cut (nd.map as for lists). */
+  function rowLines(it, nd, rr) {
+    var lim = S.g.bh - (nd.thead || 0) - 40, rows = [], map = [], tall = false;
+    nd.rowLines = {};
+    nd.rowCuts = {};
+    nd.rows.forEach(function (tr, j) {
+      var adv = it.rows[j], ls = adv > lim ? rowCutLines(tr) : [];
+      if (ls.length > 1) {
+        var base = rr[j].top, end = base + adv;
+        nd.rowLines[j] = ls.map(function (l) { return l.top - base; });
+        for (var m = 0; m < ls.length; m++) {
+          rows.push((m + 1 < ls.length ? ls[m + 1].top : end) - (m ? ls[m].top : base));
+          map.push([j, m]);
+        }
+        tall = true;
+      } else { rows.push(adv); map.push([j, -1]); }
+    });
+    if (tall) { it.rows = rows; nd.map = map; } else nd.map = null;
+  }
+
+  /* Line tops that cut no line of any cell. */
+  function rowCutLines(tr) {
+    var all = [];
+    Array.prototype.forEach.call(tr.cells, function (c) { all = all.concat(lineBoxes(c)); });
+    all.sort(function (a, b) { return a.top - b.top; });
+    var out = [], last = -1e9;
+    all.forEach(function (l) {
+      var y = l.top;
+      if (y - last < 2) return;
+      for (var q = 0; q < all.length; q++) if (all[q].top < y - 1 && all[q].bottom > y + 1) return;
+      out.push({top: y});
+      last = y;
+    });
+    return out;
+  }
+
+  function rowPiece(tr, lines, cuts, a, b) {
+    var t2 = tr.cloneNode(false), top = tr.getBoundingClientRect().top, n = lines.length, rg = D.createRange();
+    if (a) { t2.removeAttribute('id'); t2.classList.add('rd-cont-row'); }
+    Array.prototype.forEach.call(tr.cells, function (c, ci) {
+      function at(k) {
+        if (k <= 0) return [c, 0];
+        if (k >= n) return [c, c.childNodes.length];
+        var key = ci + ':' + k;
+        return cuts[key] || (cuts[key] = caretAt(c, top + lines[k]));
+      }
+      var s0 = at(a), s1 = at(b), c2 = c.cloneNode(false);
+      rg.setStart(s0[0], s0[1]);
+      rg.setEnd(s1[0], s1[1]);
+      c2.appendChild(rg.cloneContents());
+      t2.appendChild(c2);
+    });
+    return t2;
+  }
+
+  function setRows(it, r, rr) {
+    var n = rr.length;
+    it.head = rr[0].top - r.top;
+    it.rows = [];
+    for (var k = 0; k < n; k++) it.rows.push(k + 1 < n ? rr[k + 1].top - rr[k].top : rr[k].bottom - rr[k].top);
+    it.tail = Math.max(0, r.bottom - rr[n - 1].bottom);
+    it.cont = it.head;
+  }
+
+  function colWidths(t) {
+    var best = null, rs = t.rows;
+    for (var k = 0; k < Math.min(rs.length, 4); k++) {
+      var ok = Array.prototype.every.call(rs[k].cells, function (c) { return c.colSpan === 1; });
+      if (ok && (!best || rs[k].cells.length > best.cells.length)) best = rs[k];
+    }
+    return best ? Array.prototype.map.call(best.cells, function (c) { return c.getBoundingClientRect().width; }) : null;
+  }
+
+  /* == building pages */
+
+  function caretAt(e, y) {
+    var tw = D.createTreeWalker(e, NodeFilter.SHOW_TEXT), n, rg = D.createRange();
+    /* a collapsed space belongs to the line of the character before it */
+    function top(node, o) {
+      for (var q = o; q >= 0; q--) {
+        rg.setStart(node, q);
+        rg.setEnd(node, q + 1);
+        var r = rg.getBoundingClientRect();
+        if (r.height) return r.top;
+      }
+      return -1e9;
+    }
+    while ((n = tw.nextNode())) {
+      var L = n.length;
+      if (!L || top(n, L - 1) < y - 1) continue;
+      var lo = 0, hi = L - 1;
+      while (lo < hi) { var m = (lo + hi) >> 1; if (top(n, m) >= y - 1) hi = m; else lo = m + 1; }
+      return [n, lo];
+    }
+    return [e, e.childNodes.length];
+  }
+
+  function linePiece(e, lines, cuts, a, b) {
+    var n = lines.length, top = e.getBoundingClientRect().top, rg = D.createRange();
+    function at(k) {
+      if (k <= 0) return [e, 0];
+      if (k >= n) return [e, e.childNodes.length];
+      return cuts[k] || (cuts[k] = caretAt(e, top + lines[k]));
+    }
+    var s = at(a), t = at(b);
+    rg.setStart(s[0], s[1]);
+    rg.setEnd(t[0], t[1]);
+    var sh = e.cloneNode(false);
+    sh.appendChild(rg.cloneContents());
+    if (a) sh.classList.add('rd-cont-p');
+    return sh;
+  }
+
+  function tablePiece(nd, a, b, cont) {
+    var e = nd.el, t = e.cloneNode(false), cg = el('colgroup');
+    t.classList.add('rd-fx');
+    t.style.width = nd.tw + 'px';
+    if (nd.cols) nd.cols.forEach(function (w) { var c = el('col'); c.style.width = w + 'px'; cg.appendChild(c); });
+    if (cont) t.appendChild(el('caption', 'rd-cont')).appendChild(el('span', '', (nd.prev ? nd.prev + ' ' : '') + '(continued)'));
+    else if (e.caption) t.appendChild(e.caption.cloneNode(true));
+    if (nd.cols) t.appendChild(cg);
+    if (e.tHead) t.appendChild(e.tHead.cloneNode(true));
+    var tb = (e.tBodies[0] || el('tbody')).cloneNode(false), map = nd.map, k = a;
+    while (k < b) {
+      if (!map || map[k][1] < 0) { tb.appendChild(nd.rows[map ? map[k][0] : k].cloneNode(true)); k++; continue; }
+      var j = map[k][0], k2 = k;
+      while (k2 < b && map[k2][0] === j) k2++;
+      var m2 = k2 < map.length && map[k2][0] === j ? map[k2][1] : nd.rowLines[j].length;
+      tb.appendChild(rowPiece(nd.rows[j], nd.rowLines[j], nd.rowCuts[j] || (nd.rowCuts[j] = {}), map[k][1], m2));
+      k = k2;
+    }
+    t.appendChild(tb);
+    return t;
+  }
+
+  function makeFrag(i, f) {
+    var it = S.items[i], nd = S.nodes[i], e = nd.el, out;
+    var whole = !(it.rows && f.b > f.a) || (f.a === 0 && f.b === it.rows.length && !nd.scroll);
+    if (whole) {
+      out = e.cloneNode(true);
+      if (nd.fit) fitClone(out, nd, i);
+      if (f.over || nd.over) out.classList.add('rd-over');
+      if (nd.scroll) out = scroller(out);
+    } else if (nd.lines) out = linePiece(e, nd.lines, nd.cuts || (nd.cuts = {}), f.a, f.b);
+    else if (e.tagName === 'TABLE') {
+      out = tablePiece(nd, f.a, f.b, f.a > 0);
+      if (nd.scroll) out = scroller(out);
+    } else if (nd.map) out = listPiece(nd, f.a, f.b);
+    else {
+      out = e.cloneNode(false);
+      if (e.tagName === 'OL') out.start = (e.start || 1) + f.a;
+      for (var k = f.a; k < f.b; k++) out.appendChild(nd.rows[k].cloneNode(true));
+    }
+    if (nd.tf) {
+      var tb = out.tagName === 'TABLE' ? out : out.querySelector('table');
+      tb.classList.add('rd-tsm');
+      tb.style.setProperty('--rd-tf', nd.tf);
+    }
+    if ((f.over || S.overs[i + ':' + f.a]) && !whole && !nd.lines) out = scroller(out, 'rd-over');
+    if (f.a) out.removeAttribute('id');
+    out.setAttribute('data-rd-k', i + '-' + f.a + '-' + f.b);
+    return out;
+  }
+
+  function listPiece(nd, a, b) {
+    var e = nd.el, out = e.cloneNode(false), map = nd.map, k = a;
+    if (e.tagName === 'OL') out.start = (e.start || 1) + map[a][0];
+    while (k < b) {
+      var j = map[k][0], m = map[k][1];
+      if (m < 0) { out.appendChild(nd.rows[j].cloneNode(true)); k++; continue; }
+      var k2 = k;
+      while (k2 < b && map[k2][0] === j) k2++;
+      var L = nd.liLines[j].length, m2 = k2 < map.length && map[k2][0] === j ? map[k2][1] : L;
+      var li = linePiece(nd.rows[j], nd.liLines[j], nd.liCuts[j] || (nd.liCuts[j] = {}), m, m2);
+      if (m > 0) li.classList.add('rd-cont-li');
+      out.appendChild(li);
+      k = k2;
+    }
+    return out;
+  }
+
+  function scroller(x, cls) { var d = el('div', cls || 'rd-scroll'); d.appendChild(x); return d; }
+
+  function fitClone(c, nd, i) {
+    var f = nd.fit, fi = nd.fig, sv = c.querySelector(fi.ct.tagName === 'svg' || fi.ct.tagName === 'SVG' ? 'svg' : 'table');
+    if (!sv) return;
+    var w = fi.nw * f.s, h = fi.nh * f.s;
+    if (/svg/i.test(sv.tagName)) {
+      sv.style.width = w + 'px';
+      sv.style.height = h + 'px';
+      sv.style.maxWidth = 'none';
+    } else {
+      var z = el('div', 'rd-zoom');
+      z.style.width = w + 'px';
+      z.style.height = h + 'px';
+      sv.parentNode.insertBefore(z, sv);
+      z.appendChild(sv);
+      sv.style.transform = 'scale(' + f.s + ')';
+      sv.style.width = fi.nw + 'px';
+    }
+    if (f.link) {
+      var p = el('p', 'rd-fullp'), a = el('a', 'rd-full', 'Open full size');
+      a.href = '#' + (nd.el.id || nd.el.getAttribute('data-rd-id') || '');
+      a.setAttribute('data-rd-full', i);
+      p.appendChild(a);
+      c.appendChild(p);
+    }
+  }
+
+  function build() {
+    var frag = D.createDocumentFragment(), g = S.g;
+    S.pageEls = S.pages.map(function (p, k) {
+      var pe = el('div', 'rd-page' + (p.span === 2 ? ' rd-wide' : '')), hd = el('div', 'rd-head', title),
+        body = el('div', 'rd-body rd-flow'), ft = el('div', 'rd-pfoot');
+      pe.hidden = true;
+      pe.rdIndex = k;
+      pe.setAttribute('role', 'group');
+      var last = null, lastWrap = null;
+      p.frags.forEach(function (f) {
+        var nd = S.nodes[f.i], x = makeFrag(f.i, f);
+        if (nd.wrap) {
+          if (lastWrap !== nd.wrap) {
+            last = nd.wrap.cloneNode(false);
+            if (nd.el !== nd.wrap.firstElementChild || f.a) last.removeAttribute('id');
+            lastWrap = nd.wrap;
+            body.appendChild(last);
+          }
+          last.appendChild(x);
+        } else { lastWrap = null; body.appendChild(x); }
+      });
+      if (p.blank) body.appendChild(el('p', 'rd-blank', 'Continued on the next pages.'));
+      pe.appendChild(hd);
+      pe.appendChild(body);
+      pe.appendChild(ft);
+      frag.appendChild(pe);
+      return pe;
+    });
+    pagesBox.textContent = '';
+    pagesBox.appendChild(frag);
+    /* one element per id in the reader: keep the first copy (split pieces repeat their wrappers) */
+    var seen = {}, all = pagesBox.querySelectorAll('[id]');
+    S.idPage = {};
+    for (var k = 0; k < all.length; k++) {
+      var x = all[k];
+      if (seen[x.id]) { x.removeAttribute('id'); continue; }
+      seen[x.id] = 1;
+      S.idPage[x.id] = x.closest('.rd-page').rdIndex;
+    }
+    var sp = spreadsOf(S.pages, g.wide);
+    S.list = sp.list;
+    S.total = sp.total;
+    S.pages.forEach(function (p, k) {
+      var pe = S.pageEls[k], n = p.span === 2 ? p.num + '-' + (p.num + 1) : '' + p.num;
+      pe.lastChild.textContent = n;
+      pe.setAttribute('aria-label', 'Page ' + n + ' of ' + S.total);
+      pe.classList.toggle('rd-r', g.wide && p.span === 1 && p.num % 2 === 0);
+    });
+  }
+
+  /* == layout, show, turn */
+
+  function layout(keep) {
+    var t0 = performance.now();
+    S.ready = false;
+    ids(true);
+    root.classList.remove('rd-ready');
+    var fs = SIZES[S.sizeIx];
+    root.style.setProperty('--rd-fs', fs + 'px');
+    Array.prototype.forEach.call(sizes.children, function (b, k) { b.setAttribute('aria-pressed', k === S.sizeIx ? 'true' : 'false'); });
+    var narrow = window.innerWidth < 900;
+    root.classList.toggle('rd-narrow', narrow);
+    if (tabs) (narrow ? tabStrip : spread).appendChild(tabs);
+    var tw = 0;
+    if (tabs && !narrow) {
+      tabs.classList.add('rd-tabsm');
+      tw = Math.ceil(Math.min(130, Math.max(56, tabs.scrollWidth + 2)));
+      tabs.classList.remove('rd-tabsm');
+    }
+    var sr = stage.getBoundingClientRect(), g = geometry(window.innerWidth, sr.width, sr.height, tw, fs);
+    if (!g.wide && !narrow) {
+      root.classList.add('rd-narrow');
+      if (tabs) tabStrip.appendChild(tabs);
+      sr = stage.getBoundingClientRect();
+      g = geometry(0, sr.width, sr.height, 0, fs);
+    }
+    S.g = g;
+    [['pw', g.pw], ['ph', g.ph], ['px', g.px], ['cw', g.cw], ['cw2', g.cw2], ['bh', g.bh], ['gut', g.gut], ['tw', g.tw]]
+      .forEach(function (v) { root.style.setProperty('--rd-' + v[0], v[1] + 'px'); });
+    main.classList.add('rd-flow');
+    var t1 = performance.now(), m = measure(g);
+    S.items = m.items;
+    S.nodes = m.nodes;
+    var t2 = performance.now();
+    var t3 = performance.now();
+    /* lay out, check every page box in one layout, repeat with corrections */
+    for (var pass = 0; pass < 12; pass++) {
+      S.pages = paginate(S.items, {H: g.bh, wide: g.wide, breaks: S.breaks});
+      build();
+      S.pageEls.forEach(function (pe) { pe.hidden = false; });
+      var changed = 0;
+      S.pageEls.forEach(function (pe) { if (fixPage(pe)) changed++; });
+      S.pageEls.forEach(function (pe) { pe.hidden = true; });
+      S.passes = pass + 1;
+      S.fixes += changed;
+      if (!changed) break;
+    }
+    mbox.textContent = '';
+    S.parts = [t1 - t0, t2 - t1, t3 - t2, performance.now() - t3].map(Math.round);
+    ids(false);
+    main.classList.remove('rd-flow');
+    root.classList.add('rd-ready');
+    S.shown = [];
+    S.ms = Math.round(performance.now() - t0);
+    S.ready = true;
+    if (keep) showPage(pageOfKey(S.pages, keep), false);
+    else goHash(location.hash, false);
+  }
+
+  function spreadOfPage(p) {
+    for (var s = 0; s < S.list.length; s++) if (S.list[s].indexOf(p) >= 0) return s;
+    return 0;
+  }
+
+  function label(s) {
+    var l = S.list[s], a = S.pages[l[0]], z = S.pages[l[l.length - 1]], hi = z.num + z.span - 1;
+    return (a.num === hi ? '' + a.num : a.num + '-' + hi) + ' of ' + S.total;
+  }
+
+  function show(s, focus) {
+    s = Math.max(0, Math.min(S.list.length - 1, s));
+    var old = S.shown || [], act = D.activeElement, inOld = false;
+    old.forEach(function (k) { var pe = S.pageEls[k]; if (pe && pe.contains(act)) inOld = true; pe && (pe.hidden = true); });
+    S.spread = s;
+    S.shown = S.list[s].slice();
+    S.shown.forEach(function (k) { S.pageEls[k].hidden = false; S.pageEls[k].children[1].scrollTop = 0; });
+    count.textContent = (S.g.wide ? 'Pages ' : 'Page ') + label(s);
+    prevBtn.disabled = s === 0 && !relHref('prev');
+    nextBtn.disabled = s === S.list.length - 1 && !relHref('next');
+    if (verify()) return;
+    if (focus === true || (focus !== false && inOld)) {
+      var b = S.pageEls[S.shown[0]].children[1];
+      b.tabIndex = -1;
+      b.focus({preventScroll: true});
+    }
+  }
+
+  /* An overflowing page gets a forced break before the overflowing block or row (or a scroll box when
+     nothing can move). True when something changed. */
+  function fixPage(pe) {
+    var body = pe.children[1], bottom = body.getBoundingClientRect().bottom, lc = body.lastElementChild;
+    if (!lc || lc.getBoundingClientRect().bottom <= bottom + 1) return false;
+    var over = lc.getBoundingClientRect().bottom - bottom, xs = body.querySelectorAll('[data-rd-k]'), key = null;
+    for (var k = 0; k < xs.length && !key; k++) {
+      if (xs[k].getBoundingClientRect().bottom <= bottom + 1) continue;
+      var kk = xs[k].getAttribute('data-rd-k').split('-').map(Number), it = S.items[kk[0]], nd = S.nodes[kk[0]];
+      if (it.rows && splittable(it, S.g.bh) && !nd.map && !nd.lines) {
+        var rows = xs[k].querySelectorAll('tbody > tr, :scope > li'), r = kk[1];
+        for (var q = 0; q < rows.length; q++) if (rows[q].getBoundingClientRect().bottom > bottom + 1) { r = kk[1] + q; break; }
+        key = [kk[0], r];
+      } else if (it.rows && splittable(it, S.g.bh)) {
+        /* split rows or lines: step back by as many as the overflow needs */
+        var sum = 0;
+        for (var q2 = kk[1]; q2 < kk[2]; q2++) sum += it.rows[q2];
+        var back = Math.max(1, Math.ceil(over / Math.max(1, sum / Math.max(1, kk[2] - kk[1]))));
+        key = [kk[0], Math.max(kk[1], kk[2] - back)];
+      } else key = [kk[0], 0];
+      if ((k === 0 && key[1] === kk[1]) || S.breaks[key[0] + ':' + key[1]]) { S.overs[kk[0] + ':' + kk[1]] = 1; key = null; break; }
+    }
+    if (key) S.breaks[key[0] + ':' + key[1]] = 1;
+    return true;
+  }
+
+  /* After showing: the safety net for a page the layout pass did not catch. */
+  function verify() {
+    for (var j = 0; j < S.shown.length; j++) {
+      if (!fixPage(S.pageEls[S.shown[j]])) continue;
+      if (++S.fixes > 400) {
+        if (S.fixes === 401 && window.console) console.warn('book reader: a page still overflows after 400 corrections');
+        continue;
+      }
+      var p0 = S.pages[S.shown[0]].frags[0];
+      layout(p0 ? [p0.i, p0.a] : [0, 0]);
+      return true;
+    }
+    return false;
+  }
+
+  function anchorOf(s) {
+    if (s === 0) return '';
+    var l = S.list[s];
+    for (var j = 0; j < l.length; j++) {
+      var x = S.pageEls[l[j]].querySelectorAll('[id]');
+      for (var k = 0; k < x.length; k++) if (!x[k].closest('svg')) return '#' + x[k].id;
+    }
+    var f = S.pages[l[0]].frags[0] || (S.pages[l[1]] || {frags: []}).frags[0];
+    return f ? '#rd-' + f.i + (f.a ? '-' + f.a : '') : '';
+  }
+
+  function showPage(p, focus) { show(spreadOfPage(p), focus); }
+
+  function setUrl() {
+    var h = anchorOf(S.spread);
+    if (h !== location.hash && history.replaceState) {
+      try { history.replaceState(history.state, '', location.pathname + location.search + h); } catch (e) { /* file: */ }
+    }
+  }
+
+  function turn(d) {
+    if (!S.ready) return;
+    var s = S.spread + d;
+    if (s < 0) { if (relHref('prev')) location.href = relHref('prev') + '#rd-end'; return; }
+    if (s >= S.list.length) { if (relHref('next')) location.href = relHref('next'); return; }
+    show(s);
+    setUrl();
+  }
+
+  function goHash(h, focus) {
+    var q = parseHash(h);
+    if (q.first) return show(0, focus);
+    if (q.last) return show(S.list.length - 1, focus);
+    if (q.key) return showPage(pageOfKey(S.pages, q.key), focus);
+    var p = S.idPage[q.id];
+    if (p === undefined || p < 0) return show(0, focus);
+    showPage(p, false);
+    var t = D.getElementById(q.id);
+    if (t && focus !== false) {
+      if (!t.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) t.tabIndex = -1;
+      t.focus({preventScroll: true});
+    }
+  }
+
+  function setSize(k) {
+    var p0 = S.pages[S.shown[0]].frags[0];
+    S.sizeIx = k;
+    S.breaks = {};
+    S.fixes = 0;
+    remember('rd-size', k);
+    layout(p0 ? [p0.i, p0.a] : [0, 0]);
+  }
+
+  /* == overlay (contents, full-size figure, figure details) */
+
+  var ovReturn = null;
+  function openOv(content, lab, ret) {
+    ovBody.textContent = '';
+    ovBody.appendChild(content);
+    ov.setAttribute('aria-label', lab);
+    ov.hidden = false;
+    ovReturn = ret || D.activeElement;
+    ovClose.focus();
+  }
+  function closeOv() {
+    if (ov.hidden) return;
+    if (toc && ovBody.contains(toc)) { wrap.insertBefore(toc, wrap.firstChild); tocBtn.setAttribute('aria-expanded', 'false'); }
+    ov.hidden = true;
+    ovBody.textContent = '';
+    if (ovReturn && ovReturn.focus) ovReturn.focus();
+  }
+  ovClose.onclick = closeOv;
+  ov.addEventListener('click', function (e) { if (e.target === ov) closeOv(); });
+  tocBtn.onclick = function () {
+    if (!toc) return;
+    tocBtn.setAttribute('aria-expanded', 'true');
+    openOv(toc, 'Contents', tocBtn);
+  };
+  function bare(x) {
+    var c = x.cloneNode(true), all = c.querySelectorAll('[id]');
+    c.removeAttribute && c.removeAttribute('id');
+    for (var k = 0; k < all.length; k++) all[k].removeAttribute('id');
+    return c;
+  }
+
+  /* == events */
+
+  book.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href], summary') : null;
+    if (!a || !book.contains(a) || ovBody.contains(a) && !a.matches('a[href^="#"]')) return;
+    if (a.tagName === 'SUMMARY') {
+      var det = a.parentNode;
+      if (!pagesBox.contains(det)) return;
+      e.preventDefault();
+      var c = bare(det);
+      c.open = true;
+      return openOv(c, a.textContent, a);
+    }
+    if (a.hasAttribute('data-rd-full')) {
+      e.preventDefault();
+      var nd = S.nodes[+a.getAttribute('data-rd-full')], f = bare(nd.el);
+      f.classList.add('rd-natural');
+      return openOv(f, 'Figure, full size', a);
+    }
+    var u;
+    try { u = new URL(a.href, location.href); } catch (x) { return; }
+    if (u.origin !== location.origin || u.pathname !== location.pathname || u.search !== location.search || !u.hash) return;
+    e.preventDefault();
+    closeOv();
+    if (u.hash !== location.hash && history.pushState) history.pushState(null, '', u.hash);
+    goHash(u.hash, true);
+  });
+  window.addEventListener('popstate', function () { if (S.ready) goHash(location.hash, false); });
+  window.addEventListener('hashchange', function () { if (S.ready) goHash(location.hash, true); });
+  D.addEventListener('keydown', function (e) {
+    if (!ov.hidden) { if (e.key === 'Escape') { e.preventDefault(); closeOv(); } return; }
+    var t = e.target;
+    if (e.altKey || e.ctrlKey || e.metaKey || (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))) return;
+    var k = e.key, d = 0;
+    if (k === 'ArrowRight' || k === 'PageDown') d = 1;
+    else if (k === 'ArrowLeft' || k === 'PageUp') d = -1;
+    else if (k === ' ' || k === 'Spacebar') {
+      if (t && /^(BUTTON|A|SUMMARY)$/.test(t.tagName)) return;  /* Space activates the focused control */
+      d = e.shiftKey ? -1 : 1;
+    } else if (k === 'Home' || k === 'End') {
+      e.preventDefault();
+      show(k === 'Home' ? 0 : S.list.length - 1);
+      return setUrl();
+    }
+    if (d) { e.preventDefault(); turn(d); }
+  });
+  var tx = null;
+  stage.addEventListener('touchstart', function (e) {
+    tx = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+  }, {passive: true});
+  stage.addEventListener('touchend', function (e) {
+    if (!tx || !e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - tx[0], dy = e.changedTouches[0].clientY - tx[1];
+    tx = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) turn(dx < 0 ? 1 : -1);
+  }, {passive: true});
+  var rt = null, lastSize = '';
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () {
+      var sz = window.innerWidth + 'x' + window.innerHeight;
+      if (sz === lastSize || !S.ready) return;
+      lastSize = sz;
+      var p0 = S.pages[S.shown[0]].frags[0];
+      S.breaks = {};
+      S.fixes = 0;
+      layout(p0 ? [p0.i, p0.a] : [0, 0]);
+    }, 150);
+  });
+
+  lastSize = window.innerWidth + 'x' + window.innerHeight;
+  layout(null);
+  api.state = function () {
+    return {ready: S.ready, wide: S.g.wide, spread: S.spread, spreads: S.list.length, total: S.total,
+            shown: S.shown.slice(), nums: S.shown.map(function (k) { return S.pages[k].num; }), label: count.textContent, ms: S.ms, parts: S.parts, fixes: S.fixes, passes: S.passes, geometry: S.g, pages: S.pages.length};
+  };
+  api.turn = turn;
+  api.show = show;
+  api.goHash = goHash;
+  api.layout = function () { S.breaks = {}; layout([0, 0]); };
+  window.bookReader = api;
+})();
+</script></body></html>
