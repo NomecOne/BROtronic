@@ -33,6 +33,10 @@ The tool regenerates the explorer and writes `data.js` through the public-text f
 
 `definitions/623.json` and `schema/definition.schema.json` are copied byte for byte from brotronic-general `main` (no sync script). Name the brotronic-general commit in the pull request. The app takes names, scalings, proof levels and `used` flags from this file; no scaling is hard-coded. After a copy, refresh the fixture with `python -I scripts/export_explorer_maps.py --ref origin/main`, then run `npm test` and `npm run build`. Check the published text from brotronic-general: `python -I tools/public_text.py --check <this repo>/definitions <this repo>/public/map`.
 
+## Revision
+
+`public/revision.json` is written only by the publish command of brotronic-general; never edit it by hand. It holds the running data revision of the site (app, map and book share one number) and its date. Vite copies it unchanged to `dist/revision.json`. The app fetches `<base>revision.json` when it starts (`src/revision.ts`) and shows "Data revision N, <date>" with a link to `book/revision-history.html` in its footer; DEFman also shows when the definitions last changed. It is read at run time, not built in, so the number shown is that of the deployed file and the app bundle does not change when only the map or the book does. Without the file, or with a `format` this build does not know, the app shows no revision line.
+
 ## Book
 
 The book is a third static part of the site, served at `/BROtronic/book/`. `public/book/` is written only by `tools/publish_book.py` in the research repository (brotronic-general); never edit it by hand. Until the first edition is published it holds one placeholder `index.html`. Vite copies the folder unchanged to `dist/book/`. The app navigation links to it ("Book"), and the book pages link back with relative links (`../` for the app, `../map/` for the map), so they work under the `/BROtronic/` base path and from a local preview.
