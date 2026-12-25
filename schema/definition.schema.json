@@ -9,7 +9,7 @@
   "properties": {
     "$schema": {"type": "string"},
     "format": {"const": "brotronic-definition"},
-    "format_version": {"type": "string", "pattern": "^\\d+\\.\\d+$", "description": "Version of this schema the file follows (current: 0.2). Minor = backwards-compatible additions; 0.1 files stay valid."},
+    "format_version": {"type": "string", "pattern": "^\\d+\\.\\d+$", "description": "Version of this schema the file follows (current: 0.3). Minor = backwards-compatible additions; 0.1 and 0.2 files stay valid."},
     "generated_by": {"type": "string", "description": "Tool or person that wrote the file, e.g. 'tools/export_definitions.py' or 'hand-written'."},
     "version": {"$ref": "#/$defs/version"},
     "sources": {
@@ -255,7 +255,32 @@
             }
           }
         },
-        "proof": {"$ref": "#/$defs/proof"}
+        "proof": {"$ref": "#/$defs/proof"},
+        "proven_ranges": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Raw intervals in which the equation is proven at a higher level than the scaling as a whole (added in format 0.3). Outside every listed range the scaling's own proof applies. Ranges of the same input must not overlap (checked by tools/export_definitions.py proven_range_errors, not expressible here). Absent = the scaling's own proof holds everywhere.",
+          "items": {"$ref": "#/$defs/provenRange"}
+        }
+      }
+    },
+
+    "provenRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "proof"],
+      "description": "One raw interval of a scaling with its own proof. Every range needs evidence a reader can re-check (dump or log file with the cell, or a test).",
+      "properties": {
+        "from": {"type": "integer", "minimum": 0, "maximum": 65535, "description": "First raw value of the interval (inclusive)."},
+        "to": {"type": "integer", "minimum": 0, "maximum": 65535, "description": "Last raw value of the interval (inclusive); not below 'from'."},
+        "input": {"type": "string", "pattern": "^[0-9A-F]{2}$", "description": "Key into axis_inputs: the evidence is about values of this input only, so the range holds only for an axis with this input. Absent = the range holds for every value that uses the scaling."},
+        "proof": {
+          "allOf": [
+            {"$ref": "#/$defs/proof"},
+            {"properties": {"level": {"enum": ["disasm-confirmed", "sim-confirmed", "car-confirmed"]}}}
+          ]
+        },
+        "note": {"type": "string"}
       }
     },
 

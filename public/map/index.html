@@ -133,7 +133,7 @@ var VERDICT_TXT = {
 };
 function vbadge(v) { return v ? '<span class="badge" style="background:var(--v-' + esc(v) + ')" title="' + esc(VERDICT_TXT[v] || '') + '">verdict: ' + esc(v) + '</span>' : ''; }
 function badge(st) { st = st || 'unknown'; return '<span class="badge" style="background:var(--s-' + esc(st) + ')" title="' + esc(STATUS_TXT[st] || '') + '">' + esc(st) + '</span>'; }
-var CAR_TOL = 1;
+var CAR_TOL = 0;   // exact: a breakpoint next to a car point is not car-checked (definition file: car points 82, 158 and 161)
 function axisCarPoints(ax) { var sc = obj(obj(obj(E.meta).rom_support).axis_scaling)[ax.desc]; return sc && sc.car_points ? sc.car_points : null; }
 function axisAtCarPoint(ax) { var cp = axisCarPoints(ax); return !cp || arr(ax.raw).some(function (v) { return cp.some(function (p) { return Math.abs(v - p) <= CAR_TOL; }); }); }
 function axBadge(ax) { return axisAtCarPoint(ax) ? badge(ax.scale_status) : '<span class="badge" style="background:var(--s-unproven)" title="no breakpoint of this axis lies at a point checked on a car">unproven outside the car points</span>'; }
