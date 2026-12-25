@@ -10,6 +10,7 @@ npm run deploy
 ```
 
 This builds the app (`npm run build`) and pushes `dist/` to the `gh-pages` branch, dotfiles included (`.nojekyll`).
+Each deploy replaces the `gh-pages` branch with a single commit without history (a forced push), authored by the project identity `NomecOne <174151272+NomecOne@users.noreply.github.com>` whichever account is active on the machine. The cached clone in `node_modules/.cache/gh-pages` does not need clearing for this.
 There is no GitHub Actions workflow; deploys are always run by hand from a local checkout.
 
 ## Pages setting
