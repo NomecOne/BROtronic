@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Program 9000-9FFF (draft)</title><link rel="prev" href="prog-8000.html"><link rel="next" href="prog-a000.html"><style>body{font:16px/1.5 Georgia,serif;margin:0;color:#1d1d1f;background:#fbfbf8}
+.wrap{display:flex;min-height:100vh}nav.toc{width:17em;flex:none;background:#eeeee6;padding:1em;font:14px/1.4 system-ui,sans-serif;border-right:1px solid #ccc}
+nav.toc h2{font-size:13px;text-transform:uppercase;margin:1em 0 .3em;color:#555}nav.toc a{display:block;color:#1f3a5f;text-decoration:none;padding:1px 0}
+nav.toc a.cur{font-weight:bold}nav.toc a.stub{color:#888}main{max-width:62em;padding:1em 2em 4em;overflow-x:auto}
+nav.tabs{display:flex;flex-wrap:wrap;gap:2px;padding:4px 1em;background:#e2e2d8;font:13px/1.4 system-ui,sans-serif;border-bottom:1px solid #ccc}
+nav.tabs a{padding:2px 8px;color:#1f3a5f;text-decoration:none;border:1px solid #bbb;border-radius:3px;background:#f4f4ee}nav.tabs a.cur{font-weight:bold;background:#fff}
+h1{font-size:1.8em}h2{margin-top:1.8em;border-bottom:1px solid #ccc}code,pre{font:13px/1.4 Consolas,monospace;background:#f0f0ea}pre{padding:.6em;overflow-x:auto}
+table{border-collapse:collapse;margin:1em 0;font:14px/1.35 system-ui,sans-serif}td,th{border:1px solid #bbb;padding:3px 7px;vertical-align:top;text-align:left}th{background:#e8e8e0}
+thead{display:table-header-group}figure{margin:1em 0;break-inside:avoid}figure svg{max-width:100%;height:auto}
+a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-ui,sans-serif;border-radius:3px;padding:0 5px;white-space:nowrap;cursor:help;border:1px solid}
+.badge.car{background:#d6f0d6;border-color:#2e7d32}.badge.sim{background:#d6e6f8;border-color:#1565c0}.badge.disasm{background:#fdf1c7;border-color:#b58900}.badge.unproven{background:#f6d5d5;border-color:#b3261e}
+.foot{margin-top:3em;border-top:1px solid #ccc;font:13px system-ui,sans-serif;color:#555}.stub-note{background:#fff3cd;border:1px solid #e0c36a;padding:.6em 1em}
+@media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
+.pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
+.rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
+@media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
+</style><style>/* Book reader (Issue #240). Every rule applies only once reader.js has set html.rd, and only on screen:
+   without the script, and in print, the page is the plain page of the base style. */
+@media screen {
+html.rd,html.rd body{height:100%;overflow:hidden}
+html.rd body{display:flex;flex-direction:column;background:#d8d4c8}
+html.rd .draft-banner{flex:none}
+html.rd .wrap{position:absolute;left:-40000px;top:0;visibility:hidden;display:block;min-height:0}
+html.rd.rd-ready .wrap{display:none}
+html.rd main#content,.rd-mbox{width:var(--rd-cw);max-width:none;padding:0;margin:0;overflow:visible}
+.rd-mbox .rd-mw2{width:var(--rd-cw2)}.rd-mbox .rd-mnat{width:max-content}
+.rd-flow{font-size:var(--rd-fs);line-height:1.5;display:flow-root}
+.rd-flow>*,.rd-flow>section.entry>*{margin-top:0!important;margin-bottom:.7em}
+.rd-flow>section.entry{margin-bottom:0;padding-top:0;padding-bottom:0}
+.rd-flow h1{font-size:1.55em;line-height:1.2;margin-bottom:.6em}
+.rd-flow h2{font-size:1.3em;line-height:1.25;padding-top:.35em;margin-bottom:.5em}
+.rd-flow h3{font-size:1.12em;line-height:1.3;padding-top:.25em;margin-bottom:.4em}
+.rd-flow h4,.rd-flow h5,.rd-flow h6{font-size:1em;margin-bottom:.3em}
+.rd-flow table{font-size:calc(var(--rd-fs)*.875)}.rd-flow table.rd-tsm{font-size:calc(var(--rd-fs)*.875*var(--rd-tf))}.rd-flow table.rd-tsm td,.rd-flow table.rd-tsm th{padding:2px 4px}.rd-flow table.rd-tsm code{font-size:calc(var(--rd-fs)*.8125*var(--rd-tf))}
+.rd-flow code,.rd-flow pre{font-size:calc(var(--rd-fs)*.8125)}.rd-flow pre code{font-size:1em}
+.rd-flow .badge{font-size:calc(var(--rd-fs)*.69)}
+.rd-flow .foot{font-size:calc(var(--rd-fs)*.8125);padding-top:.4em}
+.rd-flow ul,.rd-flow ol{padding-left:1.6em}.rd-flow li.rd-cont-li{list-style:none}
+.rd-flow table.rd-fx{table-layout:fixed}
+.rd-flow caption.rd-cont{caption-side:top;text-align:left;font:italic calc(var(--rd-fs)*.8) Georgia,serif;color:#555;height:1.6em;line-height:1.6em;padding:0}
+.rd-flow caption.rd-cont>span{display:block;width:0;min-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-flow tr.rd-cont-row>*{border-top-style:dashed}
+.rd-flow figure svg{max-width:100%;height:auto}
+.rd-wide figure svg{display:block;margin:0 auto}.rd-flow figure{text-align:left}.rd-flow .rd-zoom{overflow:hidden}.rd-flow .rd-zoom>*{transform-origin:0 0}
+.rd-flow .rd-fullp{margin:.2em 0 0;font:calc(var(--rd-fs)*.8125)/1.4 system-ui,sans-serif}
+.rd-flow .rd-over{max-height:var(--rd-bh);overflow:auto}
+.rd-flow .rd-scroll{overflow-x:auto;max-width:100%}.rd-flow .rd-scroll>*,.rd-flow .rd-over>*{margin:0}
+.rd-flow .rd-blank{margin-top:40%!important;text-align:center;font-style:italic;color:#777}
+.rd-book{flex:1;display:flex;flex-direction:column;min-height:0;font:13px/1.3 system-ui,sans-serif}
+.rd-bar{flex:none;display:flex;align-items:center;gap:8px;padding:4px 12px;background:#e2e2d8;border-bottom:1px solid #c8c4b6}
+.rd-count{flex:1;text-align:center;font-variant-numeric:tabular-nums;color:#333}
+.rd-btn{font:inherit;padding:3px 10px;border:1px solid #aaa;border-radius:4px;background:#f6f5ef;color:#1f3a5f;cursor:pointer}
+.rd-sizes{display:flex;gap:3px}.rd-sizes .rd-btn{padding:0 8px;line-height:24px;height:28px}
+.rd-sz0{font-size:12px!important}.rd-sz1{font-size:15px!important}.rd-sz2{font-size:19px!important}
+.rd-btn[aria-pressed=true]{background:#1f3a5f;color:#fff;border-color:#1f3a5f}
+.rd-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;touch-action:pan-y;overflow:hidden}
+.rd-spread{position:relative;display:flex;margin:0 calc(var(--rd-tw) + 48px) 0 48px}
+.rd-narrow .rd-spread{margin:0}
+.rd-pages{display:flex;gap:var(--rd-gut)}
+.rd-page{box-sizing:border-box;width:var(--rd-pw);height:var(--rd-ph);padding:0 var(--rd-px);background:#fffefa;box-shadow:0 1px 5px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.rd-page[hidden],.rd-ov[hidden]{display:none!important}
+.rd-page.rd-wide{width:calc(2*var(--rd-pw) + var(--rd-gut))}
+.rd-head,.rd-pfoot{flex:none;height:30px;display:flex;align-items:center;font:12px system-ui,sans-serif;color:#6a675e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-head{border-bottom:1px solid #e3dfd2;font-style:italic;margin-bottom:6px}
+.rd-pfoot{font-variant-numeric:tabular-nums}
+.rd-r .rd-head,.rd-r .rd-pfoot{justify-content:flex-end}
+.rd-body{flex:none;height:var(--rd-bh);overflow:hidden}
+.rd-book .rd-body:focus,.rd-book [tabindex="-1"]:focus{outline:none}
+.rd-arrow{position:absolute;top:50%;margin-top:-40px;width:40px;height:80px;font:36px/1 Georgia,serif;color:#1f3a5f;background:rgba(255,255,255,.55);border:1px solid #b9b4a4;border-radius:6px;cursor:pointer;padding:0}
+.rd-arrow:disabled{opacity:.3;cursor:default}
+.rd-prev{right:calc(100% + 6px)}.rd-next{left:calc(100% + var(--rd-tw) + 6px)}
+html.rd .rd-spread nav.tabs{position:absolute;left:100%;top:14px;bottom:14px;width:var(--rd-tw);display:flex;flex-direction:column;flex-wrap:nowrap;gap:3px;padding:0;margin:0;background:none;border:0;overflow:hidden}
+html.rd .rd-spread nav.tabs.rd-tabsm{width:max-content;right:auto}
+html.rd .rd-spread nav.tabs a{flex:0 1 auto;min-height:18px;padding:6px 8px 6px 7px;border:1px solid #b9b4a4;border-left:0;border-radius:0 7px 7px 0;background:#e8e2cf;white-space:nowrap;overflow:hidden;font-size:12px;box-shadow:1px 1px 2px rgba(0,0,0,.15)}
+html.rd .rd-spread nav.tabs a.cur{background:#fffefa;font-weight:bold;margin-left:-1px;padding-left:8px}
+html.rd .rd-tabstrip nav.tabs{flex-wrap:nowrap;overflow-x:auto;padding:3px 8px}
+html.rd .rd-tabstrip nav.tabs a{white-space:nowrap}
+html.rd nav.toc{width:auto;max-width:24em;border:0;background:none}
+.rd-book :focus-visible,html.rd nav.tabs a:focus-visible{outline:3px solid #1f3a5f;outline-offset:1px}
+.rd-narrow .rd-arrow{top:auto;bottom:0;margin:0;height:30px;width:48px;font-size:24px;border:0;background:none}
+.rd-narrow .rd-prev{left:0;right:auto}.rd-narrow .rd-next{right:0;left:auto}
+.rd-narrow .rd-pfoot{justify-content:center}
+.rd-ov{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.5);display:flex;z-index:10}
+.rd-ovbox{margin:auto;background:#fffefa;max-width:96vw;max-height:94vh;overflow:auto;padding:10px 14px;box-sizing:border-box}
+.rd-close{position:sticky;top:0;float:right;z-index:1}
+.rd-bookbtn{position:fixed;top:6px;right:8px;z-index:5;font:13px system-ui,sans-serif;padding:3px 10px;border:1px solid #aaa;border-radius:4px;background:#f6f5ef;color:#1f3a5f;cursor:pointer}
+.rd-ovbody{font:16px/1.5 Georgia,serif}.rd-natural svg{max-width:none!important;height:auto}
+}
+@media screen and (prefers-reduced-motion:no-preference){.rd-page{animation:rd-in .16s ease-out}@keyframes rd-in{from{opacity:.4}to{opacity:1}}}
+@media print{.rd-book,.rd-bookbtn{display:none!important}}
+/* Revision stamp (Issue #258). Spread view (900px and wider): the stamp has no height of its own and its text
+   lies over the free left part of the toolbar, so the stage and with it every page break stay as without a stamp.
+   Narrow single-page view: one line of its own above the toolbar. Plain view and print: the base style. */
+@media screen {
+html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
+}
+@media screen and (min-width:900px) {
+html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
+html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
+}
+</style></head><body data-page="prog-9000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary and the figures.</div><p class="rev-stamp"><span>Last updated 25 December 2026, revision 3. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+<a href="index.html">Title page</a>
+<a href="how-to-read.html">How to read this book</a>
+<a href="proof-levels.html">The four proof levels</a>
+<h2>Part I: How the control unit works</h2>
+<a href="01-hardware-cpu.html">1. Hardware and CPU</a>
+<a href="02-memory-layout-table-index.html">2. Memory layout and the table index</a>
+<a href="03-axis-and-lookup-rule.html">3. The axis and table lookup rule</a>
+<a href="04-air-and-load.html">4. Air mass and load</a>
+<a href="05-fuel.html">5. Fuel: base, start, warm-up, transient, overrun, injection phase</a>
+<a href="06-ignition-dwell.html">6. Ignition and dwell</a>
+<a href="07-knock.html">7. Knock control</a>
+<a href="08-lambda-adaptation.html">8. Lambda control, adaptation, purge</a>
+<a href="09-idle.html">9. Idle</a>
+<a href="10-vanos.html">10. VANOS</a>
+<a href="11-limits.html">11. Limits</a>
+<a href="12-diagnosis-fault-memory.html">12. Diagnosis and fault memory</a>
+<a href="13-serial-protocol.html">13. Serial protocol</a>
+<a href="14-checksums-eprom.html">14. Checksums and EPROM handling</a>
+<a href="15-how-to-tune.html">15. How to tune</a>
+<a href="16-how-the-proofs-were-made.html">16. How the proofs were made</a>
+<a href="17-other-versions.html">17. The other software versions</a>
+<a href="18-open-questions.html">18. Open questions</a>
+<a class="stub" href="glossary.html">Glossary</a>
+<h2>Part II: Calibration reference</h2>
+<a href="cal-index.html">Calibration reference</a>
+<a href="cal-fuel.html">Calibration reference: fuel (part 1 of 4)</a>
+<a href="cal-fuel-2.html">Calibration reference: fuel (part 2 of 4)</a>
+<a href="cal-fuel-3.html">Calibration reference: fuel (part 3 of 4)</a>
+<a href="cal-fuel-4.html">Calibration reference: fuel (part 4 of 4)</a>
+<a href="cal-start.html">Calibration reference: start</a>
+<a href="cal-lambda.html">Calibration reference: lambda control, adaptation, purge (part 1 of 2)</a>
+<a href="cal-lambda-2.html">Calibration reference: lambda control, adaptation, purge (part 2 of 2)</a>
+<a href="cal-ignition.html">Calibration reference: ignition and dwell (part 1 of 3)</a>
+<a href="cal-ignition-2.html">Calibration reference: ignition and dwell (part 2 of 3)</a>
+<a href="cal-ignition-3.html">Calibration reference: ignition and dwell (part 3 of 3)</a>
+<a href="cal-knock.html">Calibration reference: knock control (part 1 of 2)</a>
+<a href="cal-knock-2.html">Calibration reference: knock control (part 2 of 2)</a>
+<a href="cal-idle.html">Calibration reference: idle (part 1 of 3)</a>
+<a href="cal-idle-2.html">Calibration reference: idle (part 2 of 3)</a>
+<a href="cal-idle-3.html">Calibration reference: idle (part 3 of 3)</a>
+<a href="cal-vanos.html">Calibration reference: VANOS</a>
+<a href="cal-limits.html">Calibration reference: limits</a>
+<a href="cal-diagnosis.html">Calibration reference: diagnosis and fault memory (part 1 of 4)</a>
+<a href="cal-diagnosis-2.html">Calibration reference: diagnosis and fault memory (part 2 of 4)</a>
+<a href="cal-diagnosis-3.html">Calibration reference: diagnosis and fault memory (part 3 of 4)</a>
+<a href="cal-diagnosis-4.html">Calibration reference: diagnosis and fault memory (part 4 of 4)</a>
+<a href="cal-core.html">Calibration reference: core</a>
+<a href="cal-other.html">Calibration reference: structure, checksum and everything else</a>
+<h2>Part III: Program reference</h2>
+<a href="prog-2000.html">Program 2000-2FFF</a>
+<a href="prog-3000.html">Program 3000-3FFF</a>
+<a href="prog-4000.html">Program 4000-4FFF</a>
+<a href="prog-5000.html">Program 5000-5FFF</a>
+<a href="prog-6000.html">Program 6000-6FFF</a>
+<a href="prog-7000.html">Program 7000-7FFF</a>
+<a href="prog-8000.html">Program 8000-8FFF</a>
+<a class="cur" href="prog-9000.html">Program 9000-9FFF</a>
+<a href="prog-a000.html">Program A000-AFFF</a>
+<a href="prog-b000.html">Program B000-D001</a>
+<h2>Part IV: Appendices</h2>
+<a href="appendix-a.html">Appendix A: Table index</a>
+<a href="appendix-b.html">Appendix B: Routines</a>
+<a href="appendix-c.html">Appendix C: Constants and switches</a>
+<a href="appendix-d.html">Appendix D: RAM cells and flags</a>
+<a href="appendix-e.html">Appendix E: Car checks</a>
+<a href="atlas.html">Appendix F: ROM atlas</a>
+<a href="bits.html">Appendix G: Bit tables</a>
+<a href="revision-history.html">Revision history</a>
+<h2>Site</h2><a href="../">BROtronic app</a><a href="../map/">System map</a></nav><main id="content">
+<h1>Program 9000-9FFF</h1>
+<p>Routines and tables that start in this address range. How to read an entry, and what the generated lists can and cannot show, is at the top of <a href="prog-2000.html">Program 2000-2FFF</a>.</p>
+<h2 id="contents-9000">Entries on this page</h2>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>System</th><th>Bytes</th><th>Level</th></tr></thead><tbody>
+<tr><td><a href="#r-90AA">90AA</a></td><td>routine</td><td>coprocessor_test_message</td><td>diag</td><td>141</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td><a href="#r-9137">9137</a></td><td>routine</td><td>actuator_test_end</td><td>diag</td><td>53</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td><a href="#r-916C">916C</a></td><td>routine</td><td>main_loop_service_pass</td><td>sched</td><td>1417</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td><a href="#r-96F5">96F5</a></td><td>routine</td><td>throttle_position_and_alpha_n</td><td>fuel</td><td>930</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td><a href="#r-9A97">9A97</a></td><td>routine</td><td>maf_plausibility</td><td>diag</td><td>207</td><td><span class="badge sim">sim-confirmed</span></td></tr>
+<tr><td><a href="#r-9B66">9B66</a></td><td>routine</td><td>closed_throttle_learn_reset</td><td>fuel</td><td>33</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td><a href="#r-9B87">9B87</a></td><td>routine</td><td>throttle_wot_detect</td><td>fuel</td><td>88</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td><a href="#r-9BDF">9BDF</a></td><td>routine</td><td>overrun_cutoff_decision</td><td>limits</td><td>337</td><td><span class="badge sim">sim-confirmed</span></td></tr>
+<tr><td><a href="#r-9D30">9D30</a></td><td>routine</td><td>throttle_tipin_pulse</td><td>fuel</td><td>165</td><td><span class="badge sim">sim-confirmed</span></td></tr>
+<tr><td><a href="#r-9DD5">9DD5</a></td><td>routine</td><td>spark_ceiling_ramp</td><td>ignition</td><td>336</td><td><span class="badge unproven">unproven</span></td></tr>
+<tr><td><a href="#r-9F25">9F25</a></td><td>routine</td><td>knock_control_enable</td><td>knock</td><td>283</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+</tbody></table>
+<h2 id="entries-9000">Entries</h2>
+<section class="entry" id="r-90AA">
+<h3>90AA coprocessor_test_message</h3>
+<p>Sends the injection co-processor a test message: resets it with a pulse on PORT1.0, then writes 88h, 77h, a mask byte and the EPROM bytes 40C3-40C5 to address <a class="addr" href="bits.html#v-0440">0x0440</a>, waiting for the handshake line (PORT1.6) between bytes. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Kind</td><td>called routine</td></tr>
+<tr><td>Extent</td><td>90AA-9136 (141 bytes, 42 instructions)</td></tr>
+<tr><td>System</td><td>diag</td></tr>
+<tr><td>Level of the description</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
+<tr><td>Evidence</td><td>listing 90AA-9136. instructions pinned by a test: 90CE STB R1C, 0440h</td></tr>
+<tr><td>Branches and ends</td><td>14 conditional branches; RET at 9136</td></tr>
+<tr><td>Simulator</td><td>never ran in the 45 simulator runs behind the code close-out (141 bytes); the conditions are in the table below</td></tr>
+</tbody></table>
+<h4>Entered from</h4>
+<table><thead><tr><th>From</th><th>Site</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="prog-8000.html#r-8FBC">8FBC</a> actuator_test_dispatch</td><td>909B</td><td>call</td></tr>
+</tbody></table>
+<h4>Calls and jumps out</h4>
+<p>None: the routine calls nothing and leaves only by its own return or reset.</p>
+<h4>Data</h4>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
+<tr><td><a href="prog-4000.html#d-40C3">40C3</a></td><td>code-area table</td><td>coproc_const_bytes</td><td>read, byte</td><td>90F3</td></tr>
+<tr><td><a href="prog-4000.html#d-40C3">40C4</a></td><td>code-area table</td><td>coproc_const_bytes</td><td>read, byte</td><td>9105</td></tr>
+<tr><td><a href="prog-4000.html#d-40C3">40C5</a></td><td>code-area table</td><td>coproc_const_bytes</td><td>read, byte</td><td>9117</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0440">0440</a></td><td>I/O port</td><td></td><td>written, byte</td><td>90CE 90E1 90EE 9100 9112 9124</td></tr>
+<tr><td>0480</td><td>I/O port</td><td></td><td>read, byte</td><td>90B0 9131</td></tr>
+<tr><td>000A</td><td>CPU special register</td><td>WATCHDOG</td><td>read, word</td><td>90BB 90C1</td></tr>
+<tr><td><a class="addr" href="bits.html#v-000F">000F</a></td><td>CPU special register</td><td>PORT1</td><td>read and written, byte</td><td>90AD 90B8 90CB 90D9 90E6 90F8 910A 911C and 1 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte</td><td>90BE 90CE 90D6 90E1 90F3 9100 9105 9112 and 3 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001D">001D</a></td><td>register</td><td></td><td>read and written, byte</td><td>90D3 90DC 90E9 90FB 910D 911F 912C</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001E">001E</a></td><td>register</td><td>scratch_1E</td><td>read, byte</td><td>90EE</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0020">0020</a></td><td>register</td><td>spark_accu</td><td>read and written, byte/word</td><td>90B0 90BB 90C1</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0022">0022</a></td><td>register</td><td></td><td>read and written, word</td><td>90C1 90C5</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00A2">00A2</a></td><td>register</td><td></td><td>read and written, byte</td><td>90AA 90AD 90B5 90B8</td></tr>
+</tbody></table>
+<h4>Never run in the simulator</h4>
+<table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
+<tr><td>90AA-90C0</td><td>23</td><td>runs only on a tester request or a protocol error that no run made</td><td>runs when R1C = [R20]+ (908B) and entered by call at 909B</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>90C1-90D8</td><td>24</td><td>runs only on a tester request or a protocol error that no run made</td><td>runs when R1C = [R20]+ (908B) and entered by call at 909B</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>90D9-90E0</td><td>8</td><td>runs only on a tester request or a protocol error that no run made</td><td>runs when R1C = [R20]+ (908B) and entered by call at 909B and R22 &gt; #0023h (90C5) and PORT1 bit 6 = 1 (90CB)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>90E1-90E5</td><td>5</td><td>runs only on a tester request or a protocol error that no run made</td><td>runs when R1C = [R20]+ (908B) and entered by call at 909B and R22 &gt; #0023h (90C5) and PORT1 bit 6 = 1 (90CB) and PORT1 bit 6 = 0 (90D9)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>90E6-90ED</td><td>8</td><td>runs only on a tester request or a protocol error that no run made</td><td>runs when R1C = [R20]+ (908B) and entered by call at 909B and R22 &gt; #0023h (90C5) and PORT1 bit 6 = 1 (90CB) and PORT1 bit 6 = 0 (90D9)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>90EE-90F7</td><td>10</td><td>runs only on a tester request or a protocol error that no run made</td><td>runs when R1C = [R20]+ (908B) and entered by call at 909B and R22 &gt; #0023h (90C5) and PORT1 bit 6 = 1 (90CB) and PORT1 bit 6 = 0 (90D9) and PORT1 bit 6 = 1 (90E6)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>90F8-90FF</td><td>8</td><td>runs only on a tester request or a protocol error that no run made</td><td>runs when R1C = [R20]+ (908B) and entered by call at 909B and R22 &gt; #0023h (90C5) and PORT1 bit 6 = 1 (90CB) and PORT1 bit 6 = 0 (90D9) and PORT1 bit 6 = 1 (90E6)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9100-9109</td><td>10</td><td>runs only on a tester request or a protocol error that no run made</td><td>runs when R1C = [R20]+ (908B) and entered by call at 909B and R22 &gt; #0023h (90C5) and PORT1 bit 6 = 1 (90CB) and PORT1 bit 6 = 0 (90D9) and PORT1 bit 6 = 1 (90E6) and PORT1 bit 6 = 0 (90F8)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>910A-9111</td><td>8</td><td>runs only on a tester request or a protocol error that no run made</td><td>runs when R1C = [R20]+ (908B) and entered by call at 909B and R22 &gt; #0023h (90C5) and PORT1 bit 6 = 1 (90CB) and PORT1 bit 6 = 0 (90D9) and PORT1 bit 6 = 1 (90E6) and PORT1 bit 6 = 0 (90F8)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9112-911B</td><td>10</td><td>runs only on a tester request or a protocol error that no run made</td><td>runs when R1C = [R20]+ (908B) and entered by call at 909B and R22 &gt; #0023h (90C5) and PORT1 bit 6 = 1 (90CB) and PORT1 bit 6 = 0 (90D9) and PORT1 bit 6 = 1 (90E6) and PORT1 bit 6 = 0 (90F8) and PORT1 bit 6 = 1 (910A)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>911C-9123</td><td>8</td><td>runs only on a tester request or a protocol error that no run made</td><td>runs when R1C = [R20]+ (908B) and entered by call at 909B and R22 &gt; #0023h (90C5) and PORT1 bit 6 = 1 (90CB) and PORT1 bit 6 = 0 (90D9) and PORT1 bit 6 = 1 (90E6) and PORT1 bit 6 = 0 (90F8) and PORT1 bit 6 = 1 (910A)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9124-9128</td><td>5</td><td>runs only on a tester request or a protocol error that no run made</td><td>runs when R1C = [R20]+ (908B) and entered by call at 909B and R22 &gt; #0023h (90C5) and PORT1 bit 6 = 1 (90CB) and PORT1 bit 6 = 0 (90D9) and PORT1 bit 6 = 1 (90E6) and PORT1 bit 6 = 0 (90F8) and PORT1 bit 6 = 1 (910A) and PORT1 bit 6 = 0 (911C)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9129-9130</td><td>8</td><td>runs only on a tester request or a protocol error that no run made</td><td>runs when R1C = [R20]+ (908B) and entered by call at 909B and R22 &gt; #0023h (90C5) and PORT1 bit 6 = 1 (90CB) and PORT1 bit 6 = 0 (90D9) and PORT1 bit 6 = 1 (90E6) and PORT1 bit 6 = 0 (90F8) and PORT1 bit 6 = 1 (910A) and PORT1 bit 6 = 0 (911C)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9131-9135</td><td>5</td><td>runs only on a tester request or a protocol error that no run made</td><td>runs when R1C = [R20]+ (908B) and entered by call at 909B and R22 &gt; #0023h (90C5) and PORT1 bit 6 = 1 (90CB) and PORT1 bit 6 = 0 (90D9) and PORT1 bit 6 = 1 (90E6) and PORT1 bit 6 = 0 (90F8) and PORT1 bit 6 = 1 (910A) and PORT1 bit 6 = 0 (911C) and PORT1 bit 6 = 1 (9129)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9136</td><td>1</td><td>runs only on a tester request or a protocol error that no run made</td><td>runs when R1C = [R20]+ (908B) and entered by call at 909B and R22 &gt; #0023h (90C5) and, by entry, (PORT1 bit 6 = 0 (90CB)); or (PORT1 bit 6 = 1 (90CB) and PORT1 bit 6 = 1 (90D9) and R1D counted down to 0); or (PORT1 bit 6 = 1 (90CB) and PORT1 bit 6 = 0 (90D9) and PORT1 bit 6 = 0 (90E6) and R1D counted down to 0); or (PORT1 bit 6 = 1 (90CB) and PORT1 bit 6 = 0 (90D9) and PORT1 bit 6 = 1 (90E6) and PORT1 bit 6 = 1 (90F8) and R1D counted down to 0); or (PORT1 bit 6 = 1 (90CB) and PORT1 bit 6 = 0 (90D9) and PORT1 bit 6 = 1 (90E6) and PORT1 bit 6 = 0 (90F8) and PORT1 bit 6 = 0 (910A) and R1D counted down to 0); or (PORT1 bit 6 = 1 (90CB) and PORT1 bit 6 = 0 (90D9) and PORT1 bit 6 = 1 (90E6) and PORT1 bit 6 = 0 (90F8) and PORT1 bit 6 = 1 (910A) and PORT1 bit 6 = 1 (911C) and R1D counted down to 0); or (PORT1 bit 6 = 1 (90CB) and PORT1 bit 6 = 0 (90D9) and PORT1 bit 6 = 1 (90E6) and PORT1 bit 6 = 0 (90F8) and PORT1 bit 6 = 1 (910A) and PORT1 bit 6 = 0 (911C) and PORT1 bit 6 = 0 (9129) and R1D counted down to 0); or (PORT1 bit 6 = 1 (90CB) and PORT1 bit 6 = 0 (90D9) and PORT1 bit 6 = 1 (90E6) and PORT1 bit 6 = 0 (90F8) and PORT1 bit 6 = 1 (910A) and PORT1 bit 6 = 0 (911C) and PORT1 bit 6 = 1 (9129))</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+</tbody></table>
+<h4>Unknown</h4>
+<p>Nothing is recorded as unknown for this entry.</p>
+</section>
+<section class="entry" id="r-9137">
+<h3>9137 actuator_test_end</h3>
+<p>Ends an output test: switches the purge-type output off, sets the idle-valve word to its default 09C4h and pulses the injection co-processor reset. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Kind</td><td>called routine</td></tr>
+<tr><td>Extent</td><td>9137-916B (53 bytes, 14 instructions)</td></tr>
+<tr><td>System</td><td>diag</td></tr>
+<tr><td>Level of the description</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
+<tr><td>Evidence</td><td>listing 9137-916B. instructions pinned by a test: 914E LD R84, #09C4h</td></tr>
+<tr><td>Branches and ends</td><td>0 conditional branches; RET at 916B</td></tr>
+<tr><td>Simulator</td><td>every byte ran in at least one of the 45 simulator runs behind the code close-out</td></tr>
+</tbody></table>
+<h4>Entered from</h4>
+<table><thead><tr><th>From</th><th>Site</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="prog-8000.html#r-8FBC">8FBC</a> actuator_test_dispatch</td><td>8FBF</td><td>call</td></tr>
+</tbody></table>
+<h4>Calls and jumps out</h4>
+<p>None: the routine calls nothing and leaves only by its own return or reset.</p>
+<h4>Data</h4>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
+<tr><td><a class="addr" href="../map/#/v/08FE">08FE</a></td><td>RAM</td><td></td><td>written, byte</td><td>9155</td></tr>
+<tr><td><a class="addr" href="bits.html#v-1886">1886</a></td><td>RAM</td><td>out_0421_copy</td><td>read and written, byte</td><td>913A 913F</td></tr>
+<tr><td>0402</td><td>I/O port</td><td></td><td>written, byte</td><td>9149</td></tr>
+<tr><td>0421</td><td>I/O port</td><td></td><td>written, byte</td><td>9144</td></tr>
+<tr><td>0480</td><td>I/O port</td><td></td><td>read, byte</td><td>9160</td></tr>
+<tr><td><a class="addr" href="atlas.html#a-0000">0000</a></td><td>CPU special register</td><td>ZERO_REG</td><td>read, byte</td><td>9149</td></tr>
+<tr><td><a class="addr" href="bits.html#v-000F">000F</a></td><td>CPU special register</td><td>PORT1</td><td>written, byte</td><td>915D 9168</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte</td><td>9137 913A 913F 9144 9160</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0084">0084</a></td><td>register</td><td></td><td>written, word</td><td>914E</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00A2">00A2</a></td><td>register</td><td></td><td>read and written, byte</td><td>915A 915D 9165 9168</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00A4">00A4</a></td><td>register</td><td></td><td>read and written, byte</td><td>9152 9155</td></tr>
+</tbody></table>
+<h4>Unknown</h4>
+<p>Nothing is recorded as unknown for this entry.</p>
+</section>
+<section class="entry" id="r-916C">
+<h3>916C main_loop_service_pass</h3>
+<p>The task the main loop calls between almost every other task. It keeps the watchdog fed, re-reads and debounces the switch inputs, checks the crank-timing and interrupt counters (resetting the CPU when they are implausible), converts the filtered air mass and load values to the bytes the tasks use, runs the vehicle-speed check, and calls the fuel, idle, overrun, tip-in, lambda and spark sub-tasks. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Kind</td><td>called routine</td></tr>
+<tr><td>Extent</td><td>916C-96F4 (1417 bytes, 426 instructions)</td></tr>
+<tr><td>System</td><td>sched, also limits</td></tr>
+<tr><td>Level of the description</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
+<tr><td>Evidence</td><td>listing 916C-96F4. instructions pinned by a test: 96A7 LCALL S_96F5</td></tr>
+<tr><td>Explained in</td><td><a href="01-hardware-cpu.html#drill-down">1. Hardware and CPU</a></td></tr>
+<tr><td>Branches and ends</td><td>98 conditional branches; RST at 91E1, RST at 91E8, RST at 9208, RST at 9230, RET at 96F4</td></tr>
+<tr><td>Simulator</td><td>444 of 1417 bytes never ran in the 45 simulator runs behind the code close-out; the blocks and their conditions are in the table below</td></tr>
+</tbody></table>
+<h4>Entered from</h4>
+<table><thead><tr><th>From</th><th>Site</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="prog-5000.html#r-5081">5081</a> main_loop</td><td>5084</td><td>call</td></tr>
+<tr><td><a href="prog-5000.html#r-5081">5081</a> main_loop</td><td>508A</td><td>call</td></tr>
+<tr><td><a href="prog-5000.html#r-5081">5081</a> main_loop</td><td>5093</td><td>call</td></tr>
+<tr><td><a href="prog-5000.html#r-5081">5081</a> main_loop</td><td>509C</td><td>call</td></tr>
+<tr><td><a href="prog-5000.html#r-5081">5081</a> main_loop</td><td>50A2</td><td>call</td></tr>
+<tr><td><a href="prog-5000.html#r-5081">5081</a> main_loop</td><td>50A8</td><td>call</td></tr>
+<tr><td><a href="prog-5000.html#r-5081">5081</a> main_loop</td><td>50AE</td><td>call</td></tr>
+<tr><td><a href="prog-5000.html#r-5081">5081</a> main_loop</td><td>50B7</td><td>call</td></tr>
+<tr><td><a href="prog-5000.html#r-5081">5081</a> main_loop</td><td>50C0</td><td>call</td></tr>
+<tr><td><a href="prog-5000.html#r-5081">5081</a> main_loop</td><td>50CC</td><td>call</td></tr>
+<tr><td><a href="prog-5000.html#r-5081">5081</a> main_loop</td><td>50D5</td><td>call</td></tr>
+<tr><td><a href="prog-5000.html#r-5081">5081</a> main_loop</td><td>50DB</td><td>call</td></tr>
+<tr><td><a href="prog-5000.html#r-5081">5081</a> main_loop</td><td>50E7</td><td>call</td></tr>
+</tbody></table>
+<h4>Calls and jumps out</h4>
+<table><thead><tr><th>Site</th><th>How</th><th>To</th></tr></thead><tbody>
+<tr><td>92D7</td><td>call</td><td><a href="prog-6000.html#r-6EFD">6EFD</a> fault_store</td></tr>
+<tr><td>92E6</td><td>call</td><td><a href="prog-6000.html#r-6F69">6F69</a> fault_heal</td></tr>
+<tr><td>93DE</td><td>call</td><td><a href="#r-9F25">9F25</a> knock_control_enable</td></tr>
+<tr><td>93E7</td><td>call</td><td><a href="prog-a000.html#r-A0F6">A0F6</a> idle_speed_control</td></tr>
+<tr><td>94B6</td><td>call</td><td><a href="prog-2000.html#r-20DF">20DF</a> stub_lowpass16_to_byte (jump slot to <a href="prog-3000.html#r-3603">3603</a> lowpass16_to_byte)</td></tr>
+<tr><td>9541</td><td>call</td><td><a href="prog-6000.html#r-6EFD">6EFD</a> fault_store</td></tr>
+<tr><td>9553</td><td>call</td><td><a href="prog-6000.html#r-6F69">6F69</a> fault_heal</td></tr>
+<tr><td>95E0</td><td>call</td><td><a href="prog-6000.html#r-6EFD">6EFD</a> fault_store</td></tr>
+<tr><td>9600</td><td>call</td><td><a href="prog-6000.html#r-6EFD">6EFD</a> fault_store</td></tr>
+<tr><td>9620</td><td>call</td><td><a href="prog-6000.html#r-6EFD">6EFD</a> fault_store</td></tr>
+<tr><td>9643</td><td>call</td><td><a href="prog-6000.html#r-6EFD">6EFD</a> fault_store</td></tr>
+<tr><td>96A7</td><td>call</td><td><a href="#r-96F5">96F5</a> throttle_position_and_alpha_n</td></tr>
+<tr><td>96AA</td><td>call</td><td><a href="prog-a000.html#r-A041">A041</a> spark_event_ramp_update</td></tr>
+<tr><td>96AD</td><td>call</td><td><a href="#r-9BDF">9BDF</a> overrun_cutoff_decision</td></tr>
+<tr><td>96B0</td><td>call</td><td><a href="#r-9D30">9D30</a> throttle_tipin_pulse</td></tr>
+<tr><td>96B3</td><td>call</td><td><a href="#r-9DD5">9DD5</a> spark_ceiling_ramp</td></tr>
+<tr><td>96B6</td><td>call</td><td><a href="prog-8000.html#r-84C3">84C3</a> lambda_control</td></tr>
+<tr><td>96B9</td><td>call</td><td><a href="prog-a000.html#r-A0BB">A0BB</a> spark_limit_collect</td></tr>
+<tr><td>96C2</td><td>call</td><td><a href="prog-8000.html#r-8F6E">8F6E</a> output_port_refresh_08fd_0800</td></tr>
+<tr><td>96C5</td><td>call</td><td><a href="prog-8000.html#r-8F7F">8F7F</a> auto_gearbox_flag</td></tr>
+<tr><td>96C8</td><td>call</td><td><a href="prog-4000.html#r-4F04">4F04</a> set_single_lambda_bank_flag</td></tr>
+<tr><td>96D5</td><td>call</td><td><a href="prog-2000.html#r-20A0">20A0</a> stub_kline_init_decoder (jump slot to <a href="prog-2000.html#r-2F62">2F62</a> kline_init_decoder)</td></tr>
+<tr><td>96D8</td><td>call</td><td><a href="prog-2000.html#r-20A9">20A9</a> stub_kline_link_service (jump slot to <a href="prog-2000.html#r-2273">2273</a> kline_link_service)</td></tr>
+<tr><td>96DB</td><td>call</td><td><a href="prog-2000.html#r-20BE">20BE</a> stub_snapshot_record_copy (jump slot to <a href="prog-3000.html#r-3AAE">3AAE</a> snapshot_record_copy)</td></tr>
+</tbody></table>
+<h4>Data</h4>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-idle.html#c-D00D">D00D</a></td><td>calibration</td><td>Input polarity, port 0x0440 (switch)</td><td>read, byte</td><td>917C 93FD 94FD</td></tr>
+<tr><td><a class="addr" href="cal-core.html#c-D00E">D00E</a></td><td>calibration</td><td>Input polarity, port 0x0441 (switch)</td><td>read, byte</td><td>9181 9402 9502</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-D093">D093</a></td><td>calibration</td><td>Spark term of the speed-limiter state (63) (constant)</td><td>read, byte</td><td>9322</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-D094">D094</a></td><td>calibration</td><td>Speed-limiter threshold (175 on the speed count R24 = 0x187B) (constant)</td><td>read, byte</td><td>9308 9334</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-D095">D095</a></td><td>calibration</td><td>Speed limit hysteresis (constant)</td><td>read, byte</td><td>9310</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-D096">D096</a></td><td>calibration</td><td>Soft speed-stage release hysteresis (constant)</td><td>read, byte</td><td>9370</td></tr>
+<tr><td><a class="addr" href="cal-ignition.html#c-D097">D097</a></td><td>calibration</td><td>Ign., idle-speed term, coast window, min rpm (RD0) (constant)</td><td>read, byte</td><td>9499</td></tr>
+<tr><td><a class="addr" href="cal-ignition.html#c-D098">D098</a></td><td>calibration</td><td>Ign., idle-speed term, vehicle speed count threshold (constant)</td><td>read, byte</td><td>948B</td></tr>
+<tr><td><a class="addr" href="cal-ignition.html#c-D099">D099</a></td><td>calibration</td><td>Ign., idle-speed term, coast window, max rpm (RD0) (constant)</td><td>read, byte</td><td>9492</td></tr>
+<tr><td><a class="addr" href="cal-ignition.html#c-D09A">D09A</a></td><td>calibration</td><td>Ign., idle-speed term, coast window, max load (RD5) (constant)</td><td>read, byte</td><td>94A0</td></tr>
+<tr><td><a class="addr" href="cal-ignition.html#c-D09B">D09B</a></td><td>calibration</td><td>Ign., idle-speed term, coast reference filter gain (constant)</td><td>read, byte</td><td>94AC</td></tr>
+<tr><td><a class="addr" href="cal-core.html#c-D0EE">D0EE</a></td><td>calibration</td><td>Input-code monitor, line 7 hold time (constant)</td><td>read, byte</td><td>9567</td></tr>
+<tr><td><a class="addr" href="cal-core.html#c-D0F0">D0F0</a></td><td>calibration</td><td>Input-code monitor, line 6 hold time (constant)</td><td>read, byte</td><td>9572</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-2.html#c-D158">D158</a></td><td>calibration</td><td>Fault 204 descriptor (blink 1288) (constant)</td><td>read, word</td><td>95D0</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-2.html#c-D15A">D15A</a></td><td>calibration</td><td>Fault 083 descriptor (blink 1236) (constant)</td><td>read, word</td><td>95F0</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-3.html#c-D15C">D15C</a></td><td>calibration</td><td>Fault 082 descriptor (blink 1241) (constant)</td><td>read, word</td><td>9610</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-3.html#c-D15E">D15E</a></td><td>calibration</td><td>Fault 062 descriptor (blink 1287) (constant)</td><td>read, word</td><td>9633</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-3.html#c-D162">D162</a></td><td>calibration</td><td>Fault 065 descriptor (blink 1242) (constant)</td><td>read, byte/word</td><td>9531 954F</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-3.html#c-D164">D164</a></td><td>calibration</td><td>Fault 042 descriptor (blink 1234) (constant)</td><td>read, byte/word</td><td>92C7 92E2</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D27A">D27A</a></td><td>calibration</td><td>Speed-sensor check (constant)</td><td>read, byte</td><td>92A2</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D27B">D27B</a></td><td>calibration</td><td>Speed-sensor check minimum engine speed (constant)</td><td>read, byte</td><td>92B0</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D27C">D27C</a></td><td>calibration</td><td>Speed-signal check, load threshold (constant)</td><td>read, byte</td><td>92A9</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D27D">D27D</a></td><td>calibration</td><td>Vehicle speed check ticks (constant)</td><td>read, byte</td><td>92BD</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-D27E">D27E</a></td><td>calibration</td><td>Rev limit no speed (constant)</td><td>read, byte</td><td>934D 9369</td></tr>
+<tr><td><a class="addr" href="cal-core.html#c-D28B">D28B</a></td><td>calibration</td><td>Input-code monitor, invalid-code hold time (constant)</td><td>read, byte</td><td>9559</td></tr>
+<tr><td><a class="addr" href="cal-core.html#c-D28C">D28C</a></td><td>calibration</td><td>Input-code monitor, line 5 hold time (constant)</td><td>read, byte</td><td>957F</td></tr>
+<tr><td><a href="prog-4000.html#d-4098">4099</a></td><td>code-area table</td><td>comms_config_bytes</td><td>read, byte</td><td>96CB</td></tr>
+<tr><td><a class="addr" href="bits.html#v-1021">1021</a></td><td>RAM</td><td>fault_flags_1021</td><td>read and written, byte</td><td>94E4 9655</td></tr>
+<tr><td><a class="addr" href="bits.html#v-1022">1022</a></td><td>RAM</td><td>flags_1022</td><td>read and written, byte</td><td>9298 92F1</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1282">1282</a></td><td>RAM</td><td>speed_soft_stage_load_gate</td><td>read, byte</td><td>933F</td></tr>
+<tr><td><a class="addr" href="../map/#/v/14CC">14CC</a></td><td>RAM</td><td>rpm_word</td><td>read, word</td><td>93B4 943A</td></tr>
+<tr><td><a class="addr" href="../map/#/v/14E2">14E2</a></td><td>RAM</td><td></td><td>read and written, word</td><td>9428 943F 946C</td></tr>
+<tr><td><a class="addr" href="../map/#/v/14E4">14E4</a></td><td>RAM</td><td></td><td>read and written, word</td><td>94B1 94B9</td></tr>
+<tr><td><a class="addr" href="../map/#/v/14E5">14E5</a></td><td>RAM</td><td></td><td>written, byte</td><td>947C 94CB</td></tr>
+<tr><td><a class="addr" href="../map/#/v/14E8">14E8</a></td><td>RAM</td><td></td><td>written, byte</td><td>96D0</td></tr>
+<tr><td><a class="addr" href="bits.html#v-1514">1514</a></td><td>RAM</td><td></td><td>read and written, word</td><td>918A 9196 94E9 9507</td></tr>
+<tr><td><a class="addr" href="bits.html#v-1516">1516</a></td><td>RAM</td><td></td><td>read and written, word</td><td>940B 9417 94EE 950C</td></tr>
+<tr><td><a class="addr" href="../map/#/v/153E">153E</a></td><td>RAM</td><td>load_word</td><td>read, word</td><td>9392</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1540">1540</a></td><td>RAM</td><td>load_raw_word</td><td>read, word</td><td>93A2</td></tr>
+<tr><td><a class="addr" href="../map/#/v/154D">154D</a></td><td>RAM</td><td>maf_trim_countdown</td><td>read and written, byte</td><td>96E1 96EF</td></tr>
+<tr><td><a class="addr" href="../map/#/v/15C0">15C0</a></td><td>RAM</td><td></td><td>read and written, word</td><td>9284 941C</td></tr>
+<tr><td><a class="addr" href="../map/#/v/15C2">15C2</a></td><td>RAM</td><td></td><td>read and written, word</td><td>91B5 91E9</td></tr>
+<tr><td><a class="addr" href="../map/#/v/15C4">15C4</a></td><td>RAM</td><td></td><td>read and written, word</td><td>91BC 91EE</td></tr>
+<tr><td><a class="addr" href="../map/#/v/15C6">15C6</a></td><td>RAM</td><td></td><td>read and written, word</td><td>91C1 91F3</td></tr>
+<tr><td><a class="addr" href="../map/#/v/15DC">15DC</a></td><td>RAM</td><td></td><td>read and written, word</td><td>95A8 9628</td></tr>
+<tr><td><a class="addr" href="../map/#/v/187B">187B</a></td><td>RAM</td><td>speed_pulse_count</td><td>read, byte</td><td>929D 9486</td></tr>
+<tr><td><a class="addr" href="../map/#/v/188B">188B</a></td><td>RAM</td><td>rpm_div10</td><td>read and written, byte</td><td>93D9 9477 94A7 94C6</td></tr>
+<tr><td><a class="addr" href="../map/#/v/18A3">18A3</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>9240 9247</td></tr>
+<tr><td><a class="addr" href="../map/#/v/18A4">18A4</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>9251 9258</td></tr>
+<tr><td><a class="addr" href="../map/#/v/18A5">18A5</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>9273 927A</td></tr>
+<tr><td><a class="addr" href="../map/#/v/18A6">18A6</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>9262 9269</td></tr>
+<tr><td><a class="addr" href="../map/#/v/18AB">18AB</a></td><td>RAM</td><td>speed_check_timer_start</td><td>read and written, byte</td><td>92B7 92EC</td></tr>
+<tr><td><a class="addr" href="../map/#/v/18AC">18AC</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>95C8 964D</td></tr>
+<tr><td><a class="addr" href="../map/#/v/18AD">18AD</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>9590 95E8</td></tr>
+<tr><td><a class="addr" href="../map/#/v/18AE">18AE</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>959B 9608</td></tr>
+<tr><td><a class="addr" href="../map/#/v/18BF">18BF</a></td><td>RAM</td><td>speed_limit_spark_term</td><td>written, byte</td><td>9327 9357 9384</td></tr>
+<tr><td><a class="addr" href="../map/#/v/18C0">18C0</a></td><td>RAM</td><td></td><td>written, byte</td><td>935C</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0440">0440</a></td><td>I/O port</td><td></td><td>read, byte</td><td>9172 93F3 94F3</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0441">0441</a></td><td>I/O port</td><td></td><td>read, byte</td><td>9177 93F8 94F8</td></tr>
+<tr><td><a class="addr" href="atlas.html#a-0000">0000</a></td><td>CPU special register</td><td>ZERO_REG</td><td>read, byte/word</td><td>91C9 935C 93C3 93C8 942D 9452 9559 9567 and 2 more</td></tr>
+<tr><td>000A</td><td>CPU special register</td><td>WATCHDOG</td><td>read and written, byte/word</td><td>916C 916F 91A4 920F 9284 941C 96BC 96BF</td></tr>
+<tr><td>000C</td><td>CPU special register</td><td>TIMER2</td><td>read, word</td><td>91A7 91FE</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0018">0018</a></td><td>register</td><td></td><td>read, word</td><td>919B</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte/long/word</td><td>918A 918F 9193 9196 91A4 91BC 91C6 91DB and 88 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001D">001D</a></td><td>register</td><td></td><td>read and written, byte</td><td>9322 9327 9354 9357 9381 9384 93C8</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001E">001E</a></td><td>register</td><td>scratch_1E</td><td>read and written, byte/word</td><td>9172 917C 9186 9193 91A1 91AA 91C1 91C9 and 36 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001F">001F</a></td><td>register</td><td></td><td>read and written, byte</td><td>9177 9181 920C 9215 93C3 93F8 9402 9572 and 3 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0020">0020</a></td><td>register</td><td>spark_accu</td><td>read and written, byte/word</td><td>91A7 91B5 91D6 91E9 91FB 9209 9221 9424 and 15 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0021">0021</a></td><td>register</td><td></td><td>read and written, byte</td><td>921E 9234 94F8 9502 957F</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0022">0022</a></td><td>register</td><td></td><td>read and written, byte/word</td><td>91D1 91D6 920F 9444 9447 944C 944F 9559 and 3 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0023">0023</a></td><td>register</td><td></td><td>read, byte</td><td>9212 9452</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0024">0024</a></td><td>register</td><td></td><td>read and written, byte/word</td><td>929D 92A2 92F6 9300 931A 9346 9379 9486 and 4 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0026">0026</a></td><td>register</td><td>raw_26</td><td>read and written, byte/word</td><td>9226 922A 95AD</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0027">0027</a></td><td>register</td><td>temp_raw</td><td>read and written, byte</td><td>9298 92C4 92DA 92DF 92E9 92F1 933C 9366 and 14 more</td></tr>
+<tr><td><a class="addr" href="../map/#/v/002C">002C</a></td><td>register</td><td></td><td>read, word</td><td>9203</td></tr>
+<tr><td><a class="addr" href="../map/#/v/002E">002E</a></td><td>register</td><td></td><td>read, word</td><td>91FE</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0050">0050</a></td><td>register</td><td></td><td>read and written, word</td><td>94B1 94B9</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0054">0054</a></td><td>register</td><td></td><td>written, word</td><td>92C7 92E2 9531 954F 95D0 95F0 9610 9633</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0055">0055</a></td><td>register</td><td></td><td>read and written, byte</td><td>92CB 92CE 94A7 9535 9538 95D4 95D7 95F4 and 5 more</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0056">0056</a></td><td>register</td><td></td><td>written, byte</td><td>92D1 94AC 953B 95DA 95FA 961A 963D</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0057">0057</a></td><td>register</td><td></td><td>written, byte</td><td>92D4 953E 95DD 95FD 961D 9640</td></tr>
+<tr><td><a class="addr" href="../map/#/v/007A">007A</a></td><td>register</td><td>timer1_overflow_count</td><td>read, byte/word</td><td>91A1 91AA 9203 920C 9215 92B7 92EC</td></tr>
+<tr><td><a class="addr" href="../map/#/v/007E">007E</a></td><td>register</td><td></td><td>read, word</td><td>91D1</td></tr>
+<tr><td><a class="addr" href="bits.html#v-008F">008F</a></td><td>register</td><td></td><td>read, byte</td><td>91B2 91F8 9237</td></tr>
+<tr><td><a class="addr" href="bits.html#v-009C">009C</a></td><td>register</td><td>inputs_9c</td><td>read and written, word</td><td>951F 9652</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00A6">00A6</a></td><td>register</td><td></td><td>read, byte</td><td>9209</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00A8">00A8</a></td><td>register</td><td></td><td>read, byte</td><td>923A</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B6">00B6</a></td><td>register</td><td>mode_flags_b6</td><td>read, byte</td><td>9471 94D0 9685</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B7">00B7</a></td><td>register</td><td>flags_b7</td><td>read and written, byte</td><td>91AF 9290 9295 9331 9421 9474 94D6</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B9">00B9</a></td><td>register</td><td>flags_b9</td><td>read and written, byte</td><td>923D 93EA 93F0 96DE 96E9</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00BA">00BA</a></td><td>register</td><td>flags_ba</td><td>read and written, byte</td><td>9389 938F 93E1 93E4</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00BB">00BB</a></td><td>register</td><td></td><td>read and written, byte</td><td>965A 96A4</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00BC">00BC</a></td><td>register</td><td>flags_bc</td><td>read and written, byte</td><td>930D 931F 932E</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00BF">00BF</a></td><td>register</td><td></td><td>read, byte</td><td>91CE</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00C1">00C1</a></td><td>register</td><td>flags_c1</td><td>read and written, byte</td><td>92FB 9305</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00C6">00C6</a></td><td>register</td><td></td><td>read and written, byte</td><td>9481 94BE 94C1 94D9 94DE 94E1</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00C7">00C7</a></td><td>register</td><td>flags_c7</td><td>read and written, byte</td><td>94D3 969C 96A1</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D0">00D0</a></td><td>register</td><td>rpm_div40</td><td>read and written, byte</td><td>92B0 92D1 934D 9369 93D6 9492 9499 953B and 4 more</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D2">00D2</a></td><td>register</td><td>rpm_drop</td><td>written, byte</td><td>945A</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D5">00D5</a></td><td>register</td><td>load</td><td>read and written, byte</td><td>92A9 92D4 933F 939F 94A0 953E 95DD 95FD and 2 more</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D6">00D6</a></td><td>register</td><td>load_raw</td><td>written, byte</td><td>93AF</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00E2">00E2</a></td><td>register</td><td>flags_e2</td><td>read and written, byte</td><td>9339 9361 937E</td></tr>
+</tbody></table>
+<p>5 operand(s) go through a pointer register; the cells they reach are not derived here.</p>
+<h4>Never run in the simulator</h4>
+<table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
+<tr><td>91E1</td><td>1</td><td>runs only when the control unit fails one of its own checks</td><td>runs when (SP != #00FEh (919B)); or (R1E != ZERO_REG (91C9)); or (R1C &gt; #28B0h (91DB)); purpose: RST</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>91E8</td><td>1</td><td>runs only when the control unit fails one of its own checks</td><td>runs when R1C &gt; #0823h (91E2); purpose: RST</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9208</td><td>1</td><td>runs only when the control unit fails one of its own checks</td><td>runs when (TIMER2 &gt; R2E (91FE)); or (R7A &gt; R2C (9203)); purpose: RST</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9230</td><td>1</td><td>runs only when the control unit fails one of its own checks</td><td>runs when (R26 &gt; #030Dh (922A)); or (R1C &gt; #90h (924C)); or (R1C &gt; #90h (925D)); or (R1C &gt; #90h (926E)); or (R1C &gt; #10h (927F)); or (R1C &gt; #7530h (928A)); purpose: RST; the known emulator reset at 9230 of runs with dropped crank edges</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>92C4-92DE</td><td>27</td><td>needs an input or operating state that no run produced</td><td>runs when R1C &gt; [D27D] (stock 4Ch) (92BD)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>92DF-92EB</td><td>13</td><td>needs an input or operating state that no run produced</td><td>runs when R24 &gt; [D27A] (stock 09h) (92A2)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>92FB-92FF</td><td>5</td><td>needs an input or operating state that no run produced</td><td>runs when R24 &gt;= #04h (92F6)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9317-9319</td><td>3</td><td>needs an input or operating state that no run produced</td><td>runs when carry out of `ADDB R1C, 0093h[R68]` at 9310 (result above FFh)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>931F-932D</td><td>15</td><td>needs an input or operating state that no run produced</td><td>runs when R24 &gt;= R1C (931A)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>934B-934C</td><td>2</td><td>needs an input or operating state that no run produced</td><td>runs when R24 &gt; R1C (9346)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>934D-9353</td><td>7</td><td>needs an input or operating state that no run produced</td><td>runs when R27 bit 2 = 1 (933C)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9354-935B</td><td>8</td><td>needs an input or operating state that no run produced</td><td>runs when (R24 &gt; R1C (9346)); or (R27 bit 2 = 1 (933C) and RD0 &gt; [D27E] (stock 96h) (934D))</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>935C-9365</td><td>10</td><td>needs an input or operating state that no run produced</td><td>runs when (R24 &gt;= R1C (931A)); or (entered from 9357 `STB R1D, 18BFh`)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9366-9388</td><td>35</td><td>needs an input or operating state that no run produced</td><td>runs when RE2 bit 1 = 1 (9339)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>939C-939E</td><td>3</td><td>needs an input or operating state that no run produced</td><td>runs when quotient overflow (V set) by `DIVUB R1C, #32h` at 9397</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>93CF-93D2</td><td>4</td><td>needs an input or operating state that no run produced</td><td>runs when R1F != ZERO_REG (93C3)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9492-94C5</td><td>52</td><td>needs an input or operating state that no run produced</td><td>runs when R24 &gt; [D098] (stock 02h) (948B)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>952B-954B</td><td>33</td><td>needs an input or operating state that no run produced</td><td>runs when R1C bit 3 = 1 (9528)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>954F-9558</td><td>10</td><td>needs an input or operating state that no run produced</td><td>runs when R27 bit 3 = 1 (954C)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9561-9566</td><td>6</td><td>closed by a calibration value of the stock data</td><td>runs when [D28B] = 0 (stock 14h) (9559)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>956F-9571</td><td>3</td><td>closed by a calibration value of the stock data</td><td>runs when [D0EE] = 0 (stock FEh) (9567)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>957A-957C</td><td>3</td><td>closed by a calibration value of the stock data</td><td>runs when [D0F0] = 0 (stock FEh) (9572)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9587-9589</td><td>3</td><td>closed by a calibration value of the stock data</td><td>runs when [D28C] = 0 (stock 02h) (957F)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>95A6-95A7</td><td>2</td><td>needs an input or operating state that no run produced</td><td>runs when R1C bit 5 = 1 (95A3)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>95B3-95B4</td><td>2</td><td>needs an input or operating state that no run produced</td><td>runs when (R27 &amp; #63h) != 0 (95AD)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>95C8-95E7</td><td>32</td><td>needs an input or operating state that no run produced</td><td>runs when (R24 = #00E0h (95BA)); or (R24 = #0080h (95C0))</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>95E8-9607</td><td>32</td><td>needs an input or operating state that no run produced</td><td>runs when R1C bit 7 = 1 (958D)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9608-9627</td><td>32</td><td>needs an input or operating state that no run produced</td><td>runs when R1C bit 6 = 1 (9598)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9628-9632</td><td>11</td><td>needs an input or operating state that no run produced</td><td>runs when R1C bit 5 = 1 (95A3)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9633-9648</td><td>22</td><td>needs an input or operating state that no run produced</td><td>runs when R1C bit 5 = 1 (95A3) and JNH taken after 962D `DEC R20`</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9649-964C</td><td>4</td><td>needs an input or operating state that no run produced</td><td>runs when ((R27 &amp; #63h) != 0 (95AD)); or (R22 counted down to 0); or (R1C bit 5 = 1 (95A3) and JNH taken after 962D `DEC R20`)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9664-966E</td><td>11</td><td>needs an input or operating state that no run produced</td><td>runs when (R1C &amp; #00E0h) != 0 (965E)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>966F-9679</td><td>11</td><td>needs an input or operating state that no run produced</td><td>runs when (R1C &amp; #00E0h) != 0 (965E) and R1C != #0040h (9664)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>967A-9684</td><td>11</td><td>needs an input or operating state that no run produced</td><td>runs when (R1C &amp; #00E0h) != 0 (965E) and R1C != #0040h (9664) and R1C != #00C0h (966F)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9685-9692</td><td>14</td><td>needs an input or operating state that no run produced</td><td>runs when (R1C &amp; #00E0h) != 0 (965E) and R1C != #0040h (9664) and R1C != #00C0h (966F) and R1C != #0020h (967A)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9693-96A0</td><td>14</td><td>needs an input or operating state that no run produced</td><td>runs when (R1C &amp; #00E0h) != 0 (965E) and R1C != #0040h (9664) and R1C != #00C0h (966F) and R1C != #0020h (967A) and RB6 bit 2 = 0 (9685) and R1C != #0060h (9688)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+</tbody></table>
+<h4>Unknown</h4>
+<ul><li>Cells reached through a pointer register (5 operands): not derived.</li></ul>
+</section>
+<section class="entry" id="r-96F5">
+<h3>96F5 throttle_position_and_alpha_n</h3>
+<p>Reads the throttle ADC, checks it for sensor faults, learns the closed-throttle position, sets the throttle flags RB6.1 and RB6.0, writes the throttle position byte RCC, and prepares the substitute (alpha-N) load and air mass used when the air-mass meter is faulted. After power-on it also runs a start-phase gate that holds until the engine has run above a set speed for a number of passes. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Kind</td><td>called routine</td></tr>
+<tr><td>Extent</td><td>96F5-9A96 (930 bytes, 271 instructions)</td></tr>
+<tr><td>System</td><td>fuel, also start, idle, limits</td></tr>
+<tr><td>Level of the description</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
+<tr><td>Evidence</td><td>listing 96F5-9A92. instructions pinned by a test: 99D9 STB RCC, 189Ch</td></tr>
+<tr><td>Explained in</td><td><a href="04-air-and-load.html#routines">4. Air mass and load</a>, <a href="15-how-to-tune.html#routines">15. How to tune</a></td></tr>
+<tr><td>Branches and ends</td><td>64 conditional branches; no return or reset instruction of its own (it leaves by the jumps listed below)</td></tr>
+<tr><td>Simulator</td><td>345 of 930 bytes never ran in the 45 simulator runs behind the code close-out; the blocks and their conditions are in the table below</td></tr>
+</tbody></table>
+<h4>Entered from</h4>
+<table><thead><tr><th>From</th><th>Site</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="#r-916C">916C</a> main_loop_service_pass</td><td>96A7</td><td>call</td></tr>
+</tbody></table>
+<h4>Calls and jumps out</h4>
+<table><thead><tr><th>Site</th><th>How</th><th>To</th></tr></thead><tbody>
+<tr><td>9717</td><td>call</td><td><a href="prog-6000.html#r-6F69">6F69</a> fault_heal</td></tr>
+<tr><td>9777</td><td>call</td><td><a href="prog-6000.html#r-6EFD">6EFD</a> fault_store</td></tr>
+<tr><td>998C</td><td>call</td><td><a href="#r-9B66">9B66</a> closed_throttle_learn_reset</td></tr>
+<tr><td>999C</td><td>call</td><td><a href="prog-2000.html#r-20EB">20EB</a> stub_lowpass32_to_byte (jump slot to <a href="prog-3000.html#r-363D">363D</a> lowpass32_to_byte)</td></tr>
+<tr><td>9A4E</td><td>call</td><td><a href="prog-2000.html#r-20CD">20CD</a> stub_map_lookup_3d (jump slot to <a href="prog-3000.html#r-343C">343C</a> map_lookup_3d)</td></tr>
+<tr><td>9A65</td><td>jump</td><td><a href="#r-9A97">9A97</a> maf_plausibility</td></tr>
+<tr><td>9A92</td><td>falls through</td><td><a href="#r-9A97">9A97</a> maf_plausibility</td></tr>
+</tbody></table>
+<h4>Data</h4>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-lambda.html#c-D00B">D00B</a></td><td>calibration</td><td>Closed-loop lambda (O2 sensor) on (switch)</td><td>read, byte</td><td>97A8 97D0 9838 98CF</td></tr>
+<tr><td><a class="addr" href="cal-fuel.html#c-D030">D030</a></td><td>calibration</td><td>Injector constant Ks (43478 = A9D6h on this ROM) (constant)</td><td>read, word</td><td>9A82</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-D076">D076</a></td><td>calibration</td><td>Overrun entry offset, decay interval (constant)</td><td>read, byte</td><td>97C1 98E2 991C</td></tr>
+<tr><td><a class="addr" href="cal-core.html#c-D07C">D07C</a></td><td>calibration</td><td>Throttle closed position, cold value and ceiling (constant)</td><td>read, byte</td><td>973D</td></tr>
+<tr><td><a class="addr" href="cal-core.html#c-D07D">D07D</a></td><td>calibration</td><td>Throttle closed position, ceiling margin (constant)</td><td>read, byte</td><td>99BE</td></tr>
+<tr><td><a class="addr" href="cal-core.html#c-D07E">D07E</a></td><td>calibration</td><td>Throttle closed position, slow learning weight (constant)</td><td>read, byte</td><td>997B</td></tr>
+<tr><td><a class="addr" href="cal-core.html#c-D07F">D07F</a></td><td>calibration</td><td>Throttle closed position, fast learning weight (constant)</td><td>read, byte</td><td>9974</td></tr>
+<tr><td><a class="addr" href="cal-core.html#c-D080">D080</a></td><td>calibration</td><td>Throttle closed position, fast-phase length (constant)</td><td>read, byte</td><td>9758</td></tr>
+<tr><td><a class="addr" href="cal-start.html#c-D081">D081</a></td><td>calibration</td><td>Start phase, engine-speed gate (constant)</td><td>read, byte</td><td>99E9</td></tr>
+<tr><td><a class="addr" href="cal-start.html#c-D082">D082</a></td><td>calibration</td><td>Start phase, passes above the gate (constant)</td><td>read, byte</td><td>99F0</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-D088">D088</a></td><td>calibration</td><td>Overrun entry offset, start value (constant)</td><td>read, byte</td><td>97BC 98DD 9917</td></tr>
+<tr><td><a class="addr" href="cal-fuel.html#c-D0BE">D0BE</a></td><td>calibration</td><td>WOT flag, minimum coolant (constant)</td><td>read, byte</td><td>9826 9942</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis.html#c-D118">D118</a></td><td>calibration</td><td>Fault 073 descriptor (blink 1216) (constant)</td><td>read, byte/word</td><td>9713 9724 9733 9767</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-D246">D246</a></td><td>calibration</td><td>Limp load, low speed (MAF and throttle faulted) (constant)</td><td>read, word</td><td>9A67</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-D25E">D25E</a></td><td>calibration</td><td>Limp load, engine-speed split (constant)</td><td>read, byte</td><td>9A6C</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D25F">D25F</a></td><td>calibration</td><td>High limit (stock 246) of the raw throttle A/D byte 1454 (constant)</td><td>read, byte</td><td>96FF</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D260">D260</a></td><td>calibration</td><td>Low limit (stock 10) of the raw throttle A/D byte 1454 (constant)</td><td>read, byte</td><td>9706</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D261">D261</a></td><td>calibration</td><td>Throttle fault substitute (constant)</td><td>read, byte</td><td>9783</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D262">D262</a></td><td>calibration</td><td>Throttle fault, idle air-mass threshold (constant)</td><td>read, byte</td><td>978D</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D263">D263</a></td><td>calibration</td><td>Throttle fault, idle threshold addition (constant)</td><td>read, byte</td><td>979D</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D264">D264</a></td><td>calibration</td><td>Throttle fault, WOT engine speed (constant)</td><td>read, byte</td><td>97E6 980A</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D265">D265</a></td><td>calibration</td><td>Throttle fault, WOT load (constant)</td><td>read, byte</td><td>97ED 9811</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D266">D266</a></td><td>calibration</td><td>Idle threshold addition in fault mode (constant)</td><td>read, byte</td><td>989A</td></tr>
+<tr><td><a class="addr" href="cal-idle-2.html#c-D53C">D53C</a></td><td>calibration</td><td>R6C table D53C. idle throttle threshold added to R26 by rpm band (array)</td><td>read, byte, start of a table indexed through a register that holds the calibration base</td><td>988C</td></tr>
+<tr><td><a class="addr" href="cal-fuel.html#c-D540">D540</a></td><td>calibration</td><td>Full-throttle detection threshold (array)</td><td>read, byte, start of a table indexed through a register that holds the calibration base</td><td>98C4</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-DBB2">DBB2</a></td><td>table lookup</td><td>table 56 of the index</td><td>looked up</td><td>9A4E</td></tr>
+<tr><td><a class="addr" href="bits.html#v-1019">1019</a></td><td>RAM</td><td>flags_1019</td><td>read, byte</td><td>9A22</td></tr>
+<tr><td><a class="addr" href="bits.html#v-101A">101A</a></td><td>RAM</td><td>flags_101a</td><td>read, byte</td><td>96F5</td></tr>
+<tr><td><a class="addr" href="bits.html#v-101E">101E</a></td><td>RAM</td><td>idle_coil_status</td><td>read, byte</td><td>9792</td></tr>
+<tr><td><a class="addr" href="bits.html#v-1020">1020</a></td><td>RAM</td><td>outchk_state_1020</td><td>read, byte</td><td>9892</td></tr>
+<tr><td><a class="addr" href="bits.html#v-1023">1023</a></td><td>RAM</td><td>ign_fault_flags</td><td>read, byte</td><td>97F4 9818 98A2</td></tr>
+<tr><td><a class="addr" href="../map/#/v/11DE">11DE</a></td><td>RAM</td><td></td><td>read and written, word</td><td>9749 9992 99B9</td></tr>
+<tr><td><a class="addr" href="../map/#/v/11E0">11E0</a></td><td>RAM</td><td></td><td>read and written, word</td><td>9744 9997 99B4</td></tr>
+<tr><td><a class="addr" href="../map/#/v/11E1">11E1</a></td><td>RAM</td><td>throttle_closed_adc</td><td>read, byte</td><td>9849 9858 9985</td></tr>
+<tr><td><a class="addr" href="../map/#/v/127C">127C</a></td><td>RAM</td><td></td><td>read, word</td><td>981F 993B</td></tr>
+<tr><td><a class="addr" href="../map/#/v/12D0">12D0</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>974E 9980 99AF</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1454">1454</a></td><td>RAM</td><td>adc_byte_1454</td><td>read, byte</td><td>96FA</td></tr>
+<tr><td><a class="addr" href="../map/#/v/14CC">14CC</a></td><td>RAM</td><td>rpm_word</td><td>read, word</td><td>9A7A</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1524">1524</a></td><td>RAM</td><td></td><td>written, word</td><td>97C6 98E7 9921</td></tr>
+<tr><td><a class="addr" href="../map/#/v/153A">153A</a></td><td>RAM</td><td>alpha_n_air_mass</td><td>written, word</td><td>9A60 9A92</td></tr>
+<tr><td><a class="addr" href="../map/#/v/17FE">17FE</a></td><td>RAM</td><td>fast_learning_pass_counter</td><td>read and written, word</td><td>975D 9965 996F</td></tr>
+<tr><td><a class="addr" href="../map/#/v/187A">187A</a></td><td>RAM</td><td>throttle_idle_threshold_187a</td><td>written, byte</td><td>99E1</td></tr>
+<tr><td><a class="addr" href="../map/#/v/187E">187E</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>99F5 99FC 9A06</td></tr>
+<tr><td><a class="addr" href="../map/#/v/188C">188C</a></td><td>RAM</td><td>air_mass_target</td><td>read, byte</td><td>9A87</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1898">1898</a></td><td>RAM</td><td>alpha_n_load</td><td>written, byte</td><td>9A51 9A5B</td></tr>
+<tr><td><a class="addr" href="../map/#/v/189C">189C</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>99CF 99D9</td></tr>
+<tr><td><a class="addr" href="../map/#/v/189D">189D</a></td><td>RAM</td><td></td><td>written, byte</td><td>99D4</td></tr>
+<tr><td><a class="addr" href="../map/#/v/189E">189E</a></td><td>RAM</td><td>learned_closed_throttle_ceiling</td><td>read and written, byte</td><td>9753 999F 99C3 99CA</td></tr>
+<tr><td>0408</td><td>I/O port</td><td></td><td>written, byte</td><td>9A42</td></tr>
+<tr><td>0411</td><td>I/O port</td><td></td><td>written, byte</td><td>9A1A 9A38</td></tr>
+<tr><td><a class="addr" href="atlas.html#a-0000">0000</a></td><td>CPU special register</td><td>ZERO_REG</td><td>read and written, byte/word</td><td>9749 9797 97F4 9818 981F 98A2 993B 9965 and 1 more</td></tr>
+<tr><td><a class="addr" href="../map/#/v/001A">001A</a></td><td>register</td><td>map_select</td><td>read and written, byte/word</td><td>9871 9874 9879 987E 9881 9886 9889 98A9 and 7 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte/long/word</td><td>9742 9744 975D 978D 97A2 97B5 97FE 9892 and 31 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001D">001D</a></td><td>register</td><td></td><td>read and written, byte</td><td>973D 974E 9753 9758</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001E">001E</a></td><td>register</td><td>scratch_1E</td><td>read and written, byte/word</td><td>979D 97A2 97A8 97AD 97BC 97C6 97D0 97D5 and 7 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001F">001F</a></td><td>register</td><td></td><td>written, byte</td><td>97C1 98E2 991C</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0020">0020</a></td><td>register</td><td>spark_accu</td><td>read and written, byte/word</td><td>96FA 96FF 9706 984E 985D 98F8 98FD 9912 and 4 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0021">0021</a></td><td>register</td><td></td><td>written, byte</td><td>984E 9854</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0022">0022</a></td><td>register</td><td></td><td>read and written, byte</td><td>9783 985D 9863 9865 99DE</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0023">0023</a></td><td>register</td><td></td><td>read and written, byte</td><td>977D 9865 9869 986E 9962 9A0B 9A0E 9A11 and 3 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0024">0024</a></td><td>register</td><td></td><td>read and written, byte</td><td>9830 9838 983D 9846 988C 989A 98F8 9912 and 2 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0025">0025</a></td><td>register</td><td></td><td>read and written, byte</td><td>989F 98C4 98CC 98FD 992E 9936</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0026">0026</a></td><td>register</td><td>raw_26</td><td>read and written, byte</td><td>9792 9797 9849 984E 9858 985D 988C 98C4</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0027">0027</a></td><td>register</td><td>temp_raw</td><td>read and written, byte</td><td>96F5 970D 9710 971A 9721 9730 9764 977A and 3 more</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0048">0048</a></td><td>register</td><td></td><td>read and written, byte/word</td><td>9A67 9A73</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0049">0049</a></td><td>register</td><td>map_result</td><td>read and written, byte</td><td>9A51 9A73 9A76</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0050">0050</a></td><td>register</td><td></td><td>read and written, word</td><td>9992 99AD 99B9</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0052">0052</a></td><td>register</td><td></td><td>read and written, byte/word</td><td>9997 99AA 99B4</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0053">0053</a></td><td>register</td><td></td><td>read and written, byte</td><td>999F 99A7 99AF 99BE 99C3 99CA</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0054">0054</a></td><td>register</td><td></td><td>written, word</td><td>9713 9724 9733 9767</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0055">0055</a></td><td>register</td><td></td><td>read and written, byte</td><td>9728 972B 9737 973A 976B 976E 998F</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0056">0056</a></td><td>register</td><td></td><td>written, byte</td><td>9771 9974 997B</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0057">0057</a></td><td>register</td><td></td><td>written, byte</td><td>9774</td></tr>
+<tr><td><a class="addr" href="../map/#/v/006C">006C</a></td><td>register</td><td>base_maf</td><td>read, word</td><td>9879 9889 98B1 98C1</td></tr>
+<tr><td><a class="addr" href="../map/#/v/008A">008A</a></td><td>register</td><td>air_mass</td><td>read, word</td><td>97B5 97FE 9A60</td></tr>
+<tr><td><a class="addr" href="bits.html#v-009C">009C</a></td><td>register</td><td>inputs_9c</td><td>read, byte</td><td>97B0 97D8 9840 98DA 98EF</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B6">00B6</a></td><td>register</td><td>mode_flags_b6</td><td>read and written, byte</td><td>97A5 97DB 97DE 97E3 97FB 9805 982D 9835 and 12 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B9">00B9</a></td><td>register</td><td>flags_b9</td><td>read and written, byte</td><td>97CB 98EC 9926</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00BA">00BA</a></td><td>register</td><td>flags_ba</td><td>read and written, byte</td><td>9A14 9A1F 9A32 9A3D</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00BD">00BD</a></td><td>register</td><td></td><td>read and written, byte</td><td>9780</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00CC">00CC</a></td><td>register</td><td>throttle</td><td>read and written, byte</td><td>99D9 99DE</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D0">00D0</a></td><td>register</td><td>rpm_div40</td><td>read, byte</td><td>9771 97E6 980A 9871 98A9 99E9 9A6C</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D5">00D5</a></td><td>register</td><td>load</td><td>read, byte</td><td>97ED 9811 9A5B</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D7">00D7</a></td><td>register</td><td>coolant_temp</td><td>read, byte</td><td>9774 9826 9942 9A0B</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D8">00D8</a></td><td>register</td><td>battery_voltage</td><td>read, byte</td><td>9958</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00E2">00E2</a></td><td>register</td><td>flags_e2</td><td>read and written, byte</td><td>99E6 9A2F</td></tr>
+</tbody></table>
+<p>2 operand(s) go through a pointer register; the cells they reach are not derived here.</p>
+<h4>Never run in the simulator</h4>
+<table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
+<tr><td>9713-971C</td><td>10</td><td>needs an input or operating state that no run produced</td><td>runs when R27 bit 0 = 1 (9710)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9764-9770</td><td>13</td><td>needs an input or operating state that no run produced</td><td>runs when R27 bit 1 = 1 (970D)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>979D-97A4</td><td>8</td><td>needs an input or operating state that no run produced</td><td>runs when (R26 &amp; #3Ch) != 0 (9797)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>97B0-97B4</td><td>5</td><td>closed by a calibration value of the stock data</td><td>runs when [D00B] bit 3 = 0 (R1E loaded at 97A8; stock 5Fh, bit 3 = 1); purpose: input R9C.5 path</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>97D8-97E2</td><td>11</td><td>closed by a calibration value of the stock data</td><td>runs when [D00B] bit 3 = 0 (R1E loaded at 97D0; stock 5Fh, bit 3 = 1); purpose: input R9C.5 path</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>97E6-97FA</td><td>21</td><td>needs an input or operating state that no run produced</td><td>runs when RB6 bit 0 = 1 (97E3)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9811-982F</td><td>31</td><td>needs an input or operating state that no run produced</td><td>runs when RD0 &gt; [D264] (stock 4Bh) (980A)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9840-9845</td><td>6</td><td>closed by a calibration value of the stock data</td><td>runs when [D00B] bit 3 = 0 (R24 loaded at 9838; stock 5Fh, bit 3 = 1); purpose: input R9C.5 path</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9863-9864</td><td>2</td><td>needs an input or operating state that no run produced</td><td>runs when R20 &lt; R26 (before the subtraction at 985D)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>986E-9870</td><td>3</td><td>needs an input or operating state that no run produced</td><td>runs when R23 &gt; #E8h (9869)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>98CC-98CE</td><td>3</td><td>needs an input or operating state that no run produced</td><td>runs when carry out of `ADDB R25, R26, 02B2h[R1A]` at 98C4 (result above FFh)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>98D7-98FC</td><td>38</td><td>closed by a calibration value of the stock data</td><td>runs when [D00B] bit 3 = 0 (R1C loaded at 98CF; stock 5Fh, bit 3 = 1); purpose: input R9C.5 branch of the throttle task</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>98FD-9906</td><td>10</td><td>closed by a calibration value of the stock data</td><td>runs when [D00B] bit 3 = 0 (R1C loaded at 98CF; stock 5Fh, bit 3 = 1) and R9C bit 5 = 0 (98EF)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9907-990E</td><td>8</td><td>closed by a calibration value of the stock data</td><td>runs when [D00B] bit 3 = 0 (R1C loaded at 98CF; stock 5Fh, bit 3 = 1) and R9C bit 5 = 0 (98EF) and R20 &gt;= R25 (98FD)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9912-992A</td><td>25</td><td>needs an input or operating state that no run produced</td><td>runs when RB6 bit 1 = 1 (990F)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>993B-994B</td><td>17</td><td>needs an input or operating state that no run produced</td><td>runs when R20 &gt; R25 (9936)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9955-9957</td><td>3</td><td>needs an input or operating state that no run produced</td><td>runs when R20 &lt; R24 (994E)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9958-997A</td><td>35</td><td>needs an input or operating state that no run produced</td><td>runs when ([D00B] bit 3 = 0 (R1C loaded at 98CF; stock 5Fh, bit 3 = 1) and RB6 bit 1 = 1 (98D7) and R9C bit 5 = 1 (98DA)); or ([D00B] bit 3 = 0 (R1C loaded at 98CF; stock 5Fh, bit 3 = 1) and R9C bit 5 = 1 (98EF)); or (RB6 bit 1 = 1 (990F) and R20 &lt;= R24 (9912)); or (R20 &lt; R24 (994E))</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>997B-997F</td><td>5</td><td>needs an input or operating state that no run produced</td><td>runs when R1C &gt;= #75h (995D) and [17FE] = 0 (9965)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9980-99CE</td><td>79</td><td>needs an input or operating state that no run produced</td><td>runs when R1C &gt;= #75h (995D)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9A04-9A0A</td><td>7</td><td>needs an input or operating state that no run produced</td><td>runs when [187E] != 0 (99FC)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9A2A-9A2E</td><td>5</td><td>needs an input or operating state that no run produced</td><td>runs when R1C bit 0 = 1 (9A27)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+</tbody></table>
+<h4>Unknown</h4>
+<ul><li>Cells reached through a pointer register (2 operands): not derived.</li></ul>
+</section>
+<section class="entry" id="r-9A97">
+<h3>9A97 maf_plausibility</h3>
+<p>Checks the air-flow meter reading: too high (D23E), too high for the engine speed (D244 limit for D25D passes) or too low (D240, only above the D242 rpm gate) stores fault 041 and switches the load to the throttle-based substitute. <span class="badge sim">sim-confirmed</span> <i>(from the annotations)</i></p>
+<p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Kind</td><td>block entered by a jump</td></tr>
+<tr><td>Extent</td><td>9A97-9B65 (207 bytes, 61 instructions)</td></tr>
+<tr><td>System</td><td>diag</td></tr>
+<tr><td>Level of the description</td><td><span class="badge sim">sim-confirmed</span> as recorded in the annotations</td></tr>
+<tr><td>Evidence</td><td>listing 9A97-9B65. instructions pinned by a test: 9A97 JBS RB6, 2, L_9AED; 9AA2 CMP R24, 0138h[R6A]; 9AC4 CMP R24, 013Ah[R6A]; 9AF2 LD R54, 0Ch[R6A]</td></tr>
+<tr><td>Explained in</td><td><a href="04-air-and-load.html#routines">4. Air mass and load</a>, <a href="11-limits.html#evidence">11. Limits</a>, <a href="12-diagnosis-fault-memory.html#evidence">12. Diagnosis and fault memory</a>, <a href="15-how-to-tune.html#routines">15. How to tune</a></td></tr>
+<tr><td>Branches and ends</td><td>18 conditional branches; RET at 9B65</td></tr>
+<tr><td>Simulator</td><td>51 of 207 bytes never ran in the 45 simulator runs behind the code close-out; the blocks and their conditions are in the table below</td></tr>
+</tbody></table>
+<h4>Entered from</h4>
+<table><thead><tr><th>From</th><th>Site</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="#r-96F5">96F5</a> throttle_position_and_alpha_n</td><td>9A65</td><td>jump</td></tr>
+<tr><td><a href="#r-96F5">96F5</a> throttle_position_and_alpha_n</td><td>9A92</td><td>falls through</td></tr>
+</tbody></table>
+<h4>Calls and jumps out</h4>
+<table><thead><tr><th>Site</th><th>How</th><th>To</th></tr></thead><tbody>
+<tr><td>9AD2</td><td>call</td><td><a href="prog-6000.html#r-6F69">6F69</a> fault_heal</td></tr>
+<tr><td>9B11</td><td>call</td><td><a href="prog-6000.html#r-6EFD">6EFD</a> fault_store</td></tr>
+</tbody></table>
+<h4>Data</h4>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-diagnosis.html#c-D112">D112</a></td><td>calibration</td><td>Fault 041 descriptor (blink 1215) (constant)</td><td>read, byte/word</td><td>9ACE 9AF2 9B01</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D23E">D23E</a></td><td>calibration</td><td>MAF high limit (constant)</td><td>read, word</td><td>9AA2</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D240">D240</a></td><td>calibration</td><td>MAF low limit (constant)</td><td>read, word</td><td>9AC4</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D242">D242</a></td><td>calibration</td><td>Engine-speed gate of the MAF LOW check only (constant)</td><td>read, byte</td><td>9ABD</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D244">D244</a></td><td>calibration</td><td>Air-per-revolution limit (constant)</td><td>read, word</td><td>9AAE</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-D248">D248</a></td><td>calibration</td><td>Throttle plausibility, pass limit (constant)</td><td>read, word</td><td>9B51</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D25D">D25D</a></td><td>calibration</td><td>MAF ratio count (constant)</td><td>read, byte</td><td>9AE1</td></tr>
+<tr><td><a class="addr" href="bits.html#v-101A">101A</a></td><td>RAM</td><td>flags_101a</td><td>written, byte</td><td>9B60</td></tr>
+<tr><td><a class="addr" href="bits.html#v-1020">1020</a></td><td>RAM</td><td>outchk_state_1020</td><td>read, byte</td><td>9B1F</td></tr>
+<tr><td><a class="addr" href="../map/#/v/14CC">14CC</a></td><td>RAM</td><td>rpm_word</td><td>read, word</td><td>9AA9</td></tr>
+<tr><td><a class="addr" href="../map/#/v/153C">153C</a></td><td>RAM</td><td>maf_air_mass_avg</td><td>read, word</td><td>9A9D</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1604">1604</a></td><td>RAM</td><td>throttle_plausibility_counter</td><td>read and written, word</td><td>9B45 9B4C 9B5B</td></tr>
+<tr><td><a class="addr" href="../map/#/v/18A9">18A9</a></td><td>RAM</td><td>maf_ratio_counter</td><td>read and written, byte</td><td>9AB8 9ADA 9AE8</td></tr>
+<tr><td><a class="addr" href="atlas.html#a-0000">0000</a></td><td>CPU special register</td><td>ZERO_REG</td><td>read, byte/word</td><td>9AB8 9B5B</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, word</td><td>9B2A 9B3B 9B3E 9B45 9B4A 9B4C 9B51</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001E">001E</a></td><td>register</td><td>scratch_1E</td><td>read and written, byte</td><td>9ADA 9ADF 9AE1 9AE8</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0020">0020</a></td><td>register</td><td>spark_accu</td><td>read and written, long/word</td><td>9AA9 9AAE</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0022">0022</a></td><td>register</td><td></td><td>read, word</td><td>9AB3</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0024">0024</a></td><td>register</td><td></td><td>read and written, word</td><td>9A9D 9AA2 9AB3 9AC4 9B2A 9B30 9B34</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0026">0026</a></td><td>register</td><td>raw_26</td><td>read and written, byte</td><td>9B1F 9B24</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0027">0027</a></td><td>register</td><td>temp_raw</td><td>read and written, byte</td><td>9A9A 9ACB 9AD5 9AEF 9AFE 9B14 9B19 9B1C and 3 more</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0054">0054</a></td><td>register</td><td></td><td>written, word</td><td>9ACE 9AF2 9B01</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0055">0055</a></td><td>register</td><td></td><td>read and written, byte</td><td>9AF6 9AF9 9B05 9B08</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0056">0056</a></td><td>register</td><td></td><td>written, byte</td><td>9B0B</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0057">0057</a></td><td>register</td><td></td><td>written, byte</td><td>9B0E</td></tr>
+<tr><td><a class="addr" href="../map/#/v/008A">008A</a></td><td>register</td><td>air_mass</td><td>read, word</td><td>9B34 9B3E</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B6">00B6</a></td><td>register</td><td>mode_flags_b6</td><td>read, byte</td><td>9A97</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00CC">00CC</a></td><td>register</td><td>throttle</td><td>read, byte</td><td>9B0E</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D0">00D0</a></td><td>register</td><td>rpm_div40</td><td>read, byte</td><td>9ABD 9B0B</td></tr>
+</tbody></table>
+<h4>Never run in the simulator</h4>
+<table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
+<tr><td>9ACE-9AD7</td><td>10</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R27 bit 2 = 1 (9ACB)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9ADA-9AEC</td><td>19</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R24 &gt;= R22 (9AB3)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9AEF-9AFD</td><td>15</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when (R24 &gt;= [D23E] (stock 0BB8h) (9AA2)); or (R24 &gt;= R22 (9AB3) and R1E &gt;= [D25D] (stock C8h) (9AE1))</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9B30-9B33</td><td>4</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when carry out of `ADD R24, R1C, R1C` at 9B2A (result above FFFFh)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9B58-9B5A</td><td>3</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R1C &gt; [D248] (stock FFFFh) (9B51)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+</tbody></table>
+<h4>Unknown</h4>
+<p>Nothing is recorded as unknown for this entry.</p>
+</section>
+<section class="entry" id="r-9B66">
+<h3>9B66 closed_throttle_learn_reset</h3>
+<p>Resets the closed-throttle learning filter to its start values. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Kind</td><td>called routine</td></tr>
+<tr><td>Extent</td><td>9B66-9B86 (33 bytes, 8 instructions)</td></tr>
+<tr><td>System</td><td>fuel</td></tr>
+<tr><td>Level of the description</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
+<tr><td>Evidence</td><td>listing 9B66-9B86. instructions pinned by a test: 9B77 STB R1D, 12D0h</td></tr>
+<tr><td>Explained in</td><td><a href="04-air-and-load.html#evidence">4. Air mass and load</a></td></tr>
+<tr><td>Branches and ends</td><td>0 conditional branches; RET at 9B86</td></tr>
+<tr><td>Simulator</td><td>never ran in the 45 simulator runs behind the code close-out (33 bytes); the conditions are in the table below</td></tr>
+</tbody></table>
+<h4>Entered from</h4>
+<table><thead><tr><th>From</th><th>Site</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="#r-96F5">96F5</a> throttle_position_and_alpha_n</td><td>998C</td><td>call</td></tr>
+</tbody></table>
+<h4>Calls and jumps out</h4>
+<p>None: the routine calls nothing and leaves only by its own return or reset.</p>
+<h4>Data</h4>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-core.html#c-D07C">D07C</a></td><td>calibration</td><td>Throttle closed position, cold value and ceiling (constant)</td><td>read, byte</td><td>9B66</td></tr>
+<tr><td><a class="addr" href="cal-core.html#c-D080">D080</a></td><td>calibration</td><td>Throttle closed position, fast-phase length (constant)</td><td>read, byte</td><td>9B7C</td></tr>
+<tr><td><a class="addr" href="../map/#/v/11DE">11DE</a></td><td>RAM</td><td></td><td>written, word</td><td>9B72</td></tr>
+<tr><td><a class="addr" href="../map/#/v/11E0">11E0</a></td><td>RAM</td><td></td><td>written, word</td><td>9B6D</td></tr>
+<tr><td><a class="addr" href="../map/#/v/12D0">12D0</a></td><td>RAM</td><td></td><td>written, byte</td><td>9B77</td></tr>
+<tr><td><a class="addr" href="../map/#/v/17FE">17FE</a></td><td>RAM</td><td>fast_learning_pass_counter</td><td>written, word</td><td>9B81</td></tr>
+<tr><td><a class="addr" href="atlas.html#a-0000">0000</a></td><td>CPU special register</td><td>ZERO_REG</td><td>read, word</td><td>9B72</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte/word</td><td>9B6B 9B6D 9B81</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001D">001D</a></td><td>register</td><td></td><td>read and written, byte</td><td>9B66 9B77 9B7C</td></tr>
+</tbody></table>
+<h4>Never run in the simulator</h4>
+<table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
+<tr><td>9B66-9B86</td><td>33</td><td>needs an input or operating state that no run produced</td><td>runs when R1C &gt;= #75h (995D) and R1C != [11E1] (9985) and entered by call at 998C; purpose: reset of the closed-throttle learning</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+</tbody></table>
+<h4>Unknown</h4>
+<p>Nothing is recorded as unknown for this entry.</p>
+</section>
+<section class="entry" id="r-9B87">
+<h3>9B87 throttle_wot_detect</h3>
+<p>The throttle reading used while the engine is stopped and waiting to crank: takes the throttle ADC, subtracts the learned closed position, sets the throttle byte RCC and the 0x0408 output, and sets the full-load flag RB6.0 when the throttle is far enough open. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Kind</td><td>routine called through a jump slot</td></tr>
+<tr><td>Extent</td><td>9B87-9BDE (88 bytes, 28 instructions)</td></tr>
+<tr><td>System</td><td>fuel</td></tr>
+<tr><td>Level of the description</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
+<tr><td>Evidence</td><td>listing 9B87-9BDE. instructions pinned by a test: 9B87 LDBZE R26, 1454h; 9BD4 CMPB R26, 02B2h[R6C]; 9BDB ORB RB6, #01h</td></tr>
+<tr><td>Explained in</td><td><a href="03-axis-and-lookup-rule.html#drill-down">3. The axis and table lookup rule</a></td></tr>
+<tr><td>Branches and ends</td><td>6 conditional branches; RET at 9BDE</td></tr>
+<tr><td>Simulator</td><td>12 of 88 bytes never ran in the 45 simulator runs behind the code close-out; the blocks and their conditions are in the table below</td></tr>
+</tbody></table>
+<h4>Entered from</h4>
+<table><thead><tr><th>From</th><th>Site</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="prog-4000.html#r-4169">4169</a> tramp_throttle_wot_detect</td><td>4169</td><td>jump; the jump slot is called at 3C45</td></tr>
+</tbody></table>
+<h4>Calls and jumps out</h4>
+<p>None: the routine calls nothing and leaves only by its own return or reset.</p>
+<h4>Data</h4>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D25F">D25F</a></td><td>calibration</td><td>High limit (stock 246) of the raw throttle A/D byte 1454 (constant)</td><td>read, byte</td><td>9B8C</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D260">D260</a></td><td>calibration</td><td>Low limit (stock 10) of the raw throttle A/D byte 1454 (constant)</td><td>read, byte</td><td>9B93</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D261">D261</a></td><td>calibration</td><td>Throttle fault substitute (constant)</td><td>read, byte</td><td>9BBF</td></tr>
+<tr><td><a class="addr" href="cal-idle-2.html#c-D53C">D53C</a></td><td>calibration</td><td>R6C table D53C. idle throttle threshold added to R26 by rpm band (array)</td><td>read, byte</td><td>9BA3</td></tr>
+<tr><td><a class="addr" href="cal-fuel.html#c-D540">D540</a></td><td>calibration</td><td>Full-throttle detection threshold (array)</td><td>read, byte</td><td>9BD4</td></tr>
+<tr><td><a class="addr" href="../map/#/v/11E1">11E1</a></td><td>RAM</td><td>throttle_closed_adc</td><td>read, byte</td><td>9B9A</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1454">1454</a></td><td>RAM</td><td>adc_byte_1454</td><td>read, byte</td><td>9B87</td></tr>
+<tr><td>0408</td><td>I/O port</td><td></td><td>written, byte</td><td>9BCC</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0026">0026</a></td><td>register</td><td>raw_26</td><td>read and written, byte/word</td><td>9B87 9B8C 9B93 9B9A 9BA1 9BA3 9BAF 9BBF and 2 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0027">0027</a></td><td>register</td><td>temp_raw</td><td>read and written, byte</td><td>9BAA 9BAF 9BB2 9BB5 9BBA 9BC4 9BCA 9BCC</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B6">00B6</a></td><td>register</td><td>mode_flags_b6</td><td>read and written, byte</td><td>9BD1 9BDB</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00CC">00CC</a></td><td>register</td><td>throttle</td><td>written, byte</td><td>9BC7</td></tr>
+</tbody></table>
+<h4>Never run in the simulator</h4>
+<table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
+<tr><td>9BA1-9BA2</td><td>2</td><td>needs an input or operating state that no run produced</td><td>runs when R26 &lt; [11E1] (before the subtraction at 9B9A)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9BAA-9BAE</td><td>5</td><td>needs an input or operating state that no run produced</td><td>runs when R26 &lt;= [D53C] (stock 02h) (9BA3)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9BBA-9BBE</td><td>5</td><td>needs an input or operating state that no run produced</td><td>runs when R27 &gt; #E8h (9BB5)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+</tbody></table>
+<h4>Unknown</h4>
+<p>Nothing is recorded as unknown for this entry.</p>
+</section>
+<section class="entry" id="r-9BDF">
+<h3>9BDF overrun_cutoff_decision</h3>
+<p>Decides when the engine is in overrun and cuts the fuel (all cylinders) and when it resumes: cut after the speed is above the entry threshold with the throttle closed or the load low, for a delay; resume below the resume speed or when the load rises. <span class="badge sim">sim-confirmed</span> <i>(from the annotations)</i></p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Kind</td><td>called routine</td></tr>
+<tr><td>Extent</td><td>9BDF-9D2F (337 bytes, 113 instructions)</td></tr>
+<tr><td>System</td><td>limits</td></tr>
+<tr><td>Level of the description</td><td><span class="badge sim">sim-confirmed</span> as recorded in the annotations</td></tr>
+<tr><td>Evidence</td><td>listing 9BDF-9D2F. instructions pinned by a test: 9BDF JBC RB7, 5, L_9BE7; 9BEA CMPB RD0, 18BAh; 9C31 ORB RC7, #02h</td></tr>
+<tr><td>Explained in</td><td><a href="05-fuel.html#routines">5. Fuel: base, start, warm-up, transient, overrun, injection phase</a></td></tr>
+<tr><td>Branches and ends</td><td>33 conditional branches; RET at 9D2F</td></tr>
+<tr><td>Simulator</td><td>25 of 337 bytes never ran in the 45 simulator runs behind the code close-out; the blocks and their conditions are in the table below</td></tr>
+</tbody></table>
+<h4>Entered from</h4>
+<table><thead><tr><th>From</th><th>Site</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="#r-916C">916C</a> main_loop_service_pass</td><td>96AD</td><td>call</td></tr>
+</tbody></table>
+<h4>Calls and jumps out</h4>
+<p>None: the routine calls nothing and leaves only by its own return or reset.</p>
+<h4>Data</h4>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-ignition.html#c-D02A">D02A</a></td><td>calibration</td><td>Spark ramp state 4, step period (normal fuel resume) (constant)</td><td>read, byte</td><td>9C9E</td></tr>
+<tr><td><a class="addr" href="cal-ignition.html#c-D02C">D02C</a></td><td>calibration</td><td>Spark ramp state 5 step period resume with fast rpm drop (constant)</td><td>read, byte</td><td>9CBB</td></tr>
+<tr><td><a class="addr" href="cal-ignition.html#c-D067">D067</a></td><td>calibration</td><td>Spark ramp rest state, speed margin over idle reference (constant)</td><td>read, byte</td><td>9CFE</td></tr>
+<tr><td><a class="addr" href="cal-ignition.html#c-D068">D068</a></td><td>calibration</td><td>Spark ramp rest state, load threshold (constant)</td><td>read, byte</td><td>9CF7</td></tr>
+<tr><td><a class="addr" href="cal-ignition.html#c-D06F">D06F</a></td><td>calibration</td><td>Overrun resume, throttle-opening threshold (constant)</td><td>read, byte</td><td>9C88</td></tr>
+<tr><td><a class="addr" href="cal-ignition.html#c-D070">D070</a></td><td>calibration</td><td>Overrun resume, rpm-drop threshold (constant)</td><td>read, byte</td><td>9C77</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-D08C">D08C</a></td><td>calibration</td><td>Overrun resume, load margin (constant)</td><td>read, byte</td><td>9C47</td></tr>
+<tr><td><a class="addr" href="../map/#/v/187F">187F</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>9C6C 9D10 9D1A</td></tr>
+<tr><td><a class="addr" href="../map/#/v/188B">188B</a></td><td>RAM</td><td>rpm_div10</td><td>read, byte</td><td>9D06</td></tr>
+<tr><td><a class="addr" href="../map/#/v/189D">189D</a></td><td>RAM</td><td></td><td>read, byte</td><td>9C7E</td></tr>
+<tr><td><a class="addr" href="../map/#/v/18B8">18B8</a></td><td>RAM</td><td></td><td>read, byte</td><td>9C92</td></tr>
+<tr><td><a class="addr" href="../map/#/v/18B9">18B9</a></td><td>RAM</td><td></td><td>read, byte</td><td>9CAF</td></tr>
+<tr><td><a class="addr" href="../map/#/v/18BA">18BA</a></td><td>RAM</td><td>overrun_entry_rd0</td><td>read, byte</td><td>9BEA</td></tr>
+<tr><td><a class="addr" href="../map/#/v/18BB">18BB</a></td><td>RAM</td><td>overrun_load_threshold</td><td>read, byte</td><td>9BFA 9C4C</td></tr>
+<tr><td><a class="addr" href="../map/#/v/18BC">18BC</a></td><td>RAM</td><td>overrun_entry_delay</td><td>read, byte</td><td>9C1E 9C39</td></tr>
+<tr><td><a class="addr" href="../map/#/v/18BD">18BD</a></td><td>RAM</td><td>overrun_resume_rd0</td><td>read, byte</td><td>9C5B</td></tr>
+<tr><td><a class="addr" href="atlas.html#a-0000">0000</a></td><td>CPU special register</td><td>ZERO_REG</td><td>read and written, byte</td><td>9BF1 9C28 9C3E 9C92 9CAF</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte</td><td>9C7E 9C86 9C88 9CFE 9D06</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001D">001D</a></td><td>register</td><td></td><td>read and written, byte</td><td>9C92 9CA3 9CAF 9CC0 9D0D 9D10 9D17 9D1A and 2 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0020">0020</a></td><td>register</td><td>spark_accu</td><td>read and written, byte</td><td>9C47 9C4C 9C53 9C56</td></tr>
+<tr><td><a class="addr" href="bits.html#v-008E">008E</a></td><td>register</td><td></td><td>read, byte</td><td>9CE0</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00AB">00AB</a></td><td>register</td><td>idle_target_effective</td><td>read, byte</td><td>9CFE</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00AC">00AC</a></td><td>register</td><td></td><td>read and written, byte</td><td>9C18 9C23 9C67 9C6C 9C9B 9CB8 9CC6 9CCB and 3 more</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00AF">00AF</a></td><td>register</td><td>spark_angle_step_raf</td><td>read and written, byte</td><td>9CA3 9CC0</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00B4">00B4</a></td><td>register</td><td></td><td>written, byte</td><td>9BE2 9C1B 9C71 9C9E 9CBB 9D2C</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00B5">00B5</a></td><td>register</td><td></td><td>read and written, byte</td><td>9CE0 9CE4 9CE9</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B6">00B6</a></td><td>register</td><td>mode_flags_b6</td><td>read, byte</td><td>9BF7 9C44 9CEC</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B7">00B7</a></td><td>register</td><td>flags_b7</td><td>read and written, byte</td><td>9BDF 9C01 9C04 9C36 9C64 9C8F 9CAC 9CD3 and 1 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B8">00B8</a></td><td>register</td><td>flags_b8</td><td>read and written, byte</td><td>9C07 9C0A 9C0F 9C12 9C15 9CA9 9CD0 9CDA</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B9">00B9</a></td><td>register</td><td>flags_b9</td><td>read and written, byte</td><td>9CEF</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00BB">00BB</a></td><td>register</td><td></td><td>read, byte</td><td>9BF1 9C3E</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00C7">00C7</a></td><td>register</td><td>flags_c7</td><td>read and written, byte</td><td>9BE7 9C31 9C74 9CD7</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00CC">00CC</a></td><td>register</td><td>throttle</td><td>read, byte</td><td>9C7E</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D0">00D0</a></td><td>register</td><td>rpm_div40</td><td>read, byte</td><td>9BEA 9C5B</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D2">00D2</a></td><td>register</td><td>rpm_drop</td><td>read, byte</td><td>9C77</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D5">00D5</a></td><td>register</td><td>load</td><td>read, byte</td><td>9BFA 9C56 9CF7</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D9">00D9</a></td><td>register</td><td>start_cycle_counter</td><td>written, byte</td><td>9CDD</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00DA">00DA</a></td><td>register</td><td></td><td>read and written, byte</td><td>9C1E 9C28 9C2D 9C39</td></tr>
+</tbody></table>
+<h4>Never run in the simulator</h4>
+<table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
+<tr><td>9C53-9C55</td><td>3</td><td>needs an input or operating state that no run produced</td><td>runs when carry out of `ADDB R20, 18BBh` at 9C4C (result above FFh)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9C6C-9C73</td><td>8</td><td>needs an input or operating state that no run produced</td><td>runs when RAC = #03h (9C67)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9C86-9C87</td><td>2</td><td>needs an input or operating state that no run produced</td><td>runs when RCC &lt; [189D] (before the subtraction at 9C7E)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9CCB-9CCF</td><td>5</td><td>needs an input or operating state that no run produced</td><td>runs when RAC = #04h (9CC6)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9CE9-9CEA</td><td>2</td><td>needs an input or operating state that no run produced</td><td>runs when RB5 &gt;= #06h (9CE4)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9CEF-9CF3</td><td>5</td><td>needs an input or operating state that no run produced</td><td>runs when RB6 bit 1 = 1 (9CEC)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+</tbody></table>
+<h4>Unknown</h4>
+<p>Nothing is recorded as unknown for this entry.</p>
+</section>
+<section class="entry" id="r-9D30">
+<h3>9D30 throttle_tipin_pulse</h3>
+<p>Throttle tip-in pulse: when the throttle-based load jumps up between two calls, one extra injection-time amount is queued for the next injection and then cleared. <span class="badge sim">sim-confirmed</span> <i>(from the annotations)</i></p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Kind</td><td>called routine</td></tr>
+<tr><td>Extent</td><td>9D30-9DD4 (165 bytes, 47 instructions)</td></tr>
+<tr><td>System</td><td>fuel</td></tr>
+<tr><td>Level of the description</td><td><span class="badge sim">sim-confirmed</span> as recorded in the annotations</td></tr>
+<tr><td>Evidence</td><td>listing 9D30-9DD4. instructions pinned by a test: 9D72 CMPB R1C, 0084h[R68]; 9D96 ADD R1C, 1588h</td></tr>
+<tr><td>Explained in</td><td><a href="05-fuel.html#routines">5. Fuel: base, start, warm-up, transient, overrun, injection phase</a></td></tr>
+<tr><td>Branches and ends</td><td>9 conditional branches; RET at 9D52, RET at 9DA7, RET at 9DD4</td></tr>
+<tr><td>Simulator</td><td>47 of 165 bytes never ran in the 45 simulator runs behind the code close-out; the blocks and their conditions are in the table below</td></tr>
+</tbody></table>
+<h4>Entered from</h4>
+<table><thead><tr><th>From</th><th>Site</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="#r-916C">916C</a> main_loop_service_pass</td><td>96B0</td><td>call</td></tr>
+</tbody></table>
+<h4>Calls and jumps out</h4>
+<p>None: the routine calls nothing and leaves only by its own return or reset.</p>
+<h4>Data</h4>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-fuel.html#c-D086">D086</a></td><td>calibration</td><td>Throttle tip-in pulse threshold (constant)</td><td>read, byte</td><td>9D72</td></tr>
+<tr><td><a class="addr" href="cal-fuel.html#c-D102">D102</a></td><td>calibration</td><td>Sharp throttle-close threshold (constant)</td><td>read, byte</td><td>9DCA</td></tr>
+<tr><td><a class="addr" href="bits.html#v-101A">101A</a></td><td>RAM</td><td>flags_101a</td><td>read, byte</td><td>9D33</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1588">1588</a></td><td>RAM</td><td>tipin_pulse_ti</td><td>read and written, word</td><td>9D43 9D96 9DA1</td></tr>
+<tr><td><a class="addr" href="../map/#/v/158A">158A</a></td><td>RAM</td><td>tipin_load_history</td><td>read and written, byte/word</td><td>9D48 9D59 9D5E 9DAC</td></tr>
+<tr><td><a class="addr" href="../map/#/v/158B">158B</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>9D4D 9D53 9D63</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1898">1898</a></td><td>RAM</td><td>alpha_n_load</td><td>read, byte</td><td>9D3B</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1899">1899</a></td><td>RAM</td><td>tipin_rise</td><td>written, byte</td><td>9D6D 9DB4 9DBB</td></tr>
+<tr><td><a class="addr" href="../map/#/v/189A">189A</a></td><td>RAM</td><td>tipin_gain_rpm_load</td><td>read, byte</td><td>9D7C</td></tr>
+<tr><td><a class="addr" href="../map/#/v/189B">189B</a></td><td>RAM</td><td>tipin_gain_coolant</td><td>read, byte</td><td>9D81</td></tr>
+<tr><td><a class="addr" href="atlas.html#a-0000">0000</a></td><td>CPU special register</td><td>ZERO_REG</td><td>read, byte/word</td><td>9D43 9DB4 9DBB 9DC0</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte/long/word</td><td>9D53 9D6D 9D72 9D79 9D86 9D89 9D8C 9D96 and 8 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001D">001D</a></td><td>register</td><td></td><td>read and written, byte</td><td>9D8C 9D8F</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001E">001E</a></td><td>register</td><td>scratch_1E</td><td>read and written, byte/word</td><td>9D59 9D63 9D7C 9D81 9D86 9D8F</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0027">0027</a></td><td>register</td><td>temp_raw</td><td>read and written, byte</td><td>9D33 9D38</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0049">0049</a></td><td>register</td><td>map_result</td><td>read and written, byte</td><td>9D3B 9D48 9D4D 9D53 9D5E</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B6">00B6</a></td><td>register</td><td>mode_flags_b6</td><td>read, byte</td><td>9D40</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B8">00B8</a></td><td>register</td><td>flags_b8</td><td>read and written, byte</td><td>9D6A 9DB1 9DD1</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00C0">00C0</a></td><td>register</td><td>flags_c0</td><td>read, byte</td><td>9D30</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00C7">00C7</a></td><td>register</td><td>flags_c7</td><td>read and written, byte</td><td>9D93</td></tr>
+</tbody></table>
+<h4>Never run in the simulator</h4>
+<table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
+<tr><td>9D79-9DA7</td><td>47</td><td>needs an input or operating state that no run produced</td><td>runs when R1C &gt; [D086] (stock 0Ah) (9D72)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+</tbody></table>
+<h4>Unknown</h4>
+<p>Nothing is recorded as unknown for this entry.</p>
+</section>
+<section class="entry" id="r-9DD5">
+<h3>9DD5 spark_ceiling_ramp</h3>
+<p>Recorded, not proven: A ramp generator for a spark limit value (RAM <a class="addr" href="../map/#/v/189F">0x189F</a>) that follows the change in engine speed: it steps the value toward the current spark value and sets state flags RC6.0-RC6.5. The ignition uses <a class="addr" href="../map/#/v/189F">0x189F</a>. Purpose not proven. <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Kind</td><td>called routine</td></tr>
+<tr><td>Extent</td><td>9DD5-9F24 (336 bytes, 95 instructions)</td></tr>
+<tr><td>System</td><td>ignition</td></tr>
+<tr><td>Level of the description</td><td><span class="badge unproven">unproven</span> as recorded in the annotations</td></tr>
+<tr><td>Evidence</td><td>listing 9DD5-9F24. instructions pinned by a test: 9E70 SUBB R1C, RD0, 008Dh[R68]</td></tr>
+<tr><td>Explained in</td><td><a href="06-ignition-dwell.html#evidence">6. Ignition and dwell</a>, <a href="11-limits.html#not-settled">11. Limits</a></td></tr>
+<tr><td>Branches and ends</td><td>22 conditional branches; RET at 9DDD, RET at 9E0A, RET at 9E19, RET at 9F24</td></tr>
+<tr><td>Simulator</td><td>212 of 336 bytes never ran in the 45 simulator runs behind the code close-out; the blocks and their conditions are in the table below</td></tr>
+</tbody></table>
+<h4>Entered from</h4>
+<table><thead><tr><th>From</th><th>Site</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="#r-916C">916C</a> main_loop_service_pass</td><td>96B3</td><td>call</td></tr>
+</tbody></table>
+<h4>Calls and jumps out</h4>
+<table><thead><tr><th>Site</th><th>How</th><th>To</th></tr></thead><tbody>
+<tr><td>9DFF</td><td>call</td><td><a href="prog-6000.html#r-6F69">6F69</a> fault_heal</td></tr>
+<tr><td>9F0B</td><td>call</td><td><a href="prog-6000.html#r-6EFD">6EFD</a> fault_store</td></tr>
+</tbody></table>
+<h4>Data</h4>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-lambda.html#c-D00B">D00B</a></td><td>calibration</td><td>Closed-loop lambda (O2 sensor) on (switch)</td><td>read, byte</td><td>9DD5 9E0B</td></tr>
+<tr><td><a class="addr" href="cal-ignition.html#c-D08D">D08D</a></td><td>calibration</td><td>Shift retard (S_9DD5), rpm-gradient sampling period (constant)</td><td>read, byte</td><td>9DE9 9E22</td></tr>
+<tr><td><a class="addr" href="cal-ignition.html#c-D08E">D08E</a></td><td>calibration</td><td>Shift retard (S_9DD5), rpm-rise threshold (constant)</td><td>read, byte</td><td>9E2F</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D08F">D08F</a></td><td>calibration</td><td>Shift retard (S_9DD5), rpm offset for the fast ramp-out (constant)</td><td>read, byte</td><td>9E70</td></tr>
+<tr><td><a class="addr" href="cal-ignition.html#c-D090">D090</a></td><td>calibration</td><td>Shift retard (S_9DD5), fast ramp-out divisor (rpm dropped) (constant)</td><td>read, byte</td><td>9E8B</td></tr>
+<tr><td><a class="addr" href="cal-ignition.html#c-D091">D091</a></td><td>calibration</td><td>Shift retard (S_9DD5), slow ramp-out divisor (rpm not dropped) (constant)</td><td>read, byte</td><td>9E92</td></tr>
+<tr><td><a class="addr" href="cal-ignition.html#c-D0EA">D0EA</a></td><td>calibration</td><td>Gearbox intervention timeout (constant)</td><td>read, byte</td><td>9EC9</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-3.html#c-D174">D174</a></td><td>calibration</td><td>Fault 057 descriptor (blink 1245) (constant)</td><td>read, byte/word</td><td>9DFB 9EFB</td></tr>
+<tr><td><a class="addr" href="bits.html#v-1021">1021</a></td><td>RAM</td><td>fault_flags_1021</td><td>read and written, byte</td><td>9DDE 9E05 9F11</td></tr>
+<tr><td><a class="addr" href="../map/#/v/15E6">15E6</a></td><td>RAM</td><td></td><td>read, byte</td><td>9EDF</td></tr>
+<tr><td><a class="addr" href="../map/#/v/15E7">15E7</a></td><td>RAM</td><td></td><td>read, byte</td><td>9EE6</td></tr>
+<tr><td><a class="addr" href="../map/#/v/15E8">15E8</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>9DEE 9E1A 9E43</td></tr>
+<tr><td><a class="addr" href="../map/#/v/15E9">15E9</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>9DF3 9E27 9E3E</td></tr>
+<tr><td><a class="addr" href="../map/#/v/15EA">15EA</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>9E76 9ECE</td></tr>
+<tr><td><a class="addr" href="../map/#/v/15EB">15EB</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>9E63 9EAA</td></tr>
+<tr><td><a class="addr" href="../map/#/v/15EC">15EC</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>9E68 9E97 9E9C</td></tr>
+<tr><td><a class="addr" href="../map/#/v/189F">189F</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>9E5E 9EA3 9EBC 9EEB</td></tr>
+<tr><td><a class="addr" href="../map/#/v/18A0">18A0</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>9E48 9F1F</td></tr>
+<tr><td><a class="addr" href="atlas.html#a-0000">0000</a></td><td>CPU special register</td><td>ZERO_REG</td><td>read, byte</td><td>9E48 9E68 9EF6</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte/word</td><td>9DD5 9DDA 9DE9 9DEE 9E0B 9E10 9E27 9E2F and 13 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001D">001D</a></td><td>register</td><td></td><td>read and written, byte</td><td>9EAF 9EB5 9EB9</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001E">001E</a></td><td>register</td><td>scratch_1E</td><td>read and written, byte</td><td>9E1A 9E1F 9E22 9E43</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001F">001F</a></td><td>register</td><td></td><td>read and written, byte</td><td>9EAA 9EAF 9EB9 9EBC</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0026">0026</a></td><td>register</td><td>raw_26</td><td>read and written, byte</td><td>9E48 9E50 9EC9 9EF6 9F1F</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0027">0027</a></td><td>register</td><td>temp_raw</td><td>read and written, byte</td><td>9DDE 9DF8 9E02 9E05 9F0E 9F11</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0054">0054</a></td><td>register</td><td></td><td>written, word</td><td>9DFB 9EFB</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0055">0055</a></td><td>register</td><td></td><td>read and written, byte</td><td>9EFF 9F02</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0056">0056</a></td><td>register</td><td></td><td>written, byte</td><td>9F05</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0057">0057</a></td><td>register</td><td></td><td>written, byte</td><td>9F08</td></tr>
+<tr><td><a class="addr" href="bits.html#v-009D">009D</a></td><td>register</td><td>inputs_9d</td><td>read, byte</td><td>9E52</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00AF">00AF</a></td><td>register</td><td>spark_angle_step_raf</td><td>read, byte</td><td>9EA3 9EAF</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B7">00B7</a></td><td>register</td><td>flags_b7</td><td>read, byte</td><td>9DE3</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00C6">00C6</a></td><td>register</td><td></td><td>read and written, byte</td><td>9DE6 9E13 9E16 9E36 9E3B 9E55 9E5B 9E6D and 14 more</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D0">00D0</a></td><td>register</td><td>rpm_div40</td><td>read, byte</td><td>9DF3 9E27 9E3E 9E70 9ECE 9F05</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D5">00D5</a></td><td>register</td><td>load</td><td>read, byte</td><td>9F08</td></tr>
+</tbody></table>
+<h4>Never run in the simulator</h4>
+<table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
+<tr><td>9DDD</td><td>1</td><td>closed by a calibration value of the stock data</td><td>runs when [D00B] bit 5 = 1 (R1C loaded at 9DD5; stock 5Fh, bit 5 = 0); purpose: spark-ramp task returns at once</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9DFB-9E09</td><td>15</td><td>needs an input or operating state that no run produced</td><td>runs when R27 bit 2 = 1 (9DF8)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9E16-9E19</td><td>4</td><td>needs an input or operating state that no run produced</td><td>runs when ([D00B] bit 6 = 0 (R1C loaded at 9E0B; stock 5Fh, bit 6 = 1)); or (RC6 bit 2 = 1 (9E13)); purpose: clears RC6.3</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9E50-9E51</td><td>2</td><td>needs an input or operating state that no run produced</td><td>runs when [18A0] != 0 (9E48)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9E5B-9E81</td><td>39</td><td>needs an input or operating state that no run produced</td><td>runs when RC6 bit 3 = 1 (9E55)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9E82-9E84</td><td>3</td><td>needs an input or operating state that no run produced</td><td>runs when RC6 bit 3 = 1 (9E55) and RC6 bit 4 = 0 (9E5B) and R1C &lt; [15EA] (before the subtraction at 9E76)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9E85-9E91</td><td>13</td><td>needs an input or operating state that no run produced</td><td>runs when RC6 bit 3 = 1 (9E55) and, by entry, (RC6 bit 4 = 1 (9E5B)); or (RC6 bit 4 = 0 (9E5B) and R1C &gt;= [15EA] (before the subtraction at 9E76)); or (RC6 bit 4 = 0 (9E5B) and R1C &lt; [15EA] (before the subtraction at 9E76))</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9E92-9E96</td><td>5</td><td>needs an input or operating state that no run produced</td><td>runs when RC6 bit 3 = 1 (9E55) and RC6 bit 1 = 0 (9E88)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9E97-9EC2</td><td>44</td><td>needs an input or operating state that no run produced</td><td>runs when RC6 bit 3 = 1 (9E55)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9EC3-9EE5</td><td>35</td><td>needs an input or operating state that no run produced</td><td>runs when R9D bit 0 = 1 (9E52)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9EE6-9EEA</td><td>5</td><td>needs an input or operating state that no run produced</td><td>runs when R9D bit 0 = 1 (9E52) and RC6 bit 1 = 1 (9EDC)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>9EEB-9F18</td><td>46</td><td>needs an input or operating state that no run produced</td><td>runs when R9D bit 0 = 1 (9E52)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+</tbody></table>
+<h4>Unknown</h4>
+<ul><li>The description is recorded as unproven.</li></ul>
+</section>
+<section class="entry" id="r-9F25">
+<h3>9F25 knock_control_enable</h3>
+<p>Decides whether knock control is allowed to retard the spark (load above a curve, engine warm, not cranking, speed above a floor) and picks the adaptation band cell (<a class="addr" href="../map/#/v/1875">0x1875</a>) and the fixed safety retard (<a class="addr" href="../map/#/v/1878">0x1878</a>) used when the sensor is faulty or control is off. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Kind</td><td>called routine</td></tr>
+<tr><td>Extent</td><td>9F25-A03F (283 bytes, 84 instructions)</td></tr>
+<tr><td>System</td><td>knock</td></tr>
+<tr><td>Level of the description</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
+<tr><td>Evidence</td><td>listing 9F25-A03F, 9F25-A03A. instructions pinned by a test: 9F25 CMPB RD5, 186Fh; 9F3B CMPB R1C, 00D3h[R68]; A003 STB ZERO_REG, 1878h; 9F45 ORB RB6, #80h</td></tr>
+<tr><td>Explained in</td><td><a href="07-knock.html#evidence">7. Knock control</a>, <a href="15-how-to-tune.html#evidence">15. How to tune</a></td></tr>
+<tr><td>Branches and ends</td><td>24 conditional branches; RET at A03F</td></tr>
+<tr><td>Simulator</td><td>7 of 283 bytes never ran in the 45 simulator runs behind the code close-out; the blocks and their conditions are in the table below</td></tr>
+</tbody></table>
+<h4>Entered from</h4>
+<table><thead><tr><th>From</th><th>Site</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="#r-916C">916C</a> main_loop_service_pass</td><td>93DE</td><td>call</td></tr>
+</tbody></table>
+<h4>Calls and jumps out</h4>
+<p>None: the routine calls nothing and leaves only by its own return or reset.</p>
+<h4>Data</h4>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-knock.html#c-D0D5">D0D5</a></td><td>calibration</td><td>Knock control enable, minimum engine speed (constant)</td><td>read, byte</td><td>9F3B</td></tr>
+<tr><td><a class="addr" href="cal-knock.html#c-D0D6">D0D6</a></td><td>calibration</td><td>Knock control enable, minimum coolant temperature (constant)</td><td>read, byte</td><td>9F2C</td></tr>
+<tr><td><a class="addr" href="cal-knock.html#c-D0D7">D0D7</a></td><td>calibration</td><td>Knock adaptation, coolant threshold for the rpm/load band cells (constant)</td><td>read, byte</td><td>A030</td></tr>
+<tr><td><a class="addr" href="cal-knock.html#c-D0DF">D0DF</a></td><td>calibration</td><td>Knock adaptation rpm band limit 1 (constant)</td><td>read, byte, start of a table indexed through a register that holds the calibration base</td><td>9F86 9F98</td></tr>
+<tr><td><a class="addr" href="cal-knock.html#c-D0E0">D0E0</a></td><td>calibration</td><td>Knock adaptation rpm band limit 2 (constant)</td><td>read, byte</td><td>9F7D</td></tr>
+<tr><td><a class="addr" href="cal-knock.html#c-D0E1">D0E1</a></td><td>calibration</td><td>Knock adaptation rpm band limit 3 (constant)</td><td>read, byte</td><td>9F74</td></tr>
+<tr><td><a class="addr" href="cal-knock.html#c-D0E2">D0E2</a></td><td>calibration</td><td>Knock adaptation rpm band limit 4 (constant)</td><td>read, byte</td><td>9F6D</td></tr>
+<tr><td><a class="addr" href="cal-knock.html#c-D0E3">D0E3</a></td><td>calibration</td><td>Knock adaptation rpm band hysteresis (constant)</td><td>read, byte</td><td>9F9D</td></tr>
+<tr><td><a class="addr" href="cal-knock.html#c-D0E4">D0E4</a></td><td>calibration</td><td>Knock adaptation load band limit 1 (constant)</td><td>read, byte, start of a table indexed through a register that holds the calibration base</td><td>9FBB 9FCD</td></tr>
+<tr><td><a class="addr" href="cal-knock.html#c-D0E5">D0E5</a></td><td>calibration</td><td>Knock adaptation load band limit 2 (constant)</td><td>read, byte</td><td>9FB4</td></tr>
+<tr><td><a class="addr" href="cal-knock.html#c-D0E6">D0E6</a></td><td>calibration</td><td>Knock adaptation load band hysteresis (constant)</td><td>read, byte</td><td>9FD2</td></tr>
+<tr><td><a class="addr" href="bits.html#v-101C">101C</a></td><td>RAM</td><td>out_fault_flags</td><td>read, byte</td><td>A025</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1264">1264</a></td><td>RAM</td><td>knock_retard_global</td><td>written, word</td><td>9F48</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1266">1266</a></td><td>RAM</td><td></td><td>written, word</td><td>9F4D</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1268">1268</a></td><td>RAM</td><td></td><td>written, word</td><td>9F52</td></tr>
+<tr><td><a class="addr" href="../map/#/v/126A">126A</a></td><td>RAM</td><td></td><td>written, word</td><td>9F57</td></tr>
+<tr><td><a class="addr" href="../map/#/v/186F">186F</a></td><td>RAM</td><td>knock_control_load_threshold</td><td>read, byte</td><td>9F25 9FF6</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1874">1874</a></td><td>RAM</td><td>knock_safety_retard_amount</td><td>read, byte</td><td>A013</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1875">1875</a></td><td>RAM</td><td>knock_adaptation_band</td><td>written, byte</td><td>A03A</td></tr>
+<tr><td><a class="addr" href="bits.html#v-1876">1876</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>9F61 9FF1</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1878">1878</a></td><td>RAM</td><td>knock_active_fixed_retard</td><td>written, byte</td><td>A003 A018</td></tr>
+<tr><td><a class="addr" href="../map/#/v/188B">188B</a></td><td>RAM</td><td>rpm_div10</td><td>read, byte</td><td>9F36</td></tr>
+<tr><td><a class="addr" href="atlas.html#a-0000">0000</a></td><td>CPU special register</td><td>ZERO_REG</td><td>read, byte/word</td><td>9F48 9F4D 9F52 9F57 A003</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte/word</td><td>9F36 9F3B 9F6A 9F7B 9F84 9F8D 9F8F 9F94 and 6 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001D">001D</a></td><td>register</td><td></td><td>read and written, byte</td><td>9FF6 9FFB</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001E">001E</a></td><td>register</td><td>scratch_1E</td><td>read and written, byte/word</td><td>9F94 9FB1 9FC2 9FC4 9FC9 9FDE 9FE0 9FEB and 1 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0020">0020</a></td><td>register</td><td>spark_accu</td><td>read and written, byte/word</td><td>9FC9 9FCD 9FD2 9FD9 9FE0 9FE8 A037 A03A</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0021">0021</a></td><td>register</td><td></td><td>read and written, byte</td><td>9F61 9F66 9FAB 9FAE 9FC4</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0022">0022</a></td><td>register</td><td></td><td>read and written, byte/word</td><td>9F66 9F8F 9F98 9F9D 9FA4 9FE4 9FE8</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0024">0024</a></td><td>register</td><td></td><td>read and written, byte</td><td>A013 A018</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0068">0068</a></td><td>register</td><td>base_scalars</td><td>read, word</td><td>9F94 9FC9</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00A8">00A8</a></td><td>register</td><td></td><td>read, byte</td><td>A010</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B6">00B6</a></td><td>register</td><td>mode_flags_b6</td><td>read and written, byte</td><td>9F33 9F42 9F45 9F5E A000</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00BC">00BC</a></td><td>register</td><td>flags_bc</td><td>read, byte</td><td>A02D</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00C5">00C5</a></td><td>register</td><td>flags_c5</td><td>read and written, byte</td><td>A008 A00D A01D A022</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D0">00D0</a></td><td>register</td><td>rpm_div40</td><td>read, byte</td><td>9F6D 9F74 9F7D 9F86 9FA4</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D5">00D5</a></td><td>register</td><td>load</td><td>read, byte</td><td>9F25 9FB4 9FBB 9FD9</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D7">00D7</a></td><td>register</td><td>coolant_temp</td><td>read, byte</td><td>9F2C A030</td></tr>
+</tbody></table>
+<p>2 operand(s) go through a pointer register; the cells they reach are not derived here.</p>
+<h4>Never run in the simulator</h4>
+<table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
+<tr><td>A030-A036</td><td>7</td><td>needs an input or operating state that no run produced</td><td>runs when RBC bit 2 = 1 (A02D)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+</tbody></table>
+<h4>Unknown</h4>
+<ul><li>Cells reached through a pointer register (2 operands): not derived.</li></ul>
+</section>
+<h2 id="filler-9000">Filler</h2>
+<p>No filler in this range: every byte belongs to an entry.</p>
+
+<div class="pn"><span><a rel="prev" href="prog-8000.html">&larr; Program 8000-8FFF</a></span><span><a rel="next" href="prog-a000.html">Program A000-AFFF &rarr;</a></span></div></main></div><script>/* Book reader (Issue #240): shows <main id="content"> as fixed-size pages, two at a time on a wide screen
+   (one on a narrow one), turned a whole spread at a time. Self-contained: no network, no build step.
+   Without this script the page reads top to bottom; print always gives the plain page. */
+(function () {
+  'use strict';
+  var EPS = 0.5;
+
+  /* == pure layout logic (tested in Node) */
+
+  function splittable(it, H) {
+    return !!(it.rows && it.rows.length > 1 && !(it.tallOnly && it.h <= H + EPS));
+  }
+
+  function minChunk(it, H) {
+    return splittable(it, H) ? it.head + it.rows[0] + it.tail : Math.min(it.h, H);
+  }
+
+  /* items: {h, mb, keep, spread, rows, head, cont, tail, tallOnly}; o: {H, wide, breaks: {"i:row": 1}}.
+     Returns pages [{span, blank, frags: [{i, a, b, over}]}]; a..b is the row range (0..0 = the whole block). */
+  function paginate(items, o) {
+    var H = o.H, wide = !!o.wide, br = o.breaks || {}, pages = [], cur = null, used = 0, num = 0;
+    function open(span) { cur = {span: span, frags: []}; pages.push(cur); num += span; used = 0; }
+    function add(f, h, mb) { cur.frags.push(f); used += h + mb; }
+    function forced(i, r) { return br[i + ':' + r]; }
+    /* A wide block starts a spread; a short left page before it becomes the spread's top. */
+    function spreadStart(need) {
+      if (num % 2 === 0 || !cur) return;
+      if (cur.span === 1 && used <= H / 2 && used + need <= H + EPS) { cur.span = 2; num += 1; } else { open(1); cur.blank = true; }
+    }
+    function place(i, span) {
+      var it = items[i];
+      if (!cur || cur.span !== span) open(span);
+      if (splittable(it, H)) {
+        var r = 0, n = it.rows.length;
+        while (r < n) {
+          var top = r ? it.cont : it.head;
+          if (cur.frags.length && (forced(i, r) || used + top + it.rows[r] + it.tail > H + EPS)) open(span);
+          var h = top + it.tail + it.rows[r], k = r + 1;
+          while (k < n && !forced(i, k) && used + h + it.rows[k] <= H + EPS) { h += it.rows[k]; k++; }
+          add({i: i, a: r, b: k, over: h > H + EPS}, h, it.mb);
+          r = k;
+          if (r < n) open(span);
+        }
+      } else {
+        if (cur.frags.length && (forced(i, 0) || used + it.h > H + EPS)) open(span);
+        add({i: i, a: 0, b: 0, over: it.h > H + EPS}, it.h, it.mb);
+      }
+    }
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (wide && it.spread) {
+        if (!cur || cur.span !== 2) spreadStart(minChunk(it, H));
+        place(i, 2);
+        continue;
+      }
+      if (it.keep) {
+        var j = i, need = 0;
+        while (j < items.length && items[j].keep) { need += items[j].h + items[j].mb; j++; }
+        if (j < items.length && wide && items[j].spread) {
+          /* headings that introduce a wide block go on the spread with it */
+          if (!cur || cur.span !== 2) spreadStart(need + minChunk(items[j], H));
+          for (; i <= j; i++) place(i, 2);
+          i--;
+          continue;
+        }
+        need = j < items.length ? need + minChunk(items[j], H) : need - items[j - 1].mb;
+        if (cur && cur.span === 1 && cur.frags.length && used + need > H + EPS && need <= H + EPS) open(1);
+      }
+      place(i, 1);
+    }
+    if (!pages.length) open(1);
+    return pages;
+  }
+
+  /* Page numbers and spreads: a wide page is a spread of its own; narrow pages pair up odd-even. */
+  function spreadsOf(pages, wide) {
+    var out = [], n = 1;
+    for (var k = 0; k < pages.length; k++) {
+      var p = pages[k];
+      p.num = n;
+      n += p.span;
+      if (!wide || p.span === 2 || p.num % 2 === 1 || !out.length) out.push([k]);
+      else out[out.length - 1].push(k);
+    }
+    return {list: out, total: n - 1};
+  }
+
+  /* Figure fit, never split: scaled to a page, or to the spread when clearly larger. */
+  function fitFigure(f, W, W2, H, wide, linkH) {
+    function s(w, rest) { return Math.max(0.05, Math.min(1, w / f.nw, (H - rest) / f.nh)); }
+    var sp = s(W, f.rest), ss = wide ? s(W2, f.rest) : 0;
+    var spread = wide && f.nw > W + 1 && (ss > sp * 1.1 || (f.full && ss >= sp && ss > sp + 1e-6));
+    var w = spread ? W2 : W, sc = spread ? ss : sp, link = sc < 0.95;
+    if (link) sc = s(w, f.rest + linkH);
+    return {s: sc, spread: spread, link: link};
+  }
+
+  /* Page geometry from the stage (the area below the draft banner and the toolbar). */
+  function geometry(vw, stageW, stageH, tabsW, fs) {
+    var g = {wide: vw >= 900, gut: 28, head: 36, foot: 30, tw: tabsW};
+    if (g.wide) {
+      g.ph = Math.floor(Math.min(stageH - 20, 1150));
+      g.pw = Math.floor(Math.min((stageW - 2 * 46 - tabsW - g.gut - 16) / 2, g.ph * 0.8, 46 * fs));
+      if (g.pw < 300 || g.ph < 300) g.wide = false;
+    }
+    if (!g.wide) {
+      g.gut = 0;
+      g.pw = Math.floor(Math.min(stageW - 12, 42 * fs));
+      g.ph = Math.floor(stageH - 10);
+    }
+    g.px = g.wide ? Math.round(Math.max(20, g.pw * 0.055)) : 12;
+    g.cw = g.pw - 2 * g.px;
+    g.cw2 = 2 * g.pw + g.gut - 2 * g.px;
+    g.bh = g.ph - g.head - g.foot;
+    return g;
+  }
+
+  function keyCmp(a, b) { return a[0] - b[0] || a[1] - b[1]; }
+
+  /* Index of the last page whose first block starts at or before key [item, row]. */
+  function pageOfKey(pages, key) {
+    var best = 0;
+    for (var k = 0; k < pages.length; k++) {
+      var f = pages[k].frags[0];
+      if (f && keyCmp([f.i, f.a], key) <= 0) best = k;
+    }
+    return best;
+  }
+
+  function parseHash(h) {
+    h = (h || '').replace(/^#/, '');
+    try { h = decodeURIComponent(h); } catch (e) { /* keep as written */ }
+    if (!h) return {first: true};
+    if (h === 'rd-end') return {last: true};
+    var m = /^rd-(\d+)(?:-(\d+))?$/.exec(h);
+    if (m) return {key: [+m[1], +(m[2] || 0)]};
+    return {id: h};
+  }
+
+  var api = {paginate: paginate, spreadsOf: spreadsOf, fitFigure: fitFigure, geometry: geometry,
+             pageOfKey: pageOfKey, parseHash: parseHash};
+  if (typeof module === 'object' && module.exports) { module.exports = api; return; }
+  if (typeof document === 'undefined') return;
+
+  /* == the reader in the page */
+
+  var D = document, root = D.documentElement, main = D.getElementById('content');
+  if (!main || !root.classList || !window.getComputedStyle || !D.createRange) return;
+  var SIZES = [14, 16, 19], S = {sizeIx: 1, spread: 0, list: [], pages: [], items: [], nodes: [],
+    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}};
+  var el = function (tag, cls, text) {
+    var e = D.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  };
+  var title = (main.querySelector('h1') || {}).textContent || D.title.replace(/ \(draft\)$/, '');
+  var relHref = function (r) { var l = D.querySelector('link[rel="' + r + '"]'); return l ? l.getAttribute('href') : ''; };
+  var tabs = D.querySelector('nav.tabs'), toc = D.querySelector('nav.toc'), wrap = main.parentNode;
+  try { var sv = +localStorage.getItem('rd-size'); if (sv >= 0 && sv < SIZES.length) S.sizeIx = sv; } catch (e) { /* none */ }
+  function remember(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* none */ } }
+
+  /* Plain view (remembered): the page as without the script, plus a button back. */
+  var plain = false;
+  try { plain = localStorage.getItem('rd-plain') === '1'; } catch (e) { /* none */ }
+  if (plain) {
+    var bk = el('button', 'rd-bookbtn', 'Book view');
+    bk.type = 'button';
+    bk.setAttribute('aria-label', 'Show the book as two-page spreads');
+    bk.onclick = function () { remember('rd-plain', null); location.reload(); };
+    D.body.insertBefore(bk, D.body.firstChild);
+    api.state = function () { return {ready: true, plain: true}; };
+    window.bookReader = api;
+    return;
+  }
+
+  /* chrome: toolbar, stage, spread, arrows, overlay */
+  var book = el('div', 'rd-book'), bar = el('div', 'rd-bar'), stage = el('div', 'rd-stage'),
+    spread = el('div', 'rd-spread'), pagesBox = el('div', 'rd-pages');
+  book.setAttribute('role', 'region');
+  book.setAttribute('aria-label', 'Book pages');
+  var tocBtn = el('button', 'rd-btn', 'Contents');
+  tocBtn.type = 'button';
+  tocBtn.setAttribute('aria-expanded', 'false');
+  var count = el('span', 'rd-count');
+  count.setAttribute('aria-live', 'polite');
+  count.setAttribute('aria-atomic', 'true');
+  var sizes = el('span', 'rd-sizes');
+  sizes.setAttribute('role', 'group');
+  sizes.setAttribute('aria-label', 'Text size');
+  ['small', 'medium', 'large'].forEach(function (n, k) {
+    var b = el('button', 'rd-btn rd-sz' + k, 'A');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Text size ' + n);
+    b.onclick = function () { setSize(k); };
+    sizes.appendChild(b);
+  });
+  bar.appendChild(tocBtn);
+  bar.appendChild(count);
+  bar.appendChild(sizes);
+  var plainBtn = el('button', 'rd-btn', 'Plain view');
+  plainBtn.type = 'button';
+  plainBtn.setAttribute('aria-label', 'Show the page as one plain scrolling page');
+  plainBtn.onclick = function () {
+    remember('rd-plain', '1');
+    if (S.ready) setUrl();
+    location.reload();
+  };
+  bar.appendChild(plainBtn);
+  var tabStrip = el('div', 'rd-tabstrip');
+  function arrow(cls, label, sym, fn) {
+    var b = el('button', 'rd-arrow ' + cls, sym);
+    b.type = 'button';
+    b.setAttribute('aria-label', label);
+    b.onclick = fn;
+    return b;
+  }
+  var prevBtn = arrow('rd-prev', 'Previous pages', '‹', function () { turn(-1); });
+  var nextBtn = arrow('rd-next', 'Next pages', '›', function () { turn(1); });
+  spread.appendChild(pagesBox);
+  spread.appendChild(prevBtn);
+  spread.appendChild(nextBtn);
+  stage.appendChild(spread);
+  book.appendChild(bar);
+  book.appendChild(tabStrip);
+  book.appendChild(stage);
+  var ov = el('div', 'rd-ov'), ovBox = el('div', 'rd-ovbox'), ovClose = el('button', 'rd-btn rd-close', 'Close'),
+    ovBody = el('div', 'rd-ovbody');
+  ov.hidden = true;
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  ovClose.type = 'button';
+  ovBox.appendChild(ovClose);
+  ovBox.appendChild(ovBody);
+  ov.appendChild(ovBox);
+  book.appendChild(ov);
+  var mbox = el('div', 'rd-mbox rd-flow');
+  wrap.parentNode.insertBefore(book, wrap);
+  wrap.appendChild(mbox);
+  root.classList.add('rd');
+
+  /* == measuring */
+
+  function ids(on) {
+    var list = on ? main.querySelectorAll('[data-rd-id]') : main.querySelectorAll('[id]');
+    for (var k = 0; k < list.length; k++) {
+      var e = list[k];
+      if (on) { e.id = e.getAttribute('data-rd-id'); e.removeAttribute('data-rd-id'); }
+      else if (e !== main) { e.setAttribute('data-rd-id', e.id); e.removeAttribute('id'); }
+    }
+  }
+
+  function blocksOf() {
+    var out = [], c = main.children;
+    for (var k = 0; k < c.length; k++) {
+      var e = c[k];
+      if (e.classList.contains('pn')) continue;
+      if (e.tagName === 'SECTION' && e.classList.contains('entry') && e.children.length) {
+        for (var j = 0; j < e.children.length; j++) out.push({el: e.children[j], wrap: e});
+      } else out.push({el: e});
+    }
+    return out;
+  }
+
+  function lineBoxes(e) {
+    var rg = D.createRange();
+    rg.selectNodeContents(e);
+    var rs = Array.prototype.slice.call(rg.getClientRects()).filter(function (r) { return r.height > 0; });
+    rs.sort(function (a, b) { return a.top - b.top; });
+    var ls = [];
+    rs.forEach(function (r) {
+      var l = ls[ls.length - 1];
+      if (l && r.top < l.bottom - 2) l.bottom = Math.max(l.bottom, r.bottom);
+      else ls.push({top: r.top, bottom: r.bottom});
+    });
+    return ls;
+  }
+
+  function svgSize(sv) {
+    var w = parseFloat(sv.getAttribute('width')), h = parseFloat(sv.getAttribute('height'));
+    if (!(w > 0 && h > 0) || /%/.test((sv.getAttribute('width') || '') + (sv.getAttribute('height') || ''))) {
+      var vb = (sv.getAttribute('viewBox') || '').split(/[\s,]+/).map(parseFloat);
+      if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) { w = vb[2]; h = vb[3]; } else return null;
+    }
+    return {w: w, h: h};
+  }
+
+  function measure(g) {
+    mbox.textContent = '';
+    var sbx = mbox.appendChild(el('div', 'rd-scroll'));
+    sbx.style.overflowX = 'scroll';
+    sbx.appendChild(el('div')).style.width = '200%';
+    S.sb = sbx.offsetHeight - sbx.clientHeight;
+    sbx.remove();
+    var bl = blocksOf(), items = [], nodes = [], prevHead = '', wideT = [], figT = [];
+    var rects = bl.map(function (b) { return b.el.getBoundingClientRect(); });
+    for (var k = 0; k < bl.length; k++) {
+      var e = bl[k].el, r = rects[k], t = e.tagName, cs = getComputedStyle(e);
+      var it = {h: r.height, mb: parseFloat(cs.marginBottom) || 0}, nd = {el: e, wrap: bl[k].wrap, prev: prevHead};
+      if (bl[k].wrap && e === bl[k].wrap.firstElementChild) {
+        var wr = bl[k].wrap.getBoundingClientRect();
+        it.h += r.top - wr.top;
+      }
+      if (/^H[1-6]$/.test(t)) { it.keep = true; prevHead = e.textContent; }
+      else if (t === 'TABLE') {
+        var rows = [];
+        for (var b = 0; b < e.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(e.tBodies[b].rows));
+        var cap = e.caption ? e.caption.getBoundingClientRect().height : 0;
+        if (rows.length > 1) {
+          var tops = rows.map(function (x) { return x.getBoundingClientRect(); });
+          setRows(it, r, tops);
+          nd.thead = e.tHead ? tops[0].top - e.tHead.getBoundingClientRect().top : 0;
+          nd.cap = cap;
+          nd.rows = rows;
+          nd.cols = colWidths(e);
+          nd.tw = r.width;
+          if (r.width <= g.cw + 1) rowLines(it, nd, tops);
+        }
+        if (r.width > g.cw + 1) { it.spread = true; wideT.push(k); }
+      } else if (t === 'UL' || t === 'OL') {
+        var lis = Array.prototype.filter.call(e.children, function (x) { return x.tagName === 'LI'; });
+        if (lis.length && lis.length === e.children.length && (lis.length > 1 || r.height > g.bh)) {
+          var lr = lis.map(function (x) { return x.getBoundingClientRect(); });
+          setRows(it, r, lr);
+          nd.rows = lis;
+          listLines(it, nd, lr, g.bh);
+        }
+      } else if ((t === 'P' && r.height > g.bh) || t === 'PRE') {
+        var ls = lineBoxes(e);
+        if (ls.length > 1) {
+          setRows(it, r, ls);
+          it.tallOnly = t === 'P';
+          it.cont = it.head;
+          nd.lines = ls.map(function (l) { return l.top - r.top; });
+        }
+      } else if (t === 'FIGURE') {
+        var sv = e.querySelector('svg'), ct = sv || e.querySelector('table');
+        if (ct) {
+          var cr = ct.getBoundingClientRect();
+          nd.fig = {rest: r.height - cr.height, full: e.classList.contains('fig-full'), ct: ct};
+          var sz = sv && svgSize(sv);
+          if (sz) { nd.fig.nw = sz.w; nd.fig.nh = sz.h; } else if (!sv) figT.push(k);
+          else nd.fig = null;
+        }
+      }
+      if ((it.h > g.bh + EPS && !it.rows && !nd.fig) || S.overs[k + ':0']) nd.over = true;
+      items.push(it);
+      nodes.push(nd);
+    }
+    /* Second pass in mbox (kept until the build): wide tables, table figures, sample heights. */
+    var probes = [];
+    var later = [];
+    wideT.forEach(function (k) {
+      /* slightly wide: smaller type on the page; else the spread (or, on one page, a scroll box) */
+      var nd = nodes[k], tw = rects[k].width, n = nd.cols ? nd.cols.length : 1,
+        f = Math.min(1, Math.max(0.78, 0.98 * (g.cw - 9 * n) / Math.max(1, tw - 15 * n))), c1 = null;
+      if (tw <= 1.3 * g.cw) {
+        c1 = nd.el.cloneNode(true);
+        c1.classList.add('rd-tsm');
+        c1.style.setProperty('--rd-tf', f);
+        mbox.appendChild(el('div')).appendChild(c1);
+      }
+      probes.push(function () {
+        if (c1 && c1.getBoundingClientRect().width <= g.cw + 1) {
+          items[k].spread = false;
+          nd.tf = f;
+          measureTable(items[k], nd, c1, g.cw);
+        } else later.push(k);
+      });
+    });
+    figT.forEach(function (k) {
+      var w = el('div', 'rd-mnat'), c = nodes[k].fig.ct.cloneNode(true);
+      w.appendChild(c);
+      mbox.appendChild(w);
+      probes.push(function () { var r = c.getBoundingClientRect(); nodes[k].fig.nw = r.width; nodes[k].fig.nh = r.height; });
+    });
+    var st = el('table', 'rd-fx'), sc = el('caption', 'rd-cont'), sl = el('p', 'rd-fullp', 'x');
+    sc.appendChild(el('span', '', '(continued)'));
+    st.appendChild(sc);
+    mbox.appendChild(st);
+    mbox.appendChild(el('div')).appendChild(sl);
+    probes.forEach(function (f) { f(); });
+    if (later.length) {
+      var w2 = later.map(function (k) {
+        var c = nodes[k].el.cloneNode(true);
+        mbox.appendChild(el('div', g.wide ? 'rd-mw2' : '')).appendChild(c);
+        return c;
+      });
+      later.forEach(function (k, j) { measureTable(items[k], nodes[k], w2[j], g.wide ? g.cw2 : g.cw); });
+    }
+    var contH = sc.getBoundingClientRect().height, linkH = sl.getBoundingClientRect().height +
+      (parseFloat(getComputedStyle(sl).marginTop) || 0);
+    st.remove();
+    sl.parentNode.remove();
+    for (var k2 = 0; k2 < items.length; k2++) {
+      var it2 = items[k2], nd2 = nodes[k2];
+      if (nd2.thead !== undefined && it2.rows) it2.cont = nd2.thead + contH;
+      if (nd2.fig) {
+        var f = nd2.fig, fit = fitFigure(f, g.cw, g.cw2, g.bh, g.wide, linkH);
+        nd2.fit = fit;
+        it2.h = f.nh * fit.s + f.rest + (fit.link ? linkH : 0);
+        it2.spread = fit.spread;
+      }
+      if (nd2.over) it2.h = Math.max(it2.h, g.bh + 1);
+    }
+    return {items: items, nodes: nodes};
+  }
+
+  /* A list item taller than a page breaks between lines; nd.map: row -> [item, line] (-1 = whole). */
+  function listLines(it, nd, lr, bh) {
+    var rows = [], map = [], tall = false;
+    nd.rows.forEach(function (li, j) {
+      var adv = it.rows[j], ls = adv > bh ? lineBoxes(li) : [];
+      if (ls.length > 1) {
+        var base = lr[j].top, end = base + adv;
+        nd.liLines = nd.liLines || {};
+        nd.liLines[j] = ls.map(function (l) { return l.top - base; });
+        for (var m = 0; m < ls.length; m++) {
+          rows.push((m + 1 < ls.length ? ls[m + 1].top : end) - (m ? ls[m].top : base));
+          map.push([j, m]);
+        }
+        tall = true;
+      } else { rows.push(adv); map.push([j, -1]); }
+    });
+    if (tall) { it.rows = rows; nd.map = map; nd.liCuts = {}; }
+  }
+
+  function measureTable(it, nd, c, maxW) {
+    var r = c.getBoundingClientRect(), rows = [];
+    for (var b = 0; b < c.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(c.tBodies[b].rows));
+    nd.scroll = r.width > maxW + 1;
+    it.h = r.height + (nd.scroll ? S.sb : 0);
+    if (nd.rows) {
+      var rr = rows.map(function (x) { return x.getBoundingClientRect(); });
+      setRows(it, r, rr);
+      nd.thead = c.tHead ? rr[0].top - c.tHead.getBoundingClientRect().top : 0;
+      nd.cols = colWidths(c);
+      nd.tw = r.width;
+      nd.rows = rows;
+      if (nd.scroll) it.tail += S.sb;
+      rowLines(it, nd, rr);
+    }
+  }
+
+  /* A row taller than a page breaks at heights where no line of any cell is cut (nd.map as for lists). */
+  function rowLines(it, nd, rr) {
+    var lim = S.g.bh - (nd.thead || 0) - 40, rows = [], map = [], tall = false;
+    nd.rowLines = {};
+    nd.rowCuts = {};
+    nd.rows.forEach(function (tr, j) {
+      var adv = it.rows[j], ls = adv > lim ? rowCutLines(tr) : [];
+      if (ls.length > 1) {
+        var base = rr[j].top, end = base + adv;
+        nd.rowLines[j] = ls.map(function (l) { return l.top - base; });
+        for (var m = 0; m < ls.length; m++) {
+          rows.push((m + 1 < ls.length ? ls[m + 1].top : end) - (m ? ls[m].top : base));
+          map.push([j, m]);
+        }
+        tall = true;
+      } else { rows.push(adv); map.push([j, -1]); }
+    });
+    if (tall) { it.rows = rows; nd.map = map; } else nd.map = null;
+  }
+
+  /* Line tops that cut no line of any cell. */
+  function rowCutLines(tr) {
+    var all = [];
+    Array.prototype.forEach.call(tr.cells, function (c) { all = all.concat(lineBoxes(c)); });
+    all.sort(function (a, b) { return a.top - b.top; });
+    var out = [], last = -1e9;
+    all.forEach(function (l) {
+      var y = l.top;
+      if (y - last < 2) return;
+      for (var q = 0; q < all.length; q++) if (all[q].top < y - 1 && all[q].bottom > y + 1) return;
+      out.push({top: y});
+      last = y;
+    });
+    return out;
+  }
+
+  function rowPiece(tr, lines, cuts, a, b) {
+    var t2 = tr.cloneNode(false), top = tr.getBoundingClientRect().top, n = lines.length, rg = D.createRange();
+    if (a) { t2.removeAttribute('id'); t2.classList.add('rd-cont-row'); }
+    Array.prototype.forEach.call(tr.cells, function (c, ci) {
+      function at(k) {
+        if (k <= 0) return [c, 0];
+        if (k >= n) return [c, c.childNodes.length];
+        var key = ci + ':' + k;
+        return cuts[key] || (cuts[key] = caretAt(c, top + lines[k]));
+      }
+      var s0 = at(a), s1 = at(b), c2 = c.cloneNode(false);
+      rg.setStart(s0[0], s0[1]);
+      rg.setEnd(s1[0], s1[1]);
+      c2.appendChild(rg.cloneContents());
+      t2.appendChild(c2);
+    });
+    return t2;
+  }
+
+  function setRows(it, r, rr) {
+    var n = rr.length;
+    it.head = rr[0].top - r.top;
+    it.rows = [];
+    for (var k = 0; k < n; k++) it.rows.push(k + 1 < n ? rr[k + 1].top - rr[k].top : rr[k].bottom - rr[k].top);
+    it.tail = Math.max(0, r.bottom - rr[n - 1].bottom);
+    it.cont = it.head;
+  }
+
+  function colWidths(t) {
+    var best = null, rs = t.rows;
+    for (var k = 0; k < Math.min(rs.length, 4); k++) {
+      var ok = Array.prototype.every.call(rs[k].cells, function (c) { return c.colSpan === 1; });
+      if (ok && (!best || rs[k].cells.length > best.cells.length)) best = rs[k];
+    }
+    return best ? Array.prototype.map.call(best.cells, function (c) { return c.getBoundingClientRect().width; }) : null;
+  }
+
+  /* == building pages */
+
+  function caretAt(e, y) {
+    var tw = D.createTreeWalker(e, NodeFilter.SHOW_TEXT), n, rg = D.createRange();
+    /* a collapsed space belongs to the line of the character before it */
+    function top(node, o) {
+      for (var q = o; q >= 0; q--) {
+        rg.setStart(node, q);
+        rg.setEnd(node, q + 1);
+        var r = rg.getBoundingClientRect();
+        if (r.height) return r.top;
+      }
+      return -1e9;
+    }
+    while ((n = tw.nextNode())) {
+      var L = n.length;
+      if (!L || top(n, L - 1) < y - 1) continue;
+      var lo = 0, hi = L - 1;
+      while (lo < hi) { var m = (lo + hi) >> 1; if (top(n, m) >= y - 1) hi = m; else lo = m + 1; }
+      return [n, lo];
+    }
+    return [e, e.childNodes.length];
+  }
+
+  function linePiece(e, lines, cuts, a, b) {
+    var n = lines.length, top = e.getBoundingClientRect().top, rg = D.createRange();
+    function at(k) {
+      if (k <= 0) return [e, 0];
+      if (k >= n) return [e, e.childNodes.length];
+      return cuts[k] || (cuts[k] = caretAt(e, top + lines[k]));
+    }
+    var s = at(a), t = at(b);
+    rg.setStart(s[0], s[1]);
+    rg.setEnd(t[0], t[1]);
+    var sh = e.cloneNode(false);
+    sh.appendChild(rg.cloneContents());
+    if (a) sh.classList.add('rd-cont-p');
+    return sh;
+  }
+
+  function tablePiece(nd, a, b, cont) {
+    var e = nd.el, t = e.cloneNode(false), cg = el('colgroup');
+    t.classList.add('rd-fx');
+    t.style.width = nd.tw + 'px';
+    if (nd.cols) nd.cols.forEach(function (w) { var c = el('col'); c.style.width = w + 'px'; cg.appendChild(c); });
+    if (cont) t.appendChild(el('caption', 'rd-cont')).appendChild(el('span', '', (nd.prev ? nd.prev + ' ' : '') + '(continued)'));
+    else if (e.caption) t.appendChild(e.caption.cloneNode(true));
+    if (nd.cols) t.appendChild(cg);
+    if (e.tHead) t.appendChild(e.tHead.cloneNode(true));
+    var tb = (e.tBodies[0] || el('tbody')).cloneNode(false), map = nd.map, k = a;
+    while (k < b) {
+      if (!map || map[k][1] < 0) { tb.appendChild(nd.rows[map ? map[k][0] : k].cloneNode(true)); k++; continue; }
+      var j = map[k][0], k2 = k;
+      while (k2 < b && map[k2][0] === j) k2++;
+      var m2 = k2 < map.length && map[k2][0] === j ? map[k2][1] : nd.rowLines[j].length;
+      tb.appendChild(rowPiece(nd.rows[j], nd.rowLines[j], nd.rowCuts[j] || (nd.rowCuts[j] = {}), map[k][1], m2));
+      k = k2;
+    }
+    t.appendChild(tb);
+    return t;
+  }
+
+  function makeFrag(i, f) {
+    var it = S.items[i], nd = S.nodes[i], e = nd.el, out;
+    var whole = !(it.rows && f.b > f.a) || (f.a === 0 && f.b === it.rows.length && !nd.scroll);
+    if (whole) {
+      out = e.cloneNode(true);
+      if (nd.fit) fitClone(out, nd, i);
+      if (f.over || nd.over) out.classList.add('rd-over');
+      if (nd.scroll) out = scroller(out);
+    } else if (nd.lines) out = linePiece(e, nd.lines, nd.cuts || (nd.cuts = {}), f.a, f.b);
+    else if (e.tagName === 'TABLE') {
+      out = tablePiece(nd, f.a, f.b, f.a > 0);
+      if (nd.scroll) out = scroller(out);
+    } else if (nd.map) out = listPiece(nd, f.a, f.b);
+    else {
+      out = e.cloneNode(false);
+      if (e.tagName === 'OL') out.start = (e.start || 1) + f.a;
+      for (var k = f.a; k < f.b; k++) out.appendChild(nd.rows[k].cloneNode(true));
+    }
+    if (nd.tf) {
+      var tb = out.tagName === 'TABLE' ? out : out.querySelector('table');
+      tb.classList.add('rd-tsm');
+      tb.style.setProperty('--rd-tf', nd.tf);
+    }
+    if ((f.over || S.overs[i + ':' + f.a]) && !whole && !nd.lines) out = scroller(out, 'rd-over');
+    if (f.a) out.removeAttribute('id');
+    out.setAttribute('data-rd-k', i + '-' + f.a + '-' + f.b);
+    return out;
+  }
+
+  function listPiece(nd, a, b) {
+    var e = nd.el, out = e.cloneNode(false), map = nd.map, k = a;
+    if (e.tagName === 'OL') out.start = (e.start || 1) + map[a][0];
+    while (k < b) {
+      var j = map[k][0], m = map[k][1];
+      if (m < 0) { out.appendChild(nd.rows[j].cloneNode(true)); k++; continue; }
+      var k2 = k;
+      while (k2 < b && map[k2][0] === j) k2++;
+      var L = nd.liLines[j].length, m2 = k2 < map.length && map[k2][0] === j ? map[k2][1] : L;
+      var li = linePiece(nd.rows[j], nd.liLines[j], nd.liCuts[j] || (nd.liCuts[j] = {}), m, m2);
+      if (m > 0) li.classList.add('rd-cont-li');
+      out.appendChild(li);
+      k = k2;
+    }
+    return out;
+  }
+
+  function scroller(x, cls) { var d = el('div', cls || 'rd-scroll'); d.appendChild(x); return d; }
+
+  function fitClone(c, nd, i) {
+    var f = nd.fit, fi = nd.fig, sv = c.querySelector(fi.ct.tagName === 'svg' || fi.ct.tagName === 'SVG' ? 'svg' : 'table');
+    if (!sv) return;
+    var w = fi.nw * f.s, h = fi.nh * f.s;
+    if (/svg/i.test(sv.tagName)) {
+      sv.style.width = w + 'px';
+      sv.style.height = h + 'px';
+      sv.style.maxWidth = 'none';
+    } else {
+      var z = el('div', 'rd-zoom');
+      z.style.width = w + 'px';
+      z.style.height = h + 'px';
+      sv.parentNode.insertBefore(z, sv);
+      z.appendChild(sv);
+      sv.style.transform = 'scale(' + f.s + ')';
+      sv.style.width = fi.nw + 'px';
+    }
+    if (f.link) {
+      var p = el('p', 'rd-fullp'), a = el('a', 'rd-full', 'Open full size');
+      a.href = '#' + (nd.el.id || nd.el.getAttribute('data-rd-id') || '');
+      a.setAttribute('data-rd-full', i);
+      p.appendChild(a);
+      c.appendChild(p);
+    }
+  }
+
+  function build() {
+    var frag = D.createDocumentFragment(), g = S.g;
+    S.pageEls = S.pages.map(function (p, k) {
+      var pe = el('div', 'rd-page' + (p.span === 2 ? ' rd-wide' : '')), hd = el('div', 'rd-head', title),
+        body = el('div', 'rd-body rd-flow'), ft = el('div', 'rd-pfoot');
+      pe.hidden = true;
+      pe.rdIndex = k;
+      pe.setAttribute('role', 'group');
+      var last = null, lastWrap = null;
+      p.frags.forEach(function (f) {
+        var nd = S.nodes[f.i], x = makeFrag(f.i, f);
+        if (nd.wrap) {
+          if (lastWrap !== nd.wrap) {
+            last = nd.wrap.cloneNode(false);
+            if (nd.el !== nd.wrap.firstElementChild || f.a) last.removeAttribute('id');
+            lastWrap = nd.wrap;
+            body.appendChild(last);
+          }
+          last.appendChild(x);
+        } else { lastWrap = null; body.appendChild(x); }
+      });
+      if (p.blank) body.appendChild(el('p', 'rd-blank', 'Continued on the next pages.'));
+      pe.appendChild(hd);
+      pe.appendChild(body);
+      pe.appendChild(ft);
+      frag.appendChild(pe);
+      return pe;
+    });
+    pagesBox.textContent = '';
+    pagesBox.appendChild(frag);
+    /* one element per id in the reader: keep the first copy (split pieces repeat their wrappers) */
+    var seen = {}, all = pagesBox.querySelectorAll('[id]');
+    S.idPage = {};
+    for (var k = 0; k < all.length; k++) {
+      var x = all[k];
+      if (seen[x.id]) { x.removeAttribute('id'); continue; }
+      seen[x.id] = 1;
+      S.idPage[x.id] = x.closest('.rd-page').rdIndex;
+    }
+    var sp = spreadsOf(S.pages, g.wide);
+    S.list = sp.list;
+    S.total = sp.total;
+    S.pages.forEach(function (p, k) {
+      var pe = S.pageEls[k], n = p.span === 2 ? p.num + '-' + (p.num + 1) : '' + p.num;
+      pe.lastChild.textContent = n;
+      pe.setAttribute('aria-label', 'Page ' + n + ' of ' + S.total);
+      pe.classList.toggle('rd-r', g.wide && p.span === 1 && p.num % 2 === 0);
+    });
+  }
+
+  /* == layout, show, turn */
+
+  function layout(keep) {
+    var t0 = performance.now();
+    S.ready = false;
+    ids(true);
+    root.classList.remove('rd-ready');
+    var fs = SIZES[S.sizeIx];
+    root.style.setProperty('--rd-fs', fs + 'px');
+    Array.prototype.forEach.call(sizes.children, function (b, k) { b.setAttribute('aria-pressed', k === S.sizeIx ? 'true' : 'false'); });
+    var narrow = window.innerWidth < 900;
+    root.classList.toggle('rd-narrow', narrow);
+    if (tabs) (narrow ? tabStrip : spread).appendChild(tabs);
+    var tw = 0;
+    if (tabs && !narrow) {
+      tabs.classList.add('rd-tabsm');
+      tw = Math.ceil(Math.min(130, Math.max(56, tabs.scrollWidth + 2)));
+      tabs.classList.remove('rd-tabsm');
+    }
+    var sr = stage.getBoundingClientRect(), g = geometry(window.innerWidth, sr.width, sr.height, tw, fs);
+    if (!g.wide && !narrow) {
+      root.classList.add('rd-narrow');
+      if (tabs) tabStrip.appendChild(tabs);
+      sr = stage.getBoundingClientRect();
+      g = geometry(0, sr.width, sr.height, 0, fs);
+    }
+    S.g = g;
+    [['pw', g.pw], ['ph', g.ph], ['px', g.px], ['cw', g.cw], ['cw2', g.cw2], ['bh', g.bh], ['gut', g.gut], ['tw', g.tw]]
+      .forEach(function (v) { root.style.setProperty('--rd-' + v[0], v[1] + 'px'); });
+    main.classList.add('rd-flow');
+    var t1 = performance.now(), m = measure(g);
+    S.items = m.items;
+    S.nodes = m.nodes;
+    var t2 = performance.now();
+    var t3 = performance.now();
+    /* lay out, check every page box in one layout, repeat with corrections */
+    for (var pass = 0; pass < 12; pass++) {
+      S.pages = paginate(S.items, {H: g.bh, wide: g.wide, breaks: S.breaks});
+      build();
+      S.pageEls.forEach(function (pe) { pe.hidden = false; });
+      var changed = 0;
+      S.pageEls.forEach(function (pe) { if (fixPage(pe)) changed++; });
+      S.pageEls.forEach(function (pe) { pe.hidden = true; });
+      S.passes = pass + 1;
+      S.fixes += changed;
+      if (!changed) break;
+    }
+    mbox.textContent = '';
+    S.parts = [t1 - t0, t2 - t1, t3 - t2, performance.now() - t3].map(Math.round);
+    ids(false);
+    main.classList.remove('rd-flow');
+    root.classList.add('rd-ready');
+    S.shown = [];
+    S.ms = Math.round(performance.now() - t0);
+    S.ready = true;
+    if (keep) showPage(pageOfKey(S.pages, keep), false);
+    else goHash(location.hash, false);
+  }
+
+  function spreadOfPage(p) {
+    for (var s = 0; s < S.list.length; s++) if (S.list[s].indexOf(p) >= 0) return s;
+    return 0;
+  }
+
+  function label(s) {
+    var l = S.list[s], a = S.pages[l[0]], z = S.pages[l[l.length - 1]], hi = z.num + z.span - 1;
+    return (a.num === hi ? '' + a.num : a.num + '-' + hi) + ' of ' + S.total;
+  }
+
+  function show(s, focus) {
+    s = Math.max(0, Math.min(S.list.length - 1, s));
+    var old = S.shown || [], act = D.activeElement, inOld = false;
+    old.forEach(function (k) { var pe = S.pageEls[k]; if (pe && pe.contains(act)) inOld = true; pe && (pe.hidden = true); });
+    S.spread = s;
+    S.shown = S.list[s].slice();
+    S.shown.forEach(function (k) { S.pageEls[k].hidden = false; S.pageEls[k].children[1].scrollTop = 0; });
+    count.textContent = (S.g.wide ? 'Pages ' : 'Page ') + label(s);
+    prevBtn.disabled = s === 0 && !relHref('prev');
+    nextBtn.disabled = s === S.list.length - 1 && !relHref('next');
+    if (verify()) return;
+    if (focus === true || (focus !== false && inOld)) {
+      var b = S.pageEls[S.shown[0]].children[1];
+      b.tabIndex = -1;
+      b.focus({preventScroll: true});
+    }
+  }
+
+  /* An overflowing page gets a forced break before the overflowing block or row (or a scroll box when
+     nothing can move). True when something changed. */
+  function fixPage(pe) {
+    var body = pe.children[1], bottom = body.getBoundingClientRect().bottom, lc = body.lastElementChild;
+    if (!lc || lc.getBoundingClientRect().bottom <= bottom + 1) return false;
+    var over = lc.getBoundingClientRect().bottom - bottom, xs = body.querySelectorAll('[data-rd-k]'), key = null;
+    for (var k = 0; k < xs.length && !key; k++) {
+      if (xs[k].getBoundingClientRect().bottom <= bottom + 1) continue;
+      var kk = xs[k].getAttribute('data-rd-k').split('-').map(Number), it = S.items[kk[0]], nd = S.nodes[kk[0]];
+      if (it.rows && splittable(it, S.g.bh) && !nd.map && !nd.lines) {
+        var rows = xs[k].querySelectorAll('tbody > tr, :scope > li'), r = kk[1];
+        for (var q = 0; q < rows.length; q++) if (rows[q].getBoundingClientRect().bottom > bottom + 1) { r = kk[1] + q; break; }
+        key = [kk[0], r];
+      } else if (it.rows && splittable(it, S.g.bh)) {
+        /* split rows or lines: step back by as many as the overflow needs */
+        var sum = 0;
+        for (var q2 = kk[1]; q2 < kk[2]; q2++) sum += it.rows[q2];
+        var back = Math.max(1, Math.ceil(over / Math.max(1, sum / Math.max(1, kk[2] - kk[1]))));
+        key = [kk[0], Math.max(kk[1], kk[2] - back)];
+      } else key = [kk[0], 0];
+      if ((k === 0 && key[1] === kk[1]) || S.breaks[key[0] + ':' + key[1]]) { S.overs[kk[0] + ':' + kk[1]] = 1; key = null; break; }
+    }
+    if (key) S.breaks[key[0] + ':' + key[1]] = 1;
+    return true;
+  }
+
+  /* After showing: the safety net for a page the layout pass did not catch. */
+  function verify() {
+    for (var j = 0; j < S.shown.length; j++) {
+      if (!fixPage(S.pageEls[S.shown[j]])) continue;
+      if (++S.fixes > 400) {
+        if (S.fixes === 401 && window.console) console.warn('book reader: a page still overflows after 400 corrections');
+        continue;
+      }
+      var p0 = S.pages[S.shown[0]].frags[0];
+      layout(p0 ? [p0.i, p0.a] : [0, 0]);
+      return true;
+    }
+    return false;
+  }
+
+  function anchorOf(s) {
+    if (s === 0) return '';
+    var l = S.list[s];
+    for (var j = 0; j < l.length; j++) {
+      var x = S.pageEls[l[j]].querySelectorAll('[id]');
+      for (var k = 0; k < x.length; k++) if (!x[k].closest('svg')) return '#' + x[k].id;
+    }
+    var f = S.pages[l[0]].frags[0] || (S.pages[l[1]] || {frags: []}).frags[0];
+    return f ? '#rd-' + f.i + (f.a ? '-' + f.a : '') : '';
+  }
+
+  function showPage(p, focus) { show(spreadOfPage(p), focus); }
+
+  function setUrl() {
+    var h = anchorOf(S.spread);
+    if (h !== location.hash && history.replaceState) {
+      try { history.replaceState(history.state, '', location.pathname + location.search + h); } catch (e) { /* file: */ }
+    }
+  }
+
+  function turn(d) {
+    if (!S.ready) return;
+    var s = S.spread + d;
+    if (s < 0) { if (relHref('prev')) location.href = relHref('prev') + '#rd-end'; return; }
+    if (s >= S.list.length) { if (relHref('next')) location.href = relHref('next'); return; }
+    show(s);
+    setUrl();
+  }
+
+  function goHash(h, focus) {
+    var q = parseHash(h);
+    if (q.first) return show(0, focus);
+    if (q.last) return show(S.list.length - 1, focus);
+    if (q.key) return showPage(pageOfKey(S.pages, q.key), focus);
+    var p = S.idPage[q.id];
+    if (p === undefined || p < 0) return show(0, focus);
+    showPage(p, false);
+    var t = D.getElementById(q.id);
+    if (t && focus !== false) {
+      if (!t.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) t.tabIndex = -1;
+      t.focus({preventScroll: true});
+    }
+  }
+
+  function setSize(k) {
+    var p0 = S.pages[S.shown[0]].frags[0];
+    S.sizeIx = k;
+    S.breaks = {};
+    S.fixes = 0;
+    remember('rd-size', k);
+    layout(p0 ? [p0.i, p0.a] : [0, 0]);
+  }
+
+  /* == overlay (contents, full-size figure, figure details) */
+
+  var ovReturn = null;
+  function openOv(content, lab, ret) {
+    ovBody.textContent = '';
+    ovBody.appendChild(content);
+    ov.setAttribute('aria-label', lab);
+    ov.hidden = false;
+    ovReturn = ret || D.activeElement;
+    ovClose.focus();
+  }
+  function closeOv() {
+    if (ov.hidden) return;
+    if (toc && ovBody.contains(toc)) { wrap.insertBefore(toc, wrap.firstChild); tocBtn.setAttribute('aria-expanded', 'false'); }
+    ov.hidden = true;
+    ovBody.textContent = '';
+    if (ovReturn && ovReturn.focus) ovReturn.focus();
+  }
+  ovClose.onclick = closeOv;
+  ov.addEventListener('click', function (e) { if (e.target === ov) closeOv(); });
+  tocBtn.onclick = function () {
+    if (!toc) return;
+    tocBtn.setAttribute('aria-expanded', 'true');
+    openOv(toc, 'Contents', tocBtn);
+  };
+  function bare(x) {
+    var c = x.cloneNode(true), all = c.querySelectorAll('[id]');
+    c.removeAttribute && c.removeAttribute('id');
+    for (var k = 0; k < all.length; k++) all[k].removeAttribute('id');
+    return c;
+  }
+
+  /* == events */
+
+  book.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href], summary') : null;
+    if (!a || !book.contains(a) || ovBody.contains(a) && !a.matches('a[href^="#"]')) return;
+    if (a.tagName === 'SUMMARY') {
+      var det = a.parentNode;
+      if (!pagesBox.contains(det)) return;
+      e.preventDefault();
+      var c = bare(det);
+      c.open = true;
+      return openOv(c, a.textContent, a);
+    }
+    if (a.hasAttribute('data-rd-full')) {
+      e.preventDefault();
+      var nd = S.nodes[+a.getAttribute('data-rd-full')], f = bare(nd.el);
+      f.classList.add('rd-natural');
+      return openOv(f, 'Figure, full size', a);
+    }
+    var u;
+    try { u = new URL(a.href, location.href); } catch (x) { return; }
+    if (u.origin !== location.origin || u.pathname !== location.pathname || u.search !== location.search || !u.hash) return;
+    e.preventDefault();
+    closeOv();
+    if (u.hash !== location.hash && history.pushState) history.pushState(null, '', u.hash);
+    goHash(u.hash, true);
+  });
+  window.addEventListener('popstate', function () { if (S.ready) goHash(location.hash, false); });
+  window.addEventListener('hashchange', function () { if (S.ready) goHash(location.hash, true); });
+  D.addEventListener('keydown', function (e) {
+    if (!ov.hidden) { if (e.key === 'Escape') { e.preventDefault(); closeOv(); } return; }
+    var t = e.target;
+    if (e.altKey || e.ctrlKey || e.metaKey || (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))) return;
+    var k = e.key, d = 0;
+    if (k === 'ArrowRight' || k === 'PageDown') d = 1;
+    else if (k === 'ArrowLeft' || k === 'PageUp') d = -1;
+    else if (k === ' ' || k === 'Spacebar') {
+      if (t && /^(BUTTON|A|SUMMARY)$/.test(t.tagName)) return;  /* Space activates the focused control */
+      d = e.shiftKey ? -1 : 1;
+    } else if (k === 'Home' || k === 'End') {
+      e.preventDefault();
+      show(k === 'Home' ? 0 : S.list.length - 1);
+      return setUrl();
+    }
+    if (d) { e.preventDefault(); turn(d); }
+  });
+  var tx = null;
+  stage.addEventListener('touchstart', function (e) {
+    tx = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+  }, {passive: true});
+  stage.addEventListener('touchend', function (e) {
+    if (!tx || !e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - tx[0], dy = e.changedTouches[0].clientY - tx[1];
+    tx = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) turn(dx < 0 ? 1 : -1);
+  }, {passive: true});
+  var rt = null, lastSize = '';
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () {
+      var sz = window.innerWidth + 'x' + window.innerHeight;
+      if (sz === lastSize || !S.ready) return;
+      lastSize = sz;
+      var p0 = S.pages[S.shown[0]].frags[0];
+      S.breaks = {};
+      S.fixes = 0;
+      layout(p0 ? [p0.i, p0.a] : [0, 0]);
+    }, 150);
+  });
+
+  lastSize = window.innerWidth + 'x' + window.innerHeight;
+  layout(null);
+  api.state = function () {
+    return {ready: S.ready, wide: S.g.wide, spread: S.spread, spreads: S.list.length, total: S.total,
+            shown: S.shown.slice(), nums: S.shown.map(function (k) { return S.pages[k].num; }), label: count.textContent, ms: S.ms, parts: S.parts, fixes: S.fixes, passes: S.passes, geometry: S.g, pages: S.pages.length};
+  };
+  api.turn = turn;
+  api.show = show;
+  api.goHash = goHash;
+  api.layout = function () { S.breaks = {}; layout([0, 0]); };
+  window.bookReader = api;
+})();
+</script></body></html>

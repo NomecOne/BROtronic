@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Program 5000-5FFF (draft)</title><link rel="prev" href="prog-4000.html"><link rel="next" href="prog-6000.html"><style>body{font:16px/1.5 Georgia,serif;margin:0;color:#1d1d1f;background:#fbfbf8}
+.wrap{display:flex;min-height:100vh}nav.toc{width:17em;flex:none;background:#eeeee6;padding:1em;font:14px/1.4 system-ui,sans-serif;border-right:1px solid #ccc}
+nav.toc h2{font-size:13px;text-transform:uppercase;margin:1em 0 .3em;color:#555}nav.toc a{display:block;color:#1f3a5f;text-decoration:none;padding:1px 0}
+nav.toc a.cur{font-weight:bold}nav.toc a.stub{color:#888}main{max-width:62em;padding:1em 2em 4em;overflow-x:auto}
+nav.tabs{display:flex;flex-wrap:wrap;gap:2px;padding:4px 1em;background:#e2e2d8;font:13px/1.4 system-ui,sans-serif;border-bottom:1px solid #ccc}
+nav.tabs a{padding:2px 8px;color:#1f3a5f;text-decoration:none;border:1px solid #bbb;border-radius:3px;background:#f4f4ee}nav.tabs a.cur{font-weight:bold;background:#fff}
+h1{font-size:1.8em}h2{margin-top:1.8em;border-bottom:1px solid #ccc}code,pre{font:13px/1.4 Consolas,monospace;background:#f0f0ea}pre{padding:.6em;overflow-x:auto}
+table{border-collapse:collapse;margin:1em 0;font:14px/1.35 system-ui,sans-serif}td,th{border:1px solid #bbb;padding:3px 7px;vertical-align:top;text-align:left}th{background:#e8e8e0}
+thead{display:table-header-group}figure{margin:1em 0;break-inside:avoid}figure svg{max-width:100%;height:auto}
+a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-ui,sans-serif;border-radius:3px;padding:0 5px;white-space:nowrap;cursor:help;border:1px solid}
+.badge.car{background:#d6f0d6;border-color:#2e7d32}.badge.sim{background:#d6e6f8;border-color:#1565c0}.badge.disasm{background:#fdf1c7;border-color:#b58900}.badge.unproven{background:#f6d5d5;border-color:#b3261e}
+.foot{margin-top:3em;border-top:1px solid #ccc;font:13px system-ui,sans-serif;color:#555}.stub-note{background:#fff3cd;border:1px solid #e0c36a;padding:.6em 1em}
+@media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
+.pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
+.rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
+@media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
+</style><style>/* Book reader (Issue #240). Every rule applies only once reader.js has set html.rd, and only on screen:
+   without the script, and in print, the page is the plain page of the base style. */
+@media screen {
+html.rd,html.rd body{height:100%;overflow:hidden}
+html.rd body{display:flex;flex-direction:column;background:#d8d4c8}
+html.rd .draft-banner{flex:none}
+html.rd .wrap{position:absolute;left:-40000px;top:0;visibility:hidden;display:block;min-height:0}
+html.rd.rd-ready .wrap{display:none}
+html.rd main#content,.rd-mbox{width:var(--rd-cw);max-width:none;padding:0;margin:0;overflow:visible}
+.rd-mbox .rd-mw2{width:var(--rd-cw2)}.rd-mbox .rd-mnat{width:max-content}
+.rd-flow{font-size:var(--rd-fs);line-height:1.5;display:flow-root}
+.rd-flow>*,.rd-flow>section.entry>*{margin-top:0!important;margin-bottom:.7em}
+.rd-flow>section.entry{margin-bottom:0;padding-top:0;padding-bottom:0}
+.rd-flow h1{font-size:1.55em;line-height:1.2;margin-bottom:.6em}
+.rd-flow h2{font-size:1.3em;line-height:1.25;padding-top:.35em;margin-bottom:.5em}
+.rd-flow h3{font-size:1.12em;line-height:1.3;padding-top:.25em;margin-bottom:.4em}
+.rd-flow h4,.rd-flow h5,.rd-flow h6{font-size:1em;margin-bottom:.3em}
+.rd-flow table{font-size:calc(var(--rd-fs)*.875)}.rd-flow table.rd-tsm{font-size:calc(var(--rd-fs)*.875*var(--rd-tf))}.rd-flow table.rd-tsm td,.rd-flow table.rd-tsm th{padding:2px 4px}.rd-flow table.rd-tsm code{font-size:calc(var(--rd-fs)*.8125*var(--rd-tf))}
+.rd-flow code,.rd-flow pre{font-size:calc(var(--rd-fs)*.8125)}.rd-flow pre code{font-size:1em}
+.rd-flow .badge{font-size:calc(var(--rd-fs)*.69)}
+.rd-flow .foot{font-size:calc(var(--rd-fs)*.8125);padding-top:.4em}
+.rd-flow ul,.rd-flow ol{padding-left:1.6em}.rd-flow li.rd-cont-li{list-style:none}
+.rd-flow table.rd-fx{table-layout:fixed}
+.rd-flow caption.rd-cont{caption-side:top;text-align:left;font:italic calc(var(--rd-fs)*.8) Georgia,serif;color:#555;height:1.6em;line-height:1.6em;padding:0}
+.rd-flow caption.rd-cont>span{display:block;width:0;min-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-flow tr.rd-cont-row>*{border-top-style:dashed}
+.rd-flow figure svg{max-width:100%;height:auto}
+.rd-wide figure svg{display:block;margin:0 auto}.rd-flow figure{text-align:left}.rd-flow .rd-zoom{overflow:hidden}.rd-flow .rd-zoom>*{transform-origin:0 0}
+.rd-flow .rd-fullp{margin:.2em 0 0;font:calc(var(--rd-fs)*.8125)/1.4 system-ui,sans-serif}
+.rd-flow .rd-over{max-height:var(--rd-bh);overflow:auto}
+.rd-flow .rd-scroll{overflow-x:auto;max-width:100%}.rd-flow .rd-scroll>*,.rd-flow .rd-over>*{margin:0}
+.rd-flow .rd-blank{margin-top:40%!important;text-align:center;font-style:italic;color:#777}
+.rd-book{flex:1;display:flex;flex-direction:column;min-height:0;font:13px/1.3 system-ui,sans-serif}
+.rd-bar{flex:none;display:flex;align-items:center;gap:8px;padding:4px 12px;background:#e2e2d8;border-bottom:1px solid #c8c4b6}
+.rd-count{flex:1;text-align:center;font-variant-numeric:tabular-nums;color:#333}
+.rd-btn{font:inherit;padding:3px 10px;border:1px solid #aaa;border-radius:4px;background:#f6f5ef;color:#1f3a5f;cursor:pointer}
+.rd-sizes{display:flex;gap:3px}.rd-sizes .rd-btn{padding:0 8px;line-height:24px;height:28px}
+.rd-sz0{font-size:12px!important}.rd-sz1{font-size:15px!important}.rd-sz2{font-size:19px!important}
+.rd-btn[aria-pressed=true]{background:#1f3a5f;color:#fff;border-color:#1f3a5f}
+.rd-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;touch-action:pan-y;overflow:hidden}
+.rd-spread{position:relative;display:flex;margin:0 calc(var(--rd-tw) + 48px) 0 48px}
+.rd-narrow .rd-spread{margin:0}
+.rd-pages{display:flex;gap:var(--rd-gut)}
+.rd-page{box-sizing:border-box;width:var(--rd-pw);height:var(--rd-ph);padding:0 var(--rd-px);background:#fffefa;box-shadow:0 1px 5px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.rd-page[hidden],.rd-ov[hidden]{display:none!important}
+.rd-page.rd-wide{width:calc(2*var(--rd-pw) + var(--rd-gut))}
+.rd-head,.rd-pfoot{flex:none;height:30px;display:flex;align-items:center;font:12px system-ui,sans-serif;color:#6a675e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-head{border-bottom:1px solid #e3dfd2;font-style:italic;margin-bottom:6px}
+.rd-pfoot{font-variant-numeric:tabular-nums}
+.rd-r .rd-head,.rd-r .rd-pfoot{justify-content:flex-end}
+.rd-body{flex:none;height:var(--rd-bh);overflow:hidden}
+.rd-book .rd-body:focus,.rd-book [tabindex="-1"]:focus{outline:none}
+.rd-arrow{position:absolute;top:50%;margin-top:-40px;width:40px;height:80px;font:36px/1 Georgia,serif;color:#1f3a5f;background:rgba(255,255,255,.55);border:1px solid #b9b4a4;border-radius:6px;cursor:pointer;padding:0}
+.rd-arrow:disabled{opacity:.3;cursor:default}
+.rd-prev{right:calc(100% + 6px)}.rd-next{left:calc(100% + var(--rd-tw) + 6px)}
+html.rd .rd-spread nav.tabs{position:absolute;left:100%;top:14px;bottom:14px;width:var(--rd-tw);display:flex;flex-direction:column;flex-wrap:nowrap;gap:3px;padding:0;margin:0;background:none;border:0;overflow:hidden}
+html.rd .rd-spread nav.tabs.rd-tabsm{width:max-content;right:auto}
+html.rd .rd-spread nav.tabs a{flex:0 1 auto;min-height:18px;padding:6px 8px 6px 7px;border:1px solid #b9b4a4;border-left:0;border-radius:0 7px 7px 0;background:#e8e2cf;white-space:nowrap;overflow:hidden;font-size:12px;box-shadow:1px 1px 2px rgba(0,0,0,.15)}
+html.rd .rd-spread nav.tabs a.cur{background:#fffefa;font-weight:bold;margin-left:-1px;padding-left:8px}
+html.rd .rd-tabstrip nav.tabs{flex-wrap:nowrap;overflow-x:auto;padding:3px 8px}
+html.rd .rd-tabstrip nav.tabs a{white-space:nowrap}
+html.rd nav.toc{width:auto;max-width:24em;border:0;background:none}
+.rd-book :focus-visible,html.rd nav.tabs a:focus-visible{outline:3px solid #1f3a5f;outline-offset:1px}
+.rd-narrow .rd-arrow{top:auto;bottom:0;margin:0;height:30px;width:48px;font-size:24px;border:0;background:none}
+.rd-narrow .rd-prev{left:0;right:auto}.rd-narrow .rd-next{right:0;left:auto}
+.rd-narrow .rd-pfoot{justify-content:center}
+.rd-ov{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.5);display:flex;z-index:10}
+.rd-ovbox{margin:auto;background:#fffefa;max-width:96vw;max-height:94vh;overflow:auto;padding:10px 14px;box-sizing:border-box}
+.rd-close{position:sticky;top:0;float:right;z-index:1}
+.rd-bookbtn{position:fixed;top:6px;right:8px;z-index:5;font:13px system-ui,sans-serif;padding:3px 10px;border:1px solid #aaa;border-radius:4px;background:#f6f5ef;color:#1f3a5f;cursor:pointer}
+.rd-ovbody{font:16px/1.5 Georgia,serif}.rd-natural svg{max-width:none!important;height:auto}
+}
+@media screen and (prefers-reduced-motion:no-preference){.rd-page{animation:rd-in .16s ease-out}@keyframes rd-in{from{opacity:.4}to{opacity:1}}}
+@media print{.rd-book,.rd-bookbtn{display:none!important}}
+/* Revision stamp (Issue #258). Spread view (900px and wider): the stamp has no height of its own and its text
+   lies over the free left part of the toolbar, so the stage and with it every page break stay as without a stamp.
+   Narrow single-page view: one line of its own above the toolbar. Plain view and print: the base style. */
+@media screen {
+html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
+}
+@media screen and (min-width:900px) {
+html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
+html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
+}
+</style></head><body data-page="prog-5000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary and the figures.</div><p class="rev-stamp"><span>Last updated 25 December 2026, revision 3. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+<a href="index.html">Title page</a>
+<a href="how-to-read.html">How to read this book</a>
+<a href="proof-levels.html">The four proof levels</a>
+<h2>Part I: How the control unit works</h2>
+<a href="01-hardware-cpu.html">1. Hardware and CPU</a>
+<a href="02-memory-layout-table-index.html">2. Memory layout and the table index</a>
+<a href="03-axis-and-lookup-rule.html">3. The axis and table lookup rule</a>
+<a href="04-air-and-load.html">4. Air mass and load</a>
+<a href="05-fuel.html">5. Fuel: base, start, warm-up, transient, overrun, injection phase</a>
+<a href="06-ignition-dwell.html">6. Ignition and dwell</a>
+<a href="07-knock.html">7. Knock control</a>
+<a href="08-lambda-adaptation.html">8. Lambda control, adaptation, purge</a>
+<a href="09-idle.html">9. Idle</a>
+<a href="10-vanos.html">10. VANOS</a>
+<a href="11-limits.html">11. Limits</a>
+<a href="12-diagnosis-fault-memory.html">12. Diagnosis and fault memory</a>
+<a href="13-serial-protocol.html">13. Serial protocol</a>
+<a href="14-checksums-eprom.html">14. Checksums and EPROM handling</a>
+<a href="15-how-to-tune.html">15. How to tune</a>
+<a href="16-how-the-proofs-were-made.html">16. How the proofs were made</a>
+<a href="17-other-versions.html">17. The other software versions</a>
+<a href="18-open-questions.html">18. Open questions</a>
+<a class="stub" href="glossary.html">Glossary</a>
+<h2>Part II: Calibration reference</h2>
+<a href="cal-index.html">Calibration reference</a>
+<a href="cal-fuel.html">Calibration reference: fuel (part 1 of 4)</a>
+<a href="cal-fuel-2.html">Calibration reference: fuel (part 2 of 4)</a>
+<a href="cal-fuel-3.html">Calibration reference: fuel (part 3 of 4)</a>
+<a href="cal-fuel-4.html">Calibration reference: fuel (part 4 of 4)</a>
+<a href="cal-start.html">Calibration reference: start</a>
+<a href="cal-lambda.html">Calibration reference: lambda control, adaptation, purge (part 1 of 2)</a>
+<a href="cal-lambda-2.html">Calibration reference: lambda control, adaptation, purge (part 2 of 2)</a>
+<a href="cal-ignition.html">Calibration reference: ignition and dwell (part 1 of 3)</a>
+<a href="cal-ignition-2.html">Calibration reference: ignition and dwell (part 2 of 3)</a>
+<a href="cal-ignition-3.html">Calibration reference: ignition and dwell (part 3 of 3)</a>
+<a href="cal-knock.html">Calibration reference: knock control (part 1 of 2)</a>
+<a href="cal-knock-2.html">Calibration reference: knock control (part 2 of 2)</a>
+<a href="cal-idle.html">Calibration reference: idle (part 1 of 3)</a>
+<a href="cal-idle-2.html">Calibration reference: idle (part 2 of 3)</a>
+<a href="cal-idle-3.html">Calibration reference: idle (part 3 of 3)</a>
+<a href="cal-vanos.html">Calibration reference: VANOS</a>
+<a href="cal-limits.html">Calibration reference: limits</a>
+<a href="cal-diagnosis.html">Calibration reference: diagnosis and fault memory (part 1 of 4)</a>
+<a href="cal-diagnosis-2.html">Calibration reference: diagnosis and fault memory (part 2 of 4)</a>
+<a href="cal-diagnosis-3.html">Calibration reference: diagnosis and fault memory (part 3 of 4)</a>
+<a href="cal-diagnosis-4.html">Calibration reference: diagnosis and fault memory (part 4 of 4)</a>
+<a href="cal-core.html">Calibration reference: core</a>
+<a href="cal-other.html">Calibration reference: structure, checksum and everything else</a>
+<h2>Part III: Program reference</h2>
+<a href="prog-2000.html">Program 2000-2FFF</a>
+<a href="prog-3000.html">Program 3000-3FFF</a>
+<a href="prog-4000.html">Program 4000-4FFF</a>
+<a class="cur" href="prog-5000.html">Program 5000-5FFF</a>
+<a href="prog-6000.html">Program 6000-6FFF</a>
+<a href="prog-7000.html">Program 7000-7FFF</a>
+<a href="prog-8000.html">Program 8000-8FFF</a>
+<a href="prog-9000.html">Program 9000-9FFF</a>
+<a href="prog-a000.html">Program A000-AFFF</a>
+<a href="prog-b000.html">Program B000-D001</a>
+<h2>Part IV: Appendices</h2>
+<a href="appendix-a.html">Appendix A: Table index</a>
+<a href="appendix-b.html">Appendix B: Routines</a>
+<a href="appendix-c.html">Appendix C: Constants and switches</a>
+<a href="appendix-d.html">Appendix D: RAM cells and flags</a>
+<a href="appendix-e.html">Appendix E: Car checks</a>
+<a href="atlas.html">Appendix F: ROM atlas</a>
+<a href="bits.html">Appendix G: Bit tables</a>
+<a href="revision-history.html">Revision history</a>
+<h2>Site</h2><a href="../">BROtronic app</a><a href="../map/">System map</a></nav><main id="content">
+<h1>Program 5000-5FFF</h1>
+<p>Routines and tables that start in this address range. How to read an entry, and what the generated lists can and cannot show, is at the top of <a href="prog-2000.html">Program 2000-2FFF</a>.</p>
+<h2 id="contents-5000">Entries on this page</h2>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>System</th><th>Bytes</th><th>Level</th></tr></thead><tbody>
+<tr><td><a href="#r-5081">5081</a></td><td>routine</td><td>main_loop</td><td>sched</td><td>530</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td><a href="#r-51FD">51FD</a></td><td>routine</td><td>apply_output_disable_bits</td><td>core</td><td>142</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td><a href="#r-528B">528B</a></td><td>routine</td><td>sensor_and_timer_task</td><td>sched</td><td>1530</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td><a href="#r-5885">5885</a></td><td>routine</td><td>vanos_decision</td><td>vanos</td><td>394</td><td><span class="badge sim">sim-confirmed</span></td></tr>
+<tr><td><a href="#r-5A0F">5A0F</a></td><td>routine</td><td>maf_trim_decay</td><td>fuel</td><td>88</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td><a href="#r-5A67">5A67</a></td><td>routine</td><td>maf_trim_filter_fixed_gain</td><td>fuel</td><td>42</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td><a href="#r-5A91">5A91</a></td><td>routine</td><td>injector_and_co_adjust</td><td>fuel</td><td>236</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td><a href="#r-5B7D">5B7D</a></td><td>routine</td><td>after_start_enrichment_fade</td><td>fuel</td><td>107</td><td><span class="badge sim">sim-confirmed</span></td></tr>
+<tr><td><a href="#r-5BE8">5BE8</a></td><td>routine</td><td>transient_fuel_maps</td><td>fuel</td><td>94</td><td><span class="badge sim">sim-confirmed</span></td></tr>
+<tr><td><a href="#r-5C46">5C46</a></td><td>routine</td><td>fuel_task</td><td>fuel</td><td>407</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td><a href="#r-5DDD">5DDD</a></td><td>routine</td><td>fuel_warmup_corrections</td><td>fuel</td><td>362</td><td><span class="badge sim">sim-confirmed</span></td></tr>
+<tr><td><a href="#r-5F47">5F47</a></td><td>routine</td><td>fuel_base_map_select</td><td>fuel</td><td>365</td><td><span class="badge sim">sim-confirmed</span></td></tr>
+</tbody></table>
+<h2 id="entries-5000">Entries</h2>
+<section class="entry" id="r-5081">
+<h3>5081 main_loop</h3>
+<p>The engine's to-do list. Runs every task one after the other and starts again. After each full pass it measures how much time went by, and if the injection co-processor missed a handshake it resets and re-initialises it. Its co-processor initialisation also sends the start value from map 1. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Kind</td><td>block entered by a jump</td></tr>
+<tr><td>Extent</td><td>4FEB-51FC (530 bytes, 150 instructions)</td></tr>
+<tr><td>System</td><td>sched, also start</td></tr>
+<tr><td>Level of the description</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
+<tr><td>Evidence</td><td>listing 5081-51FA, 4FEB-5080. instructions pinned by a test: 50F3 JBS RB8, 7, L_50F9</td></tr>
+<tr><td>Branches and ends</td><td>16 conditional branches; no return or reset instruction of its own (it leaves by the jumps listed below)</td></tr>
+<tr><td>Simulator</td><td>31 of 530 bytes never ran in the 45 simulator runs behind the code close-out; the blocks and their conditions are in the table below</td></tr>
+</tbody></table>
+<h4>Entered from</h4>
+<table><thead><tr><th>From</th><th>Site</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="prog-4000.html#r-4D60">4D60</a> main_loop_handover</td><td>4E7D</td><td>jump</td></tr>
+</tbody></table>
+<h4>Calls and jumps out</h4>
+<table><thead><tr><th>Site</th><th>How</th><th>To</th></tr></thead><tbody>
+<tr><td>5072</td><td>call</td><td><a href="prog-4000.html#r-412C">412C</a> tramp_descriptor_walk (jump slot to <a href="prog-2000.html#r-2EDB">2EDB</a> descriptor_walk)</td></tr>
+<tr><td>5081</td><td>call</td><td><a href="prog-6000.html#r-612B">612B</a> filter_157c_target_and_rate</td></tr>
+<tr><td>5084</td><td>call</td><td><a href="prog-9000.html#r-916C">916C</a> main_loop_service_pass</td></tr>
+<tr><td>5087</td><td>call</td><td><a href="#r-528B">528B</a> sensor_and_timer_task</td></tr>
+<tr><td>508A</td><td>call</td><td><a href="prog-9000.html#r-916C">916C</a> main_loop_service_pass</td></tr>
+<tr><td>508D</td><td>call</td><td><a href="prog-6000.html#r-6BB4">6BB4</a> knock_threshold_factors</td></tr>
+<tr><td>5090</td><td>call</td><td><a href="prog-6000.html#r-6684">6684</a> ignition_task</td></tr>
+<tr><td>5093</td><td>call</td><td><a href="prog-9000.html#r-916C">916C</a> main_loop_service_pass</td></tr>
+<tr><td>5096</td><td>call</td><td><a href="prog-8000.html#r-8F3B">8F3B</a> purge_duty_target</td></tr>
+<tr><td>5099</td><td>call</td><td><a href="#r-5A91">5A91</a> injector_and_co_adjust</td></tr>
+<tr><td>509C</td><td>call</td><td><a href="prog-9000.html#r-916C">916C</a> main_loop_service_pass</td></tr>
+<tr><td>509F</td><td>call</td><td><a href="#r-5B7D">5B7D</a> after_start_enrichment_fade</td></tr>
+<tr><td>50A2</td><td>call</td><td><a href="prog-9000.html#r-916C">916C</a> main_loop_service_pass</td></tr>
+<tr><td>50A5</td><td>call</td><td><a href="#r-5C46">5C46</a> fuel_task</td></tr>
+<tr><td>50A8</td><td>call</td><td><a href="prog-9000.html#r-916C">916C</a> main_loop_service_pass</td></tr>
+<tr><td>50AB</td><td>call</td><td><a href="prog-6000.html#r-60E2">60E2</a> lambda_controller_params</td></tr>
+<tr><td>50AE</td><td>call</td><td><a href="prog-9000.html#r-916C">916C</a> main_loop_service_pass</td></tr>
+<tr><td>50B1</td><td>call</td><td><a href="prog-6000.html#r-65A0">65A0</a> overrun_cutoff_thresholds</td></tr>
+<tr><td>50B4</td><td>call</td><td><a href="prog-6000.html#r-69D4">69D4</a> knock_window_and_sensor_check</td></tr>
+<tr><td>50B7</td><td>call</td><td><a href="prog-9000.html#r-916C">916C</a> main_loop_service_pass</td></tr>
+<tr><td>50BA</td><td>call</td><td><a href="prog-6000.html#r-6BB4">6BB4</a> knock_threshold_factors</td></tr>
+<tr><td>50BD</td><td>call</td><td><a href="prog-6000.html#r-6684">6684</a> ignition_task</td></tr>
+<tr><td>50C0</td><td>call</td><td><a href="prog-9000.html#r-916C">916C</a> main_loop_service_pass</td></tr>
+<tr><td>50C3</td><td>call</td><td><a href="prog-6000.html#r-6995">6995</a> ignition_reference_levels</td></tr>
+<tr><td>50C6</td><td>call</td><td><a href="prog-6000.html#r-6C47">6C47</a> knock_safety_retard</td></tr>
+<tr><td>50C9</td><td>call</td><td><a href="prog-6000.html#r-6BF5">6BF5</a> spark_margin_bytes</td></tr>
+<tr><td>50CC</td><td>call</td><td><a href="prog-9000.html#r-916C">916C</a> main_loop_service_pass</td></tr>
+<tr><td>50CF</td><td>call</td><td><a href="prog-7000.html#r-7387">7387</a> outchk1_task</td></tr>
+<tr><td>50D2</td><td>call</td><td><a href="prog-7000.html#r-7FF2">7FF2</a> missing_spark_fault_task</td></tr>
+<tr><td>50D5</td><td>call</td><td><a href="prog-9000.html#r-916C">916C</a> main_loop_service_pass</td></tr>
+<tr><td>50D8</td><td>call</td><td><a href="prog-7000.html#r-7A5B">7A5B</a> idle_coil_faults_outchk2_task</td></tr>
+<tr><td>50DB</td><td>call</td><td><a href="prog-9000.html#r-916C">916C</a> main_loop_service_pass</td></tr>
+<tr><td>50DE</td><td>call</td><td><a href="prog-6000.html#r-6C79">6C79</a> fault_memory_task</td></tr>
+<tr><td>50E1</td><td>call</td><td><a href="prog-8000.html#r-8086">8086</a> ignition_off_afterrun</td></tr>
+<tr><td>50E4</td><td>call</td><td><a href="prog-8000.html#r-8336">8336</a> injection_phase</td></tr>
+<tr><td>50E7</td><td>call</td><td><a href="prog-9000.html#r-916C">916C</a> main_loop_service_pass</td></tr>
+<tr><td>50ED</td><td>call</td><td><a href="#r-5A0F">5A0F</a> maf_trim_decay</td></tr>
+<tr><td>516E</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+</tbody></table>
+<h4>Data</h4>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-fuel.html#c-D006">D006</a></td><td>calibration</td><td>Co-processor init byte 14 (constant)</td><td>read, byte</td><td>5190</td></tr>
+<tr><td><a class="addr" href="cal-fuel.html#c-D007">D007</a></td><td>calibration</td><td>Burst parameter slots value (constant)</td><td>read, byte</td><td>5195</td></tr>
+<tr><td><a class="addr" href="cal-start.html#c-D058">D058</a></td><td>calibration</td><td>Start load scalar (constant)</td><td>read, byte</td><td>5162</td></tr>
+<tr><td><a class="addr" href="cal-start.html#c-D06B">D06B</a></td><td>calibration</td><td>Start cold restart factor (constant)</td><td>read, byte</td><td>5179</td></tr>
+<tr><td><a class="addr" href="cal-start.html#c-D598">D598</a></td><td>table lookup</td><td>table 1 of the index</td><td>looked up</td><td>516E</td></tr>
+<tr><td><a class="addr" href="../map/#/v/13D4">13D4</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>5113 511A</td></tr>
+<tr><td><a class="addr" href="bits.html#v-13E9">13E9</a></td><td>RAM</td><td>start_restart_flags_13e9</td><td>read, byte</td><td>5171</td></tr>
+<tr><td><a class="addr" href="../map/#/v/152A">152A</a></td><td>RAM</td><td></td><td>read and written, word</td><td>4FF7 5005</td></tr>
+<tr><td><a class="addr" href="../map/#/v/152C">152C</a></td><td>RAM</td><td></td><td>read and written, word</td><td>5012 5018</td></tr>
+<tr><td><a class="addr" href="../map/#/v/152E">152E</a></td><td>RAM</td><td></td><td>read and written, word</td><td>5022 5032</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1530">1530</a></td><td>RAM</td><td></td><td>read and written, word</td><td>503C 5055</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1532">1532</a></td><td>RAM</td><td></td><td>read and written, word</td><td>5062 5068</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1534">1534</a></td><td>RAM</td><td>loop_elapsed_ms</td><td>written, word</td><td>500A</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1536">1536</a></td><td>RAM</td><td>loop_ticks_10ms</td><td>written, byte</td><td>501D</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1537">1537</a></td><td>RAM</td><td>loop_ticks_20ms</td><td>written, byte</td><td>5037</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1538">1538</a></td><td>RAM</td><td>loop_ticks_40ms</td><td>written, byte</td><td>505A</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1539">1539</a></td><td>RAM</td><td>loop_ticks_timer1_overflow</td><td>written, byte</td><td>506D</td></tr>
+<tr><td><a class="addr" href="../map/#/v/154E">154E</a></td><td>RAM</td><td>to_injection_micro</td><td>written, word</td><td>513D</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1550">1550</a></td><td>RAM</td><td></td><td>written, word</td><td>5142</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1552">1552</a></td><td>RAM</td><td></td><td>written, word</td><td>5147</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1554">1554</a></td><td>RAM</td><td></td><td>written, word</td><td>514C</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1556">1556</a></td><td>RAM</td><td>cyl_trim_copy</td><td>written, word</td><td>5129</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1558">1558</a></td><td>RAM</td><td></td><td>written, word</td><td>512E</td></tr>
+<tr><td><a class="addr" href="../map/#/v/155A">155A</a></td><td>RAM</td><td></td><td>written, word</td><td>5133</td></tr>
+<tr><td><a class="addr" href="../map/#/v/155C">155C</a></td><td>RAM</td><td></td><td>written, word</td><td>5138</td></tr>
+<tr><td><a class="addr" href="../map/#/v/155E">155E</a></td><td>RAM</td><td>lambda_factor_b1</td><td>written, word</td><td>5155</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1560">1560</a></td><td>RAM</td><td>lambda_factor_b2</td><td>written, word</td><td>515A</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1FFE">1FFE</a></td><td>RAM</td><td></td><td>written, word</td><td>4FEF</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0440">0440</a></td><td>I/O port</td><td></td><td>written, byte</td><td>51CA 51E9</td></tr>
+<tr><td>0480</td><td>I/O port</td><td></td><td>read, byte</td><td>5108</td></tr>
+<tr><td><a class="addr" href="atlas.html#a-0000">0000</a></td><td>CPU special register</td><td>ZERO_REG</td><td>read, word</td><td>513D 5142 5147 514C</td></tr>
+<tr><td>0003</td><td>CPU special register</td><td></td><td>written, byte</td><td>507E</td></tr>
+<tr><td>000A</td><td>CPU special register</td><td>WATCHDOG</td><td>read, word</td><td>4FF4 511F 519A</td></tr>
+<tr><td><a class="addr" href="bits.html#v-000F">000F</a></td><td>CPU special register</td><td>PORT1</td><td>read and written, byte</td><td>5105 5110 51A4 51B0 51CF</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0010">0010</a></td><td>CPU special register</td><td>PORT2</td><td>written, byte</td><td>5078</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0015">0015</a></td><td>CPU special register</td><td>IOS0</td><td>written, byte</td><td>507B</td></tr>
+<tr><td><a class="addr" href="../map/#/v/001A">001A</a></td><td>register</td><td>map_select</td><td>written, word</td><td>516A</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte/long/word</td><td>4FEB 4FEF 4FF7 4FFD 5001 500A 5012 501D and 26 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001E">001E</a></td><td>register</td><td>scratch_1E</td><td>read and written, word</td><td>5028 5030 5032 5042 504A 5051 5055 5162 and 4 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0020">0020</a></td><td>register</td><td>spark_accu</td><td>read and written, byte/word</td><td>4FF4 4FF7 5005 500F 5012 5018 5022 5028 and 11 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0022">0022</a></td><td>register</td><td></td><td>read and written, word</td><td>519A 519E</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0024">0024</a></td><td>register</td><td></td><td>read and written, word</td><td>51AA 51B3 51B5 51D2 51D4</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0043">0043</a></td><td>register</td><td></td><td>written, byte</td><td>50F9</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0048">0048</a></td><td>register</td><td></td><td>read and written, byte/long/word</td><td>5179 517F 518D 5195</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0049">0049</a></td><td>register</td><td>map_result</td><td>read and written, byte</td><td>5179 5190</td></tr>
+<tr><td><a class="addr" href="../map/#/v/004A">004A</a></td><td>register</td><td></td><td>written, word</td><td>5187</td></tr>
+<tr><td><a class="addr" href="../map/#/v/004B">004B</a></td><td>register</td><td></td><td>read, byte</td><td>5182</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0074">0074</a></td><td>register</td><td></td><td>written, word</td><td>50FE 51F6</td></tr>
+<tr><td><a class="addr" href="../map/#/v/007A">007A</a></td><td>register</td><td>timer1_overflow_count</td><td>read, word</td><td>505F</td></tr>
+<tr><td><a class="addr" href="bits.html#v-007C">007C</a></td><td>register</td><td>tick10ms_count</td><td>read, word</td><td>500F</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00A2">00A2</a></td><td>register</td><td></td><td>read and written, byte</td><td>5102 5105 510D 5110</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00A3">00A3</a></td><td>register</td><td></td><td>read and written, byte</td><td>5075 5078</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B7">00B7</a></td><td>register</td><td>flags_b7</td><td>read and written, byte</td><td>50F0</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B8">00B8</a></td><td>register</td><td>flags_b8</td><td>read and written, byte</td><td>50F3 51F0</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B9">00B9</a></td><td>register</td><td>flags_b9</td><td>read, byte</td><td>50EA</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00C3">00C3</a></td><td>register</td><td>flags_c3</td><td>read and written, byte</td><td>5122 515F</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00C7">00C7</a></td><td>register</td><td>flags_c7</td><td>read, byte</td><td>51F3</td></tr>
+</tbody></table>
+<p>5 operand(s) go through a pointer register; the cells they reach are not derived here.</p>
+<h4>Never run in the simulator</h4>
+<table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
+<tr><td>5187-518C</td><td>6</td><td>needs an input or operating state that no run produced</td><td>runs when R4B &gt; #07h (5182)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>51A7-51A9</td><td>3</td><td>needs an input or operating state that no run produced</td><td>runs when PORT1 bit 6 = 0 (51A4)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>51B3-51BD</td><td>11</td><td>needs an input or operating state that no run produced</td><td>runs when PORT1 bit 6 = 0 (51B0)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>51D2-51DC</td><td>11</td><td>needs an input or operating state that no run produced</td><td>runs when PORT1 bit 6 = 1 (51CF)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+</tbody></table>
+<h4>Unknown</h4>
+<ul><li>Cells reached through a pointer register (5 operands): not derived.</li></ul>
+</section>
+<section class="entry" id="r-51FD">
+<h3>51FD apply_output_disable_bits</h3>
+<p>Applies the output-disable switches in calibration byte D00C. For every bit that is set, the matching output is forced off and its strobe written. The same bits make later code leave that output alone. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Kind</td><td>called routine</td></tr>
+<tr><td>Extent</td><td>51FD-528A (142 bytes, 34 instructions)</td></tr>
+<tr><td>System</td><td>core</td></tr>
+<tr><td>Level of the description</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
+<tr><td>Evidence</td><td>listing 51FD-528A. instructions pinned by a test: 51FD LDB RBE, 101Ch; 4855 LCALL S_51FD; 5202 ORB RBE, 000Ah[R68]</td></tr>
+<tr><td>Explained in</td><td><a href="10-vanos.html#evidence">10. VANOS</a>, <a href="15-how-to-tune.html#evidence">15. How to tune</a>, <a href="18-open-questions.html#evidence">18. Open questions</a></td></tr>
+<tr><td>Branches and ends</td><td>6 conditional branches; RET at 528A</td></tr>
+<tr><td>Simulator</td><td>100 of 142 bytes never ran in the 45 simulator runs behind the code close-out; the blocks and their conditions are in the table below</td></tr>
+</tbody></table>
+<h4>Entered from</h4>
+<table><thead><tr><th>From</th><th>Site</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="prog-4000.html#r-4815">4815</a> startup_stage2_init</td><td>4855</td><td>call</td></tr>
+</tbody></table>
+<h4>Calls and jumps out</h4>
+<p>None: the routine calls nothing and leaves only by its own return or reset.</p>
+<h4>Data</h4>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output stage always on (switch)</td><td>read, byte</td><td>5202 5207</td></tr>
+<tr><td><a class="addr" href="../map/#/v/08FE">08FE</a></td><td>RAM</td><td></td><td>written, byte</td><td>5285</td></tr>
+<tr><td><a class="addr" href="../map/#/v/08FF">08FF</a></td><td>RAM</td><td></td><td>written, byte</td><td>522C</td></tr>
+<tr><td><a class="addr" href="bits.html#v-101C">101C</a></td><td>RAM</td><td>out_fault_flags</td><td>read, byte</td><td>51FD</td></tr>
+<tr><td><a class="addr" href="bits.html#v-1886">1886</a></td><td>RAM</td><td>out_0421_copy</td><td>read and written, byte</td><td>5212 5217 5237 523C 5251 5256 526B 5270</td></tr>
+<tr><td>0402</td><td>I/O port</td><td></td><td>written, byte</td><td>5221</td></tr>
+<tr><td>0403</td><td>I/O port</td><td></td><td>written, byte</td><td>527A</td></tr>
+<tr><td>0404</td><td>I/O port</td><td></td><td>written, byte</td><td>5246</td></tr>
+<tr><td>0405</td><td>I/O port</td><td></td><td>written, byte</td><td>5260</td></tr>
+<tr><td>0421</td><td>I/O port</td><td></td><td>written, byte</td><td>521C 5241 525B 5275</td></tr>
+<tr><td><a class="addr" href="atlas.html#a-0000">0000</a></td><td>CPU special register</td><td>ZERO_REG</td><td>read, byte</td><td>5221 5246 5260 527A</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte</td><td>5207 520C 5226 5231 524B 5265 527F</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0027">0027</a></td><td>register</td><td>temp_raw</td><td>read and written, byte</td><td>520F 5212 5217 521C 5234 5237 523C 5241 and 8 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00A4">00A4</a></td><td>register</td><td></td><td>read and written, byte</td><td>5282 5285</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00A5">00A5</a></td><td>register</td><td></td><td>read and written, byte</td><td>5229 522C</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00BE">00BE</a></td><td>register</td><td>output_holdoff_flags</td><td>read and written, byte</td><td>51FD 5202</td></tr>
+</tbody></table>
+<h4>Never run in the simulator</h4>
+<table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
+<tr><td>520F-5225</td><td>23</td><td>closed by a calibration value of the stock data</td><td>runs when [D00C] bit 5 = 1 (R1C loaded at 5207; stock 08h, bit 5 = 0); purpose: output forced off (D00C bit 5)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5234-524A</td><td>23</td><td>closed by a calibration value of the stock data</td><td>runs when [D00C] bit 2 = 1 (R1C loaded at 5207; stock 08h, bit 2 = 0); purpose: output forced off (D00C bit 2)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>524E-5264</td><td>23</td><td>closed by a calibration value of the stock data</td><td>runs when [D00C] bit 4 = 1 (R1C loaded at 5207; stock 08h, bit 4 = 0); purpose: output forced off (D00C bit 4)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5268-527E</td><td>23</td><td>closed by a calibration value of the stock data</td><td>runs when [D00C] bit 0 = 1 (R1C loaded at 5207; stock 08h, bit 0 = 0); purpose: output forced off (D00C bit 0)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5282-5289</td><td>8</td><td>closed by a calibration value of the stock data</td><td>runs when [D00C] bit 1 = 1 (R1C loaded at 5207; stock 08h, bit 1 = 0); purpose: output forced off (D00C bit 1)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+</tbody></table>
+<h4>Unknown</h4>
+<p>Nothing is recorded as unknown for this entry.</p>
+</section>
+<section class="entry" id="r-528B">
+<h3>528B sensor_and_timer_task</h3>
+<p>Reads the temperature and battery inputs and turns them into the values the rest of the code uses (intake air RD3, coolant RD7, battery RD8), checks them for out-of-range, runs the after-start timers, and runs several timed output sequences. VANOS decision follows in the same routine (<a class="addr" href="#r-5885">0x5885</a>). Its after-start timers (warm-up timer, end-of-start delay, VANOS hold) only run once cranking has ended. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Kind</td><td>called routine</td></tr>
+<tr><td>Extent</td><td>528B-5884 (1530 bytes, 443 instructions)</td></tr>
+<tr><td>System</td><td>sched, also start, vanos</td></tr>
+<tr><td>Level of the description</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
+<tr><td>Evidence</td><td>listing 528B-587F. instructions pinned by a test: 5349 STB R49, RD3</td></tr>
+<tr><td>Explained in</td><td><a href="04-air-and-load.html#routines">4. Air mass and load</a></td></tr>
+<tr><td>Branches and ends</td><td>111 conditional branches; no return or reset instruction of its own (it leaves by the jumps listed below)</td></tr>
+<tr><td>Simulator</td><td>579 of 1530 bytes never ran in the 45 simulator runs behind the code close-out; the blocks and their conditions are in the table below</td></tr>
+</tbody></table>
+<h4>Entered from</h4>
+<table><thead><tr><th>From</th><th>Site</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="#r-5081">5081</a> main_loop</td><td>5087</td><td>call</td></tr>
+</tbody></table>
+<h4>Calls and jumps out</h4>
+<table><thead><tr><th>Site</th><th>How</th><th>To</th></tr></thead><tbody>
+<tr><td>52F2</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>530A</td><td>call</td><td><a href="prog-6000.html#r-6F69">6F69</a> fault_heal</td></tr>
+<tr><td>533B</td><td>call</td><td><a href="prog-6000.html#r-6EFD">6EFD</a> fault_store</td></tr>
+<tr><td>5355</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>536D</td><td>call</td><td><a href="prog-6000.html#r-6F69">6F69</a> fault_heal</td></tr>
+<tr><td>53A8</td><td>call</td><td><a href="prog-6000.html#r-6EFD">6EFD</a> fault_store</td></tr>
+<tr><td>53CB</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>548E</td><td>call</td><td><a href="prog-6000.html#r-6EFD">6EFD</a> fault_store</td></tr>
+<tr><td>54A5</td><td>call</td><td><a href="prog-6000.html#r-6F69">6F69</a> fault_heal</td></tr>
+<tr><td>54BC</td><td>call</td><td><a href="prog-6000.html#r-6F69">6F69</a> fault_heal</td></tr>
+<tr><td>550E</td><td>call</td><td><a href="prog-6000.html#r-6F69">6F69</a> fault_heal</td></tr>
+<tr><td>555D</td><td>call</td><td><a href="prog-6000.html#r-6EFD">6EFD</a> fault_store</td></tr>
+<tr><td>5591</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>55AB</td><td>call</td><td><a href="prog-2000.html#r-20E8">20E8</a> stub_lowpass32_to_byte_n (jump slot to <a href="prog-3000.html#r-3645">3645</a> lowpass32_to_byte_n)</td></tr>
+<tr><td>55E3</td><td>call</td><td><a href="prog-2000.html#r-20E8">20E8</a> stub_lowpass32_to_byte_n (jump slot to <a href="prog-3000.html#r-3645">3645</a> lowpass32_to_byte_n)</td></tr>
+<tr><td>5627</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5636</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5663</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5861</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5872</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5882</td><td>falls through</td><td><a href="#r-5885">5885</a> vanos_decision</td></tr>
+</tbody></table>
+<h4>Data</h4>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-fuel.html#c-D034">D034</a></td><td>calibration</td><td>Transient enrichment upper speed limit (constant)</td><td>read, word</td><td>5441</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis.html#c-D075">D075</a></td><td>calibration</td><td>Cam signal fault delay (constant)</td><td>read, byte</td><td>5499</td></tr>
+<tr><td><a class="addr" href="cal-core.html#c-D078">D078</a></td><td>calibration</td><td>Output-control window 1 (constant)</td><td>read, word</td><td>572A 574B</td></tr>
+<tr><td><a class="addr" href="cal-core.html#c-D07A">D07A</a></td><td>calibration</td><td>Output-control window 2 (constant)</td><td>read, word</td><td>56A2</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D0C7">D0C7</a></td><td>calibration</td><td>O2 heater load threshold hysteresis (constant)</td><td>read, byte</td><td>566B</td></tr>
+<tr><td><a class="addr" href="cal-core.html#c-D0F1">D0F1</a></td><td>calibration</td><td>Output hold time after release (constant)</td><td>read, byte</td><td>5786</td></tr>
+<tr><td><a class="addr" href="cal-core.html#c-D0F2">D0F2</a></td><td>calibration</td><td>Output request delay (constant)</td><td>read, byte</td><td>576A</td></tr>
+<tr><td><a class="addr" href="cal-core.html#c-D0F3">D0F3</a></td><td>calibration</td><td>Tip-in rate trigger (constant)</td><td>read, byte</td><td>56F6</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-D0F4">D0F4</a></td><td>calibration</td><td>Full-load speed limit (constant)</td><td>read, byte</td><td>56EA</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-D0F5">D0F5</a></td><td>calibration</td><td>Tip-in speed limit (constant)</td><td>read, byte</td><td>5709</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-D0F6">D0F6</a></td><td>calibration</td><td>Trigger rpm limit (constant)</td><td>read, byte</td><td>56DE 56FD</td></tr>
+<tr><td><a class="addr" href="cal-fuel.html#c-D0F7">D0F7</a></td><td>calibration</td><td>Timed output abort rpm (constant)</td><td>read, byte</td><td>57C2</td></tr>
+<tr><td><a class="addr" href="cal-fuel.html#c-D0F8">D0F8</a></td><td>calibration</td><td>Timed output abort coolant (constant)</td><td>read, byte</td><td>57BB</td></tr>
+<tr><td><a class="addr" href="cal-fuel.html#c-D0F9">D0F9</a></td><td>calibration</td><td>Timed output abort load (constant)</td><td>read, byte</td><td>57CB</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis.html#c-D10E">D10E</a></td><td>calibration</td><td>Fault 077 descriptor (blink 1224) (constant)</td><td>read, byte/word</td><td>5306 5315 5327</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis.html#c-D110">D110</a></td><td>calibration</td><td>Fault 078 descriptor (blink 1223) (constant)</td><td>read, byte/word</td><td>5369 5378 5394</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis.html#c-D114">D114</a></td><td>calibration</td><td>Fault 016 descriptor (blink 1243) (constant)</td><td>read, byte</td><td>54B8</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis.html#c-D116">D116</a></td><td>calibration</td><td>Fault 017 descriptor (blink 1244) (constant)</td><td>read, byte/word</td><td>547E 54A1</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis.html#c-D11A">D11A</a></td><td>calibration</td><td>Fault 054 descriptor (blink 1231) (constant)</td><td>read, byte/word</td><td>550A 5523 5537 5549</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-3.html#c-D236">D236</a></td><td>calibration</td><td>Sensor-fault gate, first delay (constant)</td><td>read, word</td><td>52A2</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-3.html#c-D238">D238</a></td><td>calibration</td><td>Sensor-fault gate, coolant substitute delay (constant)</td><td>read, word</td><td>52AF</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-3.html#c-D23A">D23A</a></td><td>calibration</td><td>Sensor-fault gate, second delay (constant)</td><td>read, word</td><td>52BF</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D23C">D23C</a></td><td>calibration</td><td>Intake-air low fault, idle time needed (constant)</td><td>read, word</td><td>52E3</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D24A">D24A</a></td><td>calibration</td><td>Low-battery fault, enable delay (constant)</td><td>read, word</td><td>54CF</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D256">D256</a></td><td>calibration</td><td>Coolant RD high limit (constant)</td><td>read, byte</td><td>5358</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D257">D257</a></td><td>calibration</td><td>Low limit (stock 18) of the coolant table output R49 (constant)</td><td>read, byte</td><td>535F</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D258">D258</a></td><td>calibration</td><td>Coolant low-signal fault, intake-air condition (constant)</td><td>read, byte</td><td>538D</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D259">D259</a></td><td>calibration</td><td>Coolant fault substitute (constant)</td><td>read, byte</td><td>53B4</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D25A">D25A</a></td><td>calibration</td><td>Intake air RD high limit (constant)</td><td>read, byte</td><td>52F5</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D25B">D25B</a></td><td>calibration</td><td>Low limit (stock 18) of the intake-air table output R49 (constant)</td><td>read, byte</td><td>52FC</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D25C">D25C</a></td><td>calibration</td><td>Intake air fault substitute (constant)</td><td>read, byte</td><td>5344</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D267">D267</a></td><td>calibration</td><td>High limit (stock 235) of RD8 (constant)</td><td>read, byte</td><td>5500</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D268">D268</a></td><td>calibration</td><td>Low limit (stock 132) of RD8 (constant)</td><td>read, byte</td><td>54F9</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D269">D269</a></td><td>calibration</td><td>Supply voltage, substitute threshold (constant)</td><td>read, byte</td><td>5516</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D26A">D26A</a></td><td>calibration</td><td>Supply voltage, substitute value (constant)</td><td>read, byte</td><td>552F</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D26B">D26B</a></td><td>calibration</td><td>RD8 threshold (stock 139) (constant)</td><td>read, byte</td><td>5569</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D26C">D26C</a></td><td>calibration</td><td>O2 model, exhaust term target in overrun (constant)</td><td>read, byte</td><td>5586</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D26D">D26D</a></td><td>calibration</td><td>O2 model, exhaust term rate (constant)</td><td>read, byte</td><td>5597</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D26E">D26E</a></td><td>calibration</td><td>O2 model, heater term target (constant)</td><td>read, byte</td><td>55CA</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D26F">D26F</a></td><td>calibration</td><td>O2 model, heater term rate (constant)</td><td>read, byte</td><td>55CF</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D270">D270</a></td><td>calibration</td><td>Engine-speed breakpoint (RD0 count, stock 0x32 = 50 -&gt; 2000 rpm) (constant)</td><td>read, byte</td><td>55F0</td></tr>
+<tr><td><a class="addr" href="cal-other.html#c-D5B2">D5B2</a></td><td>table lookup</td><td>table 3 of the index</td><td>looked up</td><td>52F2 5355</td></tr>
+<tr><td><a class="addr" href="cal-start.html#c-D8D5">D8D5</a></td><td>table lookup</td><td>table 34 of the index</td><td>looked up</td><td>53CB</td></tr>
+<tr><td><a class="addr" href="cal-lambda-2.html#c-E2A4">E2A4</a></td><td>table lookup</td><td>table 99 of the index</td><td>looked up</td><td>5627</td></tr>
+<tr><td><a class="addr" href="cal-lambda-2.html#c-E2B0">E2B0</a></td><td>table lookup</td><td>table 100 of the index</td><td>looked up</td><td>5636</td></tr>
+<tr><td><a class="addr" href="cal-lambda-2.html#c-E382">E382</a></td><td>table lookup</td><td>table 106 of the index</td><td>looked up</td><td>5663</td></tr>
+<tr><td><a class="addr" href="cal-fuel-4.html#c-E38C">E38C</a></td><td>table lookup</td><td>table 107 of the index</td><td>looked up</td><td>5861</td></tr>
+<tr><td><a class="addr" href="cal-fuel-4.html#c-E39A">E39A</a></td><td>table lookup</td><td>table 108 of the index</td><td>looked up</td><td>5872</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-E644">E644</a></td><td>table lookup</td><td>table 146 of the index</td><td>looked up</td><td>5591</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-FE89">FE89</a></td><td>ROM above the calibration</td><td>Gain trim byte K of the supply-sense value RD8 (EPROM tail) (constant)</td><td>read, byte</td><td>54D9</td></tr>
+<tr><td><a class="addr" href="../map/#/v/08FE">08FE</a></td><td>RAM</td><td></td><td>written, byte</td><td>567A 5687</td></tr>
+<tr><td><a class="addr" href="../map/#/v/08FF">08FF</a></td><td>RAM</td><td></td><td>written, byte</td><td>57F4 5801 5820 583F 5858</td></tr>
+<tr><td><a class="addr" href="bits.html#v-1019">1019</a></td><td>RAM</td><td>flags_1019</td><td>read and written, byte</td><td>529A 53BF</td></tr>
+<tr><td><a class="addr" href="bits.html#v-101A">101A</a></td><td>RAM</td><td>flags_101a</td><td>read and written, byte</td><td>53F1 540F 54C7 557E</td></tr>
+<tr><td><a class="addr" href="bits.html#v-1022">1022</a></td><td>RAM</td><td>flags_1022</td><td>read and written, byte</td><td>5450 54C2</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1450">1450</a></td><td>RAM</td><td>adc_byte_1450</td><td>read, byte</td><td>52ED</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1451">1451</a></td><td>RAM</td><td>adc_byte_1451</td><td>read, byte</td><td>534C</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1453">1453</a></td><td>RAM</td><td>adc_byte_1453</td><td>read, byte</td><td>54E6</td></tr>
+<tr><td><a class="addr" href="../map/#/v/14CC">14CC</a></td><td>RAM</td><td>rpm_word</td><td>read, word</td><td>5425</td></tr>
+<tr><td><a class="addr" href="../map/#/v/14EA">14EA</a></td><td>RAM</td><td>post_start_timer</td><td>read and written, word</td><td>53CE 53DA 53E9</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1536">1536</a></td><td>RAM</td><td>loop_ticks_10ms</td><td>read, byte</td><td>52D6 53D5 53FE 5475 55A6 55DE 563E 568C and 2 more</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1570">1570</a></td><td>RAM</td><td>start_end_countdown</td><td>read and written, byte</td><td>53F9 5405</td></tr>
+<tr><td><a class="addr" href="../map/#/v/158C">158C</a></td><td>RAM</td><td>cold_seq_delay</td><td>read and written, byte/word</td><td>57DA 57E7 5813 5825 5832 5869</td></tr>
+<tr><td><a class="addr" href="../map/#/v/158D">158D</a></td><td>RAM</td><td></td><td>written, byte</td><td>580E 5864</td></tr>
+<tr><td><a class="addr" href="../map/#/v/158E">158E</a></td><td>RAM</td><td></td><td>read and written, word</td><td>56A8 57A2</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1590">1590</a></td><td>RAM</td><td></td><td>read and written, word</td><td>5691 57A7</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1592">1592</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>572E 5741 577C 57AC</td></tr>
+<tr><td><a class="addr" href="../map/#/v/15DA">15DA</a></td><td>RAM</td><td></td><td>read and written, word</td><td>52D1 52DE</td></tr>
+<tr><td><a class="addr" href="../map/#/v/15DE">15DE</a></td><td>RAM</td><td></td><td>read and written, word</td><td>559C 55AE</td></tr>
+<tr><td><a class="addr" href="../map/#/v/15E0">15E0</a></td><td>RAM</td><td></td><td>read and written, word</td><td>55A1 55B3</td></tr>
+<tr><td><a class="addr" href="../map/#/v/15E2">15E2</a></td><td>RAM</td><td></td><td>read and written, word</td><td>55BE 55D4 55E6</td></tr>
+<tr><td><a class="addr" href="../map/#/v/15E4">15E4</a></td><td>RAM</td><td></td><td>read and written, word</td><td>55C3 55D9 55EB</td></tr>
+<tr><td><a class="addr" href="../map/#/v/17AE">17AE</a></td><td>RAM</td><td></td><td>read and written, byte/word</td><td>561E 5643 564E</td></tr>
+<tr><td><a class="addr" href="../map/#/v/17AF">17AF</a></td><td>RAM</td><td></td><td>written, byte</td><td>5619</td></tr>
+<tr><td><a class="addr" href="../map/#/v/17B0">17B0</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>562A 5653</td></tr>
+<tr><td><a class="addr" href="../map/#/v/17B4">17B4</a></td><td>RAM</td><td>vanos_hold_timer</td><td>read and written, word</td><td>56B9 56C8</td></tr>
+<tr><td><a class="addr" href="../map/#/v/187B">187B</a></td><td>RAM</td><td>speed_pulse_count</td><td>read, byte</td><td>56E5 5704</td></tr>
+<tr><td><a class="addr" href="bits.html#v-1886">1886</a></td><td>RAM</td><td>out_0421_copy</td><td>read and written, byte</td><td>5722 5739 575B 5760 5774 578E 5793</td></tr>
+<tr><td><a class="addr" href="../map/#/v/18AA">18AA</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>5470 54AB</td></tr>
+<tr><td><a class="addr" href="../map/#/v/18B4">18B4</a></td><td>RAM</td><td></td><td>written, byte</td><td>560B</td></tr>
+<tr><td><a class="addr" href="../map/#/v/18B6">18B6</a></td><td>RAM</td><td>cold_seq_duration</td><td>read and written, byte</td><td>5809 5875</td></tr>
+<tr><td><a class="addr" href="../map/#/v/193E">193E</a></td><td>RAM</td><td></td><td>written, byte</td><td>5291</td></tr>
+<tr><td>0404</td><td>I/O port</td><td></td><td>written, byte</td><td>579D</td></tr>
+<tr><td>0421</td><td>I/O port</td><td></td><td>written, byte</td><td>5765 5798</td></tr>
+<tr><td><a class="addr" href="atlas.html#a-0000">0000</a></td><td>CPU special register</td><td>ZERO_REG</td><td>read, byte/word</td><td>53DA 541A 55BE 55C3 561E 5691 56B9 5710 and 7 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0006">0006</a></td><td>CPU special register</td><td>HSO_TIME</td><td>read, byte</td><td>5291</td></tr>
+<tr><td>000A</td><td>CPU special register</td><td>WATCHDOG</td><td>written, byte</td><td>528B 528E 587F 5882</td></tr>
+<tr><td><a class="addr" href="../map/#/v/001A">001A</a></td><td>register</td><td>map_select</td><td>written, word</td><td>5296 5351 53C7 558D 5623 5632 565F 585D and 1 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte/word</td><td>52C9 52D1 52DB 52DE 52E3 53DA 53E2 53E7 and 49 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001D">001D</a></td><td>register</td><td></td><td>read and written, byte</td><td>5470 5475 547C 5499 54AB 54F4 54F9 5500 and 6 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001E">001E</a></td><td>register</td><td>scratch_1E</td><td>read and written, byte/word</td><td>52D6 52DB 53D5 53E2 5414 5417 541F 5422 and 7 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001F">001F</a></td><td>register</td><td></td><td>read, byte</td><td>541A</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0020">0020</a></td><td>register</td><td>spark_accu</td><td>read and written, byte/word</td><td>54D9 54DE 54E3 54F1 5699 56A2 56A8 56AD and 3 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0022">0022</a></td><td>register</td><td></td><td>read and written, word</td><td>5691 569B 56A0 5710 572A 57A7</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0024">0024</a></td><td>register</td><td></td><td>read and written, byte/word</td><td>56B4 5741 5746 574B 576A 577C 5781 5786 and 1 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0026">0026</a></td><td>register</td><td>raw_26</td><td>read and written, byte/word</td><td>529A 529F 52A9 52AC 52B6 52B9 52BC 52C6 and 26 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0027">0027</a></td><td>register</td><td>temp_raw</td><td>read and written, byte</td><td>52ED 534C 53F9 53FE 5405 5450 5455 545D and 24 more</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0048">0048</a></td><td>register</td><td></td><td>read, word</td><td>53CE 5594</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0049">0049</a></td><td>register</td><td>map_result</td><td>read and written, byte</td><td>52F5 52FC 5344 5349 5358 535F 53AE 53B4 and 9 more</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0050">0050</a></td><td>register</td><td></td><td>read and written, word</td><td>559C 55AE 55D4 55E6</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0052">0052</a></td><td>register</td><td></td><td>read and written, byte/word</td><td>55A1 55B3 55D9 55EB 55F0 55F5 55FA 55FD and 1 more</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0053">0053</a></td><td>register</td><td></td><td>read and written, byte</td><td>55B8 55FA 5600 5603</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0054">0054</a></td><td>register</td><td></td><td>written, word</td><td>5306 5315 5327 5369 5378 5394 547E 54A1 and 6 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0055">0055</a></td><td>register</td><td></td><td>read and written, byte</td><td>5319 531C 532B 532E 537C 537F 5398 539B and 10 more</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0056">0056</a></td><td>register</td><td></td><td>written, byte</td><td>5331 539E 5488 5553 5597 55CF</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0057">0057</a></td><td>register</td><td></td><td>written, byte</td><td>5336 53A3 548B 5558 55A6 55DE</td></tr>
+<tr><td><a class="addr" href="bits.html#v-007C">007C</a></td><td>register</td><td>tick10ms_count</td><td>read, word</td><td>52A2 52AF 52BF 54CF</td></tr>
+<tr><td><a class="addr" href="../map/#/v/008A">008A</a></td><td>register</td><td>air_mass</td><td>read, word</td><td>5414</td></tr>
+<tr><td><a class="addr" href="bits.html#v-009C">009C</a></td><td>register</td><td>inputs_9c</td><td>read, byte</td><td>56CF</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00A4">00A4</a></td><td>register</td><td></td><td>read and written, byte</td><td>55BB 5677 567A 5684 5687</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00A5">00A5</a></td><td>register</td><td></td><td>read and written, byte</td><td>57F1 57F4 57FE 5801 581D 5820 583C 583F and 2 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00A8">00A8</a></td><td>register</td><td></td><td>read and written, byte</td><td>542A 5433 543E 5491</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00A9">00A9</a></td><td>register</td><td></td><td>read, byte</td><td>5460</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B6">00B6</a></td><td>register</td><td>mode_flags_b6</td><td>read, byte</td><td>52CB 53EE 562F 56B6 56D5 57D2</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B7">00B7</a></td><td>register</td><td>flags_b7</td><td>read and written, byte</td><td>53C4 5610 56D2 571A 5753 57B1</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00BC">00BC</a></td><td>register</td><td>flags_bc</td><td>read and written, byte</td><td>5715 5733 57B6 57D7 5806 5844 5847 584C and 1 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00BD">00BD</a></td><td>register</td><td></td><td>read and written, byte</td><td>5341 53B9 5563</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00BE">00BE</a></td><td>register</td><td>output_holdoff_flags</td><td>read, byte</td><td>565C 5681 5736 5771 57EE 57FB 581A 5839 and 1 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00C0">00C0</a></td><td>register</td><td>flags_c0</td><td>read and written, byte</td><td>5448 544D</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00C7">00C7</a></td><td>register</td><td>flags_c7</td><td>read and written, byte</td><td>52CE 5573 557B 5583</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00CD">00CD</a></td><td>register</td><td>air_mass_rise_rcd</td><td>read, byte</td><td>56F6</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00CE">00CE</a></td><td>register</td><td>air_mass_div16</td><td>written, byte</td><td>5422</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D0">00D0</a></td><td>register</td><td>rpm_div40</td><td>read, byte</td><td>5331 539E 5488 5553 55F5 55FD 56DE 56FD and 1 more</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D3">00D3</a></td><td>register</td><td>intake_air_temp</td><td>read and written, byte</td><td>5349 538D 53A3 53AE</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D5">00D5</a></td><td>register</td><td>load</td><td>read, byte</td><td>5666 5672 57CB</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D7">00D7</a></td><td>register</td><td>coolant_temp</td><td>read and written, byte</td><td>5336 53BC 548B 5558 5613 57BB</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D8">00D8</a></td><td>register</td><td>battery_voltage</td><td>written, byte</td><td>5566</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D9">00D9</a></td><td>register</td><td>start_cycle_counter</td><td>read, byte</td><td>5458 54B3</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00E2">00E2</a></td><td>register</td><td>flags_e2</td><td>read and written, byte</td><td>56D8 56DB 56F3</td></tr>
+</tbody></table>
+<h4>Never run in the simulator</h4>
+<table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
+<tr><td>52C6-52C8</td><td>3</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R7C &gt;= [D23A] (stock 4650h) (52BF)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>52C9-52EC</td><td>36</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when (R26 bit 4 = 1 (52BC)); or (R7C &gt;= [D23A] (stock 4650h) (52BF))</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5306-5311</td><td>12</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R26 bit 1 = 1 (5303)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5327-5330</td><td>10</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R26 bit 5 = 1 (5324)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5369-5374</td><td>12</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R26 bit 0 = 1 (5366)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5394-539D</td><td>10</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when (R26 bit 6 = 1 (5387)); or (RD3 &gt; [D258] (stock 40h) (538D))</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>53B4-53BB</td><td>8</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R26 bit 7 = 1 (53B1)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>53E2-53ED</td><td>12</td><td>needs an input or operating state that no run produced</td><td>runs when [14EA] != 0 (53DA); purpose: 14EAh countdown still running</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5433-5437</td><td>5</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R1C &lt;= #0708h (542D)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>546D-5498</td><td>44</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R1C != #AAh (5468)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>54A1-54AA</td><td>10</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R27 bit 1 = 1 (549E)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>54B3-54C1</td><td>15</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R27 bit 0 = 1 (54B0)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>550A-5515</td><td>12</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R27 bit 3 = 1 (5507)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>551D-552E</td><td>18</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R1D &gt;= [D269] (stock 25h) (5516)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5543-5545</td><td>3</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when carry out of `ADDB R1D, R1E` at 54F4 (result above FFh)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5570-5577</td><td>8</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R1D &lt;= [D26B] (stock 8Bh) (5569)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>55FA-5602</td><td>9</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when RD0 &gt; R52 (55F5)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5608-560A</td><td>3</td><td>needs an input or operating state that no run produced</td><td>runs when carry out of `ADDB R27, R53` at 5603 (result above FFh); purpose: sum above FFh, clamped</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>564A-564D</td><td>4</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when carry out of `ADD R1C, 17AEh` at 5643 (result above FFFFh)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>565C-5680</td><td>37</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R1D &gt;= [17B0] (5653)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5699-56A7</td><td>15</td><td>needs an input or operating state that no run produced</td><td>runs when [1590] != 0 (5691); purpose: 1590h countdown still running</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>56D2-56F2</td><td>33</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R9C bit 3 = 1 (56CF)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>56F3-56F5</td><td>3</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R9C bit 3 = 1 (56CF) and RB6 bit 0 = 0 (56D5)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>56F6-5714</td><td>31</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R9C bit 3 = 1 (56CF) and, by entry, (RB6 bit 0 = 1 (56D5) and RE2 bit 0 = 1 (56D8)); or (RB6 bit 0 = 1 (56D5) and RE2 bit 0 = 0 (56D8) and RD0 &gt;= [D0F6] (stock 71h) (56DE)); or (RB6 bit 0 = 1 (56D5) and RE2 bit 0 = 0 (56D8) and RD0 &lt; [D0F6] (stock 71h) (56DE) and R1C &gt;= [D0F4] (stock 0Dh) (56EA)); or (RB6 bit 0 = 0 (56D5))</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5715-5719</td><td>5</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R9C bit 3 = 1 (56CF) and, by entry, (R22 = ZERO_REG (5710)); or (R20 != ZERO_REG (571D))</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>571A-5732</td><td>25</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R9C bit 3 = 1 (56CF) and, by entry, (RB6 bit 0 = 1 (56D5) and RE2 bit 0 = 0 (56D8) and RD0 &lt; [D0F6] (stock 71h) (56DE) and R1C &lt; [D0F4] (stock 0Dh) (56EA)); or (RCD &gt;= [D0F3] (stock 80h) (56F6) and RD0 &lt; [D0F6] (stock 71h) (56FD) and R1C &lt; [D0F5] (stock 6Bh) (5709))</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5753-5757</td><td>5</td><td>closed by a calibration value of the stock data</td><td>runs when [D078] = 0 (stock 03E8h) (574B)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5771-57A1</td><td>49</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R9C bit 3 = 1 (56CF)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>57BB-57CA</td><td>16</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when RBC bit 5 = 0 (57B6)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>57CB-57D6</td><td>12</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when RBC bit 5 = 0 (57B6) and RD7 &lt; [D0F8] (stock 83h) (57BB) and RD0 &lt; [D0F7] (stock 64h) (57C2)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>57D7-57FA</td><td>36</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when RBC bit 5 = 0 (57B6) and RD7 &lt; [D0F8] (stock 83h) (57BB) and RD0 &lt; [D0F7] (stock 64h) (57C2) and RD5 &lt; [D0F9] (stock C8h) (57CB) and RB6 bit 2 = 0 (57D2)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>57FB-5819</td><td>31</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when RBC bit 5 = 0 (57B6) and RD7 &lt; [D0F8] (stock 83h) (57BB) and RD0 &lt; [D0F7] (stock 64h) (57C2) and RD5 &lt; [D0F9] (stock C8h) (57CB) and RB6 bit 2 = 0 (57D2) and RBC bit 4 = 0 (57D7) and R1C &lt; R1E (before the subtraction at 57E4)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>581A-5838</td><td>31</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when RBC bit 5 = 0 (57B6) and RD7 &lt; [D0F8] (stock 83h) (57BB) and RD0 &lt; [D0F7] (stock 64h) (57C2) and RD5 &lt; [D0F9] (stock C8h) (57CB) and RB6 bit 2 = 0 (57D2) and RBC bit 4 = 1 (57D7)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>583C-5843</td><td>8</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when RBE bit 3 = 0 (5839)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5855-585C</td><td>8</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when RBE bit 3 = 0 (5852)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+</tbody></table>
+<h4>Unknown</h4>
+<p>Nothing is recorded as unknown for this entry.</p>
+</section>
+<section class="entry" id="r-5885">
+<h3>5885 vanos_decision</h3>
+<p>Chooses between two output states of one latch bit from load, throttle, coolant / intake air, speed and a start-up hold, with a hysteresis band, and writes the bit. <span class="badge sim">sim-confirmed</span> <i>(from the annotations)</i></p>
+<p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Kind</td><td>block entered by a jump</td></tr>
+<tr><td>Extent</td><td>5885-5A0E (394 bytes, 118 instructions)</td></tr>
+<tr><td>System</td><td>vanos</td></tr>
+<tr><td>Level of the description</td><td><span class="badge sim">sim-confirmed</span> as recorded in the annotations</td></tr>
+<tr><td>Evidence</td><td>listing 5885-5A0E. instructions pinned by a test: 5885 JBC RB7, 5, L_588A; 58F4 LD R1A, #0020h; 5924 LD R1A, #001Eh; 5946 STB R1C, 0421h</td></tr>
+<tr><td>Explained in</td><td><a href="10-vanos.html#evidence">10. VANOS</a></td></tr>
+<tr><td>Branches and ends</td><td>30 conditional branches; RST at 59FB, RET at 5A0E</td></tr>
+<tr><td>Simulator</td><td>134 of 394 bytes never ran in the 45 simulator runs behind the code close-out; the blocks and their conditions are in the table below</td></tr>
+</tbody></table>
+<h4>Entered from</h4>
+<table><thead><tr><th>From</th><th>Site</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="#r-528B">528B</a> sensor_and_timer_task</td><td>5882</td><td>falls through</td></tr>
+</tbody></table>
+<h4>Calls and jumps out</h4>
+<table><thead><tr><th>Site</th><th>How</th><th>To</th></tr></thead><tbody>
+<tr><td>58D6</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>58E2</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>58F8</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5906</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5912</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5928</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5965</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>59EC</td><td>call</td><td><a href="prog-6000.html#r-6EFD">6EFD</a> fault_store</td></tr>
+<tr><td>5A03</td><td>call</td><td><a href="prog-6000.html#r-6F69">6F69</a> fault_heal</td></tr>
+</tbody></table>
+<h4>Data</h4>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-diagnosis.html#c-D01C">D01C</a></td><td>calibration</td><td>Crank-speed ceiling of the fault-input check (constant)</td><td>read, byte</td><td>59C3</td></tr>
+<tr><td><a class="addr" href="cal-vanos.html#c-D0E7">D0E7</a></td><td>calibration</td><td>VANOS, speed bypass (constant)</td><td>read, byte</td><td>58C9</td></tr>
+<tr><td><a class="addr" href="cal-vanos.html#c-D0E8">D0E8</a></td><td>calibration</td><td>VANOS, coolant enable (constant)</td><td>read, byte</td><td>58AB</td></tr>
+<tr><td><a class="addr" href="cal-vanos.html#c-D0E9">D0E9</a></td><td>calibration</td><td>VANOS, intake-air enable (constant)</td><td>read, byte</td><td>58B2</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-3.html#c-D172">D172</a></td><td>calibration</td><td>Fault 066 descriptor (blink 1285) (constant)</td><td>read, byte/word</td><td>59D5 59FF</td></tr>
+<tr><td><a class="addr" href="cal-vanos.html#c-D6E6">D6E6</a></td><td>table lookup</td><td>table 12 of the index</td><td>looked up</td><td>58D6</td></tr>
+<tr><td><a class="addr" href="cal-vanos.html#c-D6F8">D6F8</a></td><td>table lookup</td><td>table 13 of the index</td><td>looked up</td><td>5912</td></tr>
+<tr><td><a class="addr" href="cal-vanos.html#c-D70A">D70A</a></td><td>table lookup</td><td>table 14 of the index</td><td>looked up</td><td>58E2 5906</td></tr>
+<tr><td><a class="addr" href="cal-vanos.html#c-D718">D718</a></td><td>table lookup</td><td>table 15 of the index</td><td>looked up</td><td>5928</td></tr>
+<tr><td><a class="addr" href="cal-vanos.html#c-D72A">D72A</a></td><td>table lookup</td><td>table 16 of the index</td><td>looked up</td><td>58F8</td></tr>
+<tr><td><a class="addr" href="cal-vanos.html#c-D73C">D73C</a></td><td>table lookup</td><td>table 17 of the index</td><td>looked up</td><td>5965</td></tr>
+<tr><td><a class="addr" href="bits.html#v-101C">101C</a></td><td>RAM</td><td>out_fault_flags</td><td>read, byte</td><td>588A</td></tr>
+<tr><td><a class="addr" href="bits.html#v-1021">1021</a></td><td>RAM</td><td>fault_flags_1021</td><td>read and written, byte</td><td>59CA 59F6 5A09</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1536">1536</a></td><td>RAM</td><td>loop_ticks_10ms</td><td>read, byte</td><td>5994</td></tr>
+<tr><td><a class="addr" href="../map/#/v/17B4">17B4</a></td><td>RAM</td><td>vanos_hold_timer</td><td>read, word</td><td>58BB</td></tr>
+<tr><td><a class="addr" href="../map/#/v/187B">187B</a></td><td>RAM</td><td>speed_pulse_count</td><td>read, byte</td><td>58C4</td></tr>
+<tr><td><a class="addr" href="bits.html#v-1886">1886</a></td><td>RAM</td><td>out_0421_copy</td><td>read and written, byte</td><td>593C 5941 5975 597A</td></tr>
+<tr><td><a class="addr" href="../map/#/v/18BE">18BE</a></td><td>RAM</td><td>vanos_dwell_timer</td><td>read and written, byte</td><td>589B 5968 598C 59A3 59AD</td></tr>
+<tr><td>0405</td><td>I/O port</td><td></td><td>written, byte</td><td>594B</td></tr>
+<tr><td>0421</td><td>I/O port</td><td></td><td>written, byte</td><td>5946 597F</td></tr>
+<tr><td><a class="addr" href="atlas.html#a-0000">0000</a></td><td>CPU special register</td><td>ZERO_REG</td><td>read, byte/word</td><td>589B 58BB 594B 598C 59AD 59EF</td></tr>
+<tr><td><a class="addr" href="../map/#/v/001A">001A</a></td><td>register</td><td>map_select</td><td>written, word</td><td>58D2 58DE 58F4 5902 590E 5924 5961</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte</td><td>588A 588F 58C4 58C9 58D9 58E5 58EC 58EF and 12 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001E">001E</a></td><td>register</td><td>scratch_1E</td><td>read and written, byte</td><td>598C 5994 599B 59A3</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0027">0027</a></td><td>register</td><td>temp_raw</td><td>read and written, byte</td><td>59CA 59D2 59F3 59F6 59FC 5A06 5A09</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0049">0049</a></td><td>register</td><td>map_result</td><td>read, byte</td><td>58D9 58E5 58FB 5909 5915 592B 5968</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0054">0054</a></td><td>register</td><td></td><td>written, word</td><td>59D5 59FF</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0055">0055</a></td><td>register</td><td></td><td>read and written, byte</td><td>59D9 59DC 59DF</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0056">0056</a></td><td>register</td><td></td><td>written, byte</td><td>59E2</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0057">0057</a></td><td>register</td><td></td><td>written, byte</td><td>59E7</td></tr>
+<tr><td><a class="addr" href="bits.html#v-009C">009C</a></td><td>register</td><td>inputs_9c</td><td>read, byte</td><td>59CF</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B6">00B6</a></td><td>register</td><td>mode_flags_b6</td><td>read, byte</td><td>58A2 58A8 59C0</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B7">00B7</a></td><td>register</td><td>flags_b7</td><td>read, byte</td><td>5885</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00BE">00BE</a></td><td>register</td><td>output_holdoff_flags</td><td>read, byte</td><td>5936 596F 599D 59BA</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00C7">00C7</a></td><td>register</td><td>flags_c7</td><td>read, byte</td><td>58A5</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00CC">00CC</a></td><td>register</td><td>throttle</td><td>read, byte</td><td>58FB 592B</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D0">00D0</a></td><td>register</td><td>rpm_div40</td><td>read, byte</td><td>59C3 59E2</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D3">00D3</a></td><td>register</td><td>intake_air_temp</td><td>read, byte</td><td>58B2</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D5">00D5</a></td><td>register</td><td>load</td><td>read, byte</td><td>58EF 591F</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D7">00D7</a></td><td>register</td><td>coolant_temp</td><td>read, byte</td><td>58AB 59E7</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00E2">00E2</a></td><td>register</td><td>flags_e2</td><td>read and written, byte</td><td>5892 5895 5898 5930 5933 5950 5953 5956 and 9 more</td></tr>
+</tbody></table>
+<p>1 operand(s) go through a pointer register; the cells they reach are not derived here.</p>
+<h4>Never run in the simulator</h4>
+<table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
+<tr><td>58B9-58BA</td><td>2</td><td>needs an input or operating state that no run produced</td><td>runs when RD3 &lt;= [D0E9] (stock 4Dh) (58B2)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>58D0-58D1</td><td>2</td><td>needs an input or operating state that no run produced</td><td>runs when R1C &gt;= [D0E7] (stock C9h) (58C9)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>58EC-58EE</td><td>3</td><td>needs an input or operating state that no run produced</td><td>runs when carry out of `ADDB R1C, 0049h` at 58E5 (result above FFh)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>58F4-5901</td><td>14</td><td>needs an input or operating state that no run produced</td><td>runs when RD5 &gt;= R1C (58EF)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>591C-591E</td><td>3</td><td>needs an input or operating state that no run produced</td><td>runs when carry out of `ADDB R1C, 0049h` at 5915 (result above FFh)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5924-5932</td><td>15</td><td>needs an input or operating state that no run produced</td><td>runs when RD5 &gt;= R1C (591F)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5933-5955</td><td>35</td><td>needs an input or operating state that no run produced</td><td>runs when (R1C &gt;= [D0E7] (stock C9h) (58C9)); or (RD5 &gt;= R1C (58EF) and R49 &gt;= RCC (58FB)); or (RD5 &gt;= R1C (591F) and R49 &gt;= RCC (592B) and RE2 bit 2 = 1 (5930))</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>595E-5960</td><td>3</td><td>needs an input or operating state that no run produced</td><td>runs when RE2 bit 4 = 0 (5956)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>59D2-59FB</td><td>42</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R9C bit 2 = 1 (59CF); purpose: start-block input: fault 066, then RST at 59FB</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>59FF-5A0D</td><td>15</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R27 bit 4 = 1 (59FC); purpose: heal of fault 066</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+</tbody></table>
+<h4>Unknown</h4>
+<ul><li>Cells reached through a pointer register (1 operands): not derived.</li></ul>
+</section>
+<section class="entry" id="r-5A0F">
+<h3>5A0F maf_trim_decay</h3>
+<p>Lets the air-mass correction factor fade back toward neutral by a small fraction. Runs when the main loop has asked for it (RB9.5). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Kind</td><td>called routine</td></tr>
+<tr><td>Extent</td><td>5A0F-5A66 (88 bytes, 24 instructions)</td></tr>
+<tr><td>System</td><td>fuel</td></tr>
+<tr><td>Level of the description</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
+<tr><td>Evidence</td><td>listing 5A0F-5A66, 50EA-50ED, 5A0F-5A5E. instructions pinned by a test: 5A0F LD R1A, #0058h; 5A31 MULU R1C, R20; 5A4D ST R1C, 12ECh; 5A23 MULU R1C, R1E</td></tr>
+<tr><td>Explained in</td><td><a href="04-air-and-load.html#evidence">4. Air mass and load</a></td></tr>
+<tr><td>Branches and ends</td><td>1 conditional branch; RET at 5A66</td></tr>
+<tr><td>Simulator</td><td>every byte ran in at least one of the 45 simulator runs behind the code close-out</td></tr>
+</tbody></table>
+<h4>Entered from</h4>
+<table><thead><tr><th>From</th><th>Site</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="#r-5081">5081</a> main_loop</td><td>50ED</td><td>call</td></tr>
+<tr><td><a href="#r-5A67">5A67</a> maf_trim_filter_fixed_gain</td><td>5A8F</td><td>jump to 5A5B</td></tr>
+</tbody></table>
+<h4>Calls and jumps out</h4>
+<table><thead><tr><th>Site</th><th>How</th><th>To</th></tr></thead><tbody>
+<tr><td>5A13</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+</tbody></table>
+<h4>Data</h4>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-fuel-3.html#c-D951">D951</a></td><td>table lookup</td><td>table 44 of the index</td><td>looked up</td><td>5A13</td></tr>
+<tr><td><a class="addr" href="../map/#/v/12EC">12EC</a></td><td>RAM</td><td>maf_multiplier</td><td>written, word</td><td>5A4D</td></tr>
+<tr><td><a class="addr" href="../map/#/v/12EE">12EE</a></td><td>RAM</td><td>maf_trim_filtered</td><td>read and written, word</td><td>5A1E 5A34 5A3C</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1549">1549</a></td><td>RAM</td><td>maf_trim_decay_scale</td><td>read, byte</td><td>5A2C</td></tr>
+<tr><td><a class="addr" href="../map/#/v/154D">154D</a></td><td>RAM</td><td>maf_trim_countdown</td><td>written, byte</td><td>5A5E</td></tr>
+<tr><td><a class="addr" href="atlas.html#a-0000">0000</a></td><td>CPU special register</td><td>ZERO_REG</td><td>read, word</td><td>5A16 5A29</td></tr>
+<tr><td><a class="addr" href="../map/#/v/001A">001A</a></td><td>register</td><td>map_select</td><td>written, word</td><td>5A0F</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte/long/word</td><td>5A1E 5A23 5A26 5A31 5A34 5A39 5A3C 5A44 and 5 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001D">001D</a></td><td>register</td><td></td><td>read, byte</td><td>5A41 5A44</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001E">001E</a></td><td>register</td><td>scratch_1E</td><td>read and written, word</td><td>5A16 5A23 5A26 5A39</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001F">001F</a></td><td>register</td><td></td><td>written, byte</td><td>5A19</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0020">0020</a></td><td>register</td><td>spark_accu</td><td>read and written, word</td><td>5A29 5A31</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0021">0021</a></td><td>register</td><td></td><td>written, byte</td><td>5A2C</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0049">0049</a></td><td>register</td><td>map_result</td><td>read, byte</td><td>5A19</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B9">00B9</a></td><td>register</td><td>flags_b9</td><td>read and written, byte</td><td>5A58 5A63</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00CF">00CF</a></td><td>register</td><td>maf_trim_rcf</td><td>written, byte</td><td>5A41</td></tr>
+</tbody></table>
+<h4>Unknown</h4>
+<p>Nothing is recorded as unknown for this entry.</p>
+</section>
+<section class="entry" id="r-5A67">
+<h3>5A67 maf_trim_filter_fixed_gain</h3>
+<p>A second filter step of the air-mass correction factor, with a fixed weight from the calibration instead of the coolant table. Called from the <a class="addr" href="prog-8000.html#r-8086">0x8086</a> task. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Kind</td><td>called routine</td></tr>
+<tr><td>Extent</td><td>5A67-5A90 (42 bytes, 10 instructions)</td></tr>
+<tr><td>System</td><td>fuel</td></tr>
+<tr><td>Level of the description</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
+<tr><td>Evidence</td><td>listing 5A67-5A8F. instructions pinned by a test: 5A76 LCALL S_20DF</td></tr>
+<tr><td>Branches and ends</td><td>0 conditional branches; no return or reset instruction of its own (it leaves by the jumps listed below)</td></tr>
+<tr><td>Simulator</td><td>never ran in the 45 simulator runs behind the code close-out (42 bytes); the conditions are in the table below</td></tr>
+</tbody></table>
+<h4>Entered from</h4>
+<table><thead><tr><th>From</th><th>Site</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="prog-8000.html#r-8086">8086</a> ignition_off_afterrun</td><td>818F</td><td>call</td></tr>
+</tbody></table>
+<h4>Calls and jumps out</h4>
+<table><thead><tr><th>Site</th><th>How</th><th>To</th></tr></thead><tbody>
+<tr><td>5A76</td><td>call</td><td><a href="prog-2000.html#r-20DF">20DF</a> stub_lowpass16_to_byte (jump slot to <a href="prog-3000.html#r-3603">3603</a> lowpass16_to_byte)</td></tr>
+<tr><td>5A8F</td><td>jump</td><td><a href="#r-5A0F">5A0F</a> maf_trim_decay at 5A5B</td></tr>
+</tbody></table>
+<h4>Data</h4>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-fuel.html#c-D059">D059</a></td><td>calibration</td><td>Hot-soak correction build-up rate, warm after-run (constant)</td><td>read, byte</td><td>5A6C</td></tr>
+<tr><td><a class="addr" href="../map/#/v/12EC">12EC</a></td><td>RAM</td><td>maf_multiplier</td><td>written, word</td><td>5A8A</td></tr>
+<tr><td><a class="addr" href="../map/#/v/12EE">12EE</a></td><td>RAM</td><td>maf_trim_filtered</td><td>read and written, word</td><td>5A71 5A79</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1544">1544</a></td><td>RAM</td><td>maf_trim_target</td><td>read, word</td><td>5A67</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0050">0050</a></td><td>register</td><td></td><td>read and written, word</td><td>5A71 5A79 5A81 5A86 5A8A</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0051">0051</a></td><td>register</td><td></td><td>read, byte</td><td>5A7E 5A81</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0054">0054</a></td><td>register</td><td></td><td>written, word</td><td>5A67</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0056">0056</a></td><td>register</td><td></td><td>written, byte</td><td>5A6C</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00CF">00CF</a></td><td>register</td><td>maf_trim_rcf</td><td>written, byte</td><td>5A7E</td></tr>
+</tbody></table>
+<h4>Never run in the simulator</h4>
+<table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
+<tr><td>5A67-5A90</td><td>42</td><td>needs an input or operating state that no run produced</td><td>runs when PORT2 bit 4 = 0 (8086) and RB9 bit 1 = 1 (8171) and R1E counted down to 0 and RD7 &gt; [D05A] (stock 47h) (8188) and entered by call at 818F; purpose: MAF trim step of the after-run</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+</tbody></table>
+<h4>Unknown</h4>
+<p>Nothing is recorded as unknown for this entry.</p>
+</section>
+<section class="entry" id="r-5A91">
+<h3>5A91 injector_and_co_adjust</h3>
+<p>Fetches the CO trim and the injector data used by the fuel calculation: the CO-adjust value from the EPROM list, the injector dead time, injector-size and cylinder trims. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Kind</td><td>called routine</td></tr>
+<tr><td>Extent</td><td>5A91-5B7C (236 bytes, 69 instructions)</td></tr>
+<tr><td>System</td><td>fuel, also limits</td></tr>
+<tr><td>Level of the description</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
+<tr><td>Evidence</td><td>listing 5A91-5B7C. instructions pinned by a test: 5A93 LDB R1C, 0009h[R68]; 5B25 STB R49, 1465h</td></tr>
+<tr><td>Explained in</td><td><a href="05-fuel.html#routines">5. Fuel: base, start, warm-up, transient, overrun, injection phase</a>, <a href="15-how-to-tune.html#evidence">15. How to tune</a></td></tr>
+<tr><td>Branches and ends</td><td>11 conditional branches; RET at 5B7C</td></tr>
+<tr><td>Simulator</td><td>107 of 236 bytes never ran in the 45 simulator runs behind the code close-out; the blocks and their conditions are in the table below</td></tr>
+</tbody></table>
+<h4>Entered from</h4>
+<table><thead><tr><th>From</th><th>Site</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="#r-5081">5081</a> main_loop</td><td>5099</td><td>call</td></tr>
+</tbody></table>
+<h4>Calls and jumps out</h4>
+<table><thead><tr><th>Site</th><th>How</th><th>To</th></tr></thead><tbody>
+<tr><td>5AC2</td><td>call</td><td><a href="prog-2000.html#r-20B8">20B8</a> stub_co_adjust_list_newest (jump slot to <a href="prog-2000.html#r-2F38">2F38</a> co_adjust_list_newest)</td></tr>
+<tr><td>5AD7</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5B06</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5B12</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5B22</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5B31</td><td>call</td><td><a href="prog-2000.html#r-20CD">20CD</a> stub_map_lookup_3d (jump slot to <a href="prog-3000.html#r-343C">343C</a> map_lookup_3d)</td></tr>
+<tr><td>5B46</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5B4F</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5B5B</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+</tbody></table>
+<h4>Data</h4>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-lambda.html#c-D00B">D00B</a></td><td>calibration</td><td>Closed-loop lambda (O2 sensor) on (switch)</td><td>read, byte</td><td>5A93</td></tr>
+<tr><td><a class="addr" href="cal-fuel.html#c-D06E">D06E</a></td><td>calibration</td><td>Idle load filter, vehicle-speed threshold (constant)</td><td>read, byte</td><td>5B3B</td></tr>
+<tr><td><a class="addr" href="cal-fuel.html#c-D0FA">D0FA</a></td><td>calibration</td><td>Individual cylinder fuel trim (array)</td><td>read, byte, start of a table indexed through a register that holds the calibration base</td><td>5B6B</td></tr>
+<tr><td><a class="addr" href="cal-fuel-2.html#c-D74A">D74A</a></td><td>table lookup</td><td>table 18 of the index</td><td>looked up</td><td>5AD7</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-D752">D752</a></td><td>table lookup</td><td>table 19 of the index</td><td>looked up</td><td>5B12</td></tr>
+<tr><td><a class="addr" href="cal-fuel-2.html#c-D75C">D75C</a></td><td>table lookup</td><td>table 20 of the index</td><td>looked up</td><td>5B22</td></tr>
+<tr><td><a class="addr" href="cal-fuel-2.html#c-D768">D768</a></td><td>table lookup</td><td>table 21 of the index</td><td>looked up</td><td>5B31</td></tr>
+<tr><td><a class="addr" href="cal-fuel-2.html#c-D78E">D78E</a></td><td>table lookup</td><td>table 22 of the index</td><td>looked up</td><td>5B4F</td></tr>
+<tr><td><a class="addr" href="cal-fuel-2.html#c-D79C">D79C</a></td><td>table lookup</td><td>table 23 of the index</td><td>looked up</td><td>5B46</td></tr>
+<tr><td><a class="addr" href="cal-fuel-2.html#c-D7AA">D7AA</a></td><td>table lookup</td><td>table 24 of the index</td><td>looked up</td><td>5B5B</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-E36A">E36A</a></td><td>table lookup</td><td>table 104 of the index</td><td>looked up</td><td>5B06</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1282">1282</a></td><td>RAM</td><td>speed_soft_stage_load_gate</td><td>written, byte</td><td>5B09</td></tr>
+<tr><td><a class="addr" href="../map/#/v/12E6">12E6</a></td><td>RAM</td><td></td><td>read, word</td><td>5A9E</td></tr>
+<tr><td><a class="addr" href="../map/#/v/12E8">12E8</a></td><td>RAM</td><td></td><td>read, byte</td><td>5AB4</td></tr>
+<tr><td><a class="addr" href="../map/#/v/12E9">12E9</a></td><td>RAM</td><td></td><td>read, byte</td><td>5AB9</td></tr>
+<tr><td><a class="addr" href="../map/#/v/12EA">12EA</a></td><td>RAM</td><td></td><td>read, word</td><td>5AA9</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1465">1465</a></td><td>RAM</td><td>injector_latency_byte</td><td>written, byte</td><td>5B25</td></tr>
+<tr><td><a class="addr" href="../map/#/v/14CC">14CC</a></td><td>RAM</td><td>rpm_word</td><td>read, word</td><td>5AEB</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1542">1542</a></td><td>RAM</td><td>load_cap</td><td>written, word</td><td>5B19</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1556">1556</a></td><td>RAM</td><td>cyl_trim_copy</td><td>written, byte, base of an indexed access</td><td>5B70</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1566">1566</a></td><td>RAM</td><td>co_adjust_ti_term</td><td>written, word</td><td>5AFD</td></tr>
+<tr><td><a class="addr" href="../map/#/v/187B">187B</a></td><td>RAM</td><td>speed_pulse_count</td><td>read, byte</td><td>5B36</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1894">1894</a></td><td>RAM</td><td>load_filter_coef_close</td><td>written, byte</td><td>5B5E</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1895">1895</a></td><td>RAM</td><td>load_filter_coef</td><td>written, byte</td><td>5B52</td></tr>
+<tr><td><a class="addr" href="../map/#/v/001A">001A</a></td><td>register</td><td>map_select</td><td>written, word</td><td>5AD3 5B02 5B0E 5B1E 5B2D 5B42 5B4B 5B57</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte/word</td><td>5A93 5A98 5A9E 5AA3 5AA9 5AAE 5AB4 5AB9 and 8 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001E">001E</a></td><td>register</td><td>scratch_1E</td><td>read and written, word</td><td>5AC5 5B65 5B77</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0020">0020</a></td><td>register</td><td>spark_accu</td><td>read and written, byte</td><td>5B68 5B79</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0021">0021</a></td><td>register</td><td></td><td>read and written, byte</td><td>5B6B 5B70</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0025">0025</a></td><td>register</td><td></td><td>read and written, byte</td><td>5AD1 5AE1 5AFA</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0048">0048</a></td><td>register</td><td></td><td>read and written, long/word</td><td>5A91 5AE4 5AE7 5AEB 5AF0 5AF6 5AFD</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0049">0049</a></td><td>register</td><td>map_result</td><td>read and written, byte</td><td>5ADA 5ADF 5AE4 5AFA 5B09 5B15 5B25 5B52 and 1 more</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0068">0068</a></td><td>register</td><td>base_scalars</td><td>read, word</td><td>5B65</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B6">00B6</a></td><td>register</td><td>mode_flags_b6</td><td>read, byte</td><td>5B2A</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00CA">00CA</a></td><td>register</td><td>link_flags_rca</td><td>read, byte</td><td>5A9B</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00CB">00CB</a></td><td>register</td><td>co_adjust_in</td><td>written, byte</td><td>5ACE</td></tr>
+</tbody></table>
+<p>3 operand(s) go through a pointer register; the cells they reach are not derived here.</p>
+<h4>Never run in the simulator</h4>
+<table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
+<tr><td>5A9B-5AC1</td><td>39</td><td>closed by a calibration value of the stock data</td><td>runs when [D00B] bit 2 = 0 (R1C loaded at 5A93; stock 5Fh, bit 2 = 1); purpose: CO-adjust value from the EPROM list</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5AC2-5ACD</td><td>12</td><td>closed by a calibration value of the stock data</td><td>runs when [D00B] bit 2 = 0 (R1C loaded at 5A93; stock 5Fh, bit 2 = 1) and, by entry, (RCA bit 3 = 0 (5A9B)); or (RCA bit 3 = 1 (5A9B) and R1C != #AA55h (5AA3)); or (RCA bit 3 = 1 (5A9B) and R1C = #AA55h (5AA3) and R1C != #4D65h (5AAE)); or (RCA bit 3 = 1 (5A9B) and R1C = #AA55h (5AA3) and R1C = #4D65h (5AAE) and R1C != [12E9] (5AB9))</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5ACE-5AFC</td><td>47</td><td>closed by a calibration value of the stock data</td><td>runs when [D00B] bit 2 = 0 (R1C loaded at 5A93; stock 5Fh, bit 2 = 1)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5B42-5B4A</td><td>9</td><td>needs an input or operating state that no run produced</td><td>runs when R1C &gt; [D06E] (stock 02h) (5B3B); purpose: idle flag RB6.1 set (5B2A) and vehicle speed above [D06E]: map 23 instead of map 22</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+</tbody></table>
+<h4>Unknown</h4>
+<ul><li>Cells reached through a pointer register (3 operands): not derived.</li></ul>
+</section>
+<section class="entry" id="r-5B7D">
+<h3>5B7D after_start_enrichment_fade</h3>
+<p>After-start enrichment decay: an internal level that is set full while the engine is being started and then drains toward zero at a rate taken from the intake-air and coolant readings; its top byte feeds the fuel correction product. <span class="badge sim">sim-confirmed</span> <i>(from the annotations)</i></p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Kind</td><td>called routine</td></tr>
+<tr><td>Extent</td><td>5B7D-5BE7 (107 bytes, 30 instructions)</td></tr>
+<tr><td>System</td><td>fuel, also start</td></tr>
+<tr><td>Level of the description</td><td><span class="badge sim">sim-confirmed</span> as recorded in the annotations</td></tr>
+<tr><td>Evidence</td><td>listing 5B7D-5BBB, 5B7D-5BE5. instructions pinned by a test: 5B7D LD R1A, #0032h; 5BBB ST R52, 1520h; 5B94 LDB R48, 72h[R68]; 5BB3 LCALL S_20E2</td></tr>
+<tr><td>Explained in</td><td><a href="05-fuel.html#evidence">5. Fuel: base, start, warm-up, transient, overrun, injection phase</a>, <a href="11-limits.html#words-that-are-not-limits">11. Limits</a></td></tr>
+<tr><td>Branches and ends</td><td>6 conditional branches; no return or reset instruction of its own (it leaves by the jumps listed below)</td></tr>
+<tr><td>Simulator</td><td>8 of 107 bytes never ran in the 45 simulator runs behind the code close-out; the blocks and their conditions are in the table below</td></tr>
+</tbody></table>
+<h4>Entered from</h4>
+<table><thead><tr><th>From</th><th>Site</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="#r-5081">5081</a> main_loop</td><td>509F</td><td>call</td></tr>
+</tbody></table>
+<h4>Calls and jumps out</h4>
+<table><thead><tr><th>Site</th><th>How</th><th>To</th></tr></thead><tbody>
+<tr><td>5B81</td><td>call</td><td><a href="prog-2000.html#r-20CD">20CD</a> stub_map_lookup_3d (jump slot to <a href="prog-3000.html#r-343C">343C</a> map_lookup_3d)</td></tr>
+<tr><td>5BB3</td><td>call</td><td><a href="prog-2000.html#r-20E2">20E2</a> stub_lowpass32_to_word_n (jump slot to <a href="prog-3000.html#r-3648">3648</a> lowpass32_to_word_n)</td></tr>
+<tr><td>5BD8</td><td>branch</td><td><a href="#r-5BE8">5BE8</a> transient_fuel_maps</td></tr>
+<tr><td>5BE3</td><td>branch</td><td><a href="#r-5BE8">5BE8</a> transient_fuel_maps</td></tr>
+<tr><td>5BE5</td><td>falls through</td><td><a href="#r-5BE8">5BE8</a> transient_fuel_maps</td></tr>
+</tbody></table>
+<h4>Data</h4>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-fuel.html#c-D073">D073</a></td><td>calibration</td><td>Fade rate switch level (constant)</td><td>read, byte</td><td>5B8E</td></tr>
+<tr><td><a class="addr" href="cal-fuel.html#c-D074">D074</a></td><td>calibration</td><td>After-start enrichment fade multiplier (stock 160) (constant)</td><td>read, byte</td><td>5B94</td></tr>
+<tr><td><a class="addr" href="cal-fuel-2.html#c-D7B8">D7B8</a></td><td>table lookup</td><td>table 25 of the index</td><td>looked up</td><td>5B81</td></tr>
+<tr><td><a class="addr" href="../map/#/v/151C">151C</a></td><td>RAM</td><td>time_since_end_of_start</td><td>read and written, word</td><td>5BC3 5BD3</td></tr>
+<tr><td><a class="addr" href="../map/#/v/151E">151E</a></td><td>RAM</td><td></td><td>read and written, word</td><td>5B84 5BB6</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1520">1520</a></td><td>RAM</td><td></td><td>read and written, word</td><td>5B89 5BBB</td></tr>
+<tr><td><a class="addr" href="../map/#/v/152D">152D</a></td><td>RAM</td><td></td><td>read, byte</td><td>5BDB</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1534">1534</a></td><td>RAM</td><td>loop_elapsed_ms</td><td>read, word</td><td>5BC8</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1536">1536</a></td><td>RAM</td><td>loop_ticks_10ms</td><td>read, byte</td><td>5BAE</td></tr>
+<tr><td><a class="addr" href="../map/#/v/001A">001A</a></td><td>register</td><td>map_select</td><td>written, word</td><td>5B7D</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, word</td><td>5BC3 5BC8 5BCF 5BD3</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0048">0048</a></td><td>register</td><td></td><td>read and written, byte/word</td><td>5B94 5B98 5B9B 5BA6</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0049">0049</a></td><td>register</td><td>map_result</td><td>read, byte</td><td>5B98 5BA9</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0050">0050</a></td><td>register</td><td></td><td>read and written, word</td><td>5B84 5BB6</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0052">0052</a></td><td>register</td><td></td><td>read and written, word</td><td>5B89 5BBB</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0053">0053</a></td><td>register</td><td></td><td>read, byte</td><td>5B8E</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0054">0054</a></td><td>register</td><td></td><td>written, word</td><td>5BAC</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0056">0056</a></td><td>register</td><td></td><td>written, byte</td><td>5BA1 5BA9</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0057">0057</a></td><td>register</td><td></td><td>written, byte</td><td>5BAE</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00C0">00C0</a></td><td>register</td><td>flags_c0</td><td>read and written, byte</td><td>5BC0 5BD8 5BE5</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D4">00D4</a></td><td>register</td><td>time_counter_rd4</td><td>read and written, byte</td><td>5BDB 5BE0</td></tr>
+</tbody></table>
+<h4>Never run in the simulator</h4>
+<table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
+<tr><td>5BA1-5BA5</td><td>5</td><td>needs an input or operating state that no run produced</td><td>runs when R48 &gt;= #4000h (5B9B)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5BE5-5BE7</td><td>3</td><td>needs an input or operating state that no run produced</td><td>runs when RD4 &gt; #F0h (5BE0)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+</tbody></table>
+<h4>Unknown</h4>
+<p>Nothing is recorded as unknown for this entry.</p>
+</section>
+<section class="entry" id="r-5BE8">
+<h3>5BE8 transient_fuel_maps</h3>
+<p>Looks up the acceleration-enrichment gain (rpm x load, times the coolant gain), how fast the enrichment fades, the rise threshold for triggering it, and the two gains of the throttle tip-in pulse. <span class="badge sim">sim-confirmed</span> <i>(from the annotations)</i></p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Kind</td><td>block entered by a jump</td></tr>
+<tr><td>Extent</td><td>5BE8-5C45 (94 bytes, 25 instructions)</td></tr>
+<tr><td>System</td><td>fuel</td></tr>
+<tr><td>Level of the description</td><td><span class="badge sim">sim-confirmed</span> as recorded in the annotations</td></tr>
+<tr><td>Evidence</td><td>listing 5BE8-5C45. instructions pinned by a test: 5BF9 MULUB R1C, R49, R1C; 5C06 STB R1E, 1892h</td></tr>
+<tr><td>Explained in</td><td><a href="05-fuel.html#routines">5. Fuel: base, start, warm-up, transient, overrun, injection phase</a></td></tr>
+<tr><td>Branches and ends</td><td>1 conditional branch; RET at 5C45</td></tr>
+<tr><td>Simulator</td><td>every byte ran in at least one of the 45 simulator runs behind the code close-out</td></tr>
+</tbody></table>
+<h4>Entered from</h4>
+<table><thead><tr><th>From</th><th>Site</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="#r-5B7D">5B7D</a> after_start_enrichment_fade</td><td>5BD8</td><td>branch</td></tr>
+<tr><td><a href="#r-5B7D">5B7D</a> after_start_enrichment_fade</td><td>5BE3</td><td>branch</td></tr>
+<tr><td><a href="#r-5B7D">5B7D</a> after_start_enrichment_fade</td><td>5BE5</td><td>falls through</td></tr>
+</tbody></table>
+<h4>Calls and jumps out</h4>
+<table><thead><tr><th>Site</th><th>How</th><th>To</th></tr></thead><tbody>
+<tr><td>5BEC</td><td>call</td><td><a href="prog-2000.html#r-20CD">20CD</a> stub_map_lookup_3d (jump slot to <a href="prog-3000.html#r-343C">343C</a> map_lookup_3d)</td></tr>
+<tr><td>5BF6</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5C0F</td><td>call</td><td><a href="prog-2000.html#r-20CD">20CD</a> stub_map_lookup_3d (jump slot to <a href="prog-3000.html#r-343C">343C</a> map_lookup_3d)</td></tr>
+<tr><td>5C1B</td><td>call</td><td><a href="prog-2000.html#r-20CD">20CD</a> stub_map_lookup_3d (jump slot to <a href="prog-3000.html#r-343C">343C</a> map_lookup_3d)</td></tr>
+<tr><td>5C31</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5C3D</td><td>call</td><td><a href="prog-2000.html#r-20CD">20CD</a> stub_map_lookup_3d (jump slot to <a href="prog-3000.html#r-343C">343C</a> map_lookup_3d)</td></tr>
+</tbody></table>
+<h4>Data</h4>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-fuel.html#c-D087">D087</a></td><td>calibration</td><td>Acceleration enrichment gain (constant)</td><td>read, byte</td><td>5BFD</td></tr>
+<tr><td><a class="addr" href="cal-fuel-4.html#c-DBED">DBED</a></td><td>table lookup</td><td>table 57 of the index</td><td>looked up</td><td>5C3D</td></tr>
+<tr><td><a class="addr" href="cal-fuel-4.html#c-DC09">DC09</a></td><td>table lookup</td><td>table 58 of the index</td><td>looked up</td><td>5C31</td></tr>
+<tr><td><a class="addr" href="cal-fuel-4.html#c-DC15">DC15</a></td><td>table lookup</td><td>table 59 of the index</td><td>looked up</td><td>5BEC</td></tr>
+<tr><td><a class="addr" href="cal-fuel-4.html#c-DC31">DC31</a></td><td>table lookup</td><td>table 60 of the index</td><td>looked up</td><td>5BF6</td></tr>
+<tr><td><a class="addr" href="cal-fuel-4.html#c-DC3B">DC3B</a></td><td>table lookup</td><td>table 61 of the index</td><td>looked up</td><td>5C0F</td></tr>
+<tr><td><a class="addr" href="cal-fuel-4.html#c-DC57">DC57</a></td><td>table lookup</td><td>table 62 of the index</td><td>looked up</td><td>5C1B</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1892">1892</a></td><td>RAM</td><td>accel_enrich_gain</td><td>written, byte</td><td>5C06</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1896">1896</a></td><td>RAM</td><td>accel_enrich_threshold</td><td>written, byte</td><td>5C1E</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1897">1897</a></td><td>RAM</td><td>accel_enrich_fade_step</td><td>written, byte</td><td>5C12</td></tr>
+<tr><td><a class="addr" href="../map/#/v/189A">189A</a></td><td>RAM</td><td>tipin_gain_rpm_load</td><td>written, byte</td><td>5C40</td></tr>
+<tr><td><a class="addr" href="../map/#/v/189B">189B</a></td><td>RAM</td><td>tipin_gain_coolant</td><td>written, byte</td><td>5C26 5C34</td></tr>
+<tr><td><a class="addr" href="atlas.html#a-0000">0000</a></td><td>CPU special register</td><td>ZERO_REG</td><td>read, byte</td><td>5C26</td></tr>
+<tr><td><a class="addr" href="../map/#/v/001A">001A</a></td><td>register</td><td>map_select</td><td>written, word</td><td>5BE8 5BF2 5C0B 5C17 5C2D 5C39</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte/word</td><td>5BEF 5BF9 5C02</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001E">001E</a></td><td>register</td><td>scratch_1E</td><td>read and written, byte/word</td><td>5BFD 5C02 5C06</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0049">0049</a></td><td>register</td><td>map_result</td><td>read, byte</td><td>5BEF 5BF9 5C12 5C1E 5C34 5C40</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00C0">00C0</a></td><td>register</td><td>flags_c0</td><td>read, byte</td><td>5C23</td></tr>
+</tbody></table>
+<h4>Unknown</h4>
+<p>Nothing is recorded as unknown for this entry.</p>
+</section>
+<section class="entry" id="r-5C46">
+<h3>5C46 fuel_task</h3>
+<p>The main fuel calculation. Detects cranking and the end of cranking, then multiplies a chain of correction factors (temperature, warm-up, base map, enrichments, knock-retard enrichment, live override) into the injection time. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Kind</td><td>called routine</td></tr>
+<tr><td>Extent</td><td>5C46-5DDC (407 bytes, 122 instructions)</td></tr>
+<tr><td>System</td><td>fuel, also start</td></tr>
+<tr><td>Level of the description</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
+<tr><td>Evidence</td><td>listing 5C46-60B3, 5C46-5DDB. instructions pinned by a test: 5C46 LD R1A, #0012h; 5C94 JC L_5CE3; 5C5D ORB RB6, #04h</td></tr>
+<tr><td>Explained in</td><td><a href="05-fuel.html#routines">5. Fuel: base, start, warm-up, transient, overrun, injection phase</a></td></tr>
+<tr><td>Branches and ends</td><td>23 conditional branches; no return or reset instruction of its own (it leaves by the jumps listed below)</td></tr>
+<tr><td>Simulator</td><td>49 of 407 bytes never ran in the 45 simulator runs behind the code close-out; the blocks and their conditions are in the table below</td></tr>
+</tbody></table>
+<h4>Entered from</h4>
+<table><thead><tr><th>From</th><th>Site</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="#r-5081">5081</a> main_loop</td><td>50A5</td><td>call</td></tr>
+</tbody></table>
+<h4>Calls and jumps out</h4>
+<table><thead><tr><th>Site</th><th>How</th><th>To</th></tr></thead><tbody>
+<tr><td>5C4A</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5C8E</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5CE7</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5D64</td><td>call</td><td><a href="prog-2000.html#r-20CD">20CD</a> stub_map_lookup_3d (jump slot to <a href="prog-3000.html#r-343C">343C</a> map_lookup_3d)</td></tr>
+<tr><td>5D6E</td><td>call</td><td><a href="prog-6000.html#r-60D4">60D4</a> ti_multiply</td></tr>
+<tr><td>5D85</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5D88</td><td>call</td><td><a href="prog-6000.html#r-60D4">60D4</a> ti_multiply</td></tr>
+<tr><td>5D94</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5D97</td><td>call</td><td><a href="prog-6000.html#r-60D4">60D4</a> ti_multiply</td></tr>
+<tr><td>5D9D</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5DA0</td><td>call</td><td><a href="prog-6000.html#r-60D4">60D4</a> ti_multiply</td></tr>
+<tr><td>5DB9</td><td>call</td><td><a href="prog-6000.html#r-60D4">60D4</a> ti_multiply</td></tr>
+<tr><td>5DC4</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5DC7</td><td>call</td><td><a href="prog-6000.html#r-60D4">60D4</a> ti_multiply</td></tr>
+<tr><td>5DD3</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5DD6</td><td>call</td><td><a href="prog-6000.html#r-60D4">60D4</a> ti_multiply</td></tr>
+<tr><td>5D73</td><td>jump</td><td><a href="#r-5DDD">5DDD</a> fuel_warmup_corrections</td></tr>
+<tr><td>5DA5</td><td>jump</td><td><a href="#r-5F47">5F47</a> fuel_base_map_select at 5FCB</td></tr>
+<tr><td>5DBE</td><td>jump</td><td><a href="#r-5F47">5F47</a> fuel_base_map_select at 5FCB</td></tr>
+<tr><td>5DDB</td><td>jump</td><td><a href="#r-5F47">5F47</a> fuel_base_map_select at 5FCB</td></tr>
+</tbody></table>
+<h4>Data</h4>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-start.html#c-D05B">D05B</a></td><td>calibration</td><td>Hot-start threshold (constant)</td><td>read, byte</td><td>5C69</td></tr>
+<tr><td><a class="addr" href="cal-start.html#c-D05C">D05C</a></td><td>calibration</td><td>Cold-start threshold (constant)</td><td>read, byte</td><td>5C73</td></tr>
+<tr><td><a class="addr" href="cal-start.html#c-D05D">D05D</a></td><td>calibration</td><td>Start cycles before first firing (constant)</td><td>read, byte</td><td>5CEF</td></tr>
+<tr><td><a class="addr" href="cal-start.html#c-D05E">D05E</a></td><td>calibration</td><td>Restart-flag window (constant)</td><td>read, byte</td><td>5D16</td></tr>
+<tr><td><a class="addr" href="cal-start.html#c-D05F">D05F</a></td><td>calibration</td><td>Lower bound of 13E9.1 window (constant)</td><td>read, byte</td><td>5D34</td></tr>
+<tr><td><a class="addr" href="cal-start.html#c-D060">D060</a></td><td>calibration</td><td>Upper bound of 13E9.1 window (constant)</td><td>read, byte</td><td>5D2D</td></tr>
+<tr><td><a class="addr" href="cal-fuel.html#c-D06A">D06A</a></td><td>calibration</td><td>Global fuel factor (stock 0x80), value/128, 0x80 = x1.0 (constant)</td><td>read, byte</td><td>5D67</td></tr>
+<tr><td><a class="addr" href="cal-start.html#c-D06B">D06B</a></td><td>calibration</td><td>Start cold restart factor (constant)</td><td>read, byte</td><td>5DB2</td></tr>
+<tr><td><a class="addr" href="cal-core.html#c-D07C">D07C</a></td><td>calibration</td><td>Throttle closed position, cold value and ceiling (constant)</td><td>read, byte</td><td>5CAD</td></tr>
+<tr><td><a class="addr" href="cal-start.html#c-D243">D243</a></td><td>calibration</td><td>MAF check enable delay (constant)</td><td>read, byte</td><td>5CCF</td></tr>
+<tr><td><a class="addr" href="cal-start.html#c-D6CC">D6CC</a></td><td>table lookup</td><td>table 9 of the index</td><td>looked up</td><td>5C4A</td></tr>
+<tr><td><a class="addr" href="cal-start.html#c-D6D6">D6D6</a></td><td>table lookup</td><td>table 10 of the index</td><td>looked up</td><td>5C8E</td></tr>
+<tr><td><a class="addr" href="cal-start.html#c-D6E0">D6E0</a></td><td>table lookup</td><td>table 11 of the index</td><td>looked up</td><td>5CE7</td></tr>
+<tr><td><a class="addr" href="cal-fuel-2.html#c-D7D4">D7D4</a></td><td>table lookup</td><td>table 26 of the index</td><td>looked up</td><td>5D64</td></tr>
+<tr><td><a class="addr" href="cal-start.html#c-DB8C">DB8C</a></td><td>table lookup</td><td>table 52 of the index</td><td>looked up</td><td>5D85</td></tr>
+<tr><td><a class="addr" href="cal-start.html#c-DB98">DB98</a></td><td>table lookup</td><td>table 53 of the index</td><td>looked up</td><td>5D94</td></tr>
+<tr><td><a class="addr" href="cal-start.html#c-DBA0">DBA0</a></td><td>table lookup</td><td>table 54 of the index</td><td>looked up</td><td>5D9D 5DD3</td></tr>
+<tr><td><a class="addr" href="cal-start.html#c-DBA8">DBA8</a></td><td>table lookup</td><td>table 55 of the index</td><td>looked up</td><td>5DC4</td></tr>
+<tr><td><a class="addr" href="../map/#/v/11DE">11DE</a></td><td>RAM</td><td></td><td>written, word</td><td>5CB8</td></tr>
+<tr><td><a class="addr" href="../map/#/v/11E0">11E0</a></td><td>RAM</td><td></td><td>written, byte</td><td>5CBD</td></tr>
+<tr><td><a class="addr" href="../map/#/v/11E1">11E1</a></td><td>RAM</td><td>throttle_closed_adc</td><td>read and written, byte</td><td>5C9B 5CA5 5CC2</td></tr>
+<tr><td><a class="addr" href="../map/#/v/12D0">12D0</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>5C96 5CC7</td></tr>
+<tr><td><a class="addr" href="bits.html#v-13E9">13E9</a></td><td>RAM</td><td>start_restart_flags_13e9</td><td>read and written, byte</td><td>5D04 5D0C 5D1D 5D25 5D3B 5D43 5D4A 5D52 and 1 more</td></tr>
+<tr><td><a class="addr" href="../map/#/v/13EA">13EA</a></td><td>RAM</td><td></td><td>written, byte</td><td>5CDC</td></tr>
+<tr><td><a class="addr" href="../map/#/v/151C">151C</a></td><td>RAM</td><td>time_since_end_of_start</td><td>written, word</td><td>5C80</td></tr>
+<tr><td><a class="addr" href="../map/#/v/151D">151D</a></td><td>RAM</td><td></td><td>read, byte</td><td>5D11</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1521">1521</a></td><td>RAM</td><td>after_start_enrich_level</td><td>written, byte</td><td>5D79</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1570">1570</a></td><td>RAM</td><td>start_end_countdown</td><td>written, byte</td><td>5CD4</td></tr>
+<tr><td><a class="addr" href="atlas.html#a-0000">0000</a></td><td>CPU special register</td><td>ZERO_REG</td><td>read, byte/word</td><td>5C80 5CB8 5CBD 5CDC 5CFD</td></tr>
+<tr><td>000A</td><td>CPU special register</td><td>WATCHDOG</td><td>written, byte</td><td>5D57 5D5A</td></tr>
+<tr><td><a class="addr" href="../map/#/v/001A">001A</a></td><td>register</td><td>map_select</td><td>written, word</td><td>5C46 5C8A 5CE3 5D60 5D81 5D90 5D99 5DC0 and 1 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte</td><td>5D04 5D09 5D0C 5D11 5D16 5D2D 5D34</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001D">001D</a></td><td>register</td><td></td><td>read and written, byte</td><td>5D1D 5D22 5D25 5D3B 5D40 5D43 5D4A 5D4F and 1 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001E">001E</a></td><td>register</td><td>scratch_1E</td><td>written, byte</td><td>5D6C</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001F">001F</a></td><td>register</td><td></td><td>written, byte</td><td>5D67</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0020">0020</a></td><td>register</td><td>spark_accu</td><td>read and written, byte</td><td>5D5D 5D8A 5DA2 5DBB 5DC9 5DD8</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0026">0026</a></td><td>register</td><td>raw_26</td><td>read and written, byte</td><td>5C96 5C9B 5CA5 5CAA 5CAD 5CB5 5CC2 5CC7 and 4 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0027">0027</a></td><td>register</td><td>temp_raw</td><td>read and written, byte</td><td>5CAD 5CB5 5D76 5D79</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0048">0048</a></td><td>register</td><td></td><td>written, byte</td><td>5DB7</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0049">0049</a></td><td>register</td><td>map_result</td><td>read and written, byte</td><td>5C50 5C91 5CEA 5DB2</td></tr>
+<tr><td><a class="addr" href="bits.html#v-008E">008E</a></td><td>register</td><td></td><td>read, byte</td><td>5D00</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00B5">00B5</a></td><td>register</td><td></td><td>written, byte</td><td>5D00</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B6">00B6</a></td><td>register</td><td>mode_flags_b6</td><td>read and written, byte</td><td>5C55 5C5D 5C85 5CA2 5CD9 5D70</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B7">00B7</a></td><td>register</td><td>flags_b7</td><td>read, byte</td><td>5C4D</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00C0">00C0</a></td><td>register</td><td>flags_c0</td><td>read and written, byte</td><td>5C58 5C63 5C66 5C70 5C7A 5C7D 5CCC 5CF6 and 6 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00C7">00C7</a></td><td>register</td><td>flags_c7</td><td>read and written, byte</td><td>5C60</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D0">00D0</a></td><td>register</td><td>rpm_div40</td><td>read, byte</td><td>5C50 5C91 5CEA</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D7">00D7</a></td><td>register</td><td>coolant_temp</td><td>read, byte</td><td>5C69 5C73</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D9">00D9</a></td><td>register</td><td>start_cycle_counter</td><td>read and written, byte</td><td>5C5B 5CEF 5CFD</td></tr>
+</tbody></table>
+<h4>Never run in the simulator</h4>
+<table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
+<tr><td>5DAA-5DBD</td><td>20</td><td>needs an input or operating state that no run produced</td><td>runs when RC0 bit 1 = 1 (5DA7)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5DC0-5DDC</td><td>29</td><td>needs an input or operating state that no run produced</td><td>runs when RC0 bit 0 = 1 (5D7E)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+</tbody></table>
+<h4>Unknown</h4>
+<p>Nothing is recorded as unknown for this entry.</p>
+</section>
+<section class="entry" id="r-5DDD">
+<h3>5DDD fuel_warmup_corrections</h3>
+<p>Extra fuel while the engine is cold: one of three recipes (A, B, C) is chosen per pass and its result is kept as a single multiplier word, which decays back to 1.0 once flag RBC.0 is set (set in the lambda routine S_8629; its meaning is not proven). Also applies the after-start enrichment that fades out once the engine has started. <span class="badge sim">sim-confirmed</span> <i>(from the annotations)</i></p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Kind</td><td>block entered by a jump</td></tr>
+<tr><td>Extent</td><td>5DDD-5F46 (362 bytes, 108 instructions)</td></tr>
+<tr><td>System</td><td>fuel, also start</td></tr>
+<tr><td>Level of the description</td><td><span class="badge sim">sim-confirmed</span> as recorded in the annotations</td></tr>
+<tr><td>Evidence</td><td>listing 5DDD-5EEB, 5DDD-5F46. instructions pinned by a test: 5DDD JBC RC2, 5, L_5DE2; 5EA8 ST R48, 1528h; 5EE6 ST R48, 1528h; 5E32 ORB RC2, #20h</td></tr>
+<tr><td>Explained in</td><td><a href="05-fuel.html#evidence">5. Fuel: base, start, warm-up, transient, overrun, injection phase</a></td></tr>
+<tr><td>Branches and ends</td><td>19 conditional branches; no return or reset instruction of its own (it leaves by the jumps listed below)</td></tr>
+<tr><td>Simulator</td><td>183 of 362 bytes never ran in the 45 simulator runs behind the code close-out; the blocks and their conditions are in the table below</td></tr>
+</tbody></table>
+<h4>Entered from</h4>
+<table><thead><tr><th>From</th><th>Site</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="#r-5C46">5C46</a> fuel_task</td><td>5D73</td><td>jump</td></tr>
+</tbody></table>
+<h4>Calls and jumps out</h4>
+<table><thead><tr><th>Site</th><th>How</th><th>To</th></tr></thead><tbody>
+<tr><td>5E51</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5E5B</td><td>call</td><td><a href="prog-2000.html#r-20CD">20CD</a> stub_map_lookup_3d (jump slot to <a href="prog-3000.html#r-343C">343C</a> map_lookup_3d)</td></tr>
+<tr><td>5E64</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5E70</td><td>call</td><td><a href="prog-2000.html#r-20CD">20CD</a> stub_map_lookup_3d (jump slot to <a href="prog-3000.html#r-343C">343C</a> map_lookup_3d)</td></tr>
+<tr><td>5E79</td><td>call</td><td><a href="prog-2000.html#r-20CD">20CD</a> stub_map_lookup_3d (jump slot to <a href="prog-3000.html#r-343C">343C</a> map_lookup_3d)</td></tr>
+<tr><td>5E85</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5E97</td><td>call</td><td><a href="prog-2000.html#r-20CD">20CD</a> stub_map_lookup_3d (jump slot to <a href="prog-3000.html#r-343C">343C</a> map_lookup_3d)</td></tr>
+<tr><td>5EA3</td><td>call</td><td><a href="prog-6000.html#r-60D4">60D4</a> ti_multiply</td></tr>
+<tr><td>5EB6</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5ECD</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5ED6</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5EE4</td><td>call</td><td><a href="prog-6000.html#r-60B4">60B4</a> fuel_factor_mul_half</td></tr>
+<tr><td>5EED</td><td>call</td><td><a href="prog-6000.html#r-60BA">60BA</a> fuel_factor_mul_exp6</td></tr>
+<tr><td>5F05</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5F23</td><td>call</td><td><a href="prog-6000.html#r-60BF">60BF</a> fuel_factor_mul_offset80</td></tr>
+<tr><td>5F2B</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5F42</td><td>call</td><td><a href="prog-6000.html#r-60D4">60D4</a> ti_multiply</td></tr>
+<tr><td>5EFB</td><td>jump</td><td><a href="#r-5F47">5F47</a> fuel_base_map_select</td></tr>
+<tr><td>5F25</td><td>jump</td><td><a href="#r-5F47">5F47</a> fuel_base_map_select</td></tr>
+<tr><td>5F44</td><td>falls through</td><td><a href="#r-5F47">5F47</a> fuel_base_map_select</td></tr>
+</tbody></table>
+<h4>Data</h4>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-fuel.html#c-D020">D020</a></td><td>calibration</td><td>Warm-up decay step (constant)</td><td>read, word</td><td>5DE5</td></tr>
+<tr><td><a class="addr" href="cal-fuel.html#c-D06C">D06C</a></td><td>calibration</td><td>After-start enrichment scale after quick cold restart (constant)</td><td>read, byte</td><td>5F11</td></tr>
+<tr><td><a class="addr" href="cal-fuel-2.html#c-D80D">D80D</a></td><td>table lookup</td><td>table 27 of the index</td><td>looked up</td><td>5E51</td></tr>
+<tr><td><a class="addr" href="cal-fuel-2.html#c-D81B">D81B</a></td><td>table lookup</td><td>table 28 of the index</td><td>looked up</td><td>5E64</td></tr>
+<tr><td><a class="addr" href="cal-fuel-3.html#c-D829">D829</a></td><td>table lookup</td><td>table 29 of the index</td><td>looked up</td><td>5E5B</td></tr>
+<tr><td><a class="addr" href="cal-fuel-3.html#c-D845">D845</a></td><td>table lookup</td><td>table 30 of the index</td><td>looked up</td><td>5E70</td></tr>
+<tr><td><a class="addr" href="cal-fuel-3.html#c-D861">D861</a></td><td>table lookup</td><td>table 31 of the index</td><td>looked up</td><td>5E85</td></tr>
+<tr><td><a class="addr" href="cal-fuel-3.html#c-D86D">D86D</a></td><td>table lookup</td><td>table 32 of the index</td><td>looked up</td><td>5E79</td></tr>
+<tr><td><a class="addr" href="cal-fuel-3.html#c-D8A1">D8A1</a></td><td>table lookup</td><td>table 33 of the index</td><td>looked up</td><td>5E97</td></tr>
+<tr><td><a class="addr" href="cal-fuel-3.html#c-D8E7">D8E7</a></td><td>table lookup</td><td>table 35 of the index</td><td>looked up</td><td>5EB6</td></tr>
+<tr><td><a class="addr" href="cal-fuel-3.html#c-D8F5">D8F5</a></td><td>table lookup</td><td>table 36 of the index</td><td>looked up</td><td>5ED6</td></tr>
+<tr><td><a class="addr" href="cal-fuel-3.html#c-D903">D903</a></td><td>table lookup</td><td>table 37 of the index</td><td>looked up</td><td>5ECD</td></tr>
+<tr><td><a class="addr" href="cal-fuel-3.html#c-D90D">D90D</a></td><td>table lookup</td><td>table 38 of the index</td><td>looked up</td><td>5ECD</td></tr>
+<tr><td><a class="addr" href="cal-fuel-3.html#c-D917">D917</a></td><td>table lookup</td><td>table 39 of the index</td><td>looked up</td><td>5F05</td></tr>
+<tr><td><a class="addr" href="cal-fuel-3.html#c-D93D">D93D</a></td><td>table lookup</td><td>table 42 of the index</td><td>looked up</td><td>5F2B</td></tr>
+<tr><td><a class="addr" href="../map/#/v/14EA">14EA</a></td><td>RAM</td><td>post_start_timer</td><td>read, word</td><td>5E43</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1521">1521</a></td><td>RAM</td><td>after_start_enrich_level</td><td>read, byte</td><td>5EF4 5F19 5F31</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1526">1526</a></td><td>RAM</td><td></td><td>read and written, word</td><td>5DF2 5DF8 5E9E 5EDF</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1528">1528</a></td><td>RAM</td><td>warmup_factor_word</td><td>read and written, word</td><td>5E05 5E39 5EA8 5EE6 5EEF</td></tr>
+<tr><td><a class="addr" href="../map/#/v/188B">188B</a></td><td>RAM</td><td>rpm_div10</td><td>read, byte</td><td>5EC2</td></tr>
+<tr><td><a class="addr" href="atlas.html#a-0000">0000</a></td><td>CPU special register</td><td>ZERO_REG</td><td>read, byte/word</td><td>5DE5 5E00 5E43 5EF4</td></tr>
+<tr><td><a class="addr" href="../map/#/v/001A">001A</a></td><td>register</td><td>map_select</td><td>written, word</td><td>5E4D 5E57 5E60 5E6C 5E75 5E81 5E93 5EB2 and 5 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, word</td><td>5DEF 5DF2 5DF8</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0020">0020</a></td><td>register</td><td>spark_accu</td><td>read and written, byte</td><td>5EA5 5F44</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0027">0027</a></td><td>register</td><td>temp_raw</td><td>read and written, byte</td><td>5E54 5E67 5E7C 5E88 5E8F 5E9A 5EB9 5EDB and 4 more</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0048">0048</a></td><td>register</td><td></td><td>read and written, byte/long/word</td><td>5DE5 5DED 5DFD 5E10 5E15 5E19 5E22 5E28 and 17 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0049">0049</a></td><td>register</td><td>map_result</td><td>read and written, byte</td><td>5E54 5E67 5E7C 5E88 5E8F 5E9A 5EB9 5EDB and 4 more</td></tr>
+<tr><td><a class="addr" href="../map/#/v/004A">004A</a></td><td>register</td><td></td><td>read and written, word</td><td>5DF2 5DFD 5E00 5E05 5E0A 5E10 5E22</td></tr>
+<tr><td><a class="addr" href="bits.html#v-007C">007C</a></td><td>register</td><td>tick10ms_count</td><td>read, word</td><td>5DEF 5E9E 5EDF</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00AB">00AB</a></td><td>register</td><td>idle_target_effective</td><td>read, byte</td><td>5EC2</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B6">00B6</a></td><td>register</td><td>mode_flags_b6</td><td>read, byte</td><td>5E40</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00BC">00BC</a></td><td>register</td><td>flags_bc</td><td>read, byte</td><td>5DE2 5E4A 5EAF</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00C0">00C0</a></td><td>register</td><td>flags_c0</td><td>read, byte</td><td>5EFE 5F0B 5F0E</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00C2">00C2</a></td><td>register</td><td>flags_c2</td><td>read and written, byte</td><td>5DDD 5E32</td></tr>
+</tbody></table>
+<h4>Never run in the simulator</h4>
+<table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
+<tr><td>5DED-5DEE</td><td>2</td><td>closed by a calibration value of the stock data</td><td>runs when [D020] = 0 (stock 0003h) (5DE5)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5E10-5E21</td><td>18</td><td>needs an input or operating state that no run produced</td><td>runs when R4A &lt;= #4000h (5E0A)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5E28-5E29</td><td>2</td><td>needs an input or operating state that no run produced</td><td>runs when R4A &lt; R48 (before the subtraction at 5E22)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5E60-5E74</td><td>21</td><td>needs an input or operating state that no run produced</td><td>runs when RBC bit 4 = 1 (5E4A)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5E75-5EAE</td><td>58</td><td>needs an input or operating state that no run produced</td><td>runs when ZERO_REG != [14EA] (5E43)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5ED2-5EDA</td><td>9</td><td>needs an input or operating state that no run produced</td><td>runs when RBC bit 4 = 1 (5EAF)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5EFE-5F26</td><td>41</td><td>needs an input or operating state that no run produced</td><td>runs when ZERO_REG != [1521] (5EF4)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5F27-5F46</td><td>32</td><td>needs an input or operating state that no run produced</td><td>runs when ZERO_REG != [1521] (5EF4) and RC0 bit 0 = 1 (5EFE)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+</tbody></table>
+<h4>Unknown</h4>
+<p>Nothing is recorded as unknown for this entry.</p>
+</section>
+<section class="entry" id="r-5F47">
+<h3>5F47 fuel_base_map_select</h3>
+<p>Picks the base fuel map: the idle map at idle, otherwise the full-throttle map or the part-load map for the cam position the fuelling currently follows. The map value is a multiplier of the injection time (128 = x1.0), and a second one applies while the speed limiter is active. <span class="badge sim">sim-confirmed</span> <i>(from the annotations)</i></p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Kind</td><td>block entered by a jump</td></tr>
+<tr><td>Extent</td><td>5F47-60B3 (365 bytes, 118 instructions)</td></tr>
+<tr><td>System</td><td>fuel, also vanos, knock</td></tr>
+<tr><td>Level of the description</td><td><span class="badge sim">sim-confirmed</span> as recorded in the annotations</td></tr>
+<tr><td>Evidence</td><td>listing 5F47-5FC8, 5F47-5FCB. instructions pinned by a test: 5F47 JBC RB6, 1, L_5F69; 5FA6 SUBB R20, #07h; 5F6D JBC RE2, 2, L_5F79</td></tr>
+<tr><td>Explained in</td><td><a href="05-fuel.html#evidence">5. Fuel: base, start, warm-up, transient, overrun, injection phase</a>, <a href="15-how-to-tune.html#evidence">15. How to tune</a></td></tr>
+<tr><td>Branches and ends</td><td>27 conditional branches; RET at 60B3</td></tr>
+<tr><td>Simulator</td><td>138 of 365 bytes never ran in the 45 simulator runs behind the code close-out; the blocks and their conditions are in the table below</td></tr>
+</tbody></table>
+<h4>Entered from</h4>
+<table><thead><tr><th>From</th><th>Site</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="#r-5C46">5C46</a> fuel_task</td><td>5DA5</td><td>jump to 5FCB</td></tr>
+<tr><td><a href="#r-5C46">5C46</a> fuel_task</td><td>5DBE</td><td>jump to 5FCB</td></tr>
+<tr><td><a href="#r-5C46">5C46</a> fuel_task</td><td>5DDB</td><td>jump to 5FCB</td></tr>
+<tr><td><a href="#r-5DDD">5DDD</a> fuel_warmup_corrections</td><td>5EFB</td><td>jump</td></tr>
+<tr><td><a href="#r-5DDD">5DDD</a> fuel_warmup_corrections</td><td>5F25</td><td>jump</td></tr>
+<tr><td><a href="#r-5DDD">5DDD</a> fuel_warmup_corrections</td><td>5F44</td><td>falls through</td></tr>
+</tbody></table>
+<h4>Calls and jumps out</h4>
+<table><thead><tr><th>Site</th><th>How</th><th>To</th></tr></thead><tbody>
+<tr><td>5F5F</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5F64</td><td>call</td><td><a href="prog-2000.html#r-20CD">20CD</a> stub_map_lookup_3d (jump slot to <a href="prog-3000.html#r-343C">343C</a> map_lookup_3d)</td></tr>
+<tr><td>5F9C</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5FA1</td><td>call</td><td><a href="prog-2000.html#r-20CD">20CD</a> stub_map_lookup_3d (jump slot to <a href="prog-3000.html#r-343C">343C</a> map_lookup_3d)</td></tr>
+<tr><td>5FA4</td><td>call</td><td><a href="prog-6000.html#r-60D4">60D4</a> ti_multiply</td></tr>
+<tr><td>5FB0</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>5FB3</td><td>call</td><td><a href="prog-6000.html#r-60D4">60D4</a> ti_multiply</td></tr>
+<tr><td>5FC6</td><td>call</td><td><a href="prog-6000.html#r-60D4">60D4</a> ti_multiply</td></tr>
+<tr><td>5FD2</td><td>call</td><td><a href="prog-2000.html#r-20C7">20C7</a> stub_map_lookup_2d (jump slot to <a href="prog-3000.html#r-33C2">33C2</a> map_lookup_2d)</td></tr>
+<tr><td>6081</td><td>call</td><td><a href="prog-6000.html#r-60BF">60BF</a> fuel_factor_mul_offset80</td></tr>
+<tr><td>609C</td><td>call</td><td><a href="prog-6000.html#r-60D4">60D4</a> ti_multiply</td></tr>
+</tbody></table>
+<h4>Data</h4>
+<table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-knock.html#c-D00A">D00A</a></td><td>calibration</td><td>Knock enrichment factor, part load (constant)</td><td>read, byte</td><td>6048</td></tr>
+<tr><td><a class="addr" href="cal-knock.html#c-D01E">D01E</a></td><td>calibration</td><td>Knock enrichment factor WOT (constant)</td><td>read, byte</td><td>6052</td></tr>
+<tr><td><a class="addr" href="cal-fuel.html#c-D282">D282</a></td><td>calibration</td><td>Fuel factor while a cylinder is cut (constant)</td><td>read, byte</td><td>5FC1</td></tr>
+<tr><td><a class="addr" href="cal-knock.html#c-D544">D544</a></td><td>calibration</td><td>Knock enrichment threshold, part load (array)</td><td>read, byte, start of a table indexed through a register that holds the calibration base</td><td>600F</td></tr>
+<tr><td><a class="addr" href="cal-fuel-3.html#c-D963">D963</a></td><td>table lookup</td><td>table 46 of the index</td><td>looked up</td><td>5F64</td></tr>
+<tr><td><a class="addr" href="cal-fuel-4.html#c-D982">D982</a></td><td>table lookup</td><td>table 47 of the index</td><td>looked up</td><td>5F9C</td></tr>
+<tr><td><a class="addr" href="cal-fuel-4.html#c-D9A4">D9A4</a></td><td>table lookup</td><td>table 48 of the index</td><td>looked up</td><td>5F9C</td></tr>
+<tr><td><a class="addr" href="cal-fuel-4.html#c-D9C6">D9C6</a></td><td>table lookup</td><td>table 49 of the index</td><td>looked up</td><td>5FA1</td></tr>
+<tr><td><a class="addr" href="cal-fuel-4.html#c-DAA6">DAA6</a></td><td>table lookup</td><td>table 50 of the index</td><td>looked up</td><td>5FA1</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-DB86">DB86</a></td><td>table lookup</td><td>table 51 of the index</td><td>looked up</td><td>5FB0</td></tr>
+<tr><td><a class="addr" href="cal-knock.html#c-E02B">E02B</a></td><td>table lookup</td><td>table 86 of the index</td><td>looked up</td><td>5FD2</td></tr>
+<tr><td><a class="addr" href="cal-fuel-4.html#c-E66C">E66C</a></td><td>table lookup</td><td>table 149 of the index</td><td>looked up</td><td>5F5F</td></tr>
+<tr><td><a class="addr" href="bits.html#v-1020">1020</a></td><td>RAM</td><td>outchk_state_1020</td><td>read, byte</td><td>5F4E</td></tr>
+<tr><td><a class="addr" href="bits.html#v-1023">1023</a></td><td>RAM</td><td>ign_fault_flags</td><td>read, byte</td><td>5FB8</td></tr>
+<tr><td><a class="addr" href="../map/#/v/13C5">13C5</a></td><td>RAM</td><td>live_fuel_factor</td><td>read, byte</td><td>6095</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1456">1456</a></td><td>RAM</td><td>ti_product_exponent</td><td>written, byte</td><td>60AD</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1562">1562</a></td><td>RAM</td><td>ti_product_mantissa</td><td>written, word</td><td>60A8</td></tr>
+<tr><td><a class="addr" href="../map/#/v/156E">156E</a></td><td>RAM</td><td>knock_enrich_factor</td><td>written, word</td><td>607C 608D</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1875">1875</a></td><td>RAM</td><td>knock_adaptation_band</td><td>read, byte</td><td>6024</td></tr>
+<tr><td><a class="addr" href="../map/#/v/1878">1878</a></td><td>RAM</td><td>knock_active_fixed_retard</td><td>read, byte</td><td>601A</td></tr>
+<tr><td><a class="addr" href="../map/#/v/188B">188B</a></td><td>RAM</td><td>rpm_div10</td><td>read, byte</td><td>5F5A</td></tr>
+<tr><td><a class="addr" href="../map/#/v/18B7">18B7</a></td><td>RAM</td><td></td><td>read and written, byte</td><td>606B 6075 6088</td></tr>
+<tr><td><a class="addr" href="atlas.html#a-0000">0000</a></td><td>CPU special register</td><td>ZERO_REG</td><td>read, byte/word</td><td>5FB8 6032 603D 6048 6052 606B 608D</td></tr>
+<tr><td><a class="addr" href="../map/#/v/001A">001A</a></td><td>register</td><td>map_select</td><td>written, word</td><td>5F4A 5F56 5F69 5F73 5F7C 5F83 5F8D 5F96 and 2 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte</td><td>5F4E 5F53 5F5A</td></tr>
+<tr><td><a class="addr" href="bits.html#v-001E">001E</a></td><td>register</td><td>scratch_1E</td><td>read, word</td><td>60A8</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0020">0020</a></td><td>register</td><td>spark_accu</td><td>read and written, byte</td><td>5FA6 5FB5 5FC8 609E 60AD</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0022">0022</a></td><td>register</td><td></td><td>read and written, byte/word</td><td>6014 601F 6035</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0024">0024</a></td><td>register</td><td></td><td>read and written, byte/word</td><td>5FF6 5FF9 5FFE 6001 6006 6009 6024 6029</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0026">0026</a></td><td>register</td><td>raw_26</td><td>read and written, byte/word</td><td>5FD5 5FDC 5FDF 5FE4 5FE8 5FEB 5FF0 5FF3 and 9 more</td></tr>
+<tr><td><a class="addr" href="../map/#/v/0048">0048</a></td><td>register</td><td></td><td>read and written, byte/word</td><td>5FBF 601A 601F 602D 602F 6038 6042 605A and 4 more</td></tr>
+<tr><td><a class="addr" href="bits.html#v-0049">0049</a></td><td>register</td><td>map_result</td><td>read and written, byte</td><td>5FC1 5FD5 6032 603D 6048 6052 605A 605D and 1 more</td></tr>
+<tr><td><a class="addr" href="../map/#/v/006C">006C</a></td><td>register</td><td>base_maf</td><td>read, word</td><td>600C</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B6">00B6</a></td><td>register</td><td>mode_flags_b6</td><td>read, byte</td><td>5F47 5F80 5FCB 6045 60A2</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00B9">00B9</a></td><td>register</td><td>flags_b9</td><td>read, byte</td><td>6092</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00C5">00C5</a></td><td>register</td><td>flags_c5</td><td>read, byte</td><td>6017</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00C7">00C7</a></td><td>register</td><td>flags_c7</td><td>read and written, byte</td><td>60A5</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D0">00D0</a></td><td>register</td><td>rpm_div40</td><td>read, byte</td><td>5FDC</td></tr>
+<tr><td><a class="addr" href="../map/#/v/00D5">00D5</a></td><td>register</td><td>load</td><td>read, byte</td><td>5FF6</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00E2">00E2</a></td><td>register</td><td>flags_e2</td><td>read, byte</td><td>5F6D 5F70 5F79 5F87 5F8A 5F93 5FA9</td></tr>
+</tbody></table>
+<p>2 operand(s) go through a pointer register; the cells they reach are not derived here.</p>
+<h4>Never run in the simulator</h4>
+<table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
+<tr><td>5F56-5F63</td><td>14</td><td>needs an input or operating state that no run produced</td><td>runs when R1C bit 2 = 1 (5F53)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5F7C-5F7F</td><td>4</td><td>needs an input or operating state that no run produced</td><td>runs when RE2 bit 3 = 0 (5F79)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5F96-5F9B</td><td>6</td><td>needs an input or operating state that no run produced</td><td>runs when RE2 bit 3 = 0 (5F93)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5FAC-5FB7</td><td>12</td><td>needs an input or operating state that no run produced</td><td>runs when RE2 bit 1 = 1 (5FA9)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5FBF-5FCA</td><td>12</td><td>needs an input or operating state that no run produced</td><td>runs when ZERO_REG != [1023] (5FB8)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>5FF0-5FF2</td><td>3</td><td>needs an input or operating state that no run produced</td><td>runs when R26 &gt; #05h (5FEB)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>6006-6008</td><td>3</td><td>needs an input or operating state that no run produced</td><td>runs when R24 &gt; #05h (6001)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>603D-6051</td><td>21</td><td>needs an input or operating state that no run produced</td><td>runs when R48 &gt; R26 (before the subtraction at 6038)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>6052-6059</td><td>8</td><td>needs an input or operating state that no run produced</td><td>runs when R48 &gt; R26 (before the subtraction at 6038) and RB6 bit 0 = 1 (6045)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>605A-6067</td><td>14</td><td>needs an input or operating state that no run produced</td><td>runs when R48 &gt; R26 (before the subtraction at 6038) and, by entry, (RB6 bit 0 = 0 (6045) and [D00A] != 0 (stock 15h) (6048)); or (RB6 bit 0 = 1 (6045) and [D01E] != 0 (stock 10h) (6052))</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>6068-606A</td><td>3</td><td>needs an input or operating state that no run produced</td><td>runs when R48 &gt; R26 (before the subtraction at 6038) and R49 &lt;= #3Fh (605D)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>606B-607B</td><td>17</td><td>needs an input or operating state that no run produced</td><td>runs when R48 &gt; R26 (before the subtraction at 6038)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>607C-6084</td><td>9</td><td>needs an input or operating state that no run produced</td><td>runs when R48 &gt; R26 (before the subtraction at 6038) and [18B7] = 0 (606B)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>6095-60A0</td><td>12</td><td>needs an input or operating state that no run produced</td><td>runs when RB9 bit 2 = 1 (6092)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+</tbody></table>
+<h4>Unknown</h4>
+<ul><li>Cells reached through a pointer register (2 operands): not derived.</li></ul>
+</section>
+<h2 id="filler-5000">Filler</h2>
+<p>No filler in this range: every byte belongs to an entry.</p>
+
+<div class="pn"><span><a rel="prev" href="prog-4000.html">&larr; Program 4000-4FFF</a></span><span><a rel="next" href="prog-6000.html">Program 6000-6FFF &rarr;</a></span></div></main></div><script>/* Book reader (Issue #240): shows <main id="content"> as fixed-size pages, two at a time on a wide screen
+   (one on a narrow one), turned a whole spread at a time. Self-contained: no network, no build step.
+   Without this script the page reads top to bottom; print always gives the plain page. */
+(function () {
+  'use strict';
+  var EPS = 0.5;
+
+  /* == pure layout logic (tested in Node) */
+
+  function splittable(it, H) {
+    return !!(it.rows && it.rows.length > 1 && !(it.tallOnly && it.h <= H + EPS));
+  }
+
+  function minChunk(it, H) {
+    return splittable(it, H) ? it.head + it.rows[0] + it.tail : Math.min(it.h, H);
+  }
+
+  /* items: {h, mb, keep, spread, rows, head, cont, tail, tallOnly}; o: {H, wide, breaks: {"i:row": 1}}.
+     Returns pages [{span, blank, frags: [{i, a, b, over}]}]; a..b is the row range (0..0 = the whole block). */
+  function paginate(items, o) {
+    var H = o.H, wide = !!o.wide, br = o.breaks || {}, pages = [], cur = null, used = 0, num = 0;
+    function open(span) { cur = {span: span, frags: []}; pages.push(cur); num += span; used = 0; }
+    function add(f, h, mb) { cur.frags.push(f); used += h + mb; }
+    function forced(i, r) { return br[i + ':' + r]; }
+    /* A wide block starts a spread; a short left page before it becomes the spread's top. */
+    function spreadStart(need) {
+      if (num % 2 === 0 || !cur) return;
+      if (cur.span === 1 && used <= H / 2 && used + need <= H + EPS) { cur.span = 2; num += 1; } else { open(1); cur.blank = true; }
+    }
+    function place(i, span) {
+      var it = items[i];
+      if (!cur || cur.span !== span) open(span);
+      if (splittable(it, H)) {
+        var r = 0, n = it.rows.length;
+        while (r < n) {
+          var top = r ? it.cont : it.head;
+          if (cur.frags.length && (forced(i, r) || used + top + it.rows[r] + it.tail > H + EPS)) open(span);
+          var h = top + it.tail + it.rows[r], k = r + 1;
+          while (k < n && !forced(i, k) && used + h + it.rows[k] <= H + EPS) { h += it.rows[k]; k++; }
+          add({i: i, a: r, b: k, over: h > H + EPS}, h, it.mb);
+          r = k;
+          if (r < n) open(span);
+        }
+      } else {
+        if (cur.frags.length && (forced(i, 0) || used + it.h > H + EPS)) open(span);
+        add({i: i, a: 0, b: 0, over: it.h > H + EPS}, it.h, it.mb);
+      }
+    }
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (wide && it.spread) {
+        if (!cur || cur.span !== 2) spreadStart(minChunk(it, H));
+        place(i, 2);
+        continue;
+      }
+      if (it.keep) {
+        var j = i, need = 0;
+        while (j < items.length && items[j].keep) { need += items[j].h + items[j].mb; j++; }
+        if (j < items.length && wide && items[j].spread) {
+          /* headings that introduce a wide block go on the spread with it */
+          if (!cur || cur.span !== 2) spreadStart(need + minChunk(items[j], H));
+          for (; i <= j; i++) place(i, 2);
+          i--;
+          continue;
+        }
+        need = j < items.length ? need + minChunk(items[j], H) : need - items[j - 1].mb;
+        if (cur && cur.span === 1 && cur.frags.length && used + need > H + EPS && need <= H + EPS) open(1);
+      }
+      place(i, 1);
+    }
+    if (!pages.length) open(1);
+    return pages;
+  }
+
+  /* Page numbers and spreads: a wide page is a spread of its own; narrow pages pair up odd-even. */
+  function spreadsOf(pages, wide) {
+    var out = [], n = 1;
+    for (var k = 0; k < pages.length; k++) {
+      var p = pages[k];
+      p.num = n;
+      n += p.span;
+      if (!wide || p.span === 2 || p.num % 2 === 1 || !out.length) out.push([k]);
+      else out[out.length - 1].push(k);
+    }
+    return {list: out, total: n - 1};
+  }
+
+  /* Figure fit, never split: scaled to a page, or to the spread when clearly larger. */
+  function fitFigure(f, W, W2, H, wide, linkH) {
+    function s(w, rest) { return Math.max(0.05, Math.min(1, w / f.nw, (H - rest) / f.nh)); }
+    var sp = s(W, f.rest), ss = wide ? s(W2, f.rest) : 0;
+    var spread = wide && f.nw > W + 1 && (ss > sp * 1.1 || (f.full && ss >= sp && ss > sp + 1e-6));
+    var w = spread ? W2 : W, sc = spread ? ss : sp, link = sc < 0.95;
+    if (link) sc = s(w, f.rest + linkH);
+    return {s: sc, spread: spread, link: link};
+  }
+
+  /* Page geometry from the stage (the area below the draft banner and the toolbar). */
+  function geometry(vw, stageW, stageH, tabsW, fs) {
+    var g = {wide: vw >= 900, gut: 28, head: 36, foot: 30, tw: tabsW};
+    if (g.wide) {
+      g.ph = Math.floor(Math.min(stageH - 20, 1150));
+      g.pw = Math.floor(Math.min((stageW - 2 * 46 - tabsW - g.gut - 16) / 2, g.ph * 0.8, 46 * fs));
+      if (g.pw < 300 || g.ph < 300) g.wide = false;
+    }
+    if (!g.wide) {
+      g.gut = 0;
+      g.pw = Math.floor(Math.min(stageW - 12, 42 * fs));
+      g.ph = Math.floor(stageH - 10);
+    }
+    g.px = g.wide ? Math.round(Math.max(20, g.pw * 0.055)) : 12;
+    g.cw = g.pw - 2 * g.px;
+    g.cw2 = 2 * g.pw + g.gut - 2 * g.px;
+    g.bh = g.ph - g.head - g.foot;
+    return g;
+  }
+
+  function keyCmp(a, b) { return a[0] - b[0] || a[1] - b[1]; }
+
+  /* Index of the last page whose first block starts at or before key [item, row]. */
+  function pageOfKey(pages, key) {
+    var best = 0;
+    for (var k = 0; k < pages.length; k++) {
+      var f = pages[k].frags[0];
+      if (f && keyCmp([f.i, f.a], key) <= 0) best = k;
+    }
+    return best;
+  }
+
+  function parseHash(h) {
+    h = (h || '').replace(/^#/, '');
+    try { h = decodeURIComponent(h); } catch (e) { /* keep as written */ }
+    if (!h) return {first: true};
+    if (h === 'rd-end') return {last: true};
+    var m = /^rd-(\d+)(?:-(\d+))?$/.exec(h);
+    if (m) return {key: [+m[1], +(m[2] || 0)]};
+    return {id: h};
+  }
+
+  var api = {paginate: paginate, spreadsOf: spreadsOf, fitFigure: fitFigure, geometry: geometry,
+             pageOfKey: pageOfKey, parseHash: parseHash};
+  if (typeof module === 'object' && module.exports) { module.exports = api; return; }
+  if (typeof document === 'undefined') return;
+
+  /* == the reader in the page */
+
+  var D = document, root = D.documentElement, main = D.getElementById('content');
+  if (!main || !root.classList || !window.getComputedStyle || !D.createRange) return;
+  var SIZES = [14, 16, 19], S = {sizeIx: 1, spread: 0, list: [], pages: [], items: [], nodes: [],
+    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}};
+  var el = function (tag, cls, text) {
+    var e = D.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  };
+  var title = (main.querySelector('h1') || {}).textContent || D.title.replace(/ \(draft\)$/, '');
+  var relHref = function (r) { var l = D.querySelector('link[rel="' + r + '"]'); return l ? l.getAttribute('href') : ''; };
+  var tabs = D.querySelector('nav.tabs'), toc = D.querySelector('nav.toc'), wrap = main.parentNode;
+  try { var sv = +localStorage.getItem('rd-size'); if (sv >= 0 && sv < SIZES.length) S.sizeIx = sv; } catch (e) { /* none */ }
+  function remember(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* none */ } }
+
+  /* Plain view (remembered): the page as without the script, plus a button back. */
+  var plain = false;
+  try { plain = localStorage.getItem('rd-plain') === '1'; } catch (e) { /* none */ }
+  if (plain) {
+    var bk = el('button', 'rd-bookbtn', 'Book view');
+    bk.type = 'button';
+    bk.setAttribute('aria-label', 'Show the book as two-page spreads');
+    bk.onclick = function () { remember('rd-plain', null); location.reload(); };
+    D.body.insertBefore(bk, D.body.firstChild);
+    api.state = function () { return {ready: true, plain: true}; };
+    window.bookReader = api;
+    return;
+  }
+
+  /* chrome: toolbar, stage, spread, arrows, overlay */
+  var book = el('div', 'rd-book'), bar = el('div', 'rd-bar'), stage = el('div', 'rd-stage'),
+    spread = el('div', 'rd-spread'), pagesBox = el('div', 'rd-pages');
+  book.setAttribute('role', 'region');
+  book.setAttribute('aria-label', 'Book pages');
+  var tocBtn = el('button', 'rd-btn', 'Contents');
+  tocBtn.type = 'button';
+  tocBtn.setAttribute('aria-expanded', 'false');
+  var count = el('span', 'rd-count');
+  count.setAttribute('aria-live', 'polite');
+  count.setAttribute('aria-atomic', 'true');
+  var sizes = el('span', 'rd-sizes');
+  sizes.setAttribute('role', 'group');
+  sizes.setAttribute('aria-label', 'Text size');
+  ['small', 'medium', 'large'].forEach(function (n, k) {
+    var b = el('button', 'rd-btn rd-sz' + k, 'A');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Text size ' + n);
+    b.onclick = function () { setSize(k); };
+    sizes.appendChild(b);
+  });
+  bar.appendChild(tocBtn);
+  bar.appendChild(count);
+  bar.appendChild(sizes);
+  var plainBtn = el('button', 'rd-btn', 'Plain view');
+  plainBtn.type = 'button';
+  plainBtn.setAttribute('aria-label', 'Show the page as one plain scrolling page');
+  plainBtn.onclick = function () {
+    remember('rd-plain', '1');
+    if (S.ready) setUrl();
+    location.reload();
+  };
+  bar.appendChild(plainBtn);
+  var tabStrip = el('div', 'rd-tabstrip');
+  function arrow(cls, label, sym, fn) {
+    var b = el('button', 'rd-arrow ' + cls, sym);
+    b.type = 'button';
+    b.setAttribute('aria-label', label);
+    b.onclick = fn;
+    return b;
+  }
+  var prevBtn = arrow('rd-prev', 'Previous pages', '‹', function () { turn(-1); });
+  var nextBtn = arrow('rd-next', 'Next pages', '›', function () { turn(1); });
+  spread.appendChild(pagesBox);
+  spread.appendChild(prevBtn);
+  spread.appendChild(nextBtn);
+  stage.appendChild(spread);
+  book.appendChild(bar);
+  book.appendChild(tabStrip);
+  book.appendChild(stage);
+  var ov = el('div', 'rd-ov'), ovBox = el('div', 'rd-ovbox'), ovClose = el('button', 'rd-btn rd-close', 'Close'),
+    ovBody = el('div', 'rd-ovbody');
+  ov.hidden = true;
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  ovClose.type = 'button';
+  ovBox.appendChild(ovClose);
+  ovBox.appendChild(ovBody);
+  ov.appendChild(ovBox);
+  book.appendChild(ov);
+  var mbox = el('div', 'rd-mbox rd-flow');
+  wrap.parentNode.insertBefore(book, wrap);
+  wrap.appendChild(mbox);
+  root.classList.add('rd');
+
+  /* == measuring */
+
+  function ids(on) {
+    var list = on ? main.querySelectorAll('[data-rd-id]') : main.querySelectorAll('[id]');
+    for (var k = 0; k < list.length; k++) {
+      var e = list[k];
+      if (on) { e.id = e.getAttribute('data-rd-id'); e.removeAttribute('data-rd-id'); }
+      else if (e !== main) { e.setAttribute('data-rd-id', e.id); e.removeAttribute('id'); }
+    }
+  }
+
+  function blocksOf() {
+    var out = [], c = main.children;
+    for (var k = 0; k < c.length; k++) {
+      var e = c[k];
+      if (e.classList.contains('pn')) continue;
+      if (e.tagName === 'SECTION' && e.classList.contains('entry') && e.children.length) {
+        for (var j = 0; j < e.children.length; j++) out.push({el: e.children[j], wrap: e});
+      } else out.push({el: e});
+    }
+    return out;
+  }
+
+  function lineBoxes(e) {
+    var rg = D.createRange();
+    rg.selectNodeContents(e);
+    var rs = Array.prototype.slice.call(rg.getClientRects()).filter(function (r) { return r.height > 0; });
+    rs.sort(function (a, b) { return a.top - b.top; });
+    var ls = [];
+    rs.forEach(function (r) {
+      var l = ls[ls.length - 1];
+      if (l && r.top < l.bottom - 2) l.bottom = Math.max(l.bottom, r.bottom);
+      else ls.push({top: r.top, bottom: r.bottom});
+    });
+    return ls;
+  }
+
+  function svgSize(sv) {
+    var w = parseFloat(sv.getAttribute('width')), h = parseFloat(sv.getAttribute('height'));
+    if (!(w > 0 && h > 0) || /%/.test((sv.getAttribute('width') || '') + (sv.getAttribute('height') || ''))) {
+      var vb = (sv.getAttribute('viewBox') || '').split(/[\s,]+/).map(parseFloat);
+      if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) { w = vb[2]; h = vb[3]; } else return null;
+    }
+    return {w: w, h: h};
+  }
+
+  function measure(g) {
+    mbox.textContent = '';
+    var sbx = mbox.appendChild(el('div', 'rd-scroll'));
+    sbx.style.overflowX = 'scroll';
+    sbx.appendChild(el('div')).style.width = '200%';
+    S.sb = sbx.offsetHeight - sbx.clientHeight;
+    sbx.remove();
+    var bl = blocksOf(), items = [], nodes = [], prevHead = '', wideT = [], figT = [];
+    var rects = bl.map(function (b) { return b.el.getBoundingClientRect(); });
+    for (var k = 0; k < bl.length; k++) {
+      var e = bl[k].el, r = rects[k], t = e.tagName, cs = getComputedStyle(e);
+      var it = {h: r.height, mb: parseFloat(cs.marginBottom) || 0}, nd = {el: e, wrap: bl[k].wrap, prev: prevHead};
+      if (bl[k].wrap && e === bl[k].wrap.firstElementChild) {
+        var wr = bl[k].wrap.getBoundingClientRect();
+        it.h += r.top - wr.top;
+      }
+      if (/^H[1-6]$/.test(t)) { it.keep = true; prevHead = e.textContent; }
+      else if (t === 'TABLE') {
+        var rows = [];
+        for (var b = 0; b < e.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(e.tBodies[b].rows));
+        var cap = e.caption ? e.caption.getBoundingClientRect().height : 0;
+        if (rows.length > 1) {
+          var tops = rows.map(function (x) { return x.getBoundingClientRect(); });
+          setRows(it, r, tops);
+          nd.thead = e.tHead ? tops[0].top - e.tHead.getBoundingClientRect().top : 0;
+          nd.cap = cap;
+          nd.rows = rows;
+          nd.cols = colWidths(e);
+          nd.tw = r.width;
+          if (r.width <= g.cw + 1) rowLines(it, nd, tops);
+        }
+        if (r.width > g.cw + 1) { it.spread = true; wideT.push(k); }
+      } else if (t === 'UL' || t === 'OL') {
+        var lis = Array.prototype.filter.call(e.children, function (x) { return x.tagName === 'LI'; });
+        if (lis.length && lis.length === e.children.length && (lis.length > 1 || r.height > g.bh)) {
+          var lr = lis.map(function (x) { return x.getBoundingClientRect(); });
+          setRows(it, r, lr);
+          nd.rows = lis;
+          listLines(it, nd, lr, g.bh);
+        }
+      } else if ((t === 'P' && r.height > g.bh) || t === 'PRE') {
+        var ls = lineBoxes(e);
+        if (ls.length > 1) {
+          setRows(it, r, ls);
+          it.tallOnly = t === 'P';
+          it.cont = it.head;
+          nd.lines = ls.map(function (l) { return l.top - r.top; });
+        }
+      } else if (t === 'FIGURE') {
+        var sv = e.querySelector('svg'), ct = sv || e.querySelector('table');
+        if (ct) {
+          var cr = ct.getBoundingClientRect();
+          nd.fig = {rest: r.height - cr.height, full: e.classList.contains('fig-full'), ct: ct};
+          var sz = sv && svgSize(sv);
+          if (sz) { nd.fig.nw = sz.w; nd.fig.nh = sz.h; } else if (!sv) figT.push(k);
+          else nd.fig = null;
+        }
+      }
+      if ((it.h > g.bh + EPS && !it.rows && !nd.fig) || S.overs[k + ':0']) nd.over = true;
+      items.push(it);
+      nodes.push(nd);
+    }
+    /* Second pass in mbox (kept until the build): wide tables, table figures, sample heights. */
+    var probes = [];
+    var later = [];
+    wideT.forEach(function (k) {
+      /* slightly wide: smaller type on the page; else the spread (or, on one page, a scroll box) */
+      var nd = nodes[k], tw = rects[k].width, n = nd.cols ? nd.cols.length : 1,
+        f = Math.min(1, Math.max(0.78, 0.98 * (g.cw - 9 * n) / Math.max(1, tw - 15 * n))), c1 = null;
+      if (tw <= 1.3 * g.cw) {
+        c1 = nd.el.cloneNode(true);
+        c1.classList.add('rd-tsm');
+        c1.style.setProperty('--rd-tf', f);
+        mbox.appendChild(el('div')).appendChild(c1);
+      }
+      probes.push(function () {
+        if (c1 && c1.getBoundingClientRect().width <= g.cw + 1) {
+          items[k].spread = false;
+          nd.tf = f;
+          measureTable(items[k], nd, c1, g.cw);
+        } else later.push(k);
+      });
+    });
+    figT.forEach(function (k) {
+      var w = el('div', 'rd-mnat'), c = nodes[k].fig.ct.cloneNode(true);
+      w.appendChild(c);
+      mbox.appendChild(w);
+      probes.push(function () { var r = c.getBoundingClientRect(); nodes[k].fig.nw = r.width; nodes[k].fig.nh = r.height; });
+    });
+    var st = el('table', 'rd-fx'), sc = el('caption', 'rd-cont'), sl = el('p', 'rd-fullp', 'x');
+    sc.appendChild(el('span', '', '(continued)'));
+    st.appendChild(sc);
+    mbox.appendChild(st);
+    mbox.appendChild(el('div')).appendChild(sl);
+    probes.forEach(function (f) { f(); });
+    if (later.length) {
+      var w2 = later.map(function (k) {
+        var c = nodes[k].el.cloneNode(true);
+        mbox.appendChild(el('div', g.wide ? 'rd-mw2' : '')).appendChild(c);
+        return c;
+      });
+      later.forEach(function (k, j) { measureTable(items[k], nodes[k], w2[j], g.wide ? g.cw2 : g.cw); });
+    }
+    var contH = sc.getBoundingClientRect().height, linkH = sl.getBoundingClientRect().height +
+      (parseFloat(getComputedStyle(sl).marginTop) || 0);
+    st.remove();
+    sl.parentNode.remove();
+    for (var k2 = 0; k2 < items.length; k2++) {
+      var it2 = items[k2], nd2 = nodes[k2];
+      if (nd2.thead !== undefined && it2.rows) it2.cont = nd2.thead + contH;
+      if (nd2.fig) {
+        var f = nd2.fig, fit = fitFigure(f, g.cw, g.cw2, g.bh, g.wide, linkH);
+        nd2.fit = fit;
+        it2.h = f.nh * fit.s + f.rest + (fit.link ? linkH : 0);
+        it2.spread = fit.spread;
+      }
+      if (nd2.over) it2.h = Math.max(it2.h, g.bh + 1);
+    }
+    return {items: items, nodes: nodes};
+  }
+
+  /* A list item taller than a page breaks between lines; nd.map: row -> [item, line] (-1 = whole). */
+  function listLines(it, nd, lr, bh) {
+    var rows = [], map = [], tall = false;
+    nd.rows.forEach(function (li, j) {
+      var adv = it.rows[j], ls = adv > bh ? lineBoxes(li) : [];
+      if (ls.length > 1) {
+        var base = lr[j].top, end = base + adv;
+        nd.liLines = nd.liLines || {};
+        nd.liLines[j] = ls.map(function (l) { return l.top - base; });
+        for (var m = 0; m < ls.length; m++) {
+          rows.push((m + 1 < ls.length ? ls[m + 1].top : end) - (m ? ls[m].top : base));
+          map.push([j, m]);
+        }
+        tall = true;
+      } else { rows.push(adv); map.push([j, -1]); }
+    });
+    if (tall) { it.rows = rows; nd.map = map; nd.liCuts = {}; }
+  }
+
+  function measureTable(it, nd, c, maxW) {
+    var r = c.getBoundingClientRect(), rows = [];
+    for (var b = 0; b < c.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(c.tBodies[b].rows));
+    nd.scroll = r.width > maxW + 1;
+    it.h = r.height + (nd.scroll ? S.sb : 0);
+    if (nd.rows) {
+      var rr = rows.map(function (x) { return x.getBoundingClientRect(); });
+      setRows(it, r, rr);
+      nd.thead = c.tHead ? rr[0].top - c.tHead.getBoundingClientRect().top : 0;
+      nd.cols = colWidths(c);
+      nd.tw = r.width;
+      nd.rows = rows;
+      if (nd.scroll) it.tail += S.sb;
+      rowLines(it, nd, rr);
+    }
+  }
+
+  /* A row taller than a page breaks at heights where no line of any cell is cut (nd.map as for lists). */
+  function rowLines(it, nd, rr) {
+    var lim = S.g.bh - (nd.thead || 0) - 40, rows = [], map = [], tall = false;
+    nd.rowLines = {};
+    nd.rowCuts = {};
+    nd.rows.forEach(function (tr, j) {
+      var adv = it.rows[j], ls = adv > lim ? rowCutLines(tr) : [];
+      if (ls.length > 1) {
+        var base = rr[j].top, end = base + adv;
+        nd.rowLines[j] = ls.map(function (l) { return l.top - base; });
+        for (var m = 0; m < ls.length; m++) {
+          rows.push((m + 1 < ls.length ? ls[m + 1].top : end) - (m ? ls[m].top : base));
+          map.push([j, m]);
+        }
+        tall = true;
+      } else { rows.push(adv); map.push([j, -1]); }
+    });
+    if (tall) { it.rows = rows; nd.map = map; } else nd.map = null;
+  }
+
+  /* Line tops that cut no line of any cell. */
+  function rowCutLines(tr) {
+    var all = [];
+    Array.prototype.forEach.call(tr.cells, function (c) { all = all.concat(lineBoxes(c)); });
+    all.sort(function (a, b) { return a.top - b.top; });
+    var out = [], last = -1e9;
+    all.forEach(function (l) {
+      var y = l.top;
+      if (y - last < 2) return;
+      for (var q = 0; q < all.length; q++) if (all[q].top < y - 1 && all[q].bottom > y + 1) return;
+      out.push({top: y});
+      last = y;
+    });
+    return out;
+  }
+
+  function rowPiece(tr, lines, cuts, a, b) {
+    var t2 = tr.cloneNode(false), top = tr.getBoundingClientRect().top, n = lines.length, rg = D.createRange();
+    if (a) { t2.removeAttribute('id'); t2.classList.add('rd-cont-row'); }
+    Array.prototype.forEach.call(tr.cells, function (c, ci) {
+      function at(k) {
+        if (k <= 0) return [c, 0];
+        if (k >= n) return [c, c.childNodes.length];
+        var key = ci + ':' + k;
+        return cuts[key] || (cuts[key] = caretAt(c, top + lines[k]));
+      }
+      var s0 = at(a), s1 = at(b), c2 = c.cloneNode(false);
+      rg.setStart(s0[0], s0[1]);
+      rg.setEnd(s1[0], s1[1]);
+      c2.appendChild(rg.cloneContents());
+      t2.appendChild(c2);
+    });
+    return t2;
+  }
+
+  function setRows(it, r, rr) {
+    var n = rr.length;
+    it.head = rr[0].top - r.top;
+    it.rows = [];
+    for (var k = 0; k < n; k++) it.rows.push(k + 1 < n ? rr[k + 1].top - rr[k].top : rr[k].bottom - rr[k].top);
+    it.tail = Math.max(0, r.bottom - rr[n - 1].bottom);
+    it.cont = it.head;
+  }
+
+  function colWidths(t) {
+    var best = null, rs = t.rows;
+    for (var k = 0; k < Math.min(rs.length, 4); k++) {
+      var ok = Array.prototype.every.call(rs[k].cells, function (c) { return c.colSpan === 1; });
+      if (ok && (!best || rs[k].cells.length > best.cells.length)) best = rs[k];
+    }
+    return best ? Array.prototype.map.call(best.cells, function (c) { return c.getBoundingClientRect().width; }) : null;
+  }
+
+  /* == building pages */
+
+  function caretAt(e, y) {
+    var tw = D.createTreeWalker(e, NodeFilter.SHOW_TEXT), n, rg = D.createRange();
+    /* a collapsed space belongs to the line of the character before it */
+    function top(node, o) {
+      for (var q = o; q >= 0; q--) {
+        rg.setStart(node, q);
+        rg.setEnd(node, q + 1);
+        var r = rg.getBoundingClientRect();
+        if (r.height) return r.top;
+      }
+      return -1e9;
+    }
+    while ((n = tw.nextNode())) {
+      var L = n.length;
+      if (!L || top(n, L - 1) < y - 1) continue;
+      var lo = 0, hi = L - 1;
+      while (lo < hi) { var m = (lo + hi) >> 1; if (top(n, m) >= y - 1) hi = m; else lo = m + 1; }
+      return [n, lo];
+    }
+    return [e, e.childNodes.length];
+  }
+
+  function linePiece(e, lines, cuts, a, b) {
+    var n = lines.length, top = e.getBoundingClientRect().top, rg = D.createRange();
+    function at(k) {
+      if (k <= 0) return [e, 0];
+      if (k >= n) return [e, e.childNodes.length];
+      return cuts[k] || (cuts[k] = caretAt(e, top + lines[k]));
+    }
+    var s = at(a), t = at(b);
+    rg.setStart(s[0], s[1]);
+    rg.setEnd(t[0], t[1]);
+    var sh = e.cloneNode(false);
+    sh.appendChild(rg.cloneContents());
+    if (a) sh.classList.add('rd-cont-p');
+    return sh;
+  }
+
+  function tablePiece(nd, a, b, cont) {
+    var e = nd.el, t = e.cloneNode(false), cg = el('colgroup');
+    t.classList.add('rd-fx');
+    t.style.width = nd.tw + 'px';
+    if (nd.cols) nd.cols.forEach(function (w) { var c = el('col'); c.style.width = w + 'px'; cg.appendChild(c); });
+    if (cont) t.appendChild(el('caption', 'rd-cont')).appendChild(el('span', '', (nd.prev ? nd.prev + ' ' : '') + '(continued)'));
+    else if (e.caption) t.appendChild(e.caption.cloneNode(true));
+    if (nd.cols) t.appendChild(cg);
+    if (e.tHead) t.appendChild(e.tHead.cloneNode(true));
+    var tb = (e.tBodies[0] || el('tbody')).cloneNode(false), map = nd.map, k = a;
+    while (k < b) {
+      if (!map || map[k][1] < 0) { tb.appendChild(nd.rows[map ? map[k][0] : k].cloneNode(true)); k++; continue; }
+      var j = map[k][0], k2 = k;
+      while (k2 < b && map[k2][0] === j) k2++;
+      var m2 = k2 < map.length && map[k2][0] === j ? map[k2][1] : nd.rowLines[j].length;
+      tb.appendChild(rowPiece(nd.rows[j], nd.rowLines[j], nd.rowCuts[j] || (nd.rowCuts[j] = {}), map[k][1], m2));
+      k = k2;
+    }
+    t.appendChild(tb);
+    return t;
+  }
+
+  function makeFrag(i, f) {
+    var it = S.items[i], nd = S.nodes[i], e = nd.el, out;
+    var whole = !(it.rows && f.b > f.a) || (f.a === 0 && f.b === it.rows.length && !nd.scroll);
+    if (whole) {
+      out = e.cloneNode(true);
+      if (nd.fit) fitClone(out, nd, i);
+      if (f.over || nd.over) out.classList.add('rd-over');
+      if (nd.scroll) out = scroller(out);
+    } else if (nd.lines) out = linePiece(e, nd.lines, nd.cuts || (nd.cuts = {}), f.a, f.b);
+    else if (e.tagName === 'TABLE') {
+      out = tablePiece(nd, f.a, f.b, f.a > 0);
+      if (nd.scroll) out = scroller(out);
+    } else if (nd.map) out = listPiece(nd, f.a, f.b);
+    else {
+      out = e.cloneNode(false);
+      if (e.tagName === 'OL') out.start = (e.start || 1) + f.a;
+      for (var k = f.a; k < f.b; k++) out.appendChild(nd.rows[k].cloneNode(true));
+    }
+    if (nd.tf) {
+      var tb = out.tagName === 'TABLE' ? out : out.querySelector('table');
+      tb.classList.add('rd-tsm');
+      tb.style.setProperty('--rd-tf', nd.tf);
+    }
+    if ((f.over || S.overs[i + ':' + f.a]) && !whole && !nd.lines) out = scroller(out, 'rd-over');
+    if (f.a) out.removeAttribute('id');
+    out.setAttribute('data-rd-k', i + '-' + f.a + '-' + f.b);
+    return out;
+  }
+
+  function listPiece(nd, a, b) {
+    var e = nd.el, out = e.cloneNode(false), map = nd.map, k = a;
+    if (e.tagName === 'OL') out.start = (e.start || 1) + map[a][0];
+    while (k < b) {
+      var j = map[k][0], m = map[k][1];
+      if (m < 0) { out.appendChild(nd.rows[j].cloneNode(true)); k++; continue; }
+      var k2 = k;
+      while (k2 < b && map[k2][0] === j) k2++;
+      var L = nd.liLines[j].length, m2 = k2 < map.length && map[k2][0] === j ? map[k2][1] : L;
+      var li = linePiece(nd.rows[j], nd.liLines[j], nd.liCuts[j] || (nd.liCuts[j] = {}), m, m2);
+      if (m > 0) li.classList.add('rd-cont-li');
+      out.appendChild(li);
+      k = k2;
+    }
+    return out;
+  }
+
+  function scroller(x, cls) { var d = el('div', cls || 'rd-scroll'); d.appendChild(x); return d; }
+
+  function fitClone(c, nd, i) {
+    var f = nd.fit, fi = nd.fig, sv = c.querySelector(fi.ct.tagName === 'svg' || fi.ct.tagName === 'SVG' ? 'svg' : 'table');
+    if (!sv) return;
+    var w = fi.nw * f.s, h = fi.nh * f.s;
+    if (/svg/i.test(sv.tagName)) {
+      sv.style.width = w + 'px';
+      sv.style.height = h + 'px';
+      sv.style.maxWidth = 'none';
+    } else {
+      var z = el('div', 'rd-zoom');
+      z.style.width = w + 'px';
+      z.style.height = h + 'px';
+      sv.parentNode.insertBefore(z, sv);
+      z.appendChild(sv);
+      sv.style.transform = 'scale(' + f.s + ')';
+      sv.style.width = fi.nw + 'px';
+    }
+    if (f.link) {
+      var p = el('p', 'rd-fullp'), a = el('a', 'rd-full', 'Open full size');
+      a.href = '#' + (nd.el.id || nd.el.getAttribute('data-rd-id') || '');
+      a.setAttribute('data-rd-full', i);
+      p.appendChild(a);
+      c.appendChild(p);
+    }
+  }
+
+  function build() {
+    var frag = D.createDocumentFragment(), g = S.g;
+    S.pageEls = S.pages.map(function (p, k) {
+      var pe = el('div', 'rd-page' + (p.span === 2 ? ' rd-wide' : '')), hd = el('div', 'rd-head', title),
+        body = el('div', 'rd-body rd-flow'), ft = el('div', 'rd-pfoot');
+      pe.hidden = true;
+      pe.rdIndex = k;
+      pe.setAttribute('role', 'group');
+      var last = null, lastWrap = null;
+      p.frags.forEach(function (f) {
+        var nd = S.nodes[f.i], x = makeFrag(f.i, f);
+        if (nd.wrap) {
+          if (lastWrap !== nd.wrap) {
+            last = nd.wrap.cloneNode(false);
+            if (nd.el !== nd.wrap.firstElementChild || f.a) last.removeAttribute('id');
+            lastWrap = nd.wrap;
+            body.appendChild(last);
+          }
+          last.appendChild(x);
+        } else { lastWrap = null; body.appendChild(x); }
+      });
+      if (p.blank) body.appendChild(el('p', 'rd-blank', 'Continued on the next pages.'));
+      pe.appendChild(hd);
+      pe.appendChild(body);
+      pe.appendChild(ft);
+      frag.appendChild(pe);
+      return pe;
+    });
+    pagesBox.textContent = '';
+    pagesBox.appendChild(frag);
+    /* one element per id in the reader: keep the first copy (split pieces repeat their wrappers) */
+    var seen = {}, all = pagesBox.querySelectorAll('[id]');
+    S.idPage = {};
+    for (var k = 0; k < all.length; k++) {
+      var x = all[k];
+      if (seen[x.id]) { x.removeAttribute('id'); continue; }
+      seen[x.id] = 1;
+      S.idPage[x.id] = x.closest('.rd-page').rdIndex;
+    }
+    var sp = spreadsOf(S.pages, g.wide);
+    S.list = sp.list;
+    S.total = sp.total;
+    S.pages.forEach(function (p, k) {
+      var pe = S.pageEls[k], n = p.span === 2 ? p.num + '-' + (p.num + 1) : '' + p.num;
+      pe.lastChild.textContent = n;
+      pe.setAttribute('aria-label', 'Page ' + n + ' of ' + S.total);
+      pe.classList.toggle('rd-r', g.wide && p.span === 1 && p.num % 2 === 0);
+    });
+  }
+
+  /* == layout, show, turn */
+
+  function layout(keep) {
+    var t0 = performance.now();
+    S.ready = false;
+    ids(true);
+    root.classList.remove('rd-ready');
+    var fs = SIZES[S.sizeIx];
+    root.style.setProperty('--rd-fs', fs + 'px');
+    Array.prototype.forEach.call(sizes.children, function (b, k) { b.setAttribute('aria-pressed', k === S.sizeIx ? 'true' : 'false'); });
+    var narrow = window.innerWidth < 900;
+    root.classList.toggle('rd-narrow', narrow);
+    if (tabs) (narrow ? tabStrip : spread).appendChild(tabs);
+    var tw = 0;
+    if (tabs && !narrow) {
+      tabs.classList.add('rd-tabsm');
+      tw = Math.ceil(Math.min(130, Math.max(56, tabs.scrollWidth + 2)));
+      tabs.classList.remove('rd-tabsm');
+    }
+    var sr = stage.getBoundingClientRect(), g = geometry(window.innerWidth, sr.width, sr.height, tw, fs);
+    if (!g.wide && !narrow) {
+      root.classList.add('rd-narrow');
+      if (tabs) tabStrip.appendChild(tabs);
+      sr = stage.getBoundingClientRect();
+      g = geometry(0, sr.width, sr.height, 0, fs);
+    }
+    S.g = g;
+    [['pw', g.pw], ['ph', g.ph], ['px', g.px], ['cw', g.cw], ['cw2', g.cw2], ['bh', g.bh], ['gut', g.gut], ['tw', g.tw]]
+      .forEach(function (v) { root.style.setProperty('--rd-' + v[0], v[1] + 'px'); });
+    main.classList.add('rd-flow');
+    var t1 = performance.now(), m = measure(g);
+    S.items = m.items;
+    S.nodes = m.nodes;
+    var t2 = performance.now();
+    var t3 = performance.now();
+    /* lay out, check every page box in one layout, repeat with corrections */
+    for (var pass = 0; pass < 12; pass++) {
+      S.pages = paginate(S.items, {H: g.bh, wide: g.wide, breaks: S.breaks});
+      build();
+      S.pageEls.forEach(function (pe) { pe.hidden = false; });
+      var changed = 0;
+      S.pageEls.forEach(function (pe) { if (fixPage(pe)) changed++; });
+      S.pageEls.forEach(function (pe) { pe.hidden = true; });
+      S.passes = pass + 1;
+      S.fixes += changed;
+      if (!changed) break;
+    }
+    mbox.textContent = '';
+    S.parts = [t1 - t0, t2 - t1, t3 - t2, performance.now() - t3].map(Math.round);
+    ids(false);
+    main.classList.remove('rd-flow');
+    root.classList.add('rd-ready');
+    S.shown = [];
+    S.ms = Math.round(performance.now() - t0);
+    S.ready = true;
+    if (keep) showPage(pageOfKey(S.pages, keep), false);
+    else goHash(location.hash, false);
+  }
+
+  function spreadOfPage(p) {
+    for (var s = 0; s < S.list.length; s++) if (S.list[s].indexOf(p) >= 0) return s;
+    return 0;
+  }
+
+  function label(s) {
+    var l = S.list[s], a = S.pages[l[0]], z = S.pages[l[l.length - 1]], hi = z.num + z.span - 1;
+    return (a.num === hi ? '' + a.num : a.num + '-' + hi) + ' of ' + S.total;
+  }
+
+  function show(s, focus) {
+    s = Math.max(0, Math.min(S.list.length - 1, s));
+    var old = S.shown || [], act = D.activeElement, inOld = false;
+    old.forEach(function (k) { var pe = S.pageEls[k]; if (pe && pe.contains(act)) inOld = true; pe && (pe.hidden = true); });
+    S.spread = s;
+    S.shown = S.list[s].slice();
+    S.shown.forEach(function (k) { S.pageEls[k].hidden = false; S.pageEls[k].children[1].scrollTop = 0; });
+    count.textContent = (S.g.wide ? 'Pages ' : 'Page ') + label(s);
+    prevBtn.disabled = s === 0 && !relHref('prev');
+    nextBtn.disabled = s === S.list.length - 1 && !relHref('next');
+    if (verify()) return;
+    if (focus === true || (focus !== false && inOld)) {
+      var b = S.pageEls[S.shown[0]].children[1];
+      b.tabIndex = -1;
+      b.focus({preventScroll: true});
+    }
+  }
+
+  /* An overflowing page gets a forced break before the overflowing block or row (or a scroll box when
+     nothing can move). True when something changed. */
+  function fixPage(pe) {
+    var body = pe.children[1], bottom = body.getBoundingClientRect().bottom, lc = body.lastElementChild;
+    if (!lc || lc.getBoundingClientRect().bottom <= bottom + 1) return false;
+    var over = lc.getBoundingClientRect().bottom - bottom, xs = body.querySelectorAll('[data-rd-k]'), key = null;
+    for (var k = 0; k < xs.length && !key; k++) {
+      if (xs[k].getBoundingClientRect().bottom <= bottom + 1) continue;
+      var kk = xs[k].getAttribute('data-rd-k').split('-').map(Number), it = S.items[kk[0]], nd = S.nodes[kk[0]];
+      if (it.rows && splittable(it, S.g.bh) && !nd.map && !nd.lines) {
+        var rows = xs[k].querySelectorAll('tbody > tr, :scope > li'), r = kk[1];
+        for (var q = 0; q < rows.length; q++) if (rows[q].getBoundingClientRect().bottom > bottom + 1) { r = kk[1] + q; break; }
+        key = [kk[0], r];
+      } else if (it.rows && splittable(it, S.g.bh)) {
+        /* split rows or lines: step back by as many as the overflow needs */
+        var sum = 0;
+        for (var q2 = kk[1]; q2 < kk[2]; q2++) sum += it.rows[q2];
+        var back = Math.max(1, Math.ceil(over / Math.max(1, sum / Math.max(1, kk[2] - kk[1]))));
+        key = [kk[0], Math.max(kk[1], kk[2] - back)];
+      } else key = [kk[0], 0];
+      if ((k === 0 && key[1] === kk[1]) || S.breaks[key[0] + ':' + key[1]]) { S.overs[kk[0] + ':' + kk[1]] = 1; key = null; break; }
+    }
+    if (key) S.breaks[key[0] + ':' + key[1]] = 1;
+    return true;
+  }
+
+  /* After showing: the safety net for a page the layout pass did not catch. */
+  function verify() {
+    for (var j = 0; j < S.shown.length; j++) {
+      if (!fixPage(S.pageEls[S.shown[j]])) continue;
+      if (++S.fixes > 400) {
+        if (S.fixes === 401 && window.console) console.warn('book reader: a page still overflows after 400 corrections');
+        continue;
+      }
+      var p0 = S.pages[S.shown[0]].frags[0];
+      layout(p0 ? [p0.i, p0.a] : [0, 0]);
+      return true;
+    }
+    return false;
+  }
+
+  function anchorOf(s) {
+    if (s === 0) return '';
+    var l = S.list[s];
+    for (var j = 0; j < l.length; j++) {
+      var x = S.pageEls[l[j]].querySelectorAll('[id]');
+      for (var k = 0; k < x.length; k++) if (!x[k].closest('svg')) return '#' + x[k].id;
+    }
+    var f = S.pages[l[0]].frags[0] || (S.pages[l[1]] || {frags: []}).frags[0];
+    return f ? '#rd-' + f.i + (f.a ? '-' + f.a : '') : '';
+  }
+
+  function showPage(p, focus) { show(spreadOfPage(p), focus); }
+
+  function setUrl() {
+    var h = anchorOf(S.spread);
+    if (h !== location.hash && history.replaceState) {
+      try { history.replaceState(history.state, '', location.pathname + location.search + h); } catch (e) { /* file: */ }
+    }
+  }
+
+  function turn(d) {
+    if (!S.ready) return;
+    var s = S.spread + d;
+    if (s < 0) { if (relHref('prev')) location.href = relHref('prev') + '#rd-end'; return; }
+    if (s >= S.list.length) { if (relHref('next')) location.href = relHref('next'); return; }
+    show(s);
+    setUrl();
+  }
+
+  function goHash(h, focus) {
+    var q = parseHash(h);
+    if (q.first) return show(0, focus);
+    if (q.last) return show(S.list.length - 1, focus);
+    if (q.key) return showPage(pageOfKey(S.pages, q.key), focus);
+    var p = S.idPage[q.id];
+    if (p === undefined || p < 0) return show(0, focus);
+    showPage(p, false);
+    var t = D.getElementById(q.id);
+    if (t && focus !== false) {
+      if (!t.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) t.tabIndex = -1;
+      t.focus({preventScroll: true});
+    }
+  }
+
+  function setSize(k) {
+    var p0 = S.pages[S.shown[0]].frags[0];
+    S.sizeIx = k;
+    S.breaks = {};
+    S.fixes = 0;
+    remember('rd-size', k);
+    layout(p0 ? [p0.i, p0.a] : [0, 0]);
+  }
+
+  /* == overlay (contents, full-size figure, figure details) */
+
+  var ovReturn = null;
+  function openOv(content, lab, ret) {
+    ovBody.textContent = '';
+    ovBody.appendChild(content);
+    ov.setAttribute('aria-label', lab);
+    ov.hidden = false;
+    ovReturn = ret || D.activeElement;
+    ovClose.focus();
+  }
+  function closeOv() {
+    if (ov.hidden) return;
+    if (toc && ovBody.contains(toc)) { wrap.insertBefore(toc, wrap.firstChild); tocBtn.setAttribute('aria-expanded', 'false'); }
+    ov.hidden = true;
+    ovBody.textContent = '';
+    if (ovReturn && ovReturn.focus) ovReturn.focus();
+  }
+  ovClose.onclick = closeOv;
+  ov.addEventListener('click', function (e) { if (e.target === ov) closeOv(); });
+  tocBtn.onclick = function () {
+    if (!toc) return;
+    tocBtn.setAttribute('aria-expanded', 'true');
+    openOv(toc, 'Contents', tocBtn);
+  };
+  function bare(x) {
+    var c = x.cloneNode(true), all = c.querySelectorAll('[id]');
+    c.removeAttribute && c.removeAttribute('id');
+    for (var k = 0; k < all.length; k++) all[k].removeAttribute('id');
+    return c;
+  }
+
+  /* == events */
+
+  book.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href], summary') : null;
+    if (!a || !book.contains(a) || ovBody.contains(a) && !a.matches('a[href^="#"]')) return;
+    if (a.tagName === 'SUMMARY') {
+      var det = a.parentNode;
+      if (!pagesBox.contains(det)) return;
+      e.preventDefault();
+      var c = bare(det);
+      c.open = true;
+      return openOv(c, a.textContent, a);
+    }
+    if (a.hasAttribute('data-rd-full')) {
+      e.preventDefault();
+      var nd = S.nodes[+a.getAttribute('data-rd-full')], f = bare(nd.el);
+      f.classList.add('rd-natural');
+      return openOv(f, 'Figure, full size', a);
+    }
+    var u;
+    try { u = new URL(a.href, location.href); } catch (x) { return; }
+    if (u.origin !== location.origin || u.pathname !== location.pathname || u.search !== location.search || !u.hash) return;
+    e.preventDefault();
+    closeOv();
+    if (u.hash !== location.hash && history.pushState) history.pushState(null, '', u.hash);
+    goHash(u.hash, true);
+  });
+  window.addEventListener('popstate', function () { if (S.ready) goHash(location.hash, false); });
+  window.addEventListener('hashchange', function () { if (S.ready) goHash(location.hash, true); });
+  D.addEventListener('keydown', function (e) {
+    if (!ov.hidden) { if (e.key === 'Escape') { e.preventDefault(); closeOv(); } return; }
+    var t = e.target;
+    if (e.altKey || e.ctrlKey || e.metaKey || (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))) return;
+    var k = e.key, d = 0;
+    if (k === 'ArrowRight' || k === 'PageDown') d = 1;
+    else if (k === 'ArrowLeft' || k === 'PageUp') d = -1;
+    else if (k === ' ' || k === 'Spacebar') {
+      if (t && /^(BUTTON|A|SUMMARY)$/.test(t.tagName)) return;  /* Space activates the focused control */
+      d = e.shiftKey ? -1 : 1;
+    } else if (k === 'Home' || k === 'End') {
+      e.preventDefault();
+      show(k === 'Home' ? 0 : S.list.length - 1);
+      return setUrl();
+    }
+    if (d) { e.preventDefault(); turn(d); }
+  });
+  var tx = null;
+  stage.addEventListener('touchstart', function (e) {
+    tx = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+  }, {passive: true});
+  stage.addEventListener('touchend', function (e) {
+    if (!tx || !e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - tx[0], dy = e.changedTouches[0].clientY - tx[1];
+    tx = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) turn(dx < 0 ? 1 : -1);
+  }, {passive: true});
+  var rt = null, lastSize = '';
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () {
+      var sz = window.innerWidth + 'x' + window.innerHeight;
+      if (sz === lastSize || !S.ready) return;
+      lastSize = sz;
+      var p0 = S.pages[S.shown[0]].frags[0];
+      S.breaks = {};
+      S.fixes = 0;
+      layout(p0 ? [p0.i, p0.a] : [0, 0]);
+    }, 150);
+  });
+
+  lastSize = window.innerWidth + 'x' + window.innerHeight;
+  layout(null);
+  api.state = function () {
+    return {ready: S.ready, wide: S.g.wide, spread: S.spread, spreads: S.list.length, total: S.total,
+            shown: S.shown.slice(), nums: S.shown.map(function (k) { return S.pages[k].num; }), label: count.textContent, ms: S.ms, parts: S.parts, fixes: S.fixes, passes: S.passes, geometry: S.g, pages: S.pages.length};
+  };
+  api.turn = turn;
+  api.show = show;
+  api.goHash = goHash;
+  api.layout = function () { S.breaks = {}; layout([0, 0]); };
+  window.bookReader = api;
+})();
+</script></body></html>

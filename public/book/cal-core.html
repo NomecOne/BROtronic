@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Calibration reference: core (draft)</title><link rel="prev" href="cal-diagnosis-4.html"><link rel="next" href="cal-other.html"><style>body{font:16px/1.5 Georgia,serif;margin:0;color:#1d1d1f;background:#fbfbf8}
+.wrap{display:flex;min-height:100vh}nav.toc{width:17em;flex:none;background:#eeeee6;padding:1em;font:14px/1.4 system-ui,sans-serif;border-right:1px solid #ccc}
+nav.toc h2{font-size:13px;text-transform:uppercase;margin:1em 0 .3em;color:#555}nav.toc a{display:block;color:#1f3a5f;text-decoration:none;padding:1px 0}
+nav.toc a.cur{font-weight:bold}nav.toc a.stub{color:#888}main{max-width:62em;padding:1em 2em 4em;overflow-x:auto}
+nav.tabs{display:flex;flex-wrap:wrap;gap:2px;padding:4px 1em;background:#e2e2d8;font:13px/1.4 system-ui,sans-serif;border-bottom:1px solid #ccc}
+nav.tabs a{padding:2px 8px;color:#1f3a5f;text-decoration:none;border:1px solid #bbb;border-radius:3px;background:#f4f4ee}nav.tabs a.cur{font-weight:bold;background:#fff}
+h1{font-size:1.8em}h2{margin-top:1.8em;border-bottom:1px solid #ccc}code,pre{font:13px/1.4 Consolas,monospace;background:#f0f0ea}pre{padding:.6em;overflow-x:auto}
+table{border-collapse:collapse;margin:1em 0;font:14px/1.35 system-ui,sans-serif}td,th{border:1px solid #bbb;padding:3px 7px;vertical-align:top;text-align:left}th{background:#e8e8e0}
+thead{display:table-header-group}figure{margin:1em 0;break-inside:avoid}figure svg{max-width:100%;height:auto}
+a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-ui,sans-serif;border-radius:3px;padding:0 5px;white-space:nowrap;cursor:help;border:1px solid}
+.badge.car{background:#d6f0d6;border-color:#2e7d32}.badge.sim{background:#d6e6f8;border-color:#1565c0}.badge.disasm{background:#fdf1c7;border-color:#b58900}.badge.unproven{background:#f6d5d5;border-color:#b3261e}
+.foot{margin-top:3em;border-top:1px solid #ccc;font:13px system-ui,sans-serif;color:#555}.stub-note{background:#fff3cd;border:1px solid #e0c36a;padding:.6em 1em}
+@media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
+.pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
+.rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
+@media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
+</style><style>/* Book reader (Issue #240). Every rule applies only once reader.js has set html.rd, and only on screen:
+   without the script, and in print, the page is the plain page of the base style. */
+@media screen {
+html.rd,html.rd body{height:100%;overflow:hidden}
+html.rd body{display:flex;flex-direction:column;background:#d8d4c8}
+html.rd .draft-banner{flex:none}
+html.rd .wrap{position:absolute;left:-40000px;top:0;visibility:hidden;display:block;min-height:0}
+html.rd.rd-ready .wrap{display:none}
+html.rd main#content,.rd-mbox{width:var(--rd-cw);max-width:none;padding:0;margin:0;overflow:visible}
+.rd-mbox .rd-mw2{width:var(--rd-cw2)}.rd-mbox .rd-mnat{width:max-content}
+.rd-flow{font-size:var(--rd-fs);line-height:1.5;display:flow-root}
+.rd-flow>*,.rd-flow>section.entry>*{margin-top:0!important;margin-bottom:.7em}
+.rd-flow>section.entry{margin-bottom:0;padding-top:0;padding-bottom:0}
+.rd-flow h1{font-size:1.55em;line-height:1.2;margin-bottom:.6em}
+.rd-flow h2{font-size:1.3em;line-height:1.25;padding-top:.35em;margin-bottom:.5em}
+.rd-flow h3{font-size:1.12em;line-height:1.3;padding-top:.25em;margin-bottom:.4em}
+.rd-flow h4,.rd-flow h5,.rd-flow h6{font-size:1em;margin-bottom:.3em}
+.rd-flow table{font-size:calc(var(--rd-fs)*.875)}.rd-flow table.rd-tsm{font-size:calc(var(--rd-fs)*.875*var(--rd-tf))}.rd-flow table.rd-tsm td,.rd-flow table.rd-tsm th{padding:2px 4px}.rd-flow table.rd-tsm code{font-size:calc(var(--rd-fs)*.8125*var(--rd-tf))}
+.rd-flow code,.rd-flow pre{font-size:calc(var(--rd-fs)*.8125)}.rd-flow pre code{font-size:1em}
+.rd-flow .badge{font-size:calc(var(--rd-fs)*.69)}
+.rd-flow .foot{font-size:calc(var(--rd-fs)*.8125);padding-top:.4em}
+.rd-flow ul,.rd-flow ol{padding-left:1.6em}.rd-flow li.rd-cont-li{list-style:none}
+.rd-flow table.rd-fx{table-layout:fixed}
+.rd-flow caption.rd-cont{caption-side:top;text-align:left;font:italic calc(var(--rd-fs)*.8) Georgia,serif;color:#555;height:1.6em;line-height:1.6em;padding:0}
+.rd-flow caption.rd-cont>span{display:block;width:0;min-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-flow tr.rd-cont-row>*{border-top-style:dashed}
+.rd-flow figure svg{max-width:100%;height:auto}
+.rd-wide figure svg{display:block;margin:0 auto}.rd-flow figure{text-align:left}.rd-flow .rd-zoom{overflow:hidden}.rd-flow .rd-zoom>*{transform-origin:0 0}
+.rd-flow .rd-fullp{margin:.2em 0 0;font:calc(var(--rd-fs)*.8125)/1.4 system-ui,sans-serif}
+.rd-flow .rd-over{max-height:var(--rd-bh);overflow:auto}
+.rd-flow .rd-scroll{overflow-x:auto;max-width:100%}.rd-flow .rd-scroll>*,.rd-flow .rd-over>*{margin:0}
+.rd-flow .rd-blank{margin-top:40%!important;text-align:center;font-style:italic;color:#777}
+.rd-book{flex:1;display:flex;flex-direction:column;min-height:0;font:13px/1.3 system-ui,sans-serif}
+.rd-bar{flex:none;display:flex;align-items:center;gap:8px;padding:4px 12px;background:#e2e2d8;border-bottom:1px solid #c8c4b6}
+.rd-count{flex:1;text-align:center;font-variant-numeric:tabular-nums;color:#333}
+.rd-btn{font:inherit;padding:3px 10px;border:1px solid #aaa;border-radius:4px;background:#f6f5ef;color:#1f3a5f;cursor:pointer}
+.rd-sizes{display:flex;gap:3px}.rd-sizes .rd-btn{padding:0 8px;line-height:24px;height:28px}
+.rd-sz0{font-size:12px!important}.rd-sz1{font-size:15px!important}.rd-sz2{font-size:19px!important}
+.rd-btn[aria-pressed=true]{background:#1f3a5f;color:#fff;border-color:#1f3a5f}
+.rd-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;touch-action:pan-y;overflow:hidden}
+.rd-spread{position:relative;display:flex;margin:0 calc(var(--rd-tw) + 48px) 0 48px}
+.rd-narrow .rd-spread{margin:0}
+.rd-pages{display:flex;gap:var(--rd-gut)}
+.rd-page{box-sizing:border-box;width:var(--rd-pw);height:var(--rd-ph);padding:0 var(--rd-px);background:#fffefa;box-shadow:0 1px 5px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.rd-page[hidden],.rd-ov[hidden]{display:none!important}
+.rd-page.rd-wide{width:calc(2*var(--rd-pw) + var(--rd-gut))}
+.rd-head,.rd-pfoot{flex:none;height:30px;display:flex;align-items:center;font:12px system-ui,sans-serif;color:#6a675e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-head{border-bottom:1px solid #e3dfd2;font-style:italic;margin-bottom:6px}
+.rd-pfoot{font-variant-numeric:tabular-nums}
+.rd-r .rd-head,.rd-r .rd-pfoot{justify-content:flex-end}
+.rd-body{flex:none;height:var(--rd-bh);overflow:hidden}
+.rd-book .rd-body:focus,.rd-book [tabindex="-1"]:focus{outline:none}
+.rd-arrow{position:absolute;top:50%;margin-top:-40px;width:40px;height:80px;font:36px/1 Georgia,serif;color:#1f3a5f;background:rgba(255,255,255,.55);border:1px solid #b9b4a4;border-radius:6px;cursor:pointer;padding:0}
+.rd-arrow:disabled{opacity:.3;cursor:default}
+.rd-prev{right:calc(100% + 6px)}.rd-next{left:calc(100% + var(--rd-tw) + 6px)}
+html.rd .rd-spread nav.tabs{position:absolute;left:100%;top:14px;bottom:14px;width:var(--rd-tw);display:flex;flex-direction:column;flex-wrap:nowrap;gap:3px;padding:0;margin:0;background:none;border:0;overflow:hidden}
+html.rd .rd-spread nav.tabs.rd-tabsm{width:max-content;right:auto}
+html.rd .rd-spread nav.tabs a{flex:0 1 auto;min-height:18px;padding:6px 8px 6px 7px;border:1px solid #b9b4a4;border-left:0;border-radius:0 7px 7px 0;background:#e8e2cf;white-space:nowrap;overflow:hidden;font-size:12px;box-shadow:1px 1px 2px rgba(0,0,0,.15)}
+html.rd .rd-spread nav.tabs a.cur{background:#fffefa;font-weight:bold;margin-left:-1px;padding-left:8px}
+html.rd .rd-tabstrip nav.tabs{flex-wrap:nowrap;overflow-x:auto;padding:3px 8px}
+html.rd .rd-tabstrip nav.tabs a{white-space:nowrap}
+html.rd nav.toc{width:auto;max-width:24em;border:0;background:none}
+.rd-book :focus-visible,html.rd nav.tabs a:focus-visible{outline:3px solid #1f3a5f;outline-offset:1px}
+.rd-narrow .rd-arrow{top:auto;bottom:0;margin:0;height:30px;width:48px;font-size:24px;border:0;background:none}
+.rd-narrow .rd-prev{left:0;right:auto}.rd-narrow .rd-next{right:0;left:auto}
+.rd-narrow .rd-pfoot{justify-content:center}
+.rd-ov{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.5);display:flex;z-index:10}
+.rd-ovbox{margin:auto;background:#fffefa;max-width:96vw;max-height:94vh;overflow:auto;padding:10px 14px;box-sizing:border-box}
+.rd-close{position:sticky;top:0;float:right;z-index:1}
+.rd-bookbtn{position:fixed;top:6px;right:8px;z-index:5;font:13px system-ui,sans-serif;padding:3px 10px;border:1px solid #aaa;border-radius:4px;background:#f6f5ef;color:#1f3a5f;cursor:pointer}
+.rd-ovbody{font:16px/1.5 Georgia,serif}.rd-natural svg{max-width:none!important;height:auto}
+}
+@media screen and (prefers-reduced-motion:no-preference){.rd-page{animation:rd-in .16s ease-out}@keyframes rd-in{from{opacity:.4}to{opacity:1}}}
+@media print{.rd-book,.rd-bookbtn{display:none!important}}
+/* Revision stamp (Issue #258). Spread view (900px and wider): the stamp has no height of its own and its text
+   lies over the free left part of the toolbar, so the stage and with it every page break stay as without a stamp.
+   Narrow single-page view: one line of its own above the toolbar. Plain view and print: the base style. */
+@media screen {
+html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
+}
+@media screen and (min-width:900px) {
+html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
+html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
+}
+</style></head><body data-page="cal-core" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary and the figures.</div><p class="rev-stamp"><span>Last updated 25 December 2026, revision 3. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+<a href="index.html">Title page</a>
+<a href="how-to-read.html">How to read this book</a>
+<a href="proof-levels.html">The four proof levels</a>
+<h2>Part I: How the control unit works</h2>
+<a href="01-hardware-cpu.html">1. Hardware and CPU</a>
+<a href="02-memory-layout-table-index.html">2. Memory layout and the table index</a>
+<a href="03-axis-and-lookup-rule.html">3. The axis and table lookup rule</a>
+<a href="04-air-and-load.html">4. Air mass and load</a>
+<a href="05-fuel.html">5. Fuel: base, start, warm-up, transient, overrun, injection phase</a>
+<a href="06-ignition-dwell.html">6. Ignition and dwell</a>
+<a href="07-knock.html">7. Knock control</a>
+<a href="08-lambda-adaptation.html">8. Lambda control, adaptation, purge</a>
+<a href="09-idle.html">9. Idle</a>
+<a href="10-vanos.html">10. VANOS</a>
+<a href="11-limits.html">11. Limits</a>
+<a href="12-diagnosis-fault-memory.html">12. Diagnosis and fault memory</a>
+<a href="13-serial-protocol.html">13. Serial protocol</a>
+<a href="14-checksums-eprom.html">14. Checksums and EPROM handling</a>
+<a href="15-how-to-tune.html">15. How to tune</a>
+<a href="16-how-the-proofs-were-made.html">16. How the proofs were made</a>
+<a href="17-other-versions.html">17. The other software versions</a>
+<a href="18-open-questions.html">18. Open questions</a>
+<a class="stub" href="glossary.html">Glossary</a>
+<h2>Part II: Calibration reference</h2>
+<a href="cal-index.html">Calibration reference</a>
+<a href="cal-fuel.html">Calibration reference: fuel (part 1 of 4)</a>
+<a href="cal-fuel-2.html">Calibration reference: fuel (part 2 of 4)</a>
+<a href="cal-fuel-3.html">Calibration reference: fuel (part 3 of 4)</a>
+<a href="cal-fuel-4.html">Calibration reference: fuel (part 4 of 4)</a>
+<a href="cal-start.html">Calibration reference: start</a>
+<a href="cal-lambda.html">Calibration reference: lambda control, adaptation, purge (part 1 of 2)</a>
+<a href="cal-lambda-2.html">Calibration reference: lambda control, adaptation, purge (part 2 of 2)</a>
+<a href="cal-ignition.html">Calibration reference: ignition and dwell (part 1 of 3)</a>
+<a href="cal-ignition-2.html">Calibration reference: ignition and dwell (part 2 of 3)</a>
+<a href="cal-ignition-3.html">Calibration reference: ignition and dwell (part 3 of 3)</a>
+<a href="cal-knock.html">Calibration reference: knock control (part 1 of 2)</a>
+<a href="cal-knock-2.html">Calibration reference: knock control (part 2 of 2)</a>
+<a href="cal-idle.html">Calibration reference: idle (part 1 of 3)</a>
+<a href="cal-idle-2.html">Calibration reference: idle (part 2 of 3)</a>
+<a href="cal-idle-3.html">Calibration reference: idle (part 3 of 3)</a>
+<a href="cal-vanos.html">Calibration reference: VANOS</a>
+<a href="cal-limits.html">Calibration reference: limits</a>
+<a href="cal-diagnosis.html">Calibration reference: diagnosis and fault memory (part 1 of 4)</a>
+<a href="cal-diagnosis-2.html">Calibration reference: diagnosis and fault memory (part 2 of 4)</a>
+<a href="cal-diagnosis-3.html">Calibration reference: diagnosis and fault memory (part 3 of 4)</a>
+<a href="cal-diagnosis-4.html">Calibration reference: diagnosis and fault memory (part 4 of 4)</a>
+<a class="cur" href="cal-core.html">Calibration reference: core</a>
+<a href="cal-other.html">Calibration reference: structure, checksum and everything else</a>
+<h2>Part III: Program reference</h2>
+<a href="prog-2000.html">Program 2000-2FFF</a>
+<a href="prog-3000.html">Program 3000-3FFF</a>
+<a href="prog-4000.html">Program 4000-4FFF</a>
+<a href="prog-5000.html">Program 5000-5FFF</a>
+<a href="prog-6000.html">Program 6000-6FFF</a>
+<a href="prog-7000.html">Program 7000-7FFF</a>
+<a href="prog-8000.html">Program 8000-8FFF</a>
+<a href="prog-9000.html">Program 9000-9FFF</a>
+<a href="prog-a000.html">Program A000-AFFF</a>
+<a href="prog-b000.html">Program B000-D001</a>
+<h2>Part IV: Appendices</h2>
+<a href="appendix-a.html">Appendix A: Table index</a>
+<a href="appendix-b.html">Appendix B: Routines</a>
+<a href="appendix-c.html">Appendix C: Constants and switches</a>
+<a href="appendix-d.html">Appendix D: RAM cells and flags</a>
+<a href="appendix-e.html">Appendix E: Car checks</a>
+<a href="atlas.html">Appendix F: ROM atlas</a>
+<a href="bits.html">Appendix G: Bit tables</a>
+<a href="revision-history.html">Revision history</a>
+<h2>Site</h2><a href="../">BROtronic app</a><a href="../map/">System map</a></nav><main id="content">
+<h1>Calibration reference: core</h1>
+<p>17 entries in address order, D00E to E67E. How to read an entry: <a href="cal-index.html">Calibration reference</a>.</p>
+<section class="entry" id="c-D00E">
+<h2>D00E: Switch byte: Input polarity, port 0x0441</h2>
+<p>Switch byte with 1 named switch(es); every bit is in the table below. Bytes D00E (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
+<p><b>What it does.</b> Switch <code>input_polarity_0441</code> (mask FFh): As the definition file records it: Each set bit inverts one digital input line of port 0x0441 before the code debounces it into R9D. <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p><b>Readers.</b> Read at 4D85, 4DC8, 4E1B in routine <a href="prog-4000.html#r-4D60">4D60</a> main_loop_handover; 9181, 9402, 9502 in routine <a href="prog-9000.html#r-916C">916C</a> main_loop_service_pass.</p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Name in the definition file</td><td><code>input_polarity_0441</code> (mask FFh)</td></tr>
+<tr><td>Stock bytes</td><td><code>01</code></td></tr>
+<tr><td>Car checks that name it</td><td>none</td></tr>
+<tr><td>ROM atlas</td><td><a href="atlas.html#a-D00E">D00E</a></td></tr>
+<tr><td>Explained in</td><td>1. Hardware and CPU: <a href="01-hardware-cpu.html#drill-down">Drill-down</a>, <a href="01-hardware-cpu.html#on-off-inputs">On/off inputs</a>, <a href="01-hardware-cpu.html#what-you-can-change">What you can change</a>; 2. Memory layout and the table index: <a href="02-memory-layout-table-index.html#drill-down">Drill-down</a>; 12. Diagnosis and fault memory: <a href="12-diagnosis-fault-memory.html#accounting-the-items-of-this-chapter">Accounting: the items of this chapter</a>, <a href="12-diagnosis-fault-memory.html#what-you-can-change">What you can change</a></td></tr>
+</tbody></table>
+<table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
+<tr><td>switch input_polarity_0441 (mask FFh): address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
+<tr><td>switch input_polarity_0441 (mask FFh): meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
+<tr><td>ROM item record at D00E</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: disasm-confirmed (readers)</td></tr>
+<tr><td>symbols entry at D00E</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
+</tbody></table>
+<ul><li>input_polarity_0441, address, size and reader: emulator notes digital inputs: XORB R1D,000Ch[R68] at 0x4E1B</li><li>input_polarity_0441, address, size and reader: cross reference scalars.csv D00E</li><li>input_polarity_0441, meaning: emulator notes digital inputs</li></ul>
+<table><thead><tr><th>Bit</th><th>Stock</th><th>Name, meaning or what the code does, level, sites</th></tr></thead><tbody>
+<tr id="c-D00E-b0"><td>0</td><td>1</td><td>Polarity of input bit 0 of port 0441: when set, the bit read from the port is inverted (XOR at every read of the port listed in the sites); the result feeds the debounced input word R9D (94F3-9525)<br>Level: <span class="badge disasm">disasm-confirmed</span><br>Sites: used whole as XOR mask at 4D85 4DC8 4E1B 9181 9402 9502</td></tr>
+<tr id="c-D00E-b1"><td>1</td><td>0</td><td>Polarity of input bit 1 of port 0441: when set, the bit read from the port is inverted (XOR at every read of the port listed in the sites); the result feeds the debounced input word R9D (94F3-9525)<br>Level: <span class="badge disasm">disasm-confirmed</span><br>Sites: used whole as XOR mask at 4D85 4DC8 4E1B 9181 9402 9502</td></tr>
+<tr id="c-D00E-b2"><td>2</td><td>0</td><td>Polarity of input bit 2 of port 0441: when set, the bit read from the port is inverted (XOR at every read of the port listed in the sites); the result feeds the debounced input word R9D (94F3-9525)<br>Level: <span class="badge disasm">disasm-confirmed</span><br>Sites: used whole as XOR mask at 4D85 4DC8 4E1B 9181 9402 9502</td></tr>
+<tr id="c-D00E-b3"><td>3</td><td>0</td><td>Polarity of input bit 3 of port 0441: when set, the bit read from the port is inverted (XOR at every read of the port listed in the sites); the result feeds the debounced input word R9D (94F3-9525)<br>Level: <span class="badge disasm">disasm-confirmed</span><br>Sites: used whole as XOR mask at 4D85 4DC8 4E1B 9181 9402 9502</td></tr>
+<tr id="c-D00E-b4"><td>4</td><td>0</td><td>Polarity of input bit 4 of port 0441: when set, the bit read from the port is inverted (XOR at every read of the port listed in the sites); the result feeds the debounced input word R9D (94F3-9525)<br>Level: <span class="badge disasm">disasm-confirmed</span><br>Sites: used whole as XOR mask at 4D85 4DC8 4E1B 9181 9402 9502</td></tr>
+<tr id="c-D00E-b5"><td>5</td><td>0</td><td>Polarity of input bit 5 of port 0441: when set, the bit read from the port is inverted (XOR at every read of the port listed in the sites); the result feeds the debounced input word R9D (94F3-9525)<br>Level: <span class="badge disasm">disasm-confirmed</span><br>Sites: used whole as XOR mask at 4D85 4DC8 4E1B 9181 9402 9502</td></tr>
+<tr id="c-D00E-b6"><td>6</td><td>0</td><td>Polarity of input bit 6 of port 0441: when set, the bit read from the port is inverted (XOR at every read of the port listed in the sites); the result feeds the debounced input word R9D (94F3-9525)<br>Level: <span class="badge disasm">disasm-confirmed</span><br>Sites: used whole as XOR mask at 4D85 4DC8 4E1B 9181 9402 9502</td></tr>
+<tr id="c-D00E-b7"><td>7</td><td>0</td><td>Polarity of input bit 7 of port 0441: when set, the bit read from the port is inverted (XOR at every read of the port listed in the sites); the result feeds the debounced input word R9D (94F3-9525)<br>Level: <span class="badge disasm">disasm-confirmed</span><br>Sites: used whole as XOR mask at 4D85 4DC8 4E1B 9181 9402 9502</td></tr>
+</tbody></table>
+</section>
+<section class="entry" id="c-D078">
+<h2>D078: Output-control window 1</h2>
+<p>Single value, two bytes, low byte first. Bytes D078-D079 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
+<p><b>What it does.</b> As the definition file records it: Output-control window 1. Word: loaded into 0x1590 at the first trigger, and the always-on test at 574B; while 0x1590 is non-zero no request is made <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p><b>Readers.</b> Read at 572A, 574B in routine <a href="prog-5000.html#r-528B">528B</a> sensor_and_timer_task.</p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Base register</td><td>R68 + 0076h</td></tr>
+<tr><td>Name in the definition file</td><td><code>output_control_window_1</code></td></tr>
+<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Stock value</td><td><code>E8 03</code> = 1000 raw</td></tr>
+<tr><td>Car checks that name it</td><td>G02 (<a href="appendix-e.html">appendix E</a>)</td></tr>
+<tr><td>ROM atlas</td><td><a href="atlas.html#a-D078">D078</a></td></tr>
+<tr><td>Explained in</td><td>5. Fuel: <a href="05-fuel.html#coverage-of-the-definitions-and-the-item-list">Coverage of the definitions and the item list</a></td></tr>
+</tbody></table>
+<table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
+<tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
+<tr><td>meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
+<tr><td>scaling <code>raw_word</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
+<tr><td>ROM item record at D078</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: disasm-confirmed; addr/size/reader: disasm-confirmed; output line: 0x0421 bit 2 (disasm-confirmed); device name: document-level (A/C compressor control, code 048); unit: R7C ticks; car check G02</td></tr>
+<tr><td>symbols entry at D078</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
+</tbody></table>
+<ul><li>address, size and reader: listing 0x572A: LD R22, 76h[R68] (word read)</li><li>address, size and reader: listing 0x574B: ADD R24, ZERO_REG, 0076h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D078: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D078">0xD078</a>: R2.csv</li></ul>
+</section>
+<section class="entry" id="c-D07A">
+<h2>D07A: Output-control window 2</h2>
+<p>Single value, two bytes, low byte first. Bytes D07A-D07B (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
+<p><b>What it does.</b> As the definition file records it: Output-control window 2. Word: loaded into 0x158E when 0x1590 runs out; a trigger while 0x158E is non-zero requests at once <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p><b>Readers.</b> Read at 56A2 in routine <a href="prog-5000.html#r-528B">528B</a> sensor_and_timer_task.</p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Base register</td><td>R68 + 0078h</td></tr>
+<tr><td>Name in the definition file</td><td><code>output_control_window_2</code></td></tr>
+<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Stock value</td><td><code>B8 0B</code> = 3000 raw</td></tr>
+<tr><td>Car checks that name it</td><td>none</td></tr>
+<tr><td>ROM atlas</td><td><a href="atlas.html#a-D07A">D07A</a></td></tr>
+<tr><td>Explained in</td><td>5. Fuel: <a href="05-fuel.html#coverage-of-the-definitions-and-the-item-list">Coverage of the definitions and the item list</a></td></tr>
+</tbody></table>
+<table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
+<tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
+<tr><td>meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
+<tr><td>scaling <code>raw_word</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
+<tr><td>ROM item record at D07A</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: disasm</td></tr>
+<tr><td>symbols entry at D07A</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
+</tbody></table>
+<ul><li>address, size and reader: listing 0x56A2: LD R20, 78h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D07A: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D07A">0xD07A</a>: R2.csv</li></ul>
+</section>
+<section class="entry" id="c-D07C">
+<h2>D07C: Throttle closed position, cold value and ceiling</h2>
+<p>Single value, one byte. Bytes D07C (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
+<p><b>What it does.</b> As the definition file records it: Throttle closed position, cold value and ceiling. Start value of the learned closed-throttle ADC position (11E1 = integer part, 11E0 fraction, 11DE low word), of its mirror 12D0 and of the ceiling 189E; value stored by the reset 0x9B66 / 0x973D and the cap of the +3 step at the end of the start phase (0x5CA5-0x5CC2: 11E1 + 3, never above D07C; skipped while the idle flag RB6.1 is set, 0x5CA2) <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p><b>Readers.</b> Read at 4731 in routine <a href="prog-4000.html#r-466C">466C</a> ram_cold_init; 4C62 in routine <a href="prog-4000.html#r-4815">4815</a> startup_stage2_init; 5CAD in routine <a href="prog-5000.html#r-5C46">5C46</a> fuel_task; 973D in routine <a href="prog-9000.html#r-96F5">96F5</a> throttle_position_and_alpha_n; <a class="addr" href="prog-9000.html#r-9B66">9B66</a> in routine <a href="prog-9000.html#r-9B66">9B66</a> closed_throttle_learn_reset.</p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Base register</td><td>R68 + 007Ah</td></tr>
+<tr><td>Name in the definition file</td><td><code>throttle_closed_position_cold_value_and_ceiling</code></td></tr>
+<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Stock value</td><td><code>30</code> = 48 raw</td></tr>
+<tr><td>Car checks that name it</td><td>none</td></tr>
+<tr><td>ROM atlas</td><td><a href="atlas.html#a-D07C">D07C</a></td></tr>
+<tr><td>Explained in</td><td>4. Air mass and load: <a href="04-air-and-load.html#what-you-can-change">What you can change</a></td></tr>
+</tbody></table>
+<table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
+<tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
+<tr><td>meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
+<tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
+<tr><td>ROM item record at D07C</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: disasm-confirmed/sim-confirmed</td></tr>
+<tr><td>symbols entry at D07C</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
+</tbody></table>
+<ul><li>address, size and reader: listing 0x4731: LDB R1D, 007Ah[R68] (byte read)</li><li>address, size and reader: listing 0x4C62: LDB R1C, 007Ah[R68] (byte read)</li><li>address, size and reader: listing 0x5CAD: SUBB R27, R26, 007Ah[R68] (byte read)</li><li>address, size and reader: listing 0x973D: LDB R1D, 007Ah[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D07C: 5 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D07C">0xD07C</a>: R1.csv</li></ul>
+</section>
+<section class="entry" id="c-D07D">
+<h2>D07D: Throttle closed position, ceiling margin</h2>
+<p>Single value, one byte. Bytes D07D (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
+<p><b>What it does.</b> As the definition file records it: Throttle closed position, ceiling margin. After each learning pass 189E = min(189E, learned integer part + D07D) (0x99BE-0x99CA); the learned value cannot rise above 189E (clamp 0x999F-0x99AD). So the learned closed position can only fall, plus the +3 of the start phase <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p><b>Readers.</b> Read at 99BE in routine <a href="prog-9000.html#r-96F5">96F5</a> throttle_position_and_alpha_n.</p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Base register</td><td>R68 + 007Bh</td></tr>
+<tr><td>Name in the definition file</td><td><code>throttle_closed_position_ceiling_margin</code></td></tr>
+<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Stock value</td><td><code>01</code> = 1 raw</td></tr>
+<tr><td>Car checks that name it</td><td>none</td></tr>
+<tr><td>ROM atlas</td><td><a href="atlas.html#a-D07D">D07D</a></td></tr>
+<tr><td>Explained in</td><td>4. Air mass and load: <a href="04-air-and-load.html#what-you-can-change">What you can change</a></td></tr>
+</tbody></table>
+<table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
+<tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
+<tr><td>meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
+<tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
+<tr><td>ROM item record at D07D</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: disasm-confirmed/car-confirmed</td></tr>
+<tr><td>symbols entry at D07D</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
+</tbody></table>
+<ul><li>address, size and reader: listing 0x99BE: ADDB R53, 007Bh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D07D: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D07D">0xD07D</a>: R1.csv</li></ul>
+</section>
+<section class="entry" id="c-D07E">
+<h2>D07E: Throttle closed position, slow learning weight</h2>
+<p>Single value, one byte. Bytes D07E (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
+<p><b>What it does.</b> As the definition file records it: Throttle closed position, slow learning weight. Weight R56 of the 32-bit filter S_20EB (0x363D) when the pass counter 17FE is zero: learned word R52 moves toward (ADC x 256 + 128) by |difference| x 64 / 65536 per learning pass = 1/1024 per pass. Learning runs only while the idle flag RB6.1 holds (0x9958 via 0x98DA / 0x9912 / 0x994E) and RD8 &gt;= 0x75 (0x995D-0x9960) <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p><b>Readers.</b> Read at 997B in routine <a href="prog-9000.html#r-96F5">96F5</a> throttle_position_and_alpha_n.</p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Base register</td><td>R68 + 007Ch</td></tr>
+<tr><td>Name in the definition file</td><td><code>throttle_closed_position_slow_learning_weight</code></td></tr>
+<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Stock value</td><td><code>40</code> = 64 raw</td></tr>
+<tr><td>Car checks that name it</td><td>none</td></tr>
+<tr><td>ROM atlas</td><td><a href="atlas.html#a-D07E">D07E</a></td></tr>
+<tr><td>Explained in</td><td>4. Air mass and load: <a href="04-air-and-load.html#what-you-can-change">What you can change</a></td></tr>
+</tbody></table>
+<table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
+<tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
+<tr><td>meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
+<tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
+<tr><td>ROM item record at D07E</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: disasm-confirmed/sim-confirmed</td></tr>
+<tr><td>symbols entry at D07E</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
+</tbody></table>
+<ul><li>address, size and reader: listing 0x997B: LDB R56, 007Ch[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D07E: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D07E">0xD07E</a>: R1.csv</li></ul>
+</section>
+<section class="entry" id="c-D07F">
+<h2>D07F: Throttle closed position, fast learning weight</h2>
+<p>Single value, one byte. Bytes D07F (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
+<p><b>What it does.</b> As the definition file records it: Throttle closed position, fast learning weight. Weight R56 used while 17FE is non-zero (17FE is decremented once per learning pass, 0x996D-0x996F): step = |difference| x 252 / 65536 = 1/260 per pass, about 4 times faster than D07E <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p><b>Readers.</b> Read at 9974 in routine <a href="prog-9000.html#r-96F5">96F5</a> throttle_position_and_alpha_n.</p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Base register</td><td>R68 + 007Dh</td></tr>
+<tr><td>Name in the definition file</td><td><code>throttle_closed_position_fast_learning_weight</code></td></tr>
+<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Stock value</td><td><code>FC</code> = 252 raw</td></tr>
+<tr><td>Car checks that name it</td><td>none</td></tr>
+<tr><td>ROM atlas</td><td><a href="atlas.html#a-D07F">D07F</a></td></tr>
+<tr><td>Explained in</td><td>4. Air mass and load: <a href="04-air-and-load.html#what-you-can-change">What you can change</a></td></tr>
+</tbody></table>
+<table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
+<tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
+<tr><td>meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
+<tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
+<tr><td>ROM item record at D07F</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: disasm-confirmed/sim-confirmed</td></tr>
+<tr><td>symbols entry at D07F</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
+</tbody></table>
+<ul><li>address, size and reader: listing 0x9974: LDB R56, 007Dh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D07F: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D07F">0xD07F</a>: R1.csv</li></ul>
+</section>
+<section class="entry" id="c-D080">
+<h2>D080: Throttle closed position, fast-phase length</h2>
+<p>Single value, one byte. Bytes D080 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
+<p><b>What it does.</b> As the definition file records it: Throttle closed position, fast-phase length. High byte of the pass counter 17FE after a learning reset: 17FE = D080 x 256 = 0x0800 = 2048 passes of the fast weight D07F (S_9B66 at 0x9B7C-0x9B81, same code inline at 0x9758-0x975D). The reset runs when the throttle ADC is at or below D260 (0x9730-0x9762) or when the mirror 12D0 differs from 11E1 (0x9980-0x998C) <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p><b>Readers.</b> Read at 9758 in routine <a href="prog-9000.html#r-96F5">96F5</a> throttle_position_and_alpha_n; 9B7C in routine <a href="prog-9000.html#r-9B66">9B66</a> closed_throttle_learn_reset.</p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Base register</td><td>R68 + 007Eh</td></tr>
+<tr><td>Name in the definition file</td><td><code>throttle_closed_position_fast_phase_length</code></td></tr>
+<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Stock value</td><td><code>08</code> = 8 raw</td></tr>
+<tr><td>Car checks that name it</td><td>none</td></tr>
+<tr><td>ROM atlas</td><td><a href="atlas.html#a-D080">D080</a></td></tr>
+<tr><td>Explained in</td><td>4. Air mass and load: <a href="04-air-and-load.html#what-you-can-change">What you can change</a></td></tr>
+</tbody></table>
+<table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
+<tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
+<tr><td>meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
+<tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
+<tr><td>ROM item record at D080</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: disasm-confirmed/sim-confirmed</td></tr>
+<tr><td>symbols entry at D080</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
+</tbody></table>
+<ul><li>address, size and reader: listing 0x9758: LDB R1D, 007Eh[R68] (byte read)</li><li>address, size and reader: listing 0x9B7C: LDB R1D, 007Eh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D080: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D080">0xD080</a>: R1.csv</li></ul>
+</section>
+<section class="entry" id="c-D0BB">
+<h2>D0BB: After-run minimum time before the final store</h2>
+<p>Single value, one byte. Bytes D0BB (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
+<p><b>What it does.</b> As the definition file records it: After-run minimum time before the final store. After-run loop (17B2 = R7A at entry, 814B): when 18C5 &gt; 1 (a count of 150 ms periods without a TIMER2 (crank) change, cleared when TIMER2 changes within 30 ms, 81AC-81DD) and R7A - 17B2 &gt; D0BB (81E7-81F5), the loop ends (81FD, then S_8274 and the wait for power-off with 12EE = 0); before that, ignition on (PORT2.4) gives RST (hot restart). What S_8274 stores was not traced. <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p><b>Readers.</b> Read at 81ED in routine <a href="prog-8000.html#r-8086">8086</a> ignition_off_afterrun.</p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Base register</td><td>R68 + 00B9h</td></tr>
+<tr><td>Name in the definition file</td><td><code>after_run_minimum_time_before_the_final_store</code></td></tr>
+<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Stock value</td><td><code>22</code> = 34 raw</td></tr>
+<tr><td>Car checks that name it</td><td>none</td></tr>
+<tr><td>ROM atlas</td><td><a href="atlas.html#a-D0BB">D0BB</a></td></tr>
+</tbody></table>
+<table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
+<tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
+<tr><td>meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
+<tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
+<tr><td>ROM item record at D0BB</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=disasm (S_8274 not traced) scaling=disasm unit=disasm</td></tr>
+<tr><td>symbols entry at D0BB</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
+</tbody></table>
+<ul><li>address, size and reader: listing 0x81ED: LDBZE R1E, 00B9h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0BB: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0BB">0xD0BB</a>: R7.csv</li></ul>
+</section>
+<section class="entry" id="c-D0EE">
+<h2>D0EE: Input-code monitor, line 7 hold time</h2>
+<p>Single value, one byte. Bytes D0EE (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
+<p><b>What it does.</b> As the definition file records it: Input-code monitor, line 7 hold time. Initial value of the counter 18AD (4C38 / 9590). R9C.7 (port 0x0440 bit 7) held active decrements it each pass of 9567; at 0 fault 083 (D15A, type 1) is stored (9600) and R9C bits 7:5 are forced to 0 (9649). 0 disables the check for this line (956F). <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
+<p><b>Readers.</b> Read at 4C38 in routine <a href="prog-4000.html#r-4815">4815</a> startup_stage2_init; 9567 in routine <a href="prog-9000.html#r-916C">916C</a> main_loop_service_pass.</p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Base register</td><td>R68 + 00ECh</td></tr>
+<tr><td>Name in the definition file</td><td><code>input_code_monitor_line_7_hold_time</code></td></tr>
+<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Stock value</td><td><code>FE</code> = 254 raw</td></tr>
+<tr><td>Car checks that name it</td><td>none</td></tr>
+<tr><td>ROM atlas</td><td><a href="atlas.html#a-D0EE">D0EE</a></td></tr>
+<tr><td>Explained in</td><td>1. Hardware and CPU: <a href="01-hardware-cpu.html#drill-down">Drill-down</a>, <a href="01-hardware-cpu.html#what-you-can-change">What you can change</a>; 12. Diagnosis and fault memory: <a href="12-diagnosis-fault-memory.html#accounting-the-items-of-this-chapter">Accounting: the items of this chapter</a>, <a href="12-diagnosis-fault-memory.html#reactions-to-a-fault-substitute-values">Reactions to a fault: substitute values</a>, <a href="12-diagnosis-fault-memory.html#the-fault-list">The fault list</a>, <a href="12-diagnosis-fault-memory.html#what-you-can-change">What you can change</a></td></tr>
+</tbody></table>
+<table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
+<tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
+<tr><td>meaning</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, meaning</td></tr>
+<tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
+<tr><td>ROM item record at D0EE</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: sim-confirmed</td></tr>
+<tr><td>symbols entry at D0EE</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
+</tbody></table>
+<ul><li>address, size and reader: listing 0x4C38: LDB R1E, 00ECh[R68] (byte read)</li><li>address, size and reader: listing 0x9567: ADDB R1E, ZERO_REG, 00ECh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0EE: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0EE">0xD0EE</a>: R8.csv</li></ul>
+</section>
+<section class="entry" id="c-D0F0">
+<h2>D0F0: Input-code monitor, line 6 hold time</h2>
+<p>Single value, one byte. Bytes D0F0 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
+<p><b>What it does.</b> As the definition file records it: Input-code monitor, line 6 hold time. As D0EE for R9C.6 (port 0x0440 bit 6): counter 18AE, fault 082 (D15C, type 1) at 9620. 0 disables the line (957A). <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
+<p><b>Readers.</b> Read at 4C42 in routine <a href="prog-4000.html#r-4815">4815</a> startup_stage2_init; 9572 in routine <a href="prog-9000.html#r-916C">916C</a> main_loop_service_pass.</p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Base register</td><td>R68 + 00EEh</td></tr>
+<tr><td>Name in the definition file</td><td><code>input_code_monitor_line_6_hold_time</code></td></tr>
+<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Stock value</td><td><code>FE</code> = 254 raw</td></tr>
+<tr><td>Car checks that name it</td><td>none</td></tr>
+<tr><td>ROM atlas</td><td><a href="atlas.html#a-D0F0">D0F0</a></td></tr>
+<tr><td>Explained in</td><td>1. Hardware and CPU: <a href="01-hardware-cpu.html#drill-down">Drill-down</a>, <a href="01-hardware-cpu.html#what-you-can-change">What you can change</a>; 12. Diagnosis and fault memory: <a href="12-diagnosis-fault-memory.html#accounting-the-items-of-this-chapter">Accounting: the items of this chapter</a>, <a href="12-diagnosis-fault-memory.html#reactions-to-a-fault-substitute-values">Reactions to a fault: substitute values</a>, <a href="12-diagnosis-fault-memory.html#the-fault-list">The fault list</a>, <a href="12-diagnosis-fault-memory.html#what-you-can-change">What you can change</a></td></tr>
+</tbody></table>
+<table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
+<tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
+<tr><td>meaning</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, meaning</td></tr>
+<tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
+<tr><td>ROM item record at D0F0</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: sim-confirmed</td></tr>
+<tr><td>symbols entry at D0F0</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
+</tbody></table>
+<ul><li>address, size and reader: listing 0x4C42: LDB R1F, 00EEh[R68] (byte read)</li><li>address, size and reader: listing 0x9572: ADDB R1F, ZERO_REG, 00EEh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0F0: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0F0">0xD0F0</a>: R8.csv</li></ul>
+</section>
+<section class="entry" id="c-D0F1">
+<h2>D0F1: Output hold time after release</h2>
+<p>Single value, one byte. Bytes D0F1 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
+<p><b>What it does.</b> As the definition file records it: Output hold time after release. Value loaded into 0x1592 when the output bit 1886.2 is cleared (5786); the bit returns after it counts out <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p><b>Readers.</b> Read at 5786 in routine <a href="prog-5000.html#r-528B">528B</a> sensor_and_timer_task.</p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Base register</td><td>R68 + 00EFh</td></tr>
+<tr><td>Name in the definition file</td><td><code>output_hold_time_after_release</code></td></tr>
+<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Stock value</td><td><code>26</code> = 38 raw</td></tr>
+<tr><td>Car checks that name it</td><td>G02 (<a href="appendix-e.html">appendix E</a>)</td></tr>
+<tr><td>ROM atlas</td><td><a href="atlas.html#a-D0F1">D0F1</a></td></tr>
+<tr><td>Explained in</td><td>5. Fuel: <a href="05-fuel.html#coverage-of-the-definitions-and-the-item-list">Coverage of the definitions and the item list</a></td></tr>
+</tbody></table>
+<table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
+<tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
+<tr><td>meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
+<tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
+<tr><td>ROM item record at D0F1</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: disasm-confirmed; addr/size/reader: disasm-confirmed; timing: emulator run acut printed, not asserted (R9C.3 branch); trigger paths: disasm-confirmed (code read; the emulator does not reach RB6.0); output line: 0x0421 bit 2 (disasm-confirmed); device name: document-level (code 048); car check G02</td></tr>
+<tr><td>symbols entry at D0F1</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
+</tbody></table>
+<ul><li>address, size and reader: listing 0x5786: LDB R24, 00EFh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0F1: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0F1">0xD0F1</a>: R2.csv</li></ul>
+</section>
+<section class="entry" id="c-D0F2">
+<h2>D0F2: Output request delay</h2>
+<p>Single value, one byte. Bytes D0F2 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
+<p><b>What it does.</b> As the definition file records it: Output request delay. Reload of 0x1592 while the bit is set (576A); the bit is cleared after a request has lasted D0F2 ticks <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p><b>Readers.</b> Read at 4A95 in routine <a href="prog-4000.html#r-4815">4815</a> startup_stage2_init; 576A in routine <a href="prog-5000.html#r-528B">528B</a> sensor_and_timer_task.</p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Base register</td><td>R68 + 00F0h</td></tr>
+<tr><td>Name in the definition file</td><td><code>output_request_delay</code></td></tr>
+<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Stock value</td><td><code>30</code> = 48 raw</td></tr>
+<tr><td>Car checks that name it</td><td>G02 (<a href="appendix-e.html">appendix E</a>)</td></tr>
+<tr><td>ROM atlas</td><td><a href="atlas.html#a-D0F2">D0F2</a></td></tr>
+</tbody></table>
+<table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
+<tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
+<tr><td>meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
+<tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
+<tr><td>ROM item record at D0F2</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: disasm-confirmed; addr/size/reader: disasm-confirmed; timing: emulator run acut printed, not asserted (R9C.3 branch); trigger paths: disasm-confirmed (code read; the emulator does not reach RB6.0); output line: 0x0421 bit 2 (disasm-confirmed); device name: document-level (code 048); car check G02</td></tr>
+<tr><td>symbols entry at D0F2</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
+</tbody></table>
+<ul><li>address, size and reader: listing 0x4A95: LDB R1C, 00F0h[R68] (byte read)</li><li>address, size and reader: listing 0x576A: LDB R24, 00F0h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0F2: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0F2">0xD0F2</a>: R2.csv</li></ul>
+</section>
+<section class="entry" id="c-D0F3">
+<h2>D0F3: Tip-in rate trigger</h2>
+<p>Single value, one byte. Bytes D0F3 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
+<p><b>What it does.</b> As the definition file records it: Tip-in rate trigger. Trigger (b): RCD &gt;= D0F3 with RD0 &lt; D0F6 and speed counter &lt; D0F5 <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p><b>Readers.</b> Read at 56F6 in routine <a href="prog-5000.html#r-528B">528B</a> sensor_and_timer_task.</p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Base register</td><td>R68 + 00F1h</td></tr>
+<tr><td>Name in the definition file</td><td><code>tip_in_rate_trigger</code></td></tr>
+<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Stock value</td><td><code>80</code> = 128 raw</td></tr>
+<tr><td>Car checks that name it</td><td>G02 (<a href="appendix-e.html">appendix E</a>)</td></tr>
+<tr><td>ROM atlas</td><td><a href="atlas.html#a-D0F3">D0F3</a></td></tr>
+</tbody></table>
+<table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
+<tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
+<tr><td>meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
+<tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
+<tr><td>ROM item record at D0F3</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: disasm-confirmed; addr/size/reader: disasm-confirmed; timing: emulator run acut printed, not asserted (R9C.3 branch); trigger paths: disasm-confirmed (code read; the emulator does not reach RB6.0); output line: 0x0421 bit 2 (disasm-confirmed); device name: document-level (code 048); car check G02</td></tr>
+<tr><td>symbols entry at D0F3</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
+</tbody></table>
+<ul><li>address, size and reader: listing 0x56F6: CMPB RCD, 00F1h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0F3: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0F3">0xD0F3</a>: R2.csv</li></ul>
+</section>
+<section class="entry" id="c-D28B">
+<h2>D28B: Input-code monitor, invalid-code hold time</h2>
+<p>Single value, one byte. Bytes D28B (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
+<p><b>What it does.</b> As the definition file records it: Input-code monitor, invalid-code hold time. R9C bits 7:5 = 100 or 111 (R1C &amp; E0 equal to 80 or E0, valid codes are decoded at 965A-9699) held for D28B passes (counter 18AC), checked only while no line fault and not 204 itself is stored (R27 &amp; 63h = 0, 95AD), stores fault 204 (D158, type 8, 95E0). 0 disables the whole monitor of bits 7:5 (9559-9565). Stock 20 passes. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
+<p><b>Readers.</b> Read at 4C58 in routine <a href="prog-4000.html#r-4815">4815</a> startup_stage2_init; 9559 in routine <a href="prog-9000.html#r-916C">916C</a> main_loop_service_pass.</p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Base register</td><td>R6A + 0185h</td></tr>
+<tr><td>Name in the definition file</td><td><code>input_code_monitor_invalid_code_hold_time</code></td></tr>
+<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Stock value</td><td><code>14</code> = 20 raw</td></tr>
+<tr><td>Car checks that name it</td><td>none</td></tr>
+<tr><td>ROM atlas</td><td><a href="atlas.html#a-D28B">D28B</a></td></tr>
+<tr><td>Explained in</td><td>1. Hardware and CPU: <a href="01-hardware-cpu.html#drill-down">Drill-down</a>, <a href="01-hardware-cpu.html#what-you-can-change">What you can change</a>; 12. Diagnosis and fault memory: <a href="12-diagnosis-fault-memory.html#accounting-the-items-of-this-chapter">Accounting: the items of this chapter</a>, <a href="12-diagnosis-fault-memory.html#reactions-to-a-fault-substitute-values">Reactions to a fault: substitute values</a>, <a href="12-diagnosis-fault-memory.html#the-fault-list">The fault list</a>, <a href="12-diagnosis-fault-memory.html#what-you-can-change">What you can change</a></td></tr>
+</tbody></table>
+<table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
+<tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
+<tr><td>meaning</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, meaning</td></tr>
+<tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
+<tr><td>ROM item record at D28B</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: sim-confirmed</td></tr>
+<tr><td>symbols entry at D28B</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
+</tbody></table>
+<ul><li>address, size and reader: listing 0x4C58: LDB R22, 0185h[R6A] (byte read)</li><li>address, size and reader: listing 0x9559: ADDB R22, ZERO_REG, 0185h[R6A] (byte read)</li><li>address, size and reader: cross reference scalars.csv D28B: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D28B">0xD28B</a>: R8.csv</li></ul>
+</section>
+<section class="entry" id="c-D28C">
+<h2>D28C: Input-code monitor, line 5 hold time</h2>
+<p>Single value, one byte. Bytes D28C (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
+<p><b>What it does.</b> As the definition file records it: Input-code monitor, line 5 hold time. High byte of the counter word 15DC (R20:R21 stored at 95A8), so D28C x 256 passes of R9C.5 held active; then fault 062 (D15E, type 1, 9643). 0 disables the line (9587). Stock 2 = 512 passes. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
+<p><b>Readers.</b> Read at 4C4E in routine <a href="prog-4000.html#r-4815">4815</a> startup_stage2_init; 957F in routine <a href="prog-9000.html#r-916C">916C</a> main_loop_service_pass.</p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Base register</td><td>R6A + 0186h</td></tr>
+<tr><td>Name in the definition file</td><td><code>input_code_monitor_line_5_hold_time</code></td></tr>
+<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Stock value</td><td><code>02</code> = 2 raw</td></tr>
+<tr><td>Car checks that name it</td><td>none</td></tr>
+<tr><td>ROM atlas</td><td><a href="atlas.html#a-D28C">D28C</a></td></tr>
+<tr><td>Explained in</td><td>1. Hardware and CPU: <a href="01-hardware-cpu.html#drill-down">Drill-down</a>, <a href="01-hardware-cpu.html#what-you-can-change">What you can change</a>; 12. Diagnosis and fault memory: <a href="12-diagnosis-fault-memory.html#accounting-the-items-of-this-chapter">Accounting: the items of this chapter</a>, <a href="12-diagnosis-fault-memory.html#reactions-to-a-fault-substitute-values">Reactions to a fault: substitute values</a>, <a href="12-diagnosis-fault-memory.html#the-fault-list">The fault list</a>, <a href="12-diagnosis-fault-memory.html#what-you-can-change">What you can change</a></td></tr>
+</tbody></table>
+<table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
+<tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
+<tr><td>meaning</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, meaning</td></tr>
+<tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
+<tr><td>ROM item record at D28C</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: sim-confirmed</td></tr>
+<tr><td>symbols entry at D28C</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
+</tbody></table>
+<ul><li>address, size and reader: listing 0x4C4E: LDB R21, 0186h[R6A] (byte read)</li><li>address, size and reader: listing 0x957F: ADDB R21, ZERO_REG, 0186h[R6A] (byte read)</li><li>address, size and reader: cross reference scalars.csv D28C: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D28C">0xD28C</a>: R8.csv</li></ul>
+</section>
+<section class="entry" id="c-E67E">
+<h2>E67E: First word of the table of tables</h2>
+<p>Single value, two bytes, low byte first. Bytes E67E-E67F (2). Lowest level of the data files: <span class="badge unproven" title="lowest of the definition file, the ROM item record and the symbols file">unproven</span>.</p>
+<p><b>What it does.</b> As the definition file records it: First word of the table of tables: the table's own address (E67E on 623); the map lookups add the byte offset to R6E = E67E, so offset 0 returns this value. <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p><b>Readers.</b> The data files record no instruction that reads this item.</p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Name in the definition file</td><td><code>map_index_self_pointer</code></td></tr>
+<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Stock value</td><td><code>7E E6</code> = 59006 raw</td></tr>
+<tr><td>Car checks that name it</td><td>none</td></tr>
+<tr><td>ROM atlas</td><td><a href="atlas.html#a-E67E">E67E</a></td></tr>
+<tr><td>Explained in</td><td>2. Memory layout and the table index: <a href="02-memory-layout-table-index.html#drill-down">Drill-down</a>, <a href="02-memory-layout-table-index.html#the-calibration-blocks-and-the-descriptor">The calibration blocks and the descriptor</a>, <a href="02-memory-layout-table-index.html#the-table-index">The table index</a>, <a href="02-memory-layout-table-index.html#what-you-can-change">What you can change</a>; 3. The axis and table lookup rule: <a href="03-axis-and-lookup-rule.html#where-a-map-is-found">Where a map is found</a>; 14. Checksums and EPROM handling: <a href="14-checksums-eprom.html#accounting-the-items-of-this-chapter">Accounting: the items of this chapter</a>, <a href="14-checksums-eprom.html#finding-the-descriptor-the-walk">Finding the descriptor (the walk)</a>, <a href="14-checksums-eprom.html#the-map-index">The map index</a>, <a href="14-checksums-eprom.html#what-you-can-change">What you can change</a>, <a href="14-checksums-eprom.html#where-everything-sits-in-the-file">Where everything sits in the file</a></td></tr>
+</tbody></table>
+<table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
+<tr><td>address, size and reader</td><td><span class="badge unproven">unproven</span></td><td>definition file, structure</td></tr>
+<tr><td>meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
+<tr><td>scaling <code>raw_word</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
+<tr><td>symbols entry at E67E</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
+</tbody></table>
+<ul><li>address, size and reader: symbols file calibration <a class="addr" href="#c-E67E">0xE67E</a>: size 2</li><li>address, size and reader: cross reference scalars.csv E67E: no base-register access of this width found</li><li>meaning: listing 33C2-33C5, 343C-343F</li><li>meaning: symbols file calibration <a class="addr" href="#c-E67E">0xE67E</a>: P15 'Table index (M188)'</li></ul>
+<ul><li>unknown: whether address, size and reader of this item are right. The definition file records them as unproven. No test known.</li></ul>
+</section>
+
+<div class="pn"><span><a rel="prev" href="cal-diagnosis-4.html">&larr; Calibration reference: diagnosis and fault memory (part 4 of 4)</a></span><span><a rel="next" href="cal-other.html">Calibration reference: structure, checksum and everything else &rarr;</a></span></div></main></div><script>/* Book reader (Issue #240): shows <main id="content"> as fixed-size pages, two at a time on a wide screen
+   (one on a narrow one), turned a whole spread at a time. Self-contained: no network, no build step.
+   Without this script the page reads top to bottom; print always gives the plain page. */
+(function () {
+  'use strict';
+  var EPS = 0.5;
+
+  /* == pure layout logic (tested in Node) */
+
+  function splittable(it, H) {
+    return !!(it.rows && it.rows.length > 1 && !(it.tallOnly && it.h <= H + EPS));
+  }
+
+  function minChunk(it, H) {
+    return splittable(it, H) ? it.head + it.rows[0] + it.tail : Math.min(it.h, H);
+  }
+
+  /* items: {h, mb, keep, spread, rows, head, cont, tail, tallOnly}; o: {H, wide, breaks: {"i:row": 1}}.
+     Returns pages [{span, blank, frags: [{i, a, b, over}]}]; a..b is the row range (0..0 = the whole block). */
+  function paginate(items, o) {
+    var H = o.H, wide = !!o.wide, br = o.breaks || {}, pages = [], cur = null, used = 0, num = 0;
+    function open(span) { cur = {span: span, frags: []}; pages.push(cur); num += span; used = 0; }
+    function add(f, h, mb) { cur.frags.push(f); used += h + mb; }
+    function forced(i, r) { return br[i + ':' + r]; }
+    /* A wide block starts a spread; a short left page before it becomes the spread's top. */
+    function spreadStart(need) {
+      if (num % 2 === 0 || !cur) return;
+      if (cur.span === 1 && used <= H / 2 && used + need <= H + EPS) { cur.span = 2; num += 1; } else { open(1); cur.blank = true; }
+    }
+    function place(i, span) {
+      var it = items[i];
+      if (!cur || cur.span !== span) open(span);
+      if (splittable(it, H)) {
+        var r = 0, n = it.rows.length;
+        while (r < n) {
+          var top = r ? it.cont : it.head;
+          if (cur.frags.length && (forced(i, r) || used + top + it.rows[r] + it.tail > H + EPS)) open(span);
+          var h = top + it.tail + it.rows[r], k = r + 1;
+          while (k < n && !forced(i, k) && used + h + it.rows[k] <= H + EPS) { h += it.rows[k]; k++; }
+          add({i: i, a: r, b: k, over: h > H + EPS}, h, it.mb);
+          r = k;
+          if (r < n) open(span);
+        }
+      } else {
+        if (cur.frags.length && (forced(i, 0) || used + it.h > H + EPS)) open(span);
+        add({i: i, a: 0, b: 0, over: it.h > H + EPS}, it.h, it.mb);
+      }
+    }
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (wide && it.spread) {
+        if (!cur || cur.span !== 2) spreadStart(minChunk(it, H));
+        place(i, 2);
+        continue;
+      }
+      if (it.keep) {
+        var j = i, need = 0;
+        while (j < items.length && items[j].keep) { need += items[j].h + items[j].mb; j++; }
+        if (j < items.length && wide && items[j].spread) {
+          /* headings that introduce a wide block go on the spread with it */
+          if (!cur || cur.span !== 2) spreadStart(need + minChunk(items[j], H));
+          for (; i <= j; i++) place(i, 2);
+          i--;
+          continue;
+        }
+        need = j < items.length ? need + minChunk(items[j], H) : need - items[j - 1].mb;
+        if (cur && cur.span === 1 && cur.frags.length && used + need > H + EPS && need <= H + EPS) open(1);
+      }
+      place(i, 1);
+    }
+    if (!pages.length) open(1);
+    return pages;
+  }
+
+  /* Page numbers and spreads: a wide page is a spread of its own; narrow pages pair up odd-even. */
+  function spreadsOf(pages, wide) {
+    var out = [], n = 1;
+    for (var k = 0; k < pages.length; k++) {
+      var p = pages[k];
+      p.num = n;
+      n += p.span;
+      if (!wide || p.span === 2 || p.num % 2 === 1 || !out.length) out.push([k]);
+      else out[out.length - 1].push(k);
+    }
+    return {list: out, total: n - 1};
+  }
+
+  /* Figure fit, never split: scaled to a page, or to the spread when clearly larger. */
+  function fitFigure(f, W, W2, H, wide, linkH) {
+    function s(w, rest) { return Math.max(0.05, Math.min(1, w / f.nw, (H - rest) / f.nh)); }
+    var sp = s(W, f.rest), ss = wide ? s(W2, f.rest) : 0;
+    var spread = wide && f.nw > W + 1 && (ss > sp * 1.1 || (f.full && ss >= sp && ss > sp + 1e-6));
+    var w = spread ? W2 : W, sc = spread ? ss : sp, link = sc < 0.95;
+    if (link) sc = s(w, f.rest + linkH);
+    return {s: sc, spread: spread, link: link};
+  }
+
+  /* Page geometry from the stage (the area below the draft banner and the toolbar). */
+  function geometry(vw, stageW, stageH, tabsW, fs) {
+    var g = {wide: vw >= 900, gut: 28, head: 36, foot: 30, tw: tabsW};
+    if (g.wide) {
+      g.ph = Math.floor(Math.min(stageH - 20, 1150));
+      g.pw = Math.floor(Math.min((stageW - 2 * 46 - tabsW - g.gut - 16) / 2, g.ph * 0.8, 46 * fs));
+      if (g.pw < 300 || g.ph < 300) g.wide = false;
+    }
+    if (!g.wide) {
+      g.gut = 0;
+      g.pw = Math.floor(Math.min(stageW - 12, 42 * fs));
+      g.ph = Math.floor(stageH - 10);
+    }
+    g.px = g.wide ? Math.round(Math.max(20, g.pw * 0.055)) : 12;
+    g.cw = g.pw - 2 * g.px;
+    g.cw2 = 2 * g.pw + g.gut - 2 * g.px;
+    g.bh = g.ph - g.head - g.foot;
+    return g;
+  }
+
+  function keyCmp(a, b) { return a[0] - b[0] || a[1] - b[1]; }
+
+  /* Index of the last page whose first block starts at or before key [item, row]. */
+  function pageOfKey(pages, key) {
+    var best = 0;
+    for (var k = 0; k < pages.length; k++) {
+      var f = pages[k].frags[0];
+      if (f && keyCmp([f.i, f.a], key) <= 0) best = k;
+    }
+    return best;
+  }
+
+  function parseHash(h) {
+    h = (h || '').replace(/^#/, '');
+    try { h = decodeURIComponent(h); } catch (e) { /* keep as written */ }
+    if (!h) return {first: true};
+    if (h === 'rd-end') return {last: true};
+    var m = /^rd-(\d+)(?:-(\d+))?$/.exec(h);
+    if (m) return {key: [+m[1], +(m[2] || 0)]};
+    return {id: h};
+  }
+
+  var api = {paginate: paginate, spreadsOf: spreadsOf, fitFigure: fitFigure, geometry: geometry,
+             pageOfKey: pageOfKey, parseHash: parseHash};
+  if (typeof module === 'object' && module.exports) { module.exports = api; return; }
+  if (typeof document === 'undefined') return;
+
+  /* == the reader in the page */
+
+  var D = document, root = D.documentElement, main = D.getElementById('content');
+  if (!main || !root.classList || !window.getComputedStyle || !D.createRange) return;
+  var SIZES = [14, 16, 19], S = {sizeIx: 1, spread: 0, list: [], pages: [], items: [], nodes: [],
+    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}};
+  var el = function (tag, cls, text) {
+    var e = D.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  };
+  var title = (main.querySelector('h1') || {}).textContent || D.title.replace(/ \(draft\)$/, '');
+  var relHref = function (r) { var l = D.querySelector('link[rel="' + r + '"]'); return l ? l.getAttribute('href') : ''; };
+  var tabs = D.querySelector('nav.tabs'), toc = D.querySelector('nav.toc'), wrap = main.parentNode;
+  try { var sv = +localStorage.getItem('rd-size'); if (sv >= 0 && sv < SIZES.length) S.sizeIx = sv; } catch (e) { /* none */ }
+  function remember(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* none */ } }
+
+  /* Plain view (remembered): the page as without the script, plus a button back. */
+  var plain = false;
+  try { plain = localStorage.getItem('rd-plain') === '1'; } catch (e) { /* none */ }
+  if (plain) {
+    var bk = el('button', 'rd-bookbtn', 'Book view');
+    bk.type = 'button';
+    bk.setAttribute('aria-label', 'Show the book as two-page spreads');
+    bk.onclick = function () { remember('rd-plain', null); location.reload(); };
+    D.body.insertBefore(bk, D.body.firstChild);
+    api.state = function () { return {ready: true, plain: true}; };
+    window.bookReader = api;
+    return;
+  }
+
+  /* chrome: toolbar, stage, spread, arrows, overlay */
+  var book = el('div', 'rd-book'), bar = el('div', 'rd-bar'), stage = el('div', 'rd-stage'),
+    spread = el('div', 'rd-spread'), pagesBox = el('div', 'rd-pages');
+  book.setAttribute('role', 'region');
+  book.setAttribute('aria-label', 'Book pages');
+  var tocBtn = el('button', 'rd-btn', 'Contents');
+  tocBtn.type = 'button';
+  tocBtn.setAttribute('aria-expanded', 'false');
+  var count = el('span', 'rd-count');
+  count.setAttribute('aria-live', 'polite');
+  count.setAttribute('aria-atomic', 'true');
+  var sizes = el('span', 'rd-sizes');
+  sizes.setAttribute('role', 'group');
+  sizes.setAttribute('aria-label', 'Text size');
+  ['small', 'medium', 'large'].forEach(function (n, k) {
+    var b = el('button', 'rd-btn rd-sz' + k, 'A');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Text size ' + n);
+    b.onclick = function () { setSize(k); };
+    sizes.appendChild(b);
+  });
+  bar.appendChild(tocBtn);
+  bar.appendChild(count);
+  bar.appendChild(sizes);
+  var plainBtn = el('button', 'rd-btn', 'Plain view');
+  plainBtn.type = 'button';
+  plainBtn.setAttribute('aria-label', 'Show the page as one plain scrolling page');
+  plainBtn.onclick = function () {
+    remember('rd-plain', '1');
+    if (S.ready) setUrl();
+    location.reload();
+  };
+  bar.appendChild(plainBtn);
+  var tabStrip = el('div', 'rd-tabstrip');
+  function arrow(cls, label, sym, fn) {
+    var b = el('button', 'rd-arrow ' + cls, sym);
+    b.type = 'button';
+    b.setAttribute('aria-label', label);
+    b.onclick = fn;
+    return b;
+  }
+  var prevBtn = arrow('rd-prev', 'Previous pages', '‹', function () { turn(-1); });
+  var nextBtn = arrow('rd-next', 'Next pages', '›', function () { turn(1); });
+  spread.appendChild(pagesBox);
+  spread.appendChild(prevBtn);
+  spread.appendChild(nextBtn);
+  stage.appendChild(spread);
+  book.appendChild(bar);
+  book.appendChild(tabStrip);
+  book.appendChild(stage);
+  var ov = el('div', 'rd-ov'), ovBox = el('div', 'rd-ovbox'), ovClose = el('button', 'rd-btn rd-close', 'Close'),
+    ovBody = el('div', 'rd-ovbody');
+  ov.hidden = true;
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  ovClose.type = 'button';
+  ovBox.appendChild(ovClose);
+  ovBox.appendChild(ovBody);
+  ov.appendChild(ovBox);
+  book.appendChild(ov);
+  var mbox = el('div', 'rd-mbox rd-flow');
+  wrap.parentNode.insertBefore(book, wrap);
+  wrap.appendChild(mbox);
+  root.classList.add('rd');
+
+  /* == measuring */
+
+  function ids(on) {
+    var list = on ? main.querySelectorAll('[data-rd-id]') : main.querySelectorAll('[id]');
+    for (var k = 0; k < list.length; k++) {
+      var e = list[k];
+      if (on) { e.id = e.getAttribute('data-rd-id'); e.removeAttribute('data-rd-id'); }
+      else if (e !== main) { e.setAttribute('data-rd-id', e.id); e.removeAttribute('id'); }
+    }
+  }
+
+  function blocksOf() {
+    var out = [], c = main.children;
+    for (var k = 0; k < c.length; k++) {
+      var e = c[k];
+      if (e.classList.contains('pn')) continue;
+      if (e.tagName === 'SECTION' && e.classList.contains('entry') && e.children.length) {
+        for (var j = 0; j < e.children.length; j++) out.push({el: e.children[j], wrap: e});
+      } else out.push({el: e});
+    }
+    return out;
+  }
+
+  function lineBoxes(e) {
+    var rg = D.createRange();
+    rg.selectNodeContents(e);
+    var rs = Array.prototype.slice.call(rg.getClientRects()).filter(function (r) { return r.height > 0; });
+    rs.sort(function (a, b) { return a.top - b.top; });
+    var ls = [];
+    rs.forEach(function (r) {
+      var l = ls[ls.length - 1];
+      if (l && r.top < l.bottom - 2) l.bottom = Math.max(l.bottom, r.bottom);
+      else ls.push({top: r.top, bottom: r.bottom});
+    });
+    return ls;
+  }
+
+  function svgSize(sv) {
+    var w = parseFloat(sv.getAttribute('width')), h = parseFloat(sv.getAttribute('height'));
+    if (!(w > 0 && h > 0) || /%/.test((sv.getAttribute('width') || '') + (sv.getAttribute('height') || ''))) {
+      var vb = (sv.getAttribute('viewBox') || '').split(/[\s,]+/).map(parseFloat);
+      if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) { w = vb[2]; h = vb[3]; } else return null;
+    }
+    return {w: w, h: h};
+  }
+
+  function measure(g) {
+    mbox.textContent = '';
+    var sbx = mbox.appendChild(el('div', 'rd-scroll'));
+    sbx.style.overflowX = 'scroll';
+    sbx.appendChild(el('div')).style.width = '200%';
+    S.sb = sbx.offsetHeight - sbx.clientHeight;
+    sbx.remove();
+    var bl = blocksOf(), items = [], nodes = [], prevHead = '', wideT = [], figT = [];
+    var rects = bl.map(function (b) { return b.el.getBoundingClientRect(); });
+    for (var k = 0; k < bl.length; k++) {
+      var e = bl[k].el, r = rects[k], t = e.tagName, cs = getComputedStyle(e);
+      var it = {h: r.height, mb: parseFloat(cs.marginBottom) || 0}, nd = {el: e, wrap: bl[k].wrap, prev: prevHead};
+      if (bl[k].wrap && e === bl[k].wrap.firstElementChild) {
+        var wr = bl[k].wrap.getBoundingClientRect();
+        it.h += r.top - wr.top;
+      }
+      if (/^H[1-6]$/.test(t)) { it.keep = true; prevHead = e.textContent; }
+      else if (t === 'TABLE') {
+        var rows = [];
+        for (var b = 0; b < e.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(e.tBodies[b].rows));
+        var cap = e.caption ? e.caption.getBoundingClientRect().height : 0;
+        if (rows.length > 1) {
+          var tops = rows.map(function (x) { return x.getBoundingClientRect(); });
+          setRows(it, r, tops);
+          nd.thead = e.tHead ? tops[0].top - e.tHead.getBoundingClientRect().top : 0;
+          nd.cap = cap;
+          nd.rows = rows;
+          nd.cols = colWidths(e);
+          nd.tw = r.width;
+          if (r.width <= g.cw + 1) rowLines(it, nd, tops);
+        }
+        if (r.width > g.cw + 1) { it.spread = true; wideT.push(k); }
+      } else if (t === 'UL' || t === 'OL') {
+        var lis = Array.prototype.filter.call(e.children, function (x) { return x.tagName === 'LI'; });
+        if (lis.length && lis.length === e.children.length && (lis.length > 1 || r.height > g.bh)) {
+          var lr = lis.map(function (x) { return x.getBoundingClientRect(); });
+          setRows(it, r, lr);
+          nd.rows = lis;
+          listLines(it, nd, lr, g.bh);
+        }
+      } else if ((t === 'P' && r.height > g.bh) || t === 'PRE') {
+        var ls = lineBoxes(e);
+        if (ls.length > 1) {
+          setRows(it, r, ls);
+          it.tallOnly = t === 'P';
+          it.cont = it.head;
+          nd.lines = ls.map(function (l) { return l.top - r.top; });
+        }
+      } else if (t === 'FIGURE') {
+        var sv = e.querySelector('svg'), ct = sv || e.querySelector('table');
+        if (ct) {
+          var cr = ct.getBoundingClientRect();
+          nd.fig = {rest: r.height - cr.height, full: e.classList.contains('fig-full'), ct: ct};
+          var sz = sv && svgSize(sv);
+          if (sz) { nd.fig.nw = sz.w; nd.fig.nh = sz.h; } else if (!sv) figT.push(k);
+          else nd.fig = null;
+        }
+      }
+      if ((it.h > g.bh + EPS && !it.rows && !nd.fig) || S.overs[k + ':0']) nd.over = true;
+      items.push(it);
+      nodes.push(nd);
+    }
+    /* Second pass in mbox (kept until the build): wide tables, table figures, sample heights. */
+    var probes = [];
+    var later = [];
+    wideT.forEach(function (k) {
+      /* slightly wide: smaller type on the page; else the spread (or, on one page, a scroll box) */
+      var nd = nodes[k], tw = rects[k].width, n = nd.cols ? nd.cols.length : 1,
+        f = Math.min(1, Math.max(0.78, 0.98 * (g.cw - 9 * n) / Math.max(1, tw - 15 * n))), c1 = null;
+      if (tw <= 1.3 * g.cw) {
+        c1 = nd.el.cloneNode(true);
+        c1.classList.add('rd-tsm');
+        c1.style.setProperty('--rd-tf', f);
+        mbox.appendChild(el('div')).appendChild(c1);
+      }
+      probes.push(function () {
+        if (c1 && c1.getBoundingClientRect().width <= g.cw + 1) {
+          items[k].spread = false;
+          nd.tf = f;
+          measureTable(items[k], nd, c1, g.cw);
+        } else later.push(k);
+      });
+    });
+    figT.forEach(function (k) {
+      var w = el('div', 'rd-mnat'), c = nodes[k].fig.ct.cloneNode(true);
+      w.appendChild(c);
+      mbox.appendChild(w);
+      probes.push(function () { var r = c.getBoundingClientRect(); nodes[k].fig.nw = r.width; nodes[k].fig.nh = r.height; });
+    });
+    var st = el('table', 'rd-fx'), sc = el('caption', 'rd-cont'), sl = el('p', 'rd-fullp', 'x');
+    sc.appendChild(el('span', '', '(continued)'));
+    st.appendChild(sc);
+    mbox.appendChild(st);
+    mbox.appendChild(el('div')).appendChild(sl);
+    probes.forEach(function (f) { f(); });
+    if (later.length) {
+      var w2 = later.map(function (k) {
+        var c = nodes[k].el.cloneNode(true);
+        mbox.appendChild(el('div', g.wide ? 'rd-mw2' : '')).appendChild(c);
+        return c;
+      });
+      later.forEach(function (k, j) { measureTable(items[k], nodes[k], w2[j], g.wide ? g.cw2 : g.cw); });
+    }
+    var contH = sc.getBoundingClientRect().height, linkH = sl.getBoundingClientRect().height +
+      (parseFloat(getComputedStyle(sl).marginTop) || 0);
+    st.remove();
+    sl.parentNode.remove();
+    for (var k2 = 0; k2 < items.length; k2++) {
+      var it2 = items[k2], nd2 = nodes[k2];
+      if (nd2.thead !== undefined && it2.rows) it2.cont = nd2.thead + contH;
+      if (nd2.fig) {
+        var f = nd2.fig, fit = fitFigure(f, g.cw, g.cw2, g.bh, g.wide, linkH);
+        nd2.fit = fit;
+        it2.h = f.nh * fit.s + f.rest + (fit.link ? linkH : 0);
+        it2.spread = fit.spread;
+      }
+      if (nd2.over) it2.h = Math.max(it2.h, g.bh + 1);
+    }
+    return {items: items, nodes: nodes};
+  }
+
+  /* A list item taller than a page breaks between lines; nd.map: row -> [item, line] (-1 = whole). */
+  function listLines(it, nd, lr, bh) {
+    var rows = [], map = [], tall = false;
+    nd.rows.forEach(function (li, j) {
+      var adv = it.rows[j], ls = adv > bh ? lineBoxes(li) : [];
+      if (ls.length > 1) {
+        var base = lr[j].top, end = base + adv;
+        nd.liLines = nd.liLines || {};
+        nd.liLines[j] = ls.map(function (l) { return l.top - base; });
+        for (var m = 0; m < ls.length; m++) {
+          rows.push((m + 1 < ls.length ? ls[m + 1].top : end) - (m ? ls[m].top : base));
+          map.push([j, m]);
+        }
+        tall = true;
+      } else { rows.push(adv); map.push([j, -1]); }
+    });
+    if (tall) { it.rows = rows; nd.map = map; nd.liCuts = {}; }
+  }
+
+  function measureTable(it, nd, c, maxW) {
+    var r = c.getBoundingClientRect(), rows = [];
+    for (var b = 0; b < c.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(c.tBodies[b].rows));
+    nd.scroll = r.width > maxW + 1;
+    it.h = r.height + (nd.scroll ? S.sb : 0);
+    if (nd.rows) {
+      var rr = rows.map(function (x) { return x.getBoundingClientRect(); });
+      setRows(it, r, rr);
+      nd.thead = c.tHead ? rr[0].top - c.tHead.getBoundingClientRect().top : 0;
+      nd.cols = colWidths(c);
+      nd.tw = r.width;
+      nd.rows = rows;
+      if (nd.scroll) it.tail += S.sb;
+      rowLines(it, nd, rr);
+    }
+  }
+
+  /* A row taller than a page breaks at heights where no line of any cell is cut (nd.map as for lists). */
+  function rowLines(it, nd, rr) {
+    var lim = S.g.bh - (nd.thead || 0) - 40, rows = [], map = [], tall = false;
+    nd.rowLines = {};
+    nd.rowCuts = {};
+    nd.rows.forEach(function (tr, j) {
+      var adv = it.rows[j], ls = adv > lim ? rowCutLines(tr) : [];
+      if (ls.length > 1) {
+        var base = rr[j].top, end = base + adv;
+        nd.rowLines[j] = ls.map(function (l) { return l.top - base; });
+        for (var m = 0; m < ls.length; m++) {
+          rows.push((m + 1 < ls.length ? ls[m + 1].top : end) - (m ? ls[m].top : base));
+          map.push([j, m]);
+        }
+        tall = true;
+      } else { rows.push(adv); map.push([j, -1]); }
+    });
+    if (tall) { it.rows = rows; nd.map = map; } else nd.map = null;
+  }
+
+  /* Line tops that cut no line of any cell. */
+  function rowCutLines(tr) {
+    var all = [];
+    Array.prototype.forEach.call(tr.cells, function (c) { all = all.concat(lineBoxes(c)); });
+    all.sort(function (a, b) { return a.top - b.top; });
+    var out = [], last = -1e9;
+    all.forEach(function (l) {
+      var y = l.top;
+      if (y - last < 2) return;
+      for (var q = 0; q < all.length; q++) if (all[q].top < y - 1 && all[q].bottom > y + 1) return;
+      out.push({top: y});
+      last = y;
+    });
+    return out;
+  }
+
+  function rowPiece(tr, lines, cuts, a, b) {
+    var t2 = tr.cloneNode(false), top = tr.getBoundingClientRect().top, n = lines.length, rg = D.createRange();
+    if (a) { t2.removeAttribute('id'); t2.classList.add('rd-cont-row'); }
+    Array.prototype.forEach.call(tr.cells, function (c, ci) {
+      function at(k) {
+        if (k <= 0) return [c, 0];
+        if (k >= n) return [c, c.childNodes.length];
+        var key = ci + ':' + k;
+        return cuts[key] || (cuts[key] = caretAt(c, top + lines[k]));
+      }
+      var s0 = at(a), s1 = at(b), c2 = c.cloneNode(false);
+      rg.setStart(s0[0], s0[1]);
+      rg.setEnd(s1[0], s1[1]);
+      c2.appendChild(rg.cloneContents());
+      t2.appendChild(c2);
+    });
+    return t2;
+  }
+
+  function setRows(it, r, rr) {
+    var n = rr.length;
+    it.head = rr[0].top - r.top;
+    it.rows = [];
+    for (var k = 0; k < n; k++) it.rows.push(k + 1 < n ? rr[k + 1].top - rr[k].top : rr[k].bottom - rr[k].top);
+    it.tail = Math.max(0, r.bottom - rr[n - 1].bottom);
+    it.cont = it.head;
+  }
+
+  function colWidths(t) {
+    var best = null, rs = t.rows;
+    for (var k = 0; k < Math.min(rs.length, 4); k++) {
+      var ok = Array.prototype.every.call(rs[k].cells, function (c) { return c.colSpan === 1; });
+      if (ok && (!best || rs[k].cells.length > best.cells.length)) best = rs[k];
+    }
+    return best ? Array.prototype.map.call(best.cells, function (c) { return c.getBoundingClientRect().width; }) : null;
+  }
+
+  /* == building pages */
+
+  function caretAt(e, y) {
+    var tw = D.createTreeWalker(e, NodeFilter.SHOW_TEXT), n, rg = D.createRange();
+    /* a collapsed space belongs to the line of the character before it */
+    function top(node, o) {
+      for (var q = o; q >= 0; q--) {
+        rg.setStart(node, q);
+        rg.setEnd(node, q + 1);
+        var r = rg.getBoundingClientRect();
+        if (r.height) return r.top;
+      }
+      return -1e9;
+    }
+    while ((n = tw.nextNode())) {
+      var L = n.length;
+      if (!L || top(n, L - 1) < y - 1) continue;
+      var lo = 0, hi = L - 1;
+      while (lo < hi) { var m = (lo + hi) >> 1; if (top(n, m) >= y - 1) hi = m; else lo = m + 1; }
+      return [n, lo];
+    }
+    return [e, e.childNodes.length];
+  }
+
+  function linePiece(e, lines, cuts, a, b) {
+    var n = lines.length, top = e.getBoundingClientRect().top, rg = D.createRange();
+    function at(k) {
+      if (k <= 0) return [e, 0];
+      if (k >= n) return [e, e.childNodes.length];
+      return cuts[k] || (cuts[k] = caretAt(e, top + lines[k]));
+    }
+    var s = at(a), t = at(b);
+    rg.setStart(s[0], s[1]);
+    rg.setEnd(t[0], t[1]);
+    var sh = e.cloneNode(false);
+    sh.appendChild(rg.cloneContents());
+    if (a) sh.classList.add('rd-cont-p');
+    return sh;
+  }
+
+  function tablePiece(nd, a, b, cont) {
+    var e = nd.el, t = e.cloneNode(false), cg = el('colgroup');
+    t.classList.add('rd-fx');
+    t.style.width = nd.tw + 'px';
+    if (nd.cols) nd.cols.forEach(function (w) { var c = el('col'); c.style.width = w + 'px'; cg.appendChild(c); });
+    if (cont) t.appendChild(el('caption', 'rd-cont')).appendChild(el('span', '', (nd.prev ? nd.prev + ' ' : '') + '(continued)'));
+    else if (e.caption) t.appendChild(e.caption.cloneNode(true));
+    if (nd.cols) t.appendChild(cg);
+    if (e.tHead) t.appendChild(e.tHead.cloneNode(true));
+    var tb = (e.tBodies[0] || el('tbody')).cloneNode(false), map = nd.map, k = a;
+    while (k < b) {
+      if (!map || map[k][1] < 0) { tb.appendChild(nd.rows[map ? map[k][0] : k].cloneNode(true)); k++; continue; }
+      var j = map[k][0], k2 = k;
+      while (k2 < b && map[k2][0] === j) k2++;
+      var m2 = k2 < map.length && map[k2][0] === j ? map[k2][1] : nd.rowLines[j].length;
+      tb.appendChild(rowPiece(nd.rows[j], nd.rowLines[j], nd.rowCuts[j] || (nd.rowCuts[j] = {}), map[k][1], m2));
+      k = k2;
+    }
+    t.appendChild(tb);
+    return t;
+  }
+
+  function makeFrag(i, f) {
+    var it = S.items[i], nd = S.nodes[i], e = nd.el, out;
+    var whole = !(it.rows && f.b > f.a) || (f.a === 0 && f.b === it.rows.length && !nd.scroll);
+    if (whole) {
+      out = e.cloneNode(true);
+      if (nd.fit) fitClone(out, nd, i);
+      if (f.over || nd.over) out.classList.add('rd-over');
+      if (nd.scroll) out = scroller(out);
+    } else if (nd.lines) out = linePiece(e, nd.lines, nd.cuts || (nd.cuts = {}), f.a, f.b);
+    else if (e.tagName === 'TABLE') {
+      out = tablePiece(nd, f.a, f.b, f.a > 0);
+      if (nd.scroll) out = scroller(out);
+    } else if (nd.map) out = listPiece(nd, f.a, f.b);
+    else {
+      out = e.cloneNode(false);
+      if (e.tagName === 'OL') out.start = (e.start || 1) + f.a;
+      for (var k = f.a; k < f.b; k++) out.appendChild(nd.rows[k].cloneNode(true));
+    }
+    if (nd.tf) {
+      var tb = out.tagName === 'TABLE' ? out : out.querySelector('table');
+      tb.classList.add('rd-tsm');
+      tb.style.setProperty('--rd-tf', nd.tf);
+    }
+    if ((f.over || S.overs[i + ':' + f.a]) && !whole && !nd.lines) out = scroller(out, 'rd-over');
+    if (f.a) out.removeAttribute('id');
+    out.setAttribute('data-rd-k', i + '-' + f.a + '-' + f.b);
+    return out;
+  }
+
+  function listPiece(nd, a, b) {
+    var e = nd.el, out = e.cloneNode(false), map = nd.map, k = a;
+    if (e.tagName === 'OL') out.start = (e.start || 1) + map[a][0];
+    while (k < b) {
+      var j = map[k][0], m = map[k][1];
+      if (m < 0) { out.appendChild(nd.rows[j].cloneNode(true)); k++; continue; }
+      var k2 = k;
+      while (k2 < b && map[k2][0] === j) k2++;
+      var L = nd.liLines[j].length, m2 = k2 < map.length && map[k2][0] === j ? map[k2][1] : L;
+      var li = linePiece(nd.rows[j], nd.liLines[j], nd.liCuts[j] || (nd.liCuts[j] = {}), m, m2);
+      if (m > 0) li.classList.add('rd-cont-li');
+      out.appendChild(li);
+      k = k2;
+    }
+    return out;
+  }
+
+  function scroller(x, cls) { var d = el('div', cls || 'rd-scroll'); d.appendChild(x); return d; }
+
+  function fitClone(c, nd, i) {
+    var f = nd.fit, fi = nd.fig, sv = c.querySelector(fi.ct.tagName === 'svg' || fi.ct.tagName === 'SVG' ? 'svg' : 'table');
+    if (!sv) return;
+    var w = fi.nw * f.s, h = fi.nh * f.s;
+    if (/svg/i.test(sv.tagName)) {
+      sv.style.width = w + 'px';
+      sv.style.height = h + 'px';
+      sv.style.maxWidth = 'none';
+    } else {
+      var z = el('div', 'rd-zoom');
+      z.style.width = w + 'px';
+      z.style.height = h + 'px';
+      sv.parentNode.insertBefore(z, sv);
+      z.appendChild(sv);
+      sv.style.transform = 'scale(' + f.s + ')';
+      sv.style.width = fi.nw + 'px';
+    }
+    if (f.link) {
+      var p = el('p', 'rd-fullp'), a = el('a', 'rd-full', 'Open full size');
+      a.href = '#' + (nd.el.id || nd.el.getAttribute('data-rd-id') || '');
+      a.setAttribute('data-rd-full', i);
+      p.appendChild(a);
+      c.appendChild(p);
+    }
+  }
+
+  function build() {
+    var frag = D.createDocumentFragment(), g = S.g;
+    S.pageEls = S.pages.map(function (p, k) {
+      var pe = el('div', 'rd-page' + (p.span === 2 ? ' rd-wide' : '')), hd = el('div', 'rd-head', title),
+        body = el('div', 'rd-body rd-flow'), ft = el('div', 'rd-pfoot');
+      pe.hidden = true;
+      pe.rdIndex = k;
+      pe.setAttribute('role', 'group');
+      var last = null, lastWrap = null;
+      p.frags.forEach(function (f) {
+        var nd = S.nodes[f.i], x = makeFrag(f.i, f);
+        if (nd.wrap) {
+          if (lastWrap !== nd.wrap) {
+            last = nd.wrap.cloneNode(false);
+            if (nd.el !== nd.wrap.firstElementChild || f.a) last.removeAttribute('id');
+            lastWrap = nd.wrap;
+            body.appendChild(last);
+          }
+          last.appendChild(x);
+        } else { lastWrap = null; body.appendChild(x); }
+      });
+      if (p.blank) body.appendChild(el('p', 'rd-blank', 'Continued on the next pages.'));
+      pe.appendChild(hd);
+      pe.appendChild(body);
+      pe.appendChild(ft);
+      frag.appendChild(pe);
+      return pe;
+    });
+    pagesBox.textContent = '';
+    pagesBox.appendChild(frag);
+    /* one element per id in the reader: keep the first copy (split pieces repeat their wrappers) */
+    var seen = {}, all = pagesBox.querySelectorAll('[id]');
+    S.idPage = {};
+    for (var k = 0; k < all.length; k++) {
+      var x = all[k];
+      if (seen[x.id]) { x.removeAttribute('id'); continue; }
+      seen[x.id] = 1;
+      S.idPage[x.id] = x.closest('.rd-page').rdIndex;
+    }
+    var sp = spreadsOf(S.pages, g.wide);
+    S.list = sp.list;
+    S.total = sp.total;
+    S.pages.forEach(function (p, k) {
+      var pe = S.pageEls[k], n = p.span === 2 ? p.num + '-' + (p.num + 1) : '' + p.num;
+      pe.lastChild.textContent = n;
+      pe.setAttribute('aria-label', 'Page ' + n + ' of ' + S.total);
+      pe.classList.toggle('rd-r', g.wide && p.span === 1 && p.num % 2 === 0);
+    });
+  }
+
+  /* == layout, show, turn */
+
+  function layout(keep) {
+    var t0 = performance.now();
+    S.ready = false;
+    ids(true);
+    root.classList.remove('rd-ready');
+    var fs = SIZES[S.sizeIx];
+    root.style.setProperty('--rd-fs', fs + 'px');
+    Array.prototype.forEach.call(sizes.children, function (b, k) { b.setAttribute('aria-pressed', k === S.sizeIx ? 'true' : 'false'); });
+    var narrow = window.innerWidth < 900;
+    root.classList.toggle('rd-narrow', narrow);
+    if (tabs) (narrow ? tabStrip : spread).appendChild(tabs);
+    var tw = 0;
+    if (tabs && !narrow) {
+      tabs.classList.add('rd-tabsm');
+      tw = Math.ceil(Math.min(130, Math.max(56, tabs.scrollWidth + 2)));
+      tabs.classList.remove('rd-tabsm');
+    }
+    var sr = stage.getBoundingClientRect(), g = geometry(window.innerWidth, sr.width, sr.height, tw, fs);
+    if (!g.wide && !narrow) {
+      root.classList.add('rd-narrow');
+      if (tabs) tabStrip.appendChild(tabs);
+      sr = stage.getBoundingClientRect();
+      g = geometry(0, sr.width, sr.height, 0, fs);
+    }
+    S.g = g;
+    [['pw', g.pw], ['ph', g.ph], ['px', g.px], ['cw', g.cw], ['cw2', g.cw2], ['bh', g.bh], ['gut', g.gut], ['tw', g.tw]]
+      .forEach(function (v) { root.style.setProperty('--rd-' + v[0], v[1] + 'px'); });
+    main.classList.add('rd-flow');
+    var t1 = performance.now(), m = measure(g);
+    S.items = m.items;
+    S.nodes = m.nodes;
+    var t2 = performance.now();
+    var t3 = performance.now();
+    /* lay out, check every page box in one layout, repeat with corrections */
+    for (var pass = 0; pass < 12; pass++) {
+      S.pages = paginate(S.items, {H: g.bh, wide: g.wide, breaks: S.breaks});
+      build();
+      S.pageEls.forEach(function (pe) { pe.hidden = false; });
+      var changed = 0;
+      S.pageEls.forEach(function (pe) { if (fixPage(pe)) changed++; });
+      S.pageEls.forEach(function (pe) { pe.hidden = true; });
+      S.passes = pass + 1;
+      S.fixes += changed;
+      if (!changed) break;
+    }
+    mbox.textContent = '';
+    S.parts = [t1 - t0, t2 - t1, t3 - t2, performance.now() - t3].map(Math.round);
+    ids(false);
+    main.classList.remove('rd-flow');
+    root.classList.add('rd-ready');
+    S.shown = [];
+    S.ms = Math.round(performance.now() - t0);
+    S.ready = true;
+    if (keep) showPage(pageOfKey(S.pages, keep), false);
+    else goHash(location.hash, false);
+  }
+
+  function spreadOfPage(p) {
+    for (var s = 0; s < S.list.length; s++) if (S.list[s].indexOf(p) >= 0) return s;
+    return 0;
+  }
+
+  function label(s) {
+    var l = S.list[s], a = S.pages[l[0]], z = S.pages[l[l.length - 1]], hi = z.num + z.span - 1;
+    return (a.num === hi ? '' + a.num : a.num + '-' + hi) + ' of ' + S.total;
+  }
+
+  function show(s, focus) {
+    s = Math.max(0, Math.min(S.list.length - 1, s));
+    var old = S.shown || [], act = D.activeElement, inOld = false;
+    old.forEach(function (k) { var pe = S.pageEls[k]; if (pe && pe.contains(act)) inOld = true; pe && (pe.hidden = true); });
+    S.spread = s;
+    S.shown = S.list[s].slice();
+    S.shown.forEach(function (k) { S.pageEls[k].hidden = false; S.pageEls[k].children[1].scrollTop = 0; });
+    count.textContent = (S.g.wide ? 'Pages ' : 'Page ') + label(s);
+    prevBtn.disabled = s === 0 && !relHref('prev');
+    nextBtn.disabled = s === S.list.length - 1 && !relHref('next');
+    if (verify()) return;
+    if (focus === true || (focus !== false && inOld)) {
+      var b = S.pageEls[S.shown[0]].children[1];
+      b.tabIndex = -1;
+      b.focus({preventScroll: true});
+    }
+  }
+
+  /* An overflowing page gets a forced break before the overflowing block or row (or a scroll box when
+     nothing can move). True when something changed. */
+  function fixPage(pe) {
+    var body = pe.children[1], bottom = body.getBoundingClientRect().bottom, lc = body.lastElementChild;
+    if (!lc || lc.getBoundingClientRect().bottom <= bottom + 1) return false;
+    var over = lc.getBoundingClientRect().bottom - bottom, xs = body.querySelectorAll('[data-rd-k]'), key = null;
+    for (var k = 0; k < xs.length && !key; k++) {
+      if (xs[k].getBoundingClientRect().bottom <= bottom + 1) continue;
+      var kk = xs[k].getAttribute('data-rd-k').split('-').map(Number), it = S.items[kk[0]], nd = S.nodes[kk[0]];
+      if (it.rows && splittable(it, S.g.bh) && !nd.map && !nd.lines) {
+        var rows = xs[k].querySelectorAll('tbody > tr, :scope > li'), r = kk[1];
+        for (var q = 0; q < rows.length; q++) if (rows[q].getBoundingClientRect().bottom > bottom + 1) { r = kk[1] + q; break; }
+        key = [kk[0], r];
+      } else if (it.rows && splittable(it, S.g.bh)) {
+        /* split rows or lines: step back by as many as the overflow needs */
+        var sum = 0;
+        for (var q2 = kk[1]; q2 < kk[2]; q2++) sum += it.rows[q2];
+        var back = Math.max(1, Math.ceil(over / Math.max(1, sum / Math.max(1, kk[2] - kk[1]))));
+        key = [kk[0], Math.max(kk[1], kk[2] - back)];
+      } else key = [kk[0], 0];
+      if ((k === 0 && key[1] === kk[1]) || S.breaks[key[0] + ':' + key[1]]) { S.overs[kk[0] + ':' + kk[1]] = 1; key = null; break; }
+    }
+    if (key) S.breaks[key[0] + ':' + key[1]] = 1;
+    return true;
+  }
+
+  /* After showing: the safety net for a page the layout pass did not catch. */
+  function verify() {
+    for (var j = 0; j < S.shown.length; j++) {
+      if (!fixPage(S.pageEls[S.shown[j]])) continue;
+      if (++S.fixes > 400) {
+        if (S.fixes === 401 && window.console) console.warn('book reader: a page still overflows after 400 corrections');
+        continue;
+      }
+      var p0 = S.pages[S.shown[0]].frags[0];
+      layout(p0 ? [p0.i, p0.a] : [0, 0]);
+      return true;
+    }
+    return false;
+  }
+
+  function anchorOf(s) {
+    if (s === 0) return '';
+    var l = S.list[s];
+    for (var j = 0; j < l.length; j++) {
+      var x = S.pageEls[l[j]].querySelectorAll('[id]');
+      for (var k = 0; k < x.length; k++) if (!x[k].closest('svg')) return '#' + x[k].id;
+    }
+    var f = S.pages[l[0]].frags[0] || (S.pages[l[1]] || {frags: []}).frags[0];
+    return f ? '#rd-' + f.i + (f.a ? '-' + f.a : '') : '';
+  }
+
+  function showPage(p, focus) { show(spreadOfPage(p), focus); }
+
+  function setUrl() {
+    var h = anchorOf(S.spread);
+    if (h !== location.hash && history.replaceState) {
+      try { history.replaceState(history.state, '', location.pathname + location.search + h); } catch (e) { /* file: */ }
+    }
+  }
+
+  function turn(d) {
+    if (!S.ready) return;
+    var s = S.spread + d;
+    if (s < 0) { if (relHref('prev')) location.href = relHref('prev') + '#rd-end'; return; }
+    if (s >= S.list.length) { if (relHref('next')) location.href = relHref('next'); return; }
+    show(s);
+    setUrl();
+  }
+
+  function goHash(h, focus) {
+    var q = parseHash(h);
+    if (q.first) return show(0, focus);
+    if (q.last) return show(S.list.length - 1, focus);
+    if (q.key) return showPage(pageOfKey(S.pages, q.key), focus);
+    var p = S.idPage[q.id];
+    if (p === undefined || p < 0) return show(0, focus);
+    showPage(p, false);
+    var t = D.getElementById(q.id);
+    if (t && focus !== false) {
+      if (!t.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) t.tabIndex = -1;
+      t.focus({preventScroll: true});
+    }
+  }
+
+  function setSize(k) {
+    var p0 = S.pages[S.shown[0]].frags[0];
+    S.sizeIx = k;
+    S.breaks = {};
+    S.fixes = 0;
+    remember('rd-size', k);
+    layout(p0 ? [p0.i, p0.a] : [0, 0]);
+  }
+
+  /* == overlay (contents, full-size figure, figure details) */
+
+  var ovReturn = null;
+  function openOv(content, lab, ret) {
+    ovBody.textContent = '';
+    ovBody.appendChild(content);
+    ov.setAttribute('aria-label', lab);
+    ov.hidden = false;
+    ovReturn = ret || D.activeElement;
+    ovClose.focus();
+  }
+  function closeOv() {
+    if (ov.hidden) return;
+    if (toc && ovBody.contains(toc)) { wrap.insertBefore(toc, wrap.firstChild); tocBtn.setAttribute('aria-expanded', 'false'); }
+    ov.hidden = true;
+    ovBody.textContent = '';
+    if (ovReturn && ovReturn.focus) ovReturn.focus();
+  }
+  ovClose.onclick = closeOv;
+  ov.addEventListener('click', function (e) { if (e.target === ov) closeOv(); });
+  tocBtn.onclick = function () {
+    if (!toc) return;
+    tocBtn.setAttribute('aria-expanded', 'true');
+    openOv(toc, 'Contents', tocBtn);
+  };
+  function bare(x) {
+    var c = x.cloneNode(true), all = c.querySelectorAll('[id]');
+    c.removeAttribute && c.removeAttribute('id');
+    for (var k = 0; k < all.length; k++) all[k].removeAttribute('id');
+    return c;
+  }
+
+  /* == events */
+
+  book.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href], summary') : null;
+    if (!a || !book.contains(a) || ovBody.contains(a) && !a.matches('a[href^="#"]')) return;
+    if (a.tagName === 'SUMMARY') {
+      var det = a.parentNode;
+      if (!pagesBox.contains(det)) return;
+      e.preventDefault();
+      var c = bare(det);
+      c.open = true;
+      return openOv(c, a.textContent, a);
+    }
+    if (a.hasAttribute('data-rd-full')) {
+      e.preventDefault();
+      var nd = S.nodes[+a.getAttribute('data-rd-full')], f = bare(nd.el);
+      f.classList.add('rd-natural');
+      return openOv(f, 'Figure, full size', a);
+    }
+    var u;
+    try { u = new URL(a.href, location.href); } catch (x) { return; }
+    if (u.origin !== location.origin || u.pathname !== location.pathname || u.search !== location.search || !u.hash) return;
+    e.preventDefault();
+    closeOv();
+    if (u.hash !== location.hash && history.pushState) history.pushState(null, '', u.hash);
+    goHash(u.hash, true);
+  });
+  window.addEventListener('popstate', function () { if (S.ready) goHash(location.hash, false); });
+  window.addEventListener('hashchange', function () { if (S.ready) goHash(location.hash, true); });
+  D.addEventListener('keydown', function (e) {
+    if (!ov.hidden) { if (e.key === 'Escape') { e.preventDefault(); closeOv(); } return; }
+    var t = e.target;
+    if (e.altKey || e.ctrlKey || e.metaKey || (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))) return;
+    var k = e.key, d = 0;
+    if (k === 'ArrowRight' || k === 'PageDown') d = 1;
+    else if (k === 'ArrowLeft' || k === 'PageUp') d = -1;
+    else if (k === ' ' || k === 'Spacebar') {
+      if (t && /^(BUTTON|A|SUMMARY)$/.test(t.tagName)) return;  /* Space activates the focused control */
+      d = e.shiftKey ? -1 : 1;
+    } else if (k === 'Home' || k === 'End') {
+      e.preventDefault();
+      show(k === 'Home' ? 0 : S.list.length - 1);
+      return setUrl();
+    }
+    if (d) { e.preventDefault(); turn(d); }
+  });
+  var tx = null;
+  stage.addEventListener('touchstart', function (e) {
+    tx = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+  }, {passive: true});
+  stage.addEventListener('touchend', function (e) {
+    if (!tx || !e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - tx[0], dy = e.changedTouches[0].clientY - tx[1];
+    tx = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) turn(dx < 0 ? 1 : -1);
+  }, {passive: true});
+  var rt = null, lastSize = '';
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () {
+      var sz = window.innerWidth + 'x' + window.innerHeight;
+      if (sz === lastSize || !S.ready) return;
+      lastSize = sz;
+      var p0 = S.pages[S.shown[0]].frags[0];
+      S.breaks = {};
+      S.fixes = 0;
+      layout(p0 ? [p0.i, p0.a] : [0, 0]);
+    }, 150);
+  });
+
+  lastSize = window.innerWidth + 'x' + window.innerHeight;
+  layout(null);
+  api.state = function () {
+    return {ready: S.ready, wide: S.g.wide, spread: S.spread, spreads: S.list.length, total: S.total,
+            shown: S.shown.slice(), nums: S.shown.map(function (k) { return S.pages[k].num; }), label: count.textContent, ms: S.ms, parts: S.parts, fixes: S.fixes, passes: S.passes, geometry: S.g, pages: S.pages.length};
+  };
+  api.turn = turn;
+  api.show = show;
+  api.goHash = goHash;
+  api.layout = function () { S.breaks = {}; layout([0, 0]); };
+  window.bookReader = api;
+})();
+</script></body></html>
