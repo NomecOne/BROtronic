@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>12. Diagnosis and fault memory (draft)</title><link rel="prev" href="11-limits.html"><link rel="next" href="13-serial-protocol.html"><style>body{font:16px/1.5 Georgia,serif;margin:0;color:#1d1d1f;background:#fbfbf8}
+.wrap{display:flex;min-height:100vh}nav.toc{width:17em;flex:none;background:#eeeee6;padding:1em;font:14px/1.4 system-ui,sans-serif;border-right:1px solid #ccc}
+nav.toc h2{font-size:13px;text-transform:uppercase;margin:1em 0 .3em;color:#555}nav.toc a{display:block;color:#1f3a5f;text-decoration:none;padding:1px 0}
+nav.toc a.cur{font-weight:bold}nav.toc a.stub{color:#888}main{max-width:62em;padding:1em 2em 4em;overflow-x:auto}
+nav.tabs{display:flex;flex-wrap:wrap;gap:2px;padding:4px 1em;background:#e2e2d8;font:13px/1.4 system-ui,sans-serif;border-bottom:1px solid #ccc}
+nav.tabs a{padding:2px 8px;color:#1f3a5f;text-decoration:none;border:1px solid #bbb;border-radius:3px;background:#f4f4ee}nav.tabs a.cur{font-weight:bold;background:#fff}
+h1{font-size:1.8em}h2{margin-top:1.8em;border-bottom:1px solid #ccc}code,pre{font:13px/1.4 Consolas,monospace;background:#f0f0ea}pre{padding:.6em;overflow-x:auto}
+table{border-collapse:collapse;margin:1em 0;font:14px/1.35 system-ui,sans-serif}td,th{border:1px solid #bbb;padding:3px 7px;vertical-align:top;text-align:left}th{background:#e8e8e0}
+thead{display:table-header-group}figure{margin:1em 0;break-inside:avoid}figure svg{max-width:100%;height:auto}
+a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-ui,sans-serif;border-radius:3px;padding:0 5px;white-space:nowrap;cursor:help;border:1px solid}
+.badge.car{background:#d6f0d6;border-color:#2e7d32}.badge.sim{background:#d6e6f8;border-color:#1565c0}.badge.disasm{background:#fdf1c7;border-color:#b58900}.badge.unproven{background:#f6d5d5;border-color:#b3261e}
+.foot{margin-top:3em;border-top:1px solid #ccc;font:13px system-ui,sans-serif;color:#555}.stub-note{background:#fff3cd;border:1px solid #e0c36a;padding:.6em 1em}
+@media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
+.pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
+.rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
+@media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
+</style><style>/* Book reader. Every rule applies only once reader.js has set html.rd, and only on screen:
+   without the script, and in print, the page is the plain page of the base style. */
+@media screen {
+html.rd,html.rd body{height:100%;overflow:hidden}
+html.rd body{display:flex;flex-direction:column;background:#d8d4c8}
+html.rd .draft-banner{flex:none}
+html.rd .wrap{position:absolute;left:-40000px;top:0;visibility:hidden;display:block;min-height:0}
+html.rd.rd-ready .wrap{display:none}
+html.rd main#content,.rd-mbox{width:var(--rd-cw);max-width:none;padding:0;margin:0;overflow:visible}
+.rd-mbox .rd-mw2{width:var(--rd-cw2)}.rd-mbox .rd-mnat{width:max-content}
+.rd-flow{font-size:var(--rd-fs);line-height:1.5;display:flow-root}
+.rd-flow>*,.rd-flow>section.entry>*{margin-top:0!important;margin-bottom:.7em}
+.rd-flow>section.entry{margin-bottom:0;padding-top:0;padding-bottom:0}
+.rd-flow h1{font-size:1.55em;line-height:1.2;margin-bottom:.6em}
+.rd-flow h2{font-size:1.3em;line-height:1.25;padding-top:.35em;margin-bottom:.5em}
+.rd-flow h3{font-size:1.12em;line-height:1.3;padding-top:.25em;margin-bottom:.4em}
+.rd-flow h4,.rd-flow h5,.rd-flow h6{font-size:1em;margin-bottom:.3em}
+.rd-flow table{font-size:calc(var(--rd-fs)*.875)}.rd-flow table.rd-tsm{font-size:calc(var(--rd-fs)*.875*var(--rd-tf))}.rd-flow table.rd-tsm td,.rd-flow table.rd-tsm th{padding:2px 4px}.rd-flow table.rd-tsm code{font-size:calc(var(--rd-fs)*.8125*var(--rd-tf))}
+.rd-flow code,.rd-flow pre{font-size:calc(var(--rd-fs)*.8125)}.rd-flow pre code{font-size:1em}
+.rd-flow .badge{font-size:calc(var(--rd-fs)*.69)}
+.rd-flow .foot{font-size:calc(var(--rd-fs)*.8125);padding-top:.4em}
+.rd-flow ul,.rd-flow ol{padding-left:1.6em}.rd-flow li.rd-cont-li{list-style:none}
+.rd-flow table.rd-fx{table-layout:fixed}
+.rd-flow caption.rd-cont{caption-side:top;text-align:left;font:italic calc(var(--rd-fs)*.8) Georgia,serif;color:#555;height:1.6em;line-height:1.6em;padding:0}
+.rd-flow caption.rd-cont>span{display:block;width:0;min-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-flow tr.rd-cont-row>*{border-top-style:dashed}
+.rd-flow figure svg{max-width:100%;height:auto}
+.rd-wide figure svg{display:block;margin:0 auto}.rd-flow figure{text-align:left}.rd-flow .rd-zoom{overflow:hidden}.rd-flow .rd-zoom>*{transform-origin:0 0}
+.rd-flow .rd-fullp{margin:.2em 0 0;font:calc(var(--rd-fs)*.8125)/1.4 system-ui,sans-serif}
+.rd-flow .rd-over{max-height:var(--rd-bh);overflow:auto}
+.rd-flow .rd-scroll{overflow-x:auto;max-width:100%}.rd-flow .rd-scroll>*,.rd-flow .rd-over>*{margin:0}
+.rd-flow .rd-blank{margin-top:40%!important;text-align:center;font-style:italic;color:#777}
+.rd-book{flex:1;display:flex;flex-direction:column;min-height:0;font:13px/1.3 system-ui,sans-serif}
+.rd-bar{flex:none;display:flex;align-items:center;gap:8px;padding:4px 12px;background:#e2e2d8;border-bottom:1px solid #c8c4b6}
+.rd-count{flex:1;text-align:center;font-variant-numeric:tabular-nums;color:#333}
+.rd-btn{font:inherit;padding:3px 10px;border:1px solid #aaa;border-radius:4px;background:#f6f5ef;color:#1f3a5f;cursor:pointer}
+.rd-sizes{display:flex;gap:3px}.rd-sizes .rd-btn{padding:0 8px;line-height:24px;height:28px}
+.rd-sz0{font-size:12px!important}.rd-sz1{font-size:15px!important}.rd-sz2{font-size:19px!important}
+.rd-btn[aria-pressed=true]{background:#1f3a5f;color:#fff;border-color:#1f3a5f}
+.rd-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;touch-action:pan-y;overflow:hidden}
+.rd-spread{position:relative;display:flex;margin:0 calc(var(--rd-tw) + 48px) 0 48px}
+.rd-narrow .rd-spread{margin:0}
+.rd-pages{display:flex;gap:var(--rd-gut)}
+.rd-page{box-sizing:border-box;width:var(--rd-pw);height:var(--rd-ph);padding:0 var(--rd-px);background:#fffefa;box-shadow:0 1px 5px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.rd-page[hidden],.rd-ov[hidden]{display:none!important}
+.rd-page.rd-wide{width:calc(2*var(--rd-pw) + var(--rd-gut))}
+.rd-head,.rd-pfoot{flex:none;height:30px;display:flex;align-items:center;font:12px system-ui,sans-serif;color:#6a675e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-head{border-bottom:1px solid #e3dfd2;font-style:italic;margin-bottom:6px}
+.rd-pfoot{font-variant-numeric:tabular-nums}
+.rd-r .rd-head,.rd-r .rd-pfoot{justify-content:flex-end}
+.rd-body{flex:none;height:var(--rd-bh);overflow:hidden}
+.rd-book .rd-body:focus,.rd-book [tabindex="-1"]:focus{outline:none}
+.rd-arrow{position:absolute;top:50%;margin-top:-40px;width:40px;height:80px;font:36px/1 Georgia,serif;color:#1f3a5f;background:rgba(255,255,255,.55);border:1px solid #b9b4a4;border-radius:6px;cursor:pointer;padding:0}
+.rd-arrow:disabled{opacity:.3;cursor:default}
+.rd-prev{right:calc(100% + 6px)}.rd-next{left:calc(100% + var(--rd-tw) + 6px)}
+html.rd .rd-spread nav.tabs{position:absolute;left:100%;top:14px;bottom:14px;width:var(--rd-tw);display:flex;flex-direction:column;flex-wrap:nowrap;gap:3px;padding:0;margin:0;background:none;border:0;overflow:hidden}
+html.rd .rd-spread nav.tabs.rd-tabsm{width:max-content;right:auto}
+html.rd .rd-spread nav.tabs a{flex:0 1 auto;min-height:18px;padding:6px 8px 6px 7px;border:1px solid #b9b4a4;border-left:0;border-radius:0 7px 7px 0;background:#e8e2cf;white-space:nowrap;overflow:hidden;font-size:12px;box-shadow:1px 1px 2px rgba(0,0,0,.15)}
+html.rd .rd-spread nav.tabs a.cur{background:#fffefa;font-weight:bold;margin-left:-1px;padding-left:8px}
+html.rd .rd-tabstrip nav.tabs{flex-wrap:nowrap;overflow-x:auto;padding:3px 8px}
+html.rd .rd-tabstrip nav.tabs a{white-space:nowrap}
+html.rd nav.toc{width:auto;max-width:24em;border:0;background:none}
+.rd-book :focus-visible,html.rd nav.tabs a:focus-visible{outline:3px solid #1f3a5f;outline-offset:1px}
+.rd-narrow .rd-arrow{top:auto;bottom:0;margin:0;height:30px;width:48px;font-size:24px;border:0;background:none}
+.rd-narrow .rd-prev{left:0;right:auto}.rd-narrow .rd-next{right:0;left:auto}
+.rd-narrow .rd-pfoot{justify-content:center}
+.rd-ov{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.5);display:flex;z-index:10}
+.rd-ovbox{margin:auto;background:#fffefa;max-width:96vw;max-height:94vh;overflow:auto;padding:10px 14px;box-sizing:border-box}
+.rd-close{position:sticky;top:0;float:right;z-index:1}
+.rd-bookbtn{position:fixed;top:6px;right:8px;z-index:5;font:13px system-ui,sans-serif;padding:3px 10px;border:1px solid #aaa;border-radius:4px;background:#f6f5ef;color:#1f3a5f;cursor:pointer}
+.rd-ovbody{font:16px/1.5 Georgia,serif}.rd-natural svg{max-width:none!important;height:auto}
+}
+@media screen and (prefers-reduced-motion:no-preference){.rd-page{animation:rd-in .16s ease-out}@keyframes rd-in{from{opacity:.4}to{opacity:1}}}
+@media print{.rd-book,.rd-bookbtn{display:none!important}}
+/* Revision stamp. Spread view (900px and wider): the stamp has no height of its own and its text
+   lies over the free left part of the toolbar, so the stage and with it every page break stay as without a stamp.
+   Narrow single-page view: one line of its own above the toolbar. Plain view and print: the base style. */
+@media screen {
+html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
+}
+@media screen and (min-width:900px) {
+html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
+html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
+}
+</style></head><body data-page="12-diagnosis-fault-memory" data-part="I" data-kind="chapter"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a class="cur" aria-current="true" href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary and the figures.</div><p class="rev-stamp"><span>Last updated 25 December 2026, revision 3. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+<a href="index.html">Title page</a>
+<a href="how-to-read.html">How to read this book</a>
+<a href="proof-levels.html">The four proof levels</a>
+<h2>Part I: How the control unit works</h2>
+<a href="01-hardware-cpu.html">1. Hardware and CPU</a>
+<a href="02-memory-layout-table-index.html">2. Memory layout and the table index</a>
+<a href="03-axis-and-lookup-rule.html">3. The axis and table lookup rule</a>
+<a href="04-air-and-load.html">4. Air mass and load</a>
+<a href="05-fuel.html">5. Fuel: base, start, warm-up, transient, overrun, injection phase</a>
+<a href="06-ignition-dwell.html">6. Ignition and dwell</a>
+<a href="07-knock.html">7. Knock control</a>
+<a href="08-lambda-adaptation.html">8. Lambda control, adaptation, purge</a>
+<a href="09-idle.html">9. Idle</a>
+<a href="10-vanos.html">10. VANOS</a>
+<a href="11-limits.html">11. Limits</a>
+<a class="cur" href="12-diagnosis-fault-memory.html">12. Diagnosis and fault memory</a>
+<a href="13-serial-protocol.html">13. Serial protocol</a>
+<a href="14-checksums-eprom.html">14. Checksums and EPROM handling</a>
+<a href="15-how-to-tune.html">15. How to tune</a>
+<a href="16-how-the-proofs-were-made.html">16. How the proofs were made</a>
+<a href="17-other-versions.html">17. The other software versions</a>
+<a href="18-open-questions.html">18. Open questions</a>
+<a class="stub" href="glossary.html">Glossary</a>
+<h2>Part II: Calibration reference</h2>
+<a href="cal-index.html">Calibration reference</a>
+<a href="cal-fuel.html">Calibration reference: fuel (part 1 of 4)</a>
+<a href="cal-fuel-2.html">Calibration reference: fuel (part 2 of 4)</a>
+<a href="cal-fuel-3.html">Calibration reference: fuel (part 3 of 4)</a>
+<a href="cal-fuel-4.html">Calibration reference: fuel (part 4 of 4)</a>
+<a href="cal-start.html">Calibration reference: start</a>
+<a href="cal-lambda.html">Calibration reference: lambda control, adaptation, purge (part 1 of 2)</a>
+<a href="cal-lambda-2.html">Calibration reference: lambda control, adaptation, purge (part 2 of 2)</a>
+<a href="cal-ignition.html">Calibration reference: ignition and dwell (part 1 of 3)</a>
+<a href="cal-ignition-2.html">Calibration reference: ignition and dwell (part 2 of 3)</a>
+<a href="cal-ignition-3.html">Calibration reference: ignition and dwell (part 3 of 3)</a>
+<a href="cal-knock.html">Calibration reference: knock control (part 1 of 2)</a>
+<a href="cal-knock-2.html">Calibration reference: knock control (part 2 of 2)</a>
+<a href="cal-idle.html">Calibration reference: idle (part 1 of 3)</a>
+<a href="cal-idle-2.html">Calibration reference: idle (part 2 of 3)</a>
+<a href="cal-idle-3.html">Calibration reference: idle (part 3 of 3)</a>
+<a href="cal-vanos.html">Calibration reference: VANOS</a>
+<a href="cal-limits.html">Calibration reference: limits</a>
+<a href="cal-diagnosis.html">Calibration reference: diagnosis and fault memory (part 1 of 4)</a>
+<a href="cal-diagnosis-2.html">Calibration reference: diagnosis and fault memory (part 2 of 4)</a>
+<a href="cal-diagnosis-3.html">Calibration reference: diagnosis and fault memory (part 3 of 4)</a>
+<a href="cal-diagnosis-4.html">Calibration reference: diagnosis and fault memory (part 4 of 4)</a>
+<a href="cal-core.html">Calibration reference: core</a>
+<a href="cal-other.html">Calibration reference: structure, checksum and everything else</a>
+<h2>Part III: Program reference</h2>
+<a href="prog-2000.html">Program 2000-2FFF</a>
+<a href="prog-3000.html">Program 3000-3FFF</a>
+<a href="prog-4000.html">Program 4000-4FFF</a>
+<a href="prog-5000.html">Program 5000-5FFF</a>
+<a href="prog-6000.html">Program 6000-6FFF</a>
+<a href="prog-7000.html">Program 7000-7FFF</a>
+<a href="prog-8000.html">Program 8000-8FFF</a>
+<a href="prog-9000.html">Program 9000-9FFF</a>
+<a href="prog-a000.html">Program A000-AFFF</a>
+<a href="prog-b000.html">Program B000-D001</a>
+<h2>Part IV: Appendices</h2>
+<a href="appendix-a.html">Appendix A: Table index</a>
+<a href="appendix-b.html">Appendix B: Routines</a>
+<a href="appendix-c.html">Appendix C: Constants and switches</a>
+<a href="appendix-d.html">Appendix D: RAM cells and flags</a>
+<a href="appendix-e.html">Appendix E: Car checks</a>
+<a href="atlas.html">Appendix F: ROM atlas</a>
+<a href="bits.html">Appendix G: Bit tables</a>
+<a href="revision-history.html">Revision history</a>
+<h2>Site</h2><a href="../">BROtronic app</a><a href="../map/">System map</a></nav><main id="content">
+<h1 id="chapter-12-diagnosis-and-fault-memory">Chapter 12. Diagnosis and fault memory</h1>
+<p>Software 623, control unit 0261200413, data set 466.29. Each statement ends with a proof marker: the level (car: seen on a car or bench unit; sim: reproduced in the simulator; disasm: read in the program listing; unproven: stated but not shown) and a key that names a row of the evidence table in Drill-down.</p>
+<h2 id="in-short">In short</h2>
+<p>The control unit watches its own sensors and outputs. When a check fails it writes a small record, one per fault code, into its working memory. The record holds the code, a few status bits, two snapshot values (usually engine speed and one sensor reading) and two counters.</p>
+<p>A fault only counts as "stored" once it has lasted a short time. A fault that comes and goes quickly leaves no trace. A fault that lasted and then went away stays in the memory as "healed", so a mechanic can still read it after the engine runs normally again.</p>
+<p>Some faults also switch on the warning lamp and, if the lamp is wired for blink codes, can be flashed out. Whether a fault lights the lamp is a calibration choice, one bit per fault. Many faults also make the control unit replace the bad reading by a stand-in value, so the engine keeps running in a reduced way instead of stopping.</p>
+<p>Three things a tuner should know. The air-mass sensor check can be widened or removed by constants. The missing-spark check can cut a cylinder, and the stock settings make it cut after about eleven missed sparks in a row. And the memory is ordinary working memory: it is kept only while the unit keeps its standby supply, and the unit rebuilds it (and writes one record about that) when the memory content looks damaged at power-up.</p>
+<p>Everything that depends on a real time unit, a real voltage or a real temperature is given in raw counts here, with the unit named as unproven where a car has not settled it.</p>
+<h2 id="how-it-works">How it works</h2>
+<h3 id="storing-a-fault">Storing a fault</h3>
+<ul><li>A check routine that finds a fault calls the shared store routine with four things: the fault code, a type-and-lamp byte, and two snapshot bytes. There are 35 direct calls and 5 more through a jump stub. <span class="badge disasm" title="store 0x6EFD-0x6F68, heal 0x6F69-0x6FA1; `tests/test_proof_p14.py` check `instructions` (99 instructions) (`notes/proof/P14-diagnostics.md` section 1)">disasm e1</span></li><li>The store routine searches the list for the code. If it is not there it appends a six-byte record. The list lives in working memory from address <a class="addr" href="../map/#/v/1038">0x1038</a> and can hold 70 records; an end pointer at <a class="addr" href="../map/#/v/11DC">0x11DC</a> marks the first free place. When the list is full a new code is silently not stored. <span class="badge disasm" title="store 0x6EFD-0x6F68, heal 0x6F69-0x6FA1; `tests/test_proof_p14.py` check `instructions` (99 instructions) (`notes/proof/P14-diagnostics.md` section 1)">disasm e1</span></li><li>If the code is already in the list and marked present, nothing changes. If it is in the list but was healed, it is marked present again and its occurrence counter goes up by one (capped at <a class="addr" href="../map/#/v/003C">0x3C</a>). If the counter was below <a class="addr" href="../map/#/v/0032">0x32</a> it is set back to <a class="addr" href="../map/#/v/0032">0x32</a>. <span class="badge disasm" title="store 0x6EFD-0x6F68, heal 0x6F69-0x6FA1; `tests/test_proof_p14.py` check `instructions` (99 instructions) (`notes/proof/P14-diagnostics.md` section 1)">disasm e1</span></li><li>A new record starts with occurrence counter <a class="addr" href="../map/#/v/0032">0x32</a> and maturing timer <a class="addr" href="../map/#/v/0032">0x32</a>. <span class="badge disasm" title="store 0x6EFD-0x6F68, heal 0x6F69-0x6FA1; `tests/test_proof_p14.py` check `instructions` (99 instructions) (`notes/proof/P14-diagnostics.md` section 1)">disasm e1</span></li></ul>
+<h3 id="the-record-byte-by-byte">The record, byte by byte</h3>
+<table><thead><tr><th>byte</th><th>content</th><th>how it was shown</th></tr></thead><tbody><tr><td>0</td><td>fault code (the decimal value of the byte is the number a tester shows, <a class="addr" href="../map/#/v/0029">0x29</a> is 041)</td><td><span class="badge car" title="dumps `sources/tester/ramdumps/blank_start_full_load_3440_WE_off.BIN`, `..._6200_WE_off.BIN`, `..._idle_840_WE_off.BIN` at offset 0x1038; checks `dump_codes`, `dump_freeze_load`, `dump_freeze_coolant`, `dump_freeze_rpm`, `dump_lamp_bit_equals_descriptor`, `dump_maf_record` in `tests/test_proof_p14.py`; `fault_memory_layout` in `tests/test_ramdumps.py` (P14 section 1)">car e2</span></td></tr><tr><td>1</td><td>flags: bit 7 healed, bit 6 present, bit 5 matured, bit 4 lamp bit (copied from the fault's descriptor), bits 3-0 fault type (1, 2, 4 or 8, set by the check that stores it)</td><td><span class="badge disasm" title="store 0x6EFD-0x6F68, heal 0x6F69-0x6FA1; `tests/test_proof_p14.py` check `instructions` (99 instructions) (`notes/proof/P14-diagnostics.md` section 1)">disasm e1</span></td></tr><tr><td>2</td><td>snapshot A: engine speed in units of 40 rpm for every fault except 202 (which stores intake air)</td><td><span class="badge disasm" title="store 0x6EFD-0x6F68, heal 0x6F69-0x6FA1; `tests/test_proof_p14.py` check `instructions` (99 instructions) (`notes/proof/P14-diagnostics.md` section 1)">disasm e1</span></td></tr><tr><td>3</td><td>snapshot B: depends on the fault: coolant, load, battery, intake air or throttle count (see the fault list)</td><td><span class="badge disasm" title="store 0x6EFD-0x6F68, heal 0x6F69-0x6FA1; `tests/test_proof_p14.py` check `instructions` (99 instructions) (`notes/proof/P14-diagnostics.md` section 1)">disasm e1</span></td></tr><tr><td>4</td><td>occurrence counter</td><td><span class="badge disasm" title="store 0x6EFD-0x6F68, heal 0x6F69-0x6FA1; `tests/test_proof_p14.py` check `instructions` (99 instructions) (`notes/proof/P14-diagnostics.md` section 1)">disasm e1</span></td></tr><tr><td>5</td><td>maturing timer, counts down to 0 (0 in every car record that matured)</td><td><span class="badge sim" title="maturing 0x6CCD-0x6CE7; simulator scenario `high` of `tools/probes/p14_maf_probe.py` (timer 0x2F at 580 ms, flags 0x71 at 1080 ms) (P14 section 3)">sim e3</span></td></tr></tbody></table>
+<h3 id="maturing-healing-deleting">Maturing, healing, deleting</h3>
+<ul><li>Every pass of the list upkeep reduces the maturing timer of a present record by the tick counter cell <a class="addr" href="../map/#/v/1536">0x1536</a>. At zero the matured bit (bit 5) is set. In the simulator this takes 0.5 s (timer 0x2F at 580 ms, flags 0x71 at 1080 ms); the real-time length of one tick is not proven on a car. <span class="badge sim" title="maturing 0x6CCD-0x6CE7; simulator scenario `high` of `tools/probes/p14_maf_probe.py` (timer 0x2F at 580 ms, flags 0x71 at 1080 ms) (P14 section 3)">sim e3</span></li><li>A record that is matured shows in the tester read-out; a record that is not matured is never sent. <span class="badge disasm" title="read-out handler 0x287E, test of bit 5 at 0x28DB; `faults_match_ram` (`notes/kline-protocol.md` section 4)">disasm e12</span></li><li>When a check passes again, the heal routine looks up the code. A matured record gets bit 7 (healed) and loses bit 6 (present) and stays in the list. <span class="badge disasm" title="store 0x6EFD-0x6F68, heal 0x6F69-0x6FA1; `tests/test_proof_p14.py` check `instructions` (99 instructions) (`notes/proof/P14-diagnostics.md` section 1)">disasm e1</span></li><li>Car records in the 3440 rpm dump (codes 041 and 073, flags <a class="addr" href="bits.html#v-00B1">0xB1</a>) are in exactly this healed state. <span class="badge car" title="dumps `sources/tester/ramdumps/blank_start_full_load_3440_WE_off.BIN`, `..._6200_WE_off.BIN`, `..._idle_840_WE_off.BIN` at offset 0x1038; checks `dump_codes`, `dump_freeze_load`, `dump_freeze_coolant`, `dump_freeze_rpm`, `dump_lamp_bit_equals_descriptor`, `dump_maf_record` in `tests/test_proof_p14.py`; `fault_memory_layout` in `tests/test_ramdumps.py` (P14 section 1)">car e2</span></li><li>A record that heals before it matured gets its occurrence counter set to zero, and the next upkeep pass deletes it. <span class="badge disasm" title="store 0x6EFD-0x6F68, heal 0x6F69-0x6FA1; `tests/test_proof_p14.py` check `instructions` (99 instructions) (`notes/proof/P14-diagnostics.md` section 1)">disasm e1</span></li><li>A record with counter zero is deleted by the upkeep pass. A record whose counter is above <a class="addr" href="../map/#/v/003C">0x3C</a>, or that is present but has a counter below <a class="addr" href="../map/#/v/0032">0x32</a>, or that has the matured bit set while its timer is not zero, or whose timer is zero while the matured bit is clear, is also deleted. <span class="badge disasm" title="list upkeep and validation 0x6C79-0x6D9A; cold-boot record 202 `ca a8 72 b8 32 00` in the simulator; `tests/test_proof_p14.py` `instructions` (P14 section 1; `notes/coverage-623.md` (scenario `fault_unknown_code`))">disasm e4</span></li><li>Each time the upkeep pass finds a record that is present and matured, it adds the record's flags into a working byte; bit 4 of that byte decides about the lamp. <span class="badge disasm" title="list upkeep and validation 0x6C79-0x6D9A; cold-boot record 202 `ca a8 72 b8 32 00` in the simulator; `tests/test_proof_p14.py` `instructions` (P14 section 1; `notes/coverage-623.md` (scenario `fault_unknown_code`))">disasm e4</span></li><li>When the control unit has been standing still for a while it runs a power-down routine (call at 0x8206 and following). That routine runs the program checksum routine, then subtracts one from the occurrence counter of every record that is not present (never below 0), then waits for a port line and restarts. A counter that reaches zero makes the record disappear at the next upkeep pass. That the routine runs once per ignition-off, and what the port line is, are not proven. <span class="badge disasm" title="power-down 0x81FD-0x8273, aging loop 0x821B-0x823D, call at 0x81F5; read in the listing, no test (P14 section 1 (marked unproven there))">disasm e17</span></li></ul>
+<h3 id="a-check-on-the-fault-list-itself">A check on the fault list itself</h3>
+<ul><li>At every pass the upkeep also checks one record against the list of 57 fault descriptors. If the code is not in the descriptor list, or if the lamp bit stored in the record differs from the lamp bit of its descriptor, the record is deleted and a record for fault 202 is stored (type 8, snapshots: intake air and battery). <span class="badge sim" title="list upkeep and validation 0x6C79-0x6D9A; cold-boot record 202 `ca a8 72 b8 32 00` in the simulator; `tests/test_proof_p14.py` `instructions` (P14 section 1; `notes/coverage-623.md` (scenario `fault_unknown_code`))">sim e4</span></li><li>Consequence for a tuner: if you change a descriptor's lamp bit, records stored earlier with the old bit turn into fault 202 at the next check. <span class="badge sim" title="list upkeep and validation 0x6C79-0x6D9A; cold-boot record 202 `ca a8 72 b8 32 00` in the simulator; `tests/test_proof_p14.py` `instructions` (P14 section 1; `notes/coverage-623.md` (scenario `fault_unknown_code`))">sim e4</span></li><li>A record that fails the check is stored again as fault 202 with the flags set to matured and healed (present bit clear) and the maturing timer zero; the simulator's cold boot with blank memory produces <code>ca a8 72 b8 32 00</code>. <span class="badge sim" title="list upkeep and validation 0x6C79-0x6D9A; cold-boot record 202 `ca a8 72 b8 32 00` in the simulator; `tests/test_proof_p14.py` `instructions` (P14 section 1; `notes/coverage-623.md` (scenario `fault_unknown_code`))">sim e4</span></li><li>If the pointer to the end of the list is outside the list, or is not a multiple of six from the start, the list is reset to empty, the status bytes are cleared and the same fault 202 record is stored. <span class="badge disasm" title="list upkeep and validation 0x6C79-0x6D9A; cold-boot record 202 `ca a8 72 b8 32 00` in the simulator; `tests/test_proof_p14.py` `instructions` (P14 section 1; `notes/coverage-623.md` (scenario `fault_unknown_code`))">disasm e4</span></li></ul>
+<h3 id="descriptors-lamp-and-blink-code">Descriptors, lamp and blink code</h3>
+<ul><li>Each of the 57 faults has a descriptor word (table <a class="addr" href="cal-diagnosis.html#c-D108">0xD108</a>, two bytes each, low byte first). The low byte is the fault code, the high byte is <a class="addr" href="bits.html#v-0010">0x10</a> (lamp on, blink code allowed) or <a class="addr" href="atlas.html#a-0000">0x00</a>. No other bit of the high byte is used. <span class="badge disasm" title="descriptor table: `descriptors_57`, `descriptor_high_bytes`; `tests/test_proof_r8.py` `fault_table` (P14 section 2; `notes/proof/R8-vanos-limits-diag.md` section 3)">disasm e5</span></li><li>The bit chooses behaviour only for the lamp and the blink code. Storing, the tester read-out and the substitute reactions do not depend on it. <span class="badge sim" title="lamp 0x6DA6-0x6E22; scenarios `high`, `high_heal`, `high_nolamp` (P14) and `lamp`, `lamp_d230`, `lamp_d232`, `lamp_d232_ffff` in `tests/test_proof_r8_slow.py` (P14 section 2; R8 section 1.7)">sim e6</span></li><li>When a present and matured record with the lamp bit exists, the lamp output bit (bit 1 of output latch 0x0421, shadow <a class="addr" href="bits.html#v-1886">0x1886</a>) is cleared after a delay of <a class="addr" href="cal-diagnosis-3.html#c-D230">0xD230</a> counts; when no such record exists, it is set again after <a class="addr" href="cal-diagnosis-3.html#c-D232">0xD232</a> counts. Stock values are 10 and 10. With <a class="addr" href="cal-diagnosis-3.html#c-D232">0xD232</a> = 0xFFFF the lamp never goes off again. <span class="badge sim" title="lamp 0x6DA6-0x6E22; scenarios `high`, `high_heal`, `high_nolamp` (P14) and `lamp`, `lamp_d230`, `lamp_d232`, `lamp_d232_ffff` in `tests/test_proof_r8_slow.py` (P14 section 2; R8 section 1.7)">sim e6</span></li><li>Simulator numbers (stock, MAF fault forced at 0 ms): record matured at 1080 ms, lamp output changes at 1160 ms; after the fault heals at 1500 ms the lamp goes off at 1660 ms. <span class="badge sim" title="lamp 0x6DA6-0x6E22; scenarios `high`, `high_heal`, `high_nolamp` (P14) and `lamp`, `lamp_d230`, `lamp_d232`, `lamp_d232_ffff` in `tests/test_proof_r8_slow.py` (P14 section 2; R8 section 1.7)">sim e6</span></li><li>That bit 1 of the latch 0x0421 is the warning lamp is inferred from this behaviour, not from a schematic. <span class="badge unproven">unproven</span></li><li>The blink code of a fault is the word in table <a class="addr" href="cal-diagnosis-3.html#c-D19A">0xD19A</a> at the same index as its descriptor (57 words, read as four hex digits, for example 1215 is flashed as 1-2-1-5). Only records that are matured and have the lamp bit are flashed. With no record, the word <a class="addr" href="cal-diagnosis-3.html#c-D22C">0xD22C</a> (<a class="addr" href="../map/#/v/1444">0x1444</a>) is flashed. After the last record, or when a stored code is not in the descriptor list, the word <a class="addr" href="cal-diagnosis-3.html#c-D22E">0xD22E</a> (0x1000) is flashed. <span class="badge disasm" title="blink 0x3263-0x32E5; `blink_57`, `blink_specials` (P14 test), `blink_and_lamp_code` (R8 test) (P14 section 2)">disasm e7</span></li></ul>
+<h3 id="memory-damage-at-power-up-clearing-and-what-survives-switch-off">Memory damage at power-up, clearing, and what survives switch-off</h3>
+<ul><li>At power-up the code compares stored check words in working memory (cells <a class="addr" href="../map/#/v/1414">0x1414</a>, <a class="addr" href="../map/#/v/16E4">0x16E4</a>, <a class="addr" href="../map/#/v/17C2">0x17C2</a>, <a class="addr" href="../map/#/v/17F6">0x17F6</a>) with a signature routine. If they disagree it rebuilds all working memory and the fault list, and writes one record for fault 026. <span class="badge disasm" title="power-up check 0x3679-0x36AB to 0x466C (R8 section 3 (descriptor 0xD10A))">disasm e19</span></li><li>That record is <code>1a 24 ff ff 01 00</code>: code 026, flags <a class="addr" href="bits.html#v-0024">0x24</a> (matured, type 4), snapshot bytes from cell <a class="addr" href="../map/#/v/1014">0x1014</a>, occurrence counter 1. A bench unit whose RAM was erased and which was powered on and off twice holds exactly this record. <span class="badge car" title="power-up record: 0x466C-0x469C; dump `blank_start_off_on_off.BIN` holds `1a 24 ff ff 01 00`; check `dump_kl30_record` (P14 section 1)">car e10</span></li><li>The tester command that clears the fault memory sets the end pointer back to the start and calls the status-byte reset. <span class="badge sim" title="clear command handler 0x2909 (calls 0x84AC and 0x6FA2); `faults_match_ram` in `tests/test_kline_slow.py`; dump `blank_start_clear_dtc_off_on_off.BIN` (end pointer 0x1038) (`notes/kline-protocol.md` section 4)">sim e11</span></li><li>A bench unit read after switching on, clearing and switching off holds an empty list (end pointer at the start). <span class="badge car" title="clear command handler 0x2909 (calls 0x84AC and 0x6FA2); `faults_match_ram` in `tests/test_kline_slow.py`; dump `blank_start_clear_dtc_off_on_off.BIN` (end pointer 0x1038) (`notes/kline-protocol.md` section 4)">car e11</span></li><li>The list is ordinary working memory. Two bench dumps read after switching the unit off, on and off again still hold the written record or the empty list; the three running dumps were frozen by cutting the write enable during the run and show the state at that moment. <span class="badge car" title="power-up record: 0x466C-0x469C; dump `blank_start_off_on_off.BIN` holds `1a 24 ff ff 01 00`; check `dump_kl30_record` (P14 section 1)">car e10</span></li><li>Whether a real battery disconnect keeps or clears the list on a car is not shown; the program only rebuilds the list when its stored check words disagree. <span class="badge unproven">unproven</span></li></ul>
+<h3 id="reactions-to-a-fault-substitute-values">Reactions to a fault: substitute values</h3>
+<ul><li><strong>Air-mass sensor (fault 041).</strong> At or above the high limit (<a class="addr" href="cal-diagnosis-4.html#c-D23E">0xD23E</a> = 3000 counts) the fault is stored at once, type 1. Below the low limit (<a class="addr" href="cal-diagnosis-4.html#c-D240">0xD240</a> = 20 counts) it is stored at once, type 2, but only when engine speed is above the gate <a class="addr" href="cal-diagnosis-4.html#c-D242">0xD242</a>. A third check compares air mass with engine speed times a limit factor (<a class="addr" href="cal-diagnosis-4.html#c-D244">0xD244</a>); 200 passes in a row above the limit store type 1. All three checks start only after a post-start delay (<a class="addr" href="cal-start.html#c-D243">0xD243</a> = 50 counts). <span class="badge sim" title="air-mass checks 0x9A97-0x9B60; scenarios `ok`, `high`, `low`, `low_gate`, `ratio`, `ratio_d25d` of `p14_maf_probe.py`; checks `maf_limit_bytes`, `maf_debounce_limp_bytes`, `d23d_not_read_as_byte`, `maf_table_vs_limits` (P14 section 3)">sim e8</span></li><li>While fault 041 is present the load is taken from the throttle-angle map instead of the air-mass sensor. The engine keeps running; no fuel cut was found in the code. The sensor is used again as soon as one pass finds the checks good. <span class="badge sim" title="air-mass checks 0x9A97-0x9B60; scenarios `ok`, `high`, `low`, `low_gate`, `ratio`, `ratio_d25d` of `p14_maf_probe.py`; checks `maf_limit_bytes`, `maf_debounce_limp_bytes`, `d23d_not_read_as_byte`, `maf_table_vs_limits` (P14 section 3)">sim e8</span></li><li>If the throttle sensor (fault 073) is also present, the load becomes a fixed number: <a class="addr" href="cal-limits.html#c-D246">0xD246</a> = 20 below engine speed <a class="addr" href="cal-limits.html#c-D25E">0xD25E</a> = 50 (units of 40 rpm, so 2000 rpm), <a class="addr" href="cal-limits.html#c-D247">0xD247</a> = 60 above. <span class="badge disasm" title="air-mass checks 0x9A97-0x9B60; scenarios `ok`, `high`, `low`, `low_gate`, `ratio`, `ratio_d25d` of `p14_maf_probe.py`; checks `maf_limit_bytes`, `maf_debounce_limp_bytes`, `d23d_not_read_as_byte`, `maf_table_vs_limits` (P14 section 3)">disasm e8</span></li><li><strong>Missing spark.</strong> For every cylinder the unit expects a feedback pulse after the spark. Each missing pulse adds <a class="addr" href="cal-diagnosis-4.html#c-D27F">0xD27F</a> = 4 to that cylinder's counter, each good pulse subtracts 1, the counter is capped at <a class="addr" href="cal-diagnosis-4.html#c-D280">0xD280</a> = 50, and a counter above <a class="addr" href="cal-diagnosis-4.html#c-D281">0xD281</a> = 40 cuts that cylinder and stores a coil fault for it. If all six are above the limit, the unit assumes the feedback signal itself is lost: it clears the cut bits and stores fault 015 instead. <span class="badge sim" title="missing spark 0xAB14-0xAB42, 0x7FF2-0x8080; scenarios `spark`, `spark_d281`; `dump_spark_counters`; `spark`, `spark_d27f` in the R8 slow test (P14 section 4; R8 section 1.7)">sim e9</span></li><li>On the stock numbers a cylinder is cut after 11 missed sparks in a row (11 times 4 is 44, above 40) and released after 10 good ones (50 minus 10 is 40). <span class="badge sim" title="missing spark 0xAB14-0xAB42, 0x7FF2-0x8080; scenarios `spark`, `spark_d281`; `dump_spark_counters`; `spark`, `spark_d27f` in the R8 slow test (P14 section 4; R8 section 1.7)">sim e9</span></li><li><strong>Speed signal (fault 042).</strong> Stored (type 8, once) when the speed counter stays at or below <a class="addr" href="cal-diagnosis-4.html#c-D27A">0xD27A</a> for <a class="addr" href="cal-diagnosis-4.html#c-D27D">0xD27D</a> = 76 ticks while load is above <a class="addr" href="cal-diagnosis-4.html#c-D27C">0xD27C</a> = 60 and engine speed above <a class="addr" href="cal-diagnosis-4.html#c-D27B">0xD27B</a> = 63 (units of 40 rpm, 2520 rpm). The condition is reproduced in the simulator. <span class="badge sim" title="speed check 0x92A9-0x92E6; scenario `speedfault` in the R8 slow test (R8 section 1.7)">sim e18</span></li><li>While the speed fault is present the code uses the engine-speed limit <a class="addr" href="cal-limits.html#c-D27E">0xD27E</a> (150 units of 40 rpm, 6000 rpm) as a substitute. <span class="badge disasm" title="speed check 0x92A9-0x92E6; scenario `speedfault` in the R8 slow test (R8 section 1.7)">disasm e18</span></li><li><strong>Input code monitors.</strong> Three input lines are read as a 3-bit code. A code held longer than <a class="addr" href="cal-core.html#c-D28B">0xD28B</a> = 20 passes stores fault 204. A single line held longer than its hold time stores faults 083 (<a class="addr" href="cal-core.html#c-D0EE">0xD0EE</a> = 254 passes), 082 (<a class="addr" href="cal-core.html#c-D0F0">0xD0F0</a> = 254) or 062 (<a class="addr" href="cal-core.html#c-D28C">0xD28C</a> = 2 times 256 passes). <span class="badge sim" title="input monitors 0x9511-0x969C; `input_code_decode`, `debounce_three_samples`, `polarity` (R8 test); `in7`, `in6`, `in5_d28c1`, `ac_implausible` (R8 slow test); `sim_fault_input_cranking` (R8 section 2)">sim e15</span></li><li><strong>Fault input during cranking (066).</strong> A hardware fault input read at start stores fault 066 and makes the unit restart. <span class="badge sim" title="input monitors 0x9511-0x969C; `input_code_decode`, `debounce_three_samples`, `polarity` (R8 test); `in7`, `in6`, `in5_d28c1`, `ac_implausible` (R8 slow test); `sim_fault_input_cranking` (R8 section 2)">sim e15</span></li><li><strong>Sensor limits.</strong> For the intake air, coolant, throttle and battery readings the code compares the converted byte (for the throttle the raw A/D byte in cell <a class="addr" href="../map/#/v/1454">0x1454</a>) against a low and a high limit (table in the next section); outside them a fault is stored and a substitute is used. <span class="badge disasm" title="sensor checks 0x52ED-0x5578, 0x9724-0x9777; limit bytes in ROM (R8 section 3; `notes/proof/P01-sensors.md`)">disasm e20</span></li></ul>
+<h3 id="the-fault-list">The fault list</h3>
+<p>Levels in the last column are the evidence level of the whole line: <code>disasm</code> means store site, type bits and trigger were read; "partly" in the text means the physical cause of the trigger is not identified. Fault codes are decimal numbers of the descriptor's low byte. <span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></p>
+<table><thead><tr><th>descriptor</th><th>code</th><th>lamp</th><th>blink</th><th>what the code checks, stored where</th><th>level</th></tr></thead><tbody><tr><td><a class="addr" href="cal-diagnosis.html#c-D108">0xD108</a></td><td>200</td><td>yes</td><td>1211</td><td>start-up self test, stored matured at once: RAM pattern mismatch (type 1, 0x3762-0x3779), RAM signature word wrong (type 2, 0x37EC), program-memory checksum wrong (type 4, 0x3D96-0x3DA3, snapshot = start of the failed range)</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-diagnosis.html#c-D10A">0xD10A</a></td><td>026</td><td>no</td><td>1281</td><td>the power-up memory check above (the record itself is seen on a bench unit)</td><td><span class="badge disasm" title="power-up check 0x3679-0x36AB to 0x466C (R8 section 3 (descriptor 0xD10A))">disasm e19</span></td></tr><tr><td><a class="addr" href="cal-diagnosis.html#c-D10C">0xD10C</a></td><td>202</td><td>no</td><td>1282</td><td>record self-check above (0x6D40)</td><td><span class="badge sim" title="list upkeep and validation 0x6C79-0x6D9A; cold-boot record 202 `ca a8 72 b8 32 00` in the simulator; `tests/test_proof_p14.py` `instructions` (P14 section 1; `notes/coverage-623.md` (scenario `fault_unknown_code`))">sim e4</span></td></tr><tr><td><a class="addr" href="cal-diagnosis.html#c-D10E">0xD10E</a></td><td>077</td><td>yes</td><td>1224</td><td>intake-air input (raw cell <a class="addr" href="../map/#/v/1450">0x1450</a>, result in RD3): value at or above <a class="addr" href="cal-diagnosis-4.html#c-D25A">0xD25A</a> = 251 stores type 2, at or below <a class="addr" href="cal-diagnosis-4.html#c-D25B">0xD25B</a> = 18 stores type 1 (low also needs flag <a class="addr" href="bits.html#v-1019">0x1019</a>.5); substitute <a class="addr" href="cal-diagnosis-4.html#c-D25C">0xD25C</a> = 144; snapshot B = coolant (store 0x533B)</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-diagnosis.html#c-D110">0xD110</a></td><td>078</td><td>yes</td><td>1223</td><td>coolant input (raw cell <a class="addr" href="../map/#/v/1451">0x1451</a>, result in RD7): at or above <a class="addr" href="cal-diagnosis-4.html#c-D256">0xD256</a> = 251 type 2, at or below <a class="addr" href="cal-diagnosis-4.html#c-D257">0xD257</a> = 18 type 1; low also needs intake air above <a class="addr" href="cal-diagnosis-4.html#c-D258">0xD258</a> = 64 counts unless flag <a class="addr" href="bits.html#v-1019">0x1019</a>.6 is set; substitute first the intake-air value, once flag <a class="addr" href="bits.html#v-1019">0x1019</a>.7 is set the constant <a class="addr" href="cal-diagnosis-4.html#c-D259">0xD259</a> = 217; snapshot B = intake air (store 0x53A8)</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-diagnosis.html#c-D112">0xD112</a></td><td>041</td><td>yes</td><td>1215</td><td>air-mass checks above (store 0x9B11); snapshot B = throttle count</td><td><span class="badge sim" title="air-mass checks 0x9A97-0x9B60; scenarios `ok`, `high`, `low`, `low_gate`, `ratio`, `ratio_d25d` of `p14_maf_probe.py`; checks `maf_limit_bytes`, `maf_debounce_limp_bytes`, `d23d_not_read_as_byte`, `maf_table_vs_limits` (P14 section 3)">sim e8</span></td></tr><tr><td><a class="addr" href="cal-diagnosis.html#c-D114">0xD114</a></td><td>016</td><td>no</td><td>1243</td><td>crank-segment timing disagreement while engine speed is below 500 rpm (store 0xAEA2); cause partly</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-diagnosis.html#c-D116">0xD116</a></td><td>017</td><td>no</td><td>1244</td><td>handshake byte RA9 is neither <a class="addr" href="bits.html#v-0055">0x55</a> nor <a class="addr" href="../map/#/v/00AA">0xAA</a> for longer than the run-out of cell <a class="addr" href="../map/#/v/18AA">0x18AA</a> (reload <a class="addr" href="cal-diagnosis.html#c-D075">0xD075</a> = 0) (store 0x548E); RA9 is a shift register of the port 2 bit 3 level sampled in the crank interrupt (0xAF18-0xAF1E), and only a level that alternates from sample to sample is accepted (0x5460-0x546B)</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-diagnosis.html#c-D118">0xD118</a></td><td>073</td><td>yes</td><td>1216</td><td>throttle input (raw cell <a class="addr" href="../map/#/v/1454">0x1454</a>): above <a class="addr" href="cal-diagnosis-4.html#c-D25F">0xD25F</a> = 246 type 1, at or below <a class="addr" href="cal-diagnosis-4.html#c-D260">0xD260</a> = 10 type 2, type 8 when flag <a class="addr" href="bits.html#v-101A">0x101A</a>.1 already set; substitute throttle count <a class="addr" href="cal-diagnosis-4.html#c-D261">0xD261</a> = 41 (store 0x9777)</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-diagnosis.html#c-D11A">0xD11A</a></td><td>054</td><td>yes</td><td>1231</td><td>battery reading RD8: above <a class="addr" href="cal-diagnosis-4.html#c-D267">0xD267</a> = 235 type 1; below <a class="addr" href="cal-diagnosis-4.html#c-D268">0xD268</a> = 132 type 2 (only with flag <a class="addr" href="bits.html#v-101A">0x101A</a>.7); below <a class="addr" href="cal-diagnosis-4.html#c-D269">0xD269</a> = 37 type 4 with substitute <a class="addr" href="cal-diagnosis-4.html#c-D26A">0xD26A</a> = 206 (store 0x555D)</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-diagnosis.html#c-D11C">0xD11C</a>, <a class="addr" href="cal-diagnosis.html#c-D11E">0xD11E</a></td><td>013, 012</td><td>yes, no</td><td>1221, 1212</td><td>oxygen-sensor monitor, one of two sensors chosen by flag RB8.6 (stores 0x8768, 0x882F); the signal is the sensor byte <a class="addr" href="../map/#/v/129A">0x129A</a> from A/D channel 6 for 013 and 0x12BE from channel 4 for 012 (scan records <a class="addr" href="prog-4000.html#d-427A">0x427A</a>, 0x428E)</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-diagnosis.html#c-D120">0xD120</a>, <a class="addr" href="cal-diagnosis.html#c-D122">0xD122</a></td><td>201, 203</td><td>yes, no</td><td>1222, 1213</td><td>second oxygen-sensor monitor, same choice (store 0x89B6)</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-2.html#c-D124">0xD124</a> to <a class="addr" href="cal-diagnosis-2.html#c-D12E">0xD12E</a></td><td>003 031 004 032 005 033</td><td>yes</td><td>1251-1256</td><td>injector-driver diagnostics, descriptor picked by bit index from the injection co-processor status (stores 0x74D8, 0x7537); bit-to-descriptor mapping not proven</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-2.html#c-D130">0xD130</a>, <a class="addr" href="cal-diagnosis-2.html#c-D132">0xD132</a></td><td>009, 035</td><td>no</td><td>1257, 1258</td><td>same group, no lamp</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-2.html#c-D134">0xD134</a></td><td>006</td><td>yes</td><td>1283</td><td>injector status mask empty: one status byte zero is type 1, the other type 2 (stores 0x74D8, 0x7537)</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-2.html#c-D136">0xD136</a> to <a class="addr" href="cal-diagnosis-2.html#c-D140">0xD140</a></td><td>025 052 024 051 023 050</td><td>no</td><td>1271-1276</td><td>coil fault for segment bit 0 to 5: that cylinder's cut bit is set while not all six are (store 0x8078, type 4, snapshot B = battery)</td><td><span class="badge disasm" title="missing spark 0xAB14-0xAB42, 0x7FF2-0x8080; scenarios `spark`, `spark_d281`; `dump_spark_counters`; `spark`, `spark_d27f` in the R8 slow test (P14 section 4; R8 section 1.7)">disasm e9</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-2.html#c-D142">0xD142</a>, <a class="addr" href="cal-diagnosis-2.html#c-D144">0xD144</a></td><td>022, 049</td><td>no</td><td>1277, 1278</td><td>no store site in the program; read only by the code search (0x6D90), the after-run heal loop (0x8298) and the checksum; slots 7 and 8 of the table indexed at 0x805A, never selected</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-2.html#c-D146">0xD146</a></td><td>001</td><td>yes</td><td>1261</td><td>a short sequence on two port lines whose status byte is read back; bit 4 type 1, bit 5 type 2, stored matured (store 0x79E4); what the sequence tests is not identified</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-2.html#c-D148">0xD148</a>, <a class="addr" href="cal-diagnosis-2.html#c-D14C">0xD14C</a></td><td>036, 038</td><td>yes</td><td>1263, 1264</td><td>one routine for two banks, type from a cylinder-bank bit (stores 0x7ED8, 0x7F09)</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-2.html#c-D14A">0xD14A</a>, <a class="addr" href="cal-diagnosis-2.html#c-D14E">0xD14E</a>, <a class="addr" href="cal-diagnosis-2.html#c-D150">0xD150</a>, <a class="addr" href="cal-diagnosis-3.html#c-D178">0xD178</a></td><td>008, 048, 019, 007</td><td>no, no, no, yes</td><td>1265, 1237, 1267, 1266</td><td>output-stage test records 1, 2, 3, 0 (see below): feedback line stays active when it should not (stores 0x7682 type 1, 0x76DE type 2)</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-2.html#c-D152">0xD152</a>, <a class="addr" href="cal-diagnosis-2.html#c-D154">0xD154</a></td><td>029, 002</td><td>yes</td><td>1262 (both)</td><td>two sequences with their own counters (stores 0x7AAA, 0x7AFA), healed after 25 clear passes; the device behind them is known from documents only (car check D03)</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-2.html#c-D156">0xD156</a>, <a class="addr" href="cal-diagnosis-3.html#c-D176">0xD176</a></td><td>100, 101</td><td>no</td><td>1218, 1219</td><td>step checks of the output-stage test sequence, stored once (stores 0x7224, 0x72CB, 0x7FE6)</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-2.html#c-D158">0xD158</a></td><td>204</td><td>no</td><td>1288</td><td>input code 100 or 111 held <a class="addr" href="cal-core.html#c-D28B">0xD28B</a> passes (store 0x95E0)</td><td><span class="badge sim" title="input monitors 0x9511-0x969C; `input_code_decode`, `debounce_three_samples`, `polarity` (R8 test); `in7`, `in6`, `in5_d28c1`, `ac_implausible` (R8 slow test); `sim_fault_input_cranking` (R8 section 2)">sim e15</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-2.html#c-D15A">0xD15A</a>, <a class="addr" href="cal-diagnosis-3.html#c-D15C">0xD15C</a>, <a class="addr" href="cal-diagnosis-3.html#c-D15E">0xD15E</a></td><td>083, 082, 062</td><td>no</td><td>1236, 1241, 1287</td><td>single input line held <a class="addr" href="cal-core.html#c-D0EE">0xD0EE</a>, <a class="addr" href="cal-core.html#c-D0F0">0xD0F0</a> or <a class="addr" href="cal-core.html#c-D28C">0xD28C</a> times 256 passes</td><td><span class="badge sim" title="input monitors 0x9511-0x969C; `input_code_decode`, `debounce_three_samples`, `polarity` (R8 test); `in7`, `in6`, `in5_d28c1`, `ac_implausible` (R8 slow test); `sim_fault_input_cranking` (R8 section 2)">sim e15</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D160">0xD160</a></td><td>210</td><td>no</td><td>1291</td><td>no store site in the program; read only by the code search (0x6D90), the after-run heal loop (0x8298) and the checksum</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D162">0xD162</a></td><td>065</td><td>no</td><td>1242</td><td>input R9C.3 set while R9C.4 is clear, type 8, then R9C.4 is forced on (store 0x9541)</td><td><span class="badge sim" title="input monitors 0x9511-0x969C; `input_code_decode`, `debounce_three_samples`, `polarity` (R8 test); `in7`, `in6`, `in5_d28c1`, `ac_implausible` (R8 slow test); `sim_fault_input_cranking` (R8 section 2)">sim e15</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D164">0xD164</a></td><td>042</td><td>no</td><td>1234</td><td>speed signal check above (store 0x92D7)</td><td><span class="badge sim" title="speed check 0x92A9-0x92E6; scenario `speedfault` in the R8 slow test (R8 section 1.7)">sim e18</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D166">0xD166</a></td><td>015</td><td>no</td><td>1247</td><td>all six cylinders cut by the missing-spark counters (store 0x8017)</td><td><span class="badge sim" title="missing spark 0xAB14-0xAB42, 0x7FF2-0x8080; scenarios `spark`, `spark_d281`; `dump_spark_counters`; `spark`, `spark_d27f` in the R8 slow test (P14 section 4; R8 section 1.7)">sim e9</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D168">0xD168</a></td><td>206</td><td>no</td><td>1286</td><td>knock sensor group, stored with the descriptor named at offset <a class="addr" href="bits.html#v-0062">0x62</a> (store 0x6B9C)</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D16A">0xD16A</a> to <a class="addr" href="cal-diagnosis-3.html#c-D170">0xD170</a></td><td>070 069 068 067</td><td>no</td><td>1225-1228</td><td>knock channel fault, type 8, after <a class="addr" href="cal-knock.html#c-D287">0xD287</a> = 10 consecutive hits of the gain-index limit (store 0x6B34, indexed)</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D172">0xD172</a></td><td>066</td><td>no</td><td>1285</td><td>hardware fault input during cranking (stores 0x59EC, 0x3BF5)</td><td><span class="badge sim" title="input monitors 0x9511-0x969C; `input_code_decode`, `debounce_three_samples`, `polarity` (R8 test); `in7`, `in6`, `in5_d28c1`, `ac_implausible` (R8 slow test); `sim_fault_input_cranking` (R8 section 2)">sim e15</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D174">0xD174</a></td><td>057</td><td>yes</td><td>1245</td><td>selector path with a timer that ran out, type 2 (store 0x9F0B)</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr></tbody></table>
+<p>Codes seen in the car dumps: 015, 017, 041, 042, 069, 070 and 073 (flags <a class="addr" href="../map/#/v/0068">0x68</a> or <a class="addr" href="bits.html#v-00B1">0xB1</a>), and 026 with flags <a class="addr" href="bits.html#v-0024">0x24</a> on the bench dump. <span class="badge car" title="dumps `sources/tester/ramdumps/blank_start_full_load_3440_WE_off.BIN`, `..._6200_WE_off.BIN`, `..._idle_840_WE_off.BIN` at offset 0x1038; checks `dump_codes`, `dump_freeze_load`, `dump_freeze_coolant`, `dump_freeze_rpm`, `dump_lamp_bit_equals_descriptor`, `dump_maf_record` in `tests/test_proof_p14.py`; `fault_memory_layout` in `tests/test_ramdumps.py` (P14 section 1)">car e2</span></p>
+<h3 id="output-stage-tests">Output-stage tests</h3>
+<ul><li>The control unit has an automatic output-stage test that walks through a list of 36 step addresses in the program (table <a class="addr" href="prog-4000.html#d-4578">0x4578</a>, step pointer <a class="addr" href="../map/#/v/15F6">0x15F6</a>) and 52 steps (table <a class="addr" href="prog-4000.html#d-4604">0x4604</a>, step pointer <a class="addr" href="../map/#/v/17C4">0x17C4</a>). It switches bits 1 to 3 of output latch 0x0421 and reads back the debounced input lines. <span class="badge disasm" title="scheduler 0x73D3-0x78A4, 0x7B4C-0x7E9F; `tests/test_coverage.py` checks `record_pointer_steps_through_four_records`, `step_pointer_targets_equal_rom_tables`; `tests/test_proof_r8.py` `output_test_records` (`notes/coverage-623.md` section &quot;The scheduler&quot;)">disasm e13</span></li><li>Four test records of 16 bytes (<a class="addr" href="prog-4000.html#d-45C2">0x45C2</a>, 0x45D2, 0x45E2, 0x45F2, pointer <a class="addr" href="../map/#/v/15F8">0x15F8</a>) name the fault descriptor, the snapshot source and a flag mask of each of four outputs: records 0 to 3 give faults 007, 008, 048, 019. Which actuator each is has not been identified. <span class="badge disasm" title="scheduler 0x73D3-0x78A4, 0x7B4C-0x7E9F; `tests/test_coverage.py` checks `record_pointer_steps_through_four_records`, `step_pointer_targets_equal_rom_tables`; `tests/test_proof_r8.py` `output_test_records` (`notes/coverage-623.md` section &quot;The scheduler&quot;)">disasm e13</span></li><li>Feedback lines PORT1.4 and PORT1.5 are read as active when they stay low for more than <a class="addr" href="../map/#/v/18AF">0x18AF</a> ticks; PORT2.6 and PORT2.7 when they stay low for more than 11 ticks. <span class="badge disasm" title="scheduler 0x73D3-0x78A4, 0x7B4C-0x7E9F; `tests/test_coverage.py` checks `record_pointer_steps_through_four_records`, `step_pointer_targets_equal_rom_tables`; `tests/test_proof_r8.py` `output_test_records` (`notes/coverage-623.md` section &quot;The scheduler&quot;)">disasm e13</span></li><li>Which sequence runs for the second family of tests depends on calibration byte <a class="addr" href="cal-vanos.html#c-D00C">0xD00C</a> (stock <a class="addr" href="bits.html#v-0008">0x08</a>): bit 5 and bit 1 clear selects the sequence at 0x4618. The three other sequences cannot run on this data set. <span class="badge disasm" title="scheduler 0x73D3-0x78A4, 0x7B4C-0x7E9F; `tests/test_coverage.py` checks `record_pointer_steps_through_four_records`, `step_pointer_targets_equal_rom_tables`; `tests/test_proof_r8.py` `output_test_records` (`notes/coverage-623.md` section &quot;The scheduler&quot;)">disasm e13</span></li><li>A tester can also drive some outputs directly when the engine is stopped. The command stores a code byte; the actuator driver compares it with three single codes (ROM bytes 0x40C6, 0x40C7, 0x40C8 = <a class="addr" href="bits.html#v-0024">0x24</a>, <a class="addr" href="bits.html#v-001D">0x1D</a>, <a class="addr" href="bits.html#v-0026">0x26</a>) and with a list of six codes (<a class="addr" href="prog-4000.html#d-40CD">0x40CD</a>, stock 03 1F 04 20 05 21). The first code toggles bit 0 of output latch 0x0421, the second sets the idle-air drive word R84 alternately to 0x1194 and 0x01F4, the third toggles bit 1 of output cell RA4. What the six-code list drives has not been traced; equal numbers with the injector fault codes 003, 031, 004, 032, 005, 033 are a lead only. <span class="badge disasm" title="actuator driver listing 0x8FBC-0x90A6, bytes 0x40C6-0x40D4; command 04 handler 0x291C (RCA.6, cell 0x1446); no test pins these bytes (`notes/kline-protocol.md` section 4 (command 04 &quot;not analysed&quot;))">disasm e14</span></li></ul>
+<h2 id="what-you-can-change">What you can change</h2>
+<p>Raw values are as stored. Time units are counts of the 10 ms task unless stated; the real length of a count is proven only together with the timer (see "Not settled"). <span class="badge unproven">unproven</span></p>
+<table><thead><tr><th>address</th><th>our name</th><th>size</th><th>raw to unit</th><th>stock</th><th>proof</th></tr></thead><tbody><tr><td><a class="addr" href="cal-diagnosis.html#c-D108">0xD108</a> to 0xD179 (high byte)</td><td>fault descriptors, lamp bit</td><td>57 words</td><td>bit 4 of the high byte: 1 lamp and blink, 0 none</td><td>see the fault list</td><td><span class="badge sim" title="lamp 0x6DA6-0x6E22; scenarios `high`, `high_heal`, `high_nolamp` (P14) and `lamp`, `lamp_d230`, `lamp_d232`, `lamp_d232_ffff` in `tests/test_proof_r8_slow.py` (P14 section 2; R8 section 1.7)">sim e6</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D19A">0xD19A</a></td><td>blink words</td><td>57 words</td><td>four hex digits, index = descriptor index</td><td>1211 ... 1266</td><td><span class="badge disasm" title="blink 0x3263-0x32E5; `blink_57`, `blink_specials` (P14 test), `blink_and_lamp_code` (R8 test) (P14 section 2)">disasm e7</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D22C">0xD22C</a></td><td>blink word, memory empty</td><td>2</td><td>four hex digits</td><td><a class="addr" href="../map/#/v/1444">0x1444</a></td><td><span class="badge disasm" title="blink 0x3263-0x32E5; `blink_57`, `blink_specials` (P14 test), `blink_and_lamp_code` (R8 test) (P14 section 2)">disasm e7</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D22E">0xD22E</a></td><td>blink word, end of list or unknown record</td><td>2</td><td>four hex digits</td><td>0x1000</td><td><span class="badge disasm" title="blink 0x3263-0x32E5; `blink_57`, `blink_specials` (P14 test), `blink_and_lamp_code` (R8 test) (P14 section 2)">disasm e7</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D230">0xD230</a></td><td>lamp switch-on delay</td><td>2</td><td>counts of cell <a class="addr" href="../map/#/v/1536">0x1536</a>, 0xFFFF in <a class="addr" href="cal-diagnosis-3.html#c-D232">0xD232</a> = never off</td><td>10</td><td><span class="badge sim" title="lamp 0x6DA6-0x6E22; scenarios `high`, `high_heal`, `high_nolamp` (P14) and `lamp`, `lamp_d230`, `lamp_d232`, `lamp_d232_ffff` in `tests/test_proof_r8_slow.py` (P14 section 2; R8 section 1.7)">sim e6</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D232">0xD232</a></td><td>lamp switch-off delay</td><td>2</td><td>same</td><td>10</td><td><span class="badge sim" title="lamp 0x6DA6-0x6E22; scenarios `high`, `high_heal`, `high_nolamp` (P14) and `lamp`, `lamp_d230`, `lamp_d232`, `lamp_d232_ffff` in `tests/test_proof_r8_slow.py` (P14 section 2; R8 section 1.7)">sim e6</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D23E">0xD23E</a></td><td>air-mass high limit</td><td>2</td><td>counts of 0.25 kg/h (scale seen on a car)</td><td>3000 (750 kg/h)</td><td><span class="badge sim" title="air-mass checks 0x9A97-0x9B60; scenarios `ok`, `high`, `low`, `low_gate`, `ratio`, `ratio_d25d` of `p14_maf_probe.py`; checks `maf_limit_bytes`, `maf_debounce_limp_bytes`, `d23d_not_read_as_byte`, `maf_table_vs_limits` (P14 section 3)">sim e8</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D240">0xD240</a></td><td>air-mass low limit</td><td>2</td><td>counts of 0.25 kg/h; 0 turns the check off</td><td>20 (5 kg/h)</td><td><span class="badge sim" title="air-mass checks 0x9A97-0x9B60; scenarios `ok`, `high`, `low`, `low_gate`, `ratio`, `ratio_d25d` of `p14_maf_probe.py`; checks `maf_limit_bytes`, `maf_debounce_limp_bytes`, `d23d_not_read_as_byte`, `maf_table_vs_limits` (P14 section 3)">sim e8</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D242">0xD242</a></td><td>engine-speed gate of the low check</td><td>1</td><td>units of 40 rpm</td><td>3 (120 rpm)</td><td><span class="badge sim" title="air-mass checks 0x9A97-0x9B60; scenarios `ok`, `high`, `low`, `low_gate`, `ratio`, `ratio_d25d` of `p14_maf_probe.py`; checks `maf_limit_bytes`, `maf_debounce_limp_bytes`, `d23d_not_read_as_byte`, `maf_table_vs_limits` (P14 section 3)">sim e8</span></td></tr><tr><td><a class="addr" href="cal-start.html#c-D243">0xD243</a></td><td>post-start delay of the air-mass checks</td><td>1</td><td>counts of cell <a class="addr" href="../map/#/v/1536">0x1536</a></td><td>50 (about 0.5 s in the simulator)</td><td><span class="badge sim" title="air-mass checks 0x9A97-0x9B60; scenarios `ok`, `high`, `low`, `low_gate`, `ratio`, `ratio_d25d` of `p14_maf_probe.py`; checks `maf_limit_bytes`, `maf_debounce_limp_bytes`, `d23d_not_read_as_byte`, `maf_table_vs_limits` (P14 section 3)">sim e8</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D244">0xD244</a></td><td>air-per-revolution limit factor</td><td>2</td><td>limit in counts = 14CC x factor / 65536, with 14CC = 4 x rpm; per rpm 0.18 kg/h at stock</td><td>11796</td><td><span class="badge sim" title="air-mass checks 0x9A97-0x9B60; scenarios `ok`, `high`, `low`, `low_gate`, `ratio`, `ratio_d25d` of `p14_maf_probe.py`; checks `maf_limit_bytes`, `maf_debounce_limp_bytes`, `d23d_not_read_as_byte`, `maf_table_vs_limits` (P14 section 3)">sim e8</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D25D">0xD25D</a></td><td>debounce of the air-per-revolution check</td><td>1</td><td>passes</td><td>200 (2.0 s in the simulator)</td><td><span class="badge sim" title="air-mass checks 0x9A97-0x9B60; scenarios `ok`, `high`, `low`, `low_gate`, `ratio`, `ratio_d25d` of `p14_maf_probe.py`; checks `maf_limit_bytes`, `maf_debounce_limp_bytes`, `d23d_not_read_as_byte`, `maf_table_vs_limits` (P14 section 3)">sim e8</span></td></tr><tr><td><a class="addr" href="cal-limits.html#c-D246">0xD246</a>, <a class="addr" href="cal-limits.html#c-D247">0xD247</a></td><td>fixed limp load, below / above <a class="addr" href="cal-limits.html#c-D25E">0xD25E</a></td><td>1 each</td><td>load register counts (1 count = 0.05 ms, scale seen on a car)</td><td>20, 60</td><td><span class="badge disasm" title="air-mass checks 0x9A97-0x9B60; scenarios `ok`, `high`, `low`, `low_gate`, `ratio`, `ratio_d25d` of `p14_maf_probe.py`; checks `maf_limit_bytes`, `maf_debounce_limp_bytes`, `d23d_not_read_as_byte`, `maf_table_vs_limits` (P14 section 3)">disasm e8</span></td></tr><tr><td><a class="addr" href="cal-limits.html#c-D25E">0xD25E</a></td><td>speed split of the limp load</td><td>1</td><td>units of 40 rpm</td><td>50 (2000 rpm)</td><td><span class="badge disasm" title="air-mass checks 0x9A97-0x9B60; scenarios `ok`, `high`, `low`, `low_gate`, `ratio`, `ratio_d25d` of `p14_maf_probe.py`; checks `maf_limit_bytes`, `maf_debounce_limp_bytes`, `d23d_not_read_as_byte`, `maf_table_vs_limits` (P14 section 3)">disasm e8</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D27F">0xD27F</a></td><td>missing-spark step</td><td>1</td><td>counter units</td><td>4</td><td><span class="badge sim" title="missing spark 0xAB14-0xAB42, 0x7FF2-0x8080; scenarios `spark`, `spark_d281`; `dump_spark_counters`; `spark`, `spark_d27f` in the R8 slow test (P14 section 4; R8 section 1.7)">sim e9</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D280">0xD280</a></td><td>missing-spark cap</td><td>1</td><td>counter units</td><td>50</td><td><span class="badge car" title="missing spark 0xAB14-0xAB42, 0x7FF2-0x8080; scenarios `spark`, `spark_d281`; `dump_spark_counters`; `spark`, `spark_d27f` in the R8 slow test (P14 section 4; R8 section 1.7)">car e9</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D281">0xD281</a></td><td>missing-spark cut threshold</td><td>1</td><td>counter units</td><td>40</td><td><span class="badge sim" title="missing spark 0xAB14-0xAB42, 0x7FF2-0x8080; scenarios `spark`, `spark_d281`; `dump_spark_counters`; `spark`, `spark_d27f` in the R8 slow test (P14 section 4; R8 section 1.7)">sim e9</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D27A">0xD27A</a>, <a class="addr" href="cal-diagnosis-4.html#c-D27B">0xD27B</a>, <a class="addr" href="cal-diagnosis-4.html#c-D27C">0xD27C</a>, <a class="addr" href="cal-diagnosis-4.html#c-D27D">0xD27D</a></td><td>speed-signal check: counter limit, engine-speed gate, load gate, ticks</td><td>1 each</td><td>counter units, 40 rpm, load counts, ticks</td><td>9, 63, 60, 76</td><td><span class="badge sim" title="speed check 0x92A9-0x92E6; scenario `speedfault` in the R8 slow test (R8 section 1.7)">sim e18</span></td></tr><tr><td><a class="addr" href="cal-core.html#c-D28B">0xD28B</a>, <a class="addr" href="cal-core.html#c-D28C">0xD28C</a>, <a class="addr" href="cal-core.html#c-D0EE">0xD0EE</a>, <a class="addr" href="cal-core.html#c-D0F0">0xD0F0</a></td><td>input-code monitors: invalid-code hold, line 5 hold (x 256), line 7 hold, line 6 hold</td><td>1 each</td><td>passes</td><td>20, 2, 254, 254</td><td><span class="badge sim" title="input monitors 0x9511-0x969C; `input_code_decode`, `debounce_three_samples`, `polarity` (R8 test); `in7`, `in6`, `in5_d28c1`, `ac_implausible` (R8 slow test); `sim_fault_input_cranking` (R8 section 2)">sim e15</span></td></tr><tr><td><a class="addr" href="cal-idle.html#c-D00D">0xD00D</a>, <a class="addr" href="cal-core.html#c-D00E">0xD00E</a></td><td>input polarity masks, port <a class="addr" href="bits.html#v-0440">0x0440</a> / <a class="addr" href="bits.html#v-0441">0x0441</a></td><td>1 each</td><td>bit mask, 1 = inverted</td><td><a class="addr" href="bits.html#v-0009">0x09</a>, 0x01</td><td><span class="badge disasm" title="input monitors 0x9511-0x969C; `input_code_decode`, `debounce_three_samples`, `polarity` (R8 test); `in7`, `in6`, `in5_d28c1`, `ac_implausible` (R8 slow test); `sim_fault_input_cranking` (R8 section 2)">disasm e15</span></td></tr><tr><td><a class="addr" href="cal-diagnosis.html#c-D075">0xD075</a></td><td>cam-signal fault delay</td><td>1</td><td>counts</td><td>0</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D234">0xD234</a>, <a class="addr" href="cal-diagnosis-3.html#c-D236">0xD236</a>, <a class="addr" href="cal-diagnosis-3.html#c-D238">0xD238</a>, <a class="addr" href="cal-diagnosis-3.html#c-D23A">0xD23A</a>, <a class="addr" href="cal-diagnosis-4.html#c-D23C">0xD23C</a></td><td>lamp timer start, sensor-fault gate delays, intake-air low idle time</td><td>2 each</td><td>counts of cell <a class="addr" href="../map/#/v/1536">0x1536</a></td><td>10, 2000, 2000, 18000, 500</td><td><span class="badge disasm" title="sensor checks 0x52ED-0x5578, 0x9724-0x9777; limit bytes in ROM (R8 section 3; `notes/proof/P01-sensors.md`)">disasm e20</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D256">0xD256</a> to <a class="addr" href="cal-diagnosis-4.html#c-D25C">0xD25C</a></td><td>coolant and intake-air limits and substitutes</td><td>1 each</td><td>converted-sensor counts (temperature unit unproven below 14 C)</td><td>251, 18, 64, 217, 251, 18, 144</td><td><span class="badge disasm" title="sensor checks 0x52ED-0x5578, 0x9724-0x9777; limit bytes in ROM (R8 section 3; `notes/proof/P01-sensors.md`)">disasm e20</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D25F">0xD25F</a> to <a class="addr" href="cal-idle.html#c-D266">0xD266</a></td><td>throttle fault limits and substitute set</td><td>1 each</td><td>raw ADC counts and throttle counts</td><td>246, 10, 41, 160, 240, 75, 120, 3</td><td><span class="badge disasm" title="sensor checks 0x52ED-0x5578, 0x9724-0x9777; limit bytes in ROM (R8 section 3; `notes/proof/P01-sensors.md`)">disasm e20</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D267">0xD267</a> to <a class="addr" href="cal-diagnosis-4.html#c-D26B">0xD26B</a>, <a class="addr" href="cal-diagnosis-4.html#c-D24A">0xD24A</a>, <a class="addr" href="cal-diagnosis-4.html#c-FE89">0xFE89</a></td><td>battery limits, substitute, enable delay, gain trim</td><td>mixed</td><td>RD8 counts (voltage unit unproven)</td><td>235, 132, 37, 206, 139, 6000, 0xFF</td><td><span class="badge disasm" title="sensor checks 0x52ED-0x5578, 0x9724-0x9777; limit bytes in ROM (R8 section 3; `notes/proof/P01-sensors.md`)">disasm e20</span></td></tr><tr><td><a class="addr" href="cal-knock.html#c-D283">0xD283</a> to <a class="addr" href="cal-knock.html#c-D287">0xD287</a>, <a class="addr" href="cal-knock.html#c-D288">0xD288</a>, <a class="addr" href="cal-knock-2.html#c-E524">0xE524</a></td><td>knock input self-test limits, debounce, gain-index limit curve</td><td>1 each, 10</td><td>counts</td><td>178, 18, 23, 3, 10, 45; curve 6 6 6 6 5 5 4 4 4 3</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D273">0xD273</a> to <a class="addr" href="cal-diagnosis-4.html#c-D279">0xD279</a>, <a class="addr" href="cal-diagnosis.html#c-D0C3">0xD0C3</a>, <a class="addr" href="cal-diagnosis.html#c-D0C4">0xD0C4</a>, <a class="addr" href="cal-lambda.html#c-D24C">0xD24C</a>, <a class="addr" href="cal-diagnosis-4.html#c-D252">0xD252</a>, <a class="addr" href="cal-diagnosis-4.html#c-D26C">0xD26C</a> to <a class="addr" href="cal-diagnosis-4.html#c-D26F">0xD26F</a>, <a class="addr" href="atlas.html#a-E64A">0xE64A</a></td><td>oxygen-sensor fault times, thresholds, model terms</td><td>1 or 2</td><td>passes or counts (voltage unit unproven)</td><td>see accounting</td><td><span class="badge disasm" title="store sites by descriptor (this table); R8 test `every_descriptor_has_stock_word`, `fault_rows_cover_table` (R8 section 3; P14 section 6)">disasm e16</span></td></tr><tr><td><a class="addr" href="cal-limits.html#c-D289">0xD289</a>, <a class="addr" href="cal-limits.html#c-D28A">0xD28A</a>, <a class="addr" href="atlas.html#a-E676">0xE676</a>, <a class="addr" href="atlas.html#a-E664">0xE664</a></td><td>fault-state substitutes: overrun speed cap, overrun entry gap, idle fuel factor, idle spark</td><td>1 or 4 or 8</td><td>counts</td><td>25, 5; curves in the ROM</td><td><span class="badge disasm" title="sensor checks 0x52ED-0x5578, 0x9724-0x9777; limit bytes in ROM (R8 section 3; `notes/proof/P01-sensors.md`)">disasm e20</span></td></tr></tbody></table>
+<p>A tuner who removes a check by constant changes reaction as well as the record: <a class="addr" href="cal-diagnosis-4.html#c-D240">0xD240</a> = 0 removes the low air-mass check, <a class="addr" href="cal-diagnosis-4.html#c-D242">0xD242</a> = 255 does the same at every speed (simulator), a lamp bit of 0 keeps the record and removes only the lamp. Changing a lamp bit turns old records into fault 202 (see above). <span class="badge sim" title="list upkeep and validation 0x6C79-0x6D9A; cold-boot record 202 `ca a8 72 b8 32 00` in the simulator; `tests/test_proof_p14.py` `instructions` (P14 section 1; `notes/coverage-623.md` (scenario `fault_unknown_code`))">sim e4</span></p>
+<h2 id="drill-down">Drill-down</h2>
+<h3 id="routines-and-cells">Routines and cells</h3>
+<table><thead><tr><th>item</th><th>where</th></tr></thead><tbody><tr><td>store routine (record write)</td><td>0x6EFD-0x6F68, stub <a class="addr" href="prog-4000.html#r-4175">0x4175</a></td></tr><tr><td>heal routine</td><td>0x6F69-0x6FA1, stub <a class="addr" href="prog-4000.html#r-4172">0x4172</a></td></tr><tr><td>fault status reset routine</td><td><a class="addr" href="prog-6000.html#r-6FA2">0x6FA2</a> (clears the status bytes 0x1018-0x1030; called with the list reset <a class="addr" href="prog-8000.html#r-84AC">0x84AC</a>)</td></tr><tr><td>list upkeep task</td><td>0x6C79-0x6D58, second part 0x6D5A-0x6DA1, lamp part 0x6DA6-0x6E22, summary flags 0x6E22-0x6EFC</td></tr><tr><td>blink sequencer</td><td>0x3263-0x3302, digit shift <a class="addr" href="atlas.html#a-330D">0x330D</a></td></tr><tr><td>power-up memory check</td><td>0x3679-0x36AB to <a class="addr" href="atlas.html#a-4126">0x4126</a> to <a class="addr" href="prog-4000.html#r-466C">0x466C</a></td></tr><tr><td>power-down routine</td><td>0x81FD-0x8273, aging loop 0x821B-0x823D</td></tr><tr><td>air-mass checks</td><td>0x9A97-0x9B60</td></tr><tr><td>missing-spark counters, cuts</td><td>0xAB14-0xAB42, 0x7FF2-0x8080</td></tr><tr><td>input-code monitors</td><td>0x9511-0x969C</td></tr><tr><td>tester actuator driver</td><td>0x8FBC-0x90A6, called at <a class="addr" href="prog-4000.html#r-4163">0x4163</a> and 0x4EBB</td></tr><tr><td>output-stage tests</td><td>0x73D3-0x78A4, 0x7B4C-0x7E9F, tables 0x4578-0x45BE, 0x4604-0x466A, records 0x45C2-0x4601</td></tr></tbody></table>
+<p>RAM cells: list from <a class="addr" href="../map/#/v/1038">0x1038</a> up to the byte before <a class="addr" href="../map/#/v/11DC">0x11DC</a>, end pointer <a class="addr" href="../map/#/v/11DC">0x11DC</a>, status bytes <a class="addr" href="bits.html#v-1018">0x1018</a> (bit 6 = fault 015, bit 2 = checksum fault), <a class="addr" href="bits.html#v-1019">0x1019</a>, <a class="addr" href="bits.html#v-101A">0x101A</a> (bit 2 = air-mass substitute, bit 5 = post-start delay over), <a class="addr" href="bits.html#v-101C">0x101C</a>, <a class="addr" href="bits.html#v-101E">0x101E</a>, <a class="addr" href="bits.html#v-1020">0x1020</a> to <a class="addr" href="bits.html#v-1024">0x1024</a>, lamp timer <a class="addr" href="../map/#/v/15BE">0x15BE</a>, lamp latch shadow <a class="addr" href="bits.html#v-1886">0x1886</a>, missing-spark counters from <a class="addr" href="../map/#/v/1272">0x1272</a> (six cells, 1272 to 1277), ratio debounce counter <a class="addr" href="../map/#/v/18A9">0x18A9</a>.</p>
+<h3 id="evidence">Evidence</h3>
+<table><thead><tr><th>key</th><th>code address, test name or dump</th><th>note file</th></tr></thead><tbody><tr><td>e1</td><td>store 0x6EFD-0x6F68, heal 0x6F69-0x6FA1; <code>tests/test_proof_p14.py</code> check <code>instructions</code> (99 instructions)</td><td><code>notes/proof/P14-diagnostics.md</code> section 1</td></tr><tr><td>e2</td><td>dumps <code>sources/tester/ramdumps/blank_start_full_load_3440_WE_off.BIN</code>, <code>..._6200_WE_off.BIN</code>, <code>..._idle_840_WE_off.BIN</code> at offset <a class="addr" href="../map/#/v/1038">0x1038</a>; checks <code>dump_codes</code>, <code>dump_freeze_load</code>, <code>dump_freeze_coolant</code>, <code>dump_freeze_rpm</code>, <code>dump_lamp_bit_equals_descriptor</code>, <code>dump_maf_record</code> in <code>tests/test_proof_p14.py</code>; <code>fault_memory_layout</code> in <code>tests/test_ramdumps.py</code></td><td>P14 section 1</td></tr><tr><td>e3</td><td>maturing 0x6CCD-0x6CE7; simulator scenario <code>high</code> of <code>tools/probes/p14_maf_probe.py</code> (timer 0x2F at 580 ms, flags 0x71 at 1080 ms)</td><td>P14 section 3</td></tr><tr><td>e4</td><td>list upkeep and validation 0x6C79-0x6D9A; cold-boot record 202 <code>ca a8 72 b8 32 00</code> in the simulator; <code>tests/test_proof_p14.py</code> <code>instructions</code></td><td>P14 section 1; <code>notes/coverage-623.md</code> (scenario <code>fault_unknown_code</code>)</td></tr><tr><td>e5</td><td>descriptor table: <code>descriptors_57</code>, <code>descriptor_high_bytes</code>; <code>tests/test_proof_r8.py</code> <code>fault_table</code></td><td>P14 section 2; <code>notes/proof/R8-vanos-limits-diag.md</code> section 3</td></tr><tr><td>e6</td><td>lamp 0x6DA6-0x6E22; scenarios <code>high</code>, <code>high_heal</code>, <code>high_nolamp</code> (P14) and <code>lamp</code>, <code>lamp_d230</code>, <code>lamp_d232</code>, <code>lamp_d232_ffff</code> in <code>tests/test_proof_r8_slow.py</code></td><td>P14 section 2; R8 section 1.7</td></tr><tr><td>e7</td><td>blink 0x3263-0x32E5; <code>blink_57</code>, <code>blink_specials</code> (P14 test), <code>blink_and_lamp_code</code> (R8 test)</td><td>P14 section 2</td></tr><tr><td>e8</td><td>air-mass checks 0x9A97-0x9B60; scenarios <code>ok</code>, <code>high</code>, <code>low</code>, <code>low_gate</code>, <code>ratio</code>, <code>ratio_d25d</code> of <code>p14_maf_probe.py</code>; checks <code>maf_limit_bytes</code>, <code>maf_debounce_limp_bytes</code>, <code>d23d_not_read_as_byte</code>, <code>maf_table_vs_limits</code></td><td>P14 section 3</td></tr><tr><td>e9</td><td>missing spark 0xAB14-0xAB42, 0x7FF2-0x8080; scenarios <code>spark</code>, <code>spark_d281</code>; <code>dump_spark_counters</code>; <code>spark</code>, <code>spark_d27f</code> in the R8 slow test</td><td>P14 section 4; R8 section 1.7</td></tr><tr><td>e10</td><td>power-up record: 0x466C-0x469C; dump <code>blank_start_off_on_off.BIN</code> holds <code>1a 24 ff ff 01 00</code>; check <code>dump_kl30_record</code></td><td>P14 section 1</td></tr><tr><td>e11</td><td>clear command handler <a class="addr" href="prog-2000.html#r-2909">0x2909</a> (calls <a class="addr" href="prog-8000.html#r-84AC">0x84AC</a> and <a class="addr" href="prog-6000.html#r-6FA2">0x6FA2</a>); <code>faults_match_ram</code> in <code>tests/test_kline_slow.py</code>; dump <code>blank_start_clear_dtc_off_on_off.BIN</code> (end pointer <a class="addr" href="../map/#/v/1038">0x1038</a>)</td><td><code>notes/kline-protocol.md</code> section 4</td></tr><tr><td>e12</td><td>read-out handler <a class="addr" href="prog-2000.html#r-287E">0x287E</a>, test of bit 5 at 0x28DB; <code>faults_match_ram</code></td><td><code>notes/kline-protocol.md</code> section 4</td></tr><tr><td>e13</td><td>scheduler 0x73D3-0x78A4, 0x7B4C-0x7E9F; <code>tests/test_coverage.py</code> checks <code>record_pointer_steps_through_four_records</code>, <code>step_pointer_targets_equal_rom_tables</code>; <code>tests/test_proof_r8.py</code> <code>output_test_records</code></td><td><code>notes/coverage-623.md</code> section "The scheduler"</td></tr><tr><td>e14</td><td>actuator driver listing 0x8FBC-0x90A6, bytes 0x40C6-0x40D4; command 04 handler <a class="addr" href="prog-2000.html#r-291C">0x291C</a> (RCA.6, cell <a class="addr" href="../map/#/v/1446">0x1446</a>); no test pins these bytes</td><td><code>notes/kline-protocol.md</code> section 4 (command 04 "not analysed")</td></tr><tr><td>e15</td><td>input monitors 0x9511-0x969C; <code>input_code_decode</code>, <code>debounce_three_samples</code>, <code>polarity</code> (R8 test); <code>in7</code>, <code>in6</code>, <code>in5_d28c1</code>, <code>ac_implausible</code> (R8 slow test); <code>sim_fault_input_cranking</code></td><td>R8 section 2</td></tr><tr><td>e16</td><td>store sites by descriptor (this table); R8 test <code>every_descriptor_has_stock_word</code>, <code>fault_rows_cover_table</code></td><td>R8 section 3; P14 section 6</td></tr><tr><td>e17</td><td>power-down 0x81FD-0x8273, aging loop 0x821B-0x823D, call at 0x81F5; read in the listing, no test</td><td>P14 section 1 (marked unproven there)</td></tr><tr><td>e18</td><td>speed check 0x92A9-0x92E6; scenario <code>speedfault</code> in the R8 slow test</td><td>R8 section 1.7</td></tr><tr><td>e19</td><td>power-up check 0x3679-0x36AB to <a class="addr" href="prog-4000.html#r-466C">0x466C</a></td><td>R8 section 3 (descriptor <a class="addr" href="cal-diagnosis.html#c-D10A">0xD10A</a>)</td></tr><tr><td>e20</td><td>sensor checks 0x52ED-0x5578, 0x9724-0x9777; limit bytes in ROM</td><td>R8 section 3; <code>notes/proof/P01-sensors.md</code></td></tr></tbody></table>
+<h3 id="worked-example-1-a-car-record-6200-rpm-full-load-dump">Worked example 1: a car record (6200 rpm full load dump)</h3>
+<p>Dump <code>blank_start_full_load_6200_WE_off.BIN</code>, offset <a class="addr" href="../map/#/v/1038">0x1038</a>, first record <code>45 68 9b a1 32 00</code>:</p>
+<ul><li>byte 0 = <a class="addr" href="../map/#/v/0045">0x45</a> = 69, so fault 069;</li><li>byte 1 = <a class="addr" href="../map/#/v/0068">0x68</a> = 0110 1000: bit 6 present, bit 5 matured, bit 4 clear (no lamp), type bits 8;</li><li>byte 2 = <a class="addr" href="../map/#/v/009B">0x9B</a> = 155, times 40 = 6200 rpm;</li><li>byte 3 = <a class="addr" href="bits.html#v-00A1">0xA1</a> = 161, coolant counts: 161 x 0.75 - 48 = 72.75 degrees C (logged 73; scale seen at 14 C and 70-73 C only);</li><li>byte 4 = <a class="addr" href="../map/#/v/0032">0x32</a> = 50 occurrences; byte 5 = 0, timer ran out.</li></ul>
+<p>Record 3 of the same dump, <code>0f 68 9b c8 32 00</code>: fault 015, byte 3 = 0xC8 = 200 = <a class="addr" href="../map/#/v/153E">0x153E</a> (0x2710 = 10000) divided by 50, logged as 10.00 ms. <span class="badge car" title="dumps `sources/tester/ramdumps/blank_start_full_load_3440_WE_off.BIN`, `..._6200_WE_off.BIN`, `..._idle_840_WE_off.BIN` at offset 0x1038; checks `dump_codes`, `dump_freeze_load`, `dump_freeze_coolant`, `dump_freeze_rpm`, `dump_lamp_bit_equals_descriptor`, `dump_maf_record` in `tests/test_proof_p14.py`; `fault_memory_layout` in `tests/test_ramdumps.py` (P14 section 1)">car e2</span></p>
+<h3 id="worked-example-2-why-the-3440-rpm-dump-holds-a-healed-041">Worked example 2: why the 3440 rpm dump holds a healed 041</h3>
+<p>Dump <code>blank_start_full_load_3440_WE_off.BIN</code>, record at 105C: <code>29 b1 56 c5 33 00</code> is fault 041, flags <a class="addr" href="bits.html#v-00B1">0xB1</a> (healed, matured, lamp bit, type 1), <a class="addr" href="../map/#/v/0056">0x56</a> x 40 = 3440 rpm, throttle count <a class="addr" href="bits.html#v-00C5">0xC5</a> = 197, seen twice (<a class="addr" href="bits.html#v-0033">0x33</a>). In that dump the air mass <a class="addr" href="../map/#/v/153C">0x153C</a> = 0984 hex = 2436 counts, which is 609 kg/h at 0.25 kg/h per count (logged 608); the engine speed cell <a class="addr" href="../map/#/v/14CC">0x14CC</a> = 0x36EB = 14059; the air-per-revolution limit is 14059 x 11796 / 65536 = 2530 counts. 2436 / 2530 is 96 per cent: the stock engine at full load and 3440 rpm runs close to the limit that stores a type-1 record after 200 passes. Which of the two type-1 checks stored it is not recorded. <span class="badge car" title="dumps `sources/tester/ramdumps/blank_start_full_load_3440_WE_off.BIN`, `..._6200_WE_off.BIN`, `..._idle_840_WE_off.BIN` at offset 0x1038; checks `dump_codes`, `dump_freeze_load`, `dump_freeze_coolant`, `dump_freeze_rpm`, `dump_lamp_bit_equals_descriptor`, `dump_maf_record` in `tests/test_proof_p14.py`; `fault_memory_layout` in `tests/test_ramdumps.py` (P14 section 1)">car e2</span> for the numbers, <span class="badge disasm" title="air-mass checks 0x9A97-0x9B60; scenarios `ok`, `high`, `low`, `low_gate`, `ratio`, `ratio_d25d` of `p14_maf_probe.py`; checks `maf_limit_bytes`, `maf_debounce_limp_bytes`, `d23d_not_read_as_byte`, `maf_table_vs_limits` (P14 section 3)">disasm e8</span> for the limit formula.</p>
+<h3 id="worked-example-3-the-same-fault-in-the-simulator">Worked example 3: the same fault in the simulator</h3>
+<p>Fault 041 forced by an air-mass reading above <a class="addr" href="cal-diagnosis-4.html#c-D23E">0xD23E</a> (scenario <code>high</code>): record <code>29 51 32 1d ..</code> at 580 ms (type 1, lamp bit, engine speed byte 50, throttle 29); load source switches to the throttle map; flags become 0x71 (matured) at 1080 ms; lamp latch bit 1 clears at 1160 ms. With <a class="addr" href="cal-diagnosis.html#c-D113">0xD113</a> = <a class="addr" href="atlas.html#a-0000">0x00</a> (lamp bit off) the record and the substitute are the same and the latch stays set (<code>high_nolamp</code>). <span class="badge sim" title="lamp 0x6DA6-0x6E22; scenarios `high`, `high_heal`, `high_nolamp` (P14) and `lamp`, `lamp_d230`, `lamp_d232`, `lamp_d232_ffff` in `tests/test_proof_r8_slow.py` (P14 section 2; R8 section 1.7)">sim e6</span></p>
+<h3 id="accounting-the-items-of-this-chapter">Accounting: the items of this chapter</h3>
+<table><thead><tr><th>address</th><th>our name</th><th>size</th><th>stock (raw bytes)</th><th>level in <code>proof/rom_items.csv</code> or <code>definitions/623.json</code></th></tr></thead><tbody><tr><td>0xD108-0xD179</td><td>fault descriptor words, one per fault code (57 rows, listed one by one in the fault list above)</td><td>114</td><td>see the fault list</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="bits.html#v-009C">0x009C</a>.0</td><td>R9C.0 = port <a class="addr" href="bits.html#v-0440">0x0440</a> bit 0</td><td>1</td><td></td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="bits.html#v-009C">0x009C</a>.1</td><td>R9C.1 = port <a class="addr" href="bits.html#v-0440">0x0440</a> bit 1</td><td>1</td><td></td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="bits.html#v-009C">0x009C</a>.2</td><td>R9C.2 = port <a class="addr" href="bits.html#v-0440">0x0440</a> bit 2</td><td>1</td><td></td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="bits.html#v-009C">0x009C</a>.3</td><td>R9C.3 = port <a class="addr" href="bits.html#v-0440">0x0440</a> bit 3</td><td>1</td><td></td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="bits.html#v-009C">0x009C</a>.4</td><td>R9C.4 = port <a class="addr" href="bits.html#v-0440">0x0440</a> bit 4</td><td>1</td><td></td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="bits.html#v-009C">0x009C</a>.5</td><td>R9C.5 = port <a class="addr" href="bits.html#v-0440">0x0440</a> bit 5</td><td>1</td><td></td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="bits.html#v-009C">0x009C</a>.6</td><td>R9C.6 = port <a class="addr" href="bits.html#v-0440">0x0440</a> bit 6</td><td>1</td><td></td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="bits.html#v-009C">0x009C</a>.7</td><td>R9C.7 = port <a class="addr" href="bits.html#v-0440">0x0440</a> bit 7</td><td>1</td><td></td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="bits.html#v-009D">0x009D</a>.0</td><td>R9D.0 = port <a class="addr" href="bits.html#v-0441">0x0441</a> bit 0</td><td>1</td><td></td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="bits.html#v-009D">0x009D</a>.1</td><td>R9D.1 = port <a class="addr" href="bits.html#v-0441">0x0441</a> bit 1</td><td>1</td><td></td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="bits.html#v-009D">0x009D</a>.2</td><td>R9D.2 = port <a class="addr" href="bits.html#v-0441">0x0441</a> bit 2</td><td>1</td><td></td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="bits.html#v-009D">0x009D</a>.3</td><td>R9D.3 = port <a class="addr" href="bits.html#v-0441">0x0441</a> bit 3</td><td>1</td><td></td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="bits.html#v-009D">0x009D</a>.4</td><td>R9D.4 = port <a class="addr" href="bits.html#v-0441">0x0441</a> bit 4</td><td>1</td><td></td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="bits.html#v-009D">0x009D</a>.5</td><td>R9D.5 = port <a class="addr" href="bits.html#v-0441">0x0441</a> bit 5</td><td>1</td><td></td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="bits.html#v-009D">0x009D</a>.6</td><td>R9D.6 = port <a class="addr" href="bits.html#v-0441">0x0441</a> bit 6</td><td>1</td><td></td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="bits.html#v-009D">0x009D</a>.7</td><td>R9D.7 = port <a class="addr" href="bits.html#v-0441">0x0441</a> bit 7</td><td>1</td><td></td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="bits.html#v-101A">0x101A</a>.0</td><td>Throttle sensor fault flag</td><td>1</td><td></td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-idle.html#c-D00D">0xD00D</a></td><td>Input polarity mask, port <a class="addr" href="bits.html#v-0440">0x0440</a></td><td>1</td><td>09</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-core.html#c-D00E">0xD00E</a></td><td>Input polarity mask, port <a class="addr" href="bits.html#v-0441">0x0441</a></td><td>1</td><td>01</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis.html#c-D01C">0xD01C</a></td><td>Crank-speed ceiling of the fault-input check</td><td>1</td><td>64</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-limits.html#c-D01D">0xD01D</a></td><td>PORT2.4-low pass limit</td><td>1</td><td>18</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis.html#c-D056">0xD056</a></td><td>Purge correction weight decay, closed loop off / fault</td><td></td><td>34 00</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis.html#c-D075">0xD075</a></td><td>Cam signal fault delay</td><td>1</td><td>00</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis.html#c-D0C3">0xD0C3</a></td><td>O2 inactive band, upper limit</td><td>1</td><td>A0</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis.html#c-D0C4">0xD0C4</a></td><td>O2 inactive band, lower limit</td><td>1</td><td>68</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-core.html#c-D0EE">0xD0EE</a></td><td>Input-code monitor: line 7 hold time</td><td>1</td><td>FE</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-core.html#c-D0F0">0xD0F0</a></td><td>Input-code monitor: line 6 hold time</td><td>1</td><td>FE</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D17A">0xD17A</a></td><td>fault descriptor padding</td><td>32</td><td>FF FF FF FF FF FF FF FF ...</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D19A">0xD19A</a></td><td>Blink codes (one per fault code slot)</td><td>146</td><td>11 12 81 12 82 12 24 12 ...</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="../map/#/c/D20C">0xD20C</a></td><td>blink word padding</td><td>32</td><td>FF FF FF FF FF FF FF FF ...</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D22C">0xD22C</a></td><td>Blink code: fault memory empty</td><td>2</td><td>44 14</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D22E">0xD22E</a></td><td>Blink code: end of list / unknown record</td><td>2</td><td>00 10</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D230">0xD230</a></td><td>Warning lamp: switch-on delay</td><td>2</td><td>0A 00</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D232">0xD232</a></td><td>Warning lamp: switch-off delay</td><td>2</td><td>0A 00</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D234">0xD234</a></td><td>Lamp timer: start value</td><td>2</td><td>0A 00</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D236">0xD236</a></td><td>Sensor-fault gate: first delay</td><td>2</td><td>D0 07</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D238">0xD238</a></td><td>Sensor-fault gate: coolant substitute delay</td><td>2</td><td>D0 07</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-3.html#c-D23A">0xD23A</a></td><td>Sensor-fault gate: second delay</td><td>2</td><td>50 46</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D23C">0xD23C</a></td><td>Intake-air low fault: idle time needed</td><td>2</td><td>F4 01</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D23E">0xD23E</a></td><td>MAF high limit</td><td></td><td>B8 0B</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D240">0xD240</a></td><td>MAF low limit</td><td></td><td>14 00</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D242">0xD242</a></td><td>MAF low check: engine-speed gate</td><td>1</td><td>03</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-start.html#c-D243">0xD243</a></td><td>MAF check enable delay</td><td>1</td><td>32</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D244">0xD244</a></td><td>Air-per-revolution limit</td><td></td><td>14 2E</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-limits.html#c-D246">0xD246</a></td><td>Limp load, low speed (MAF and throttle faulted)</td><td>1</td><td>14</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-limits.html#c-D247">0xD247</a></td><td>Limp load, high speed (MAF and throttle faulted)</td><td>1</td><td>3C</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D24A">0xD24A</a></td><td>Low-battery fault: enable delay</td><td>2</td><td>70 17</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-lambda.html#c-D24C">0xD24C</a></td><td>Lambda integrator raised ceiling (lean check)</td><td>2</td><td>33 B3</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D252">0xD252</a></td><td>Lambda integrator limit time before fault</td><td>2</td><td>F4 01</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D256">0xD256</a></td><td>Coolant RD high limit</td><td></td><td>FB</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D257">0xD257</a></td><td>Low limit (stock 18) of the coolant table output R49</td><td></td><td>12</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D258">0xD258</a></td><td>Coolant low-signal fault: intake-air condition</td><td>1</td><td>40</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D259">0xD259</a></td><td>Coolant fault substitute</td><td></td><td>D9</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D25A">0xD25A</a></td><td>Intake air RD high limit</td><td></td><td>FB</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D25B">0xD25B</a></td><td>Low limit (stock 18) of the intake-air table output R49</td><td></td><td>12</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D25C">0xD25C</a></td><td>Intake air fault substitute</td><td></td><td>90</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D25D">0xD25D</a></td><td>MAF air-per-revolution fault: debounce</td><td>1</td><td>C8</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-limits.html#c-D25E">0xD25E</a></td><td>Limp load: engine-speed split</td><td>1</td><td>32</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D25F">0xD25F</a></td><td>High limit (stock 246) of the raw throttle A/D byte 1454</td><td></td><td>F6</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D260">0xD260</a></td><td>Low limit (stock 10) of the raw throttle A/D byte 1454</td><td></td><td>0A</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D261">0xD261</a></td><td>Throttle fault: substitute RCC</td><td>1</td><td>29</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D262">0xD262</a></td><td>Throttle fault: idle air-mass threshold</td><td>1</td><td>A0</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D263">0xD263</a></td><td>Throttle fault: idle threshold addition</td><td>1</td><td>F0</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D264">0xD264</a></td><td>Throttle fault: WOT engine speed</td><td>1</td><td>4B</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D265">0xD265</a></td><td>Throttle fault: WOT load</td><td>1</td><td>78</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-idle.html#c-D266">0xD266</a></td><td>Idle threshold addition in fault mode</td><td>1</td><td>03</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D267">0xD267</a></td><td>High limit (stock 235) of RD8</td><td></td><td>EB</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D268">0xD268</a></td><td>Low limit (stock 132) of RD8</td><td></td><td>84</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D269">0xD269</a></td><td>Supply voltage: substitute threshold</td><td>1</td><td>25</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D26A">0xD26A</a></td><td>Supply voltage: substitute value</td><td>1</td><td>CE</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D26B">0xD26B</a></td><td>RD8 threshold (stock 139)</td><td></td><td>8B</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D26C">0xD26C</a></td><td>O2 model, exhaust term target in overrun</td><td>1</td><td>19</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D26D">0xD26D</a></td><td>O2 model, exhaust term rate</td><td>1</td><td>DA</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D26E">0xD26E</a></td><td>O2 model, heater term target</td><td>1</td><td>32</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D26F">0xD26F</a></td><td>O2 model, heater term rate</td><td>1</td><td>08</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D273">0xD273</a></td><td>O2 high-voltage fault time</td><td>1</td><td>FE</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D274">0xD274</a></td><td>O2 no-activity fault time</td><td>1</td><td>FA</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D275">0xD275</a></td><td>O2 low-voltage time before the raised ceiling</td><td>1</td><td>FE</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D276">0xD276</a></td><td>O2 lean fault time at the raised ceiling</td><td>1</td><td>32</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-lambda.html#c-D278">0xD278</a></td><td>O2 model threshold for the no-activity check</td><td>1</td><td>64</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D279">0xD279</a></td><td>O2 fault healing, switches needed</td><td>1</td><td>04</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D27A">0xD27A</a></td><td>Speed-sensor check</td><td></td><td>09</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D27B">0xD27B</a></td><td>Speed-sensor check minimum engine speed</td><td></td><td>3F</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D27C">0xD27C</a></td><td>Speed-signal check: load threshold</td><td>1</td><td>3C</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D27D">0xD27D</a></td><td>Vehicle speed check ticks</td><td></td><td>4C</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D27F">0xD27F</a></td><td>Missing-spark counter: step</td><td>1</td><td>04</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D280">0xD280</a></td><td>Missing-spark counter: cap</td><td>1</td><td>32</td><td>car-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D281">0xD281</a></td><td>Missing-spark threshold (stock 40)</td><td></td><td>28</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-knock.html#c-D283">0xD283</a></td><td>Knock IC self-test: minimum test-pulse response</td><td>1</td><td>B2</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-knock.html#c-D284">0xD284</a></td><td>Knock IC self-test: maximum offset deviation</td><td>1</td><td>12</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-knock.html#c-D285">0xD285</a></td><td>Knock IC self-test: maximum integral without test pulse</td><td>1</td><td>17</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-knock.html#c-D286">0xD286</a></td><td>Knock IC self-test: failure count limit</td><td>1</td><td>03</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-knock.html#c-D287">0xD287</a></td><td>Knock sensor diagnosis debounce (DTC 069/070)</td><td>1</td><td>0A</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-knock.html#c-D288">0xD288</a></td><td>Knock sensor check minimum engine speed</td><td></td><td>2D</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-limits.html#c-D289">0xD289</a></td><td>Overrun resume speed cap in fault state</td><td>1</td><td>19</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-limits.html#c-D28A">0xD28A</a></td><td>Overrun entry gap cap in fault state</td><td>1</td><td>05</td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="cal-core.html#c-D28B">0xD28B</a></td><td>Input-code monitor: invalid-code hold time</td><td>1</td><td>14</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-core.html#c-D28C">0xD28C</a></td><td>Input-code monitor: line 5 hold time</td><td>1</td><td>02</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-knock-2.html#c-E524">0xE524</a></td><td>Knock sensor diagnosis gain-index limit</td><td>10</td><td>06 06 06 06 05 05 04 04 ...</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-E644">0xE644</a></td><td>O2 model, exhaust term target over air mass</td><td></td><td></td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="atlas.html#a-E64A">0xE64A</a></td><td>O2 model, exhaust term target over air mass</td><td>4</td><td>31 35 57 61</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-ignition-3.html#c-E65A">0xE65A</a></td><td>Ign., idle advance with an idle-valve fault</td><td></td><td></td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="atlas.html#a-E664">0xE664</a></td><td>Ign., idle advance with an idle-valve fault</td><td>8</td><td>49 49 49 49 49 49 49 49</td><td>sim-confirmed</td></tr><tr><td><a class="addr" href="cal-fuel-4.html#c-E66C">0xE66C</a></td><td>Idle base fuel factor in fault state</td><td></td><td></td><td>disasm-confirmed</td></tr><tr><td><a class="addr" href="atlas.html#a-E676">0xE676</a></td><td>Idle base fuel factor in fault state</td><td>8</td><td>80 80 80 80 80 80 80 80</td><td>disasm-confirmed</td></tr><tr><td>map:knock_diagnosis_gain_limit_curve</td><td>Knock sensor diagnosis gain-index limit</td><td></td><td></td><td>disasm-confirmed</td></tr></tbody></table>
+<h3 id="differences-found-against-earlier-notes">Differences found against earlier notes</h3>
+<ul><li><code>notes/proof/R8-vanos-limits-diag.md</code> section 3 names descriptor <a class="addr" href="cal-diagnosis.html#c-D10E">0xD10E</a> (077) the coolant fault and <a class="addr" href="cal-diagnosis.html#c-D110">0xD110</a> (078) the intake-air fault. The listing (0x52ED-0x53BC) reads raw cell <a class="addr" href="../map/#/v/1450">0x1450</a> into RD3 (intake air) under descriptor <a class="addr" href="bits.html#v-0008">0x08</a>[R6A] = <a class="addr" href="cal-diagnosis.html#c-D10E">0xD10E</a>, and raw cell <a class="addr" href="../map/#/v/1451">0x1451</a> into RD7 (coolant) under 0x0A[R6A] = <a class="addr" href="cal-diagnosis.html#c-D110">0xD110</a>. This chapter follows the listing. <span class="badge disasm" title="sensor checks 0x52ED-0x5578, 0x9724-0x9777; limit bytes in ROM (R8 section 3; `notes/proof/P01-sensors.md`)">disasm e20</span></li></ul>
+<h2 id="not-settled">Not settled</h2>
+<ul><li>Which pin the lamp output bit 1 of latch 0x0421 drives, and which fault code appears when the matching component is unplugged: D03.</li><li>Real-time length of one count of cell <a class="addr" href="../map/#/v/1536">0x1536</a> (maturing 50 counts, lamp delays, post-start delay 50 counts): H03.</li><li>Temperature units of the sensor limits (0xD256-0xD26B), below 14 C: T01. Battery voltage units of the battery limits: B01.</li><li>That the power-down aging runs once per ignition-off, and what port line PORT2.4 is: H06.</li><li>Which actuator each of the four output-stage test records and each code of the tester actuator list drives: D03 for the lamp-pin side; the injector-driver group (003 031 004 032 005 033): C02.</li><li>Fault causes marked "partly" in the fault list (016, 017, 001, 029, 002, 036, 038, 057, the oxygen-sensor monitors): D03.</li><li>What flags <a class="addr" href="bits.html#v-1019">0x1019</a>.5 and <a class="addr" href="bits.html#v-101A">0x101A</a>.2 switch beyond the air-mass substitute (RBD bits 0 and 1, cell <a class="addr" href="bits.html#v-18A1">0x18A1</a> bit 5): no test known.</li><li>Whether a real battery disconnect clears the fault memory: no test known (the power-up check rebuilds the list only when its stored check words disagree).</li></ul>
+<div class="foot">Proof markers in this chapter: 9 car-confirmed, 39 sim-confirmed, 67 disasm-confirmed, 3 unproven. Hover a marker to see its evidence.</div>
+<div class="pn"><span><a rel="prev" href="11-limits.html">&larr; 11. Limits</a></span><span><a rel="next" href="13-serial-protocol.html">13. Serial protocol &rarr;</a></span></div></main></div><script>/* Book reader: shows <main id="content"> as fixed-size pages, two at a time on a wide screen
+   (one on a narrow one), turned a whole spread at a time. Self-contained: no network, no build step.
+   Without this script the page reads top to bottom; print always gives the plain page. */
+(function () {
+  'use strict';
+  var EPS = 0.5;
+
+  /* == pure layout logic (tested in Node) */
+
+  function splittable(it, H) {
+    return !!(it.rows && it.rows.length > 1 && !(it.tallOnly && it.h <= H + EPS));
+  }
+
+  function minChunk(it, H) {
+    return splittable(it, H) ? it.head + it.rows[0] + it.tail : Math.min(it.h, H);
+  }
+
+  /* items: {h, mb, keep, spread, rows, head, cont, tail, tallOnly}; o: {H, wide, breaks: {"i:row": 1}}.
+     Returns pages [{span, blank, frags: [{i, a, b, over}]}]; a..b is the row range (0..0 = the whole block). */
+  function paginate(items, o) {
+    var H = o.H, wide = !!o.wide, br = o.breaks || {}, pages = [], cur = null, used = 0, num = 0;
+    function open(span) { cur = {span: span, frags: []}; pages.push(cur); num += span; used = 0; }
+    function add(f, h, mb) { cur.frags.push(f); used += h + mb; }
+    function forced(i, r) { return br[i + ':' + r]; }
+    /* A wide block starts a spread; a short left page before it becomes the spread's top. */
+    function spreadStart(need) {
+      if (num % 2 === 0 || !cur) return;
+      if (cur.span === 1 && used <= H / 2 && used + need <= H + EPS) { cur.span = 2; num += 1; } else { open(1); cur.blank = true; }
+    }
+    function place(i, span) {
+      var it = items[i];
+      if (!cur || cur.span !== span) open(span);
+      if (splittable(it, H)) {
+        var r = 0, n = it.rows.length;
+        while (r < n) {
+          var top = r ? it.cont : it.head;
+          if (cur.frags.length && (forced(i, r) || used + top + it.rows[r] + it.tail > H + EPS)) open(span);
+          var h = top + it.tail + it.rows[r], k = r + 1;
+          while (k < n && !forced(i, k) && used + h + it.rows[k] <= H + EPS) { h += it.rows[k]; k++; }
+          add({i: i, a: r, b: k, over: h > H + EPS}, h, it.mb);
+          r = k;
+          if (r < n) open(span);
+        }
+      } else {
+        if (cur.frags.length && (forced(i, 0) || used + it.h > H + EPS)) open(span);
+        add({i: i, a: 0, b: 0, over: it.h > H + EPS}, it.h, it.mb);
+      }
+    }
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (wide && it.spread) {
+        if (!cur || cur.span !== 2) spreadStart(minChunk(it, H));
+        place(i, 2);
+        continue;
+      }
+      if (it.keep) {
+        var j = i, need = 0;
+        while (j < items.length && items[j].keep) { need += items[j].h + items[j].mb; j++; }
+        if (j < items.length && wide && items[j].spread) {
+          /* headings that introduce a wide block go on the spread with it */
+          if (!cur || cur.span !== 2) spreadStart(need + minChunk(items[j], H));
+          for (; i <= j; i++) place(i, 2);
+          i--;
+          continue;
+        }
+        need = j < items.length ? need + minChunk(items[j], H) : need - items[j - 1].mb;
+        if (cur && cur.span === 1 && cur.frags.length && used + need > H + EPS && need <= H + EPS) open(1);
+      }
+      place(i, 1);
+    }
+    if (!pages.length) open(1);
+    return pages;
+  }
+
+  /* Page numbers and spreads: a wide page is a spread of its own; narrow pages pair up odd-even. */
+  function spreadsOf(pages, wide) {
+    var out = [], n = 1;
+    for (var k = 0; k < pages.length; k++) {
+      var p = pages[k];
+      p.num = n;
+      n += p.span;
+      if (!wide || p.span === 2 || p.num % 2 === 1 || !out.length) out.push([k]);
+      else out[out.length - 1].push(k);
+    }
+    return {list: out, total: n - 1};
+  }
+
+  /* Figure fit, never split: scaled to a page, or to the spread when clearly larger. */
+  function fitFigure(f, W, W2, H, wide, linkH) {
+    function s(w, rest) { return Math.max(0.05, Math.min(1, w / f.nw, (H - rest) / f.nh)); }
+    var sp = s(W, f.rest), ss = wide ? s(W2, f.rest) : 0;
+    var spread = wide && f.nw > W + 1 && (ss > sp * 1.1 || (f.full && ss >= sp && ss > sp + 1e-6));
+    var w = spread ? W2 : W, sc = spread ? ss : sp, link = sc < 0.95;
+    if (link) sc = s(w, f.rest + linkH);
+    return {s: sc, spread: spread, link: link};
+  }
+
+  /* Page geometry from the stage (the area below the draft banner and the toolbar). */
+  function geometry(vw, stageW, stageH, tabsW, fs) {
+    var g = {wide: vw >= 900, gut: 28, head: 36, foot: 30, tw: tabsW};
+    if (g.wide) {
+      g.ph = Math.floor(Math.min(stageH - 20, 1150));
+      g.pw = Math.floor(Math.min((stageW - 2 * 46 - tabsW - g.gut - 16) / 2, g.ph * 0.8, 46 * fs));
+      if (g.pw < 300 || g.ph < 300) g.wide = false;
+    }
+    if (!g.wide) {
+      g.gut = 0;
+      g.pw = Math.floor(Math.min(stageW - 12, 42 * fs));
+      g.ph = Math.floor(stageH - 10);
+    }
+    g.px = g.wide ? Math.round(Math.max(20, g.pw * 0.055)) : 12;
+    g.cw = g.pw - 2 * g.px;
+    g.cw2 = 2 * g.pw + g.gut - 2 * g.px;
+    g.bh = g.ph - g.head - g.foot;
+    return g;
+  }
+
+  function keyCmp(a, b) { return a[0] - b[0] || a[1] - b[1]; }
+
+  /* Index of the last page whose first block starts at or before key [item, row]. */
+  function pageOfKey(pages, key) {
+    var best = 0;
+    for (var k = 0; k < pages.length; k++) {
+      var f = pages[k].frags[0];
+      if (f && keyCmp([f.i, f.a], key) <= 0) best = k;
+    }
+    return best;
+  }
+
+  function parseHash(h) {
+    h = (h || '').replace(/^#/, '');
+    try { h = decodeURIComponent(h); } catch (e) { /* keep as written */ }
+    if (!h) return {first: true};
+    if (h === 'rd-end') return {last: true};
+    var m = /^rd-(\d+)(?:-(\d+))?$/.exec(h);
+    if (m) return {key: [+m[1], +(m[2] || 0)]};
+    return {id: h};
+  }
+
+  var api = {paginate: paginate, spreadsOf: spreadsOf, fitFigure: fitFigure, geometry: geometry,
+             pageOfKey: pageOfKey, parseHash: parseHash};
+  if (typeof module === 'object' && module.exports) { module.exports = api; return; }
+  if (typeof document === 'undefined') return;
+
+  /* == the reader in the page */
+
+  var D = document, root = D.documentElement, main = D.getElementById('content');
+  if (!main || !root.classList || !window.getComputedStyle || !D.createRange) return;
+  var SIZES = [14, 16, 19], S = {sizeIx: 1, spread: 0, list: [], pages: [], items: [], nodes: [],
+    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}};
+  var el = function (tag, cls, text) {
+    var e = D.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  };
+  var title = (main.querySelector('h1') || {}).textContent || D.title.replace(/ \(draft\)$/, '');
+  var relHref = function (r) { var l = D.querySelector('link[rel="' + r + '"]'); return l ? l.getAttribute('href') : ''; };
+  var tabs = D.querySelector('nav.tabs'), toc = D.querySelector('nav.toc'), wrap = main.parentNode;
+  try { var sv = +localStorage.getItem('rd-size'); if (sv >= 0 && sv < SIZES.length) S.sizeIx = sv; } catch (e) { /* none */ }
+  function remember(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* none */ } }
+
+  /* Plain view (remembered): the page as without the script, plus a button back. */
+  var plain = false;
+  try { plain = localStorage.getItem('rd-plain') === '1'; } catch (e) { /* none */ }
+  if (plain) {
+    var bk = el('button', 'rd-bookbtn', 'Book view');
+    bk.type = 'button';
+    bk.setAttribute('aria-label', 'Show the book as two-page spreads');
+    bk.onclick = function () { remember('rd-plain', null); location.reload(); };
+    D.body.insertBefore(bk, D.body.firstChild);
+    api.state = function () { return {ready: true, plain: true}; };
+    window.bookReader = api;
+    return;
+  }
+
+  /* chrome: toolbar, stage, spread, arrows, overlay */
+  var book = el('div', 'rd-book'), bar = el('div', 'rd-bar'), stage = el('div', 'rd-stage'),
+    spread = el('div', 'rd-spread'), pagesBox = el('div', 'rd-pages');
+  book.setAttribute('role', 'region');
+  book.setAttribute('aria-label', 'Book pages');
+  var tocBtn = el('button', 'rd-btn', 'Contents');
+  tocBtn.type = 'button';
+  tocBtn.setAttribute('aria-expanded', 'false');
+  var count = el('span', 'rd-count');
+  count.setAttribute('aria-live', 'polite');
+  count.setAttribute('aria-atomic', 'true');
+  var sizes = el('span', 'rd-sizes');
+  sizes.setAttribute('role', 'group');
+  sizes.setAttribute('aria-label', 'Text size');
+  ['small', 'medium', 'large'].forEach(function (n, k) {
+    var b = el('button', 'rd-btn rd-sz' + k, 'A');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Text size ' + n);
+    b.onclick = function () { setSize(k); };
+    sizes.appendChild(b);
+  });
+  bar.appendChild(tocBtn);
+  bar.appendChild(count);
+  bar.appendChild(sizes);
+  var plainBtn = el('button', 'rd-btn', 'Plain view');
+  plainBtn.type = 'button';
+  plainBtn.setAttribute('aria-label', 'Show the page as one plain scrolling page');
+  plainBtn.onclick = function () {
+    remember('rd-plain', '1');
+    if (S.ready) setUrl();
+    location.reload();
+  };
+  bar.appendChild(plainBtn);
+  var tabStrip = el('div', 'rd-tabstrip');
+  function arrow(cls, label, sym, fn) {
+    var b = el('button', 'rd-arrow ' + cls, sym);
+    b.type = 'button';
+    b.setAttribute('aria-label', label);
+    b.onclick = fn;
+    return b;
+  }
+  var prevBtn = arrow('rd-prev', 'Previous pages', '‹', function () { turn(-1); });
+  var nextBtn = arrow('rd-next', 'Next pages', '›', function () { turn(1); });
+  spread.appendChild(pagesBox);
+  spread.appendChild(prevBtn);
+  spread.appendChild(nextBtn);
+  stage.appendChild(spread);
+  book.appendChild(bar);
+  book.appendChild(tabStrip);
+  book.appendChild(stage);
+  var ov = el('div', 'rd-ov'), ovBox = el('div', 'rd-ovbox'), ovClose = el('button', 'rd-btn rd-close', 'Close'),
+    ovBody = el('div', 'rd-ovbody');
+  ov.hidden = true;
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  ovClose.type = 'button';
+  ovBox.appendChild(ovClose);
+  ovBox.appendChild(ovBody);
+  ov.appendChild(ovBox);
+  book.appendChild(ov);
+  var mbox = el('div', 'rd-mbox rd-flow');
+  wrap.parentNode.insertBefore(book, wrap);
+  wrap.appendChild(mbox);
+  root.classList.add('rd');
+
+  /* == measuring */
+
+  function ids(on) {
+    var list = on ? main.querySelectorAll('[data-rd-id]') : main.querySelectorAll('[id]');
+    for (var k = 0; k < list.length; k++) {
+      var e = list[k];
+      if (on) { e.id = e.getAttribute('data-rd-id'); e.removeAttribute('data-rd-id'); }
+      else if (e !== main) { e.setAttribute('data-rd-id', e.id); e.removeAttribute('id'); }
+    }
+  }
+
+  function blocksOf() {
+    var out = [], c = main.children;
+    for (var k = 0; k < c.length; k++) {
+      var e = c[k];
+      if (e.classList.contains('pn')) continue;
+      if (e.tagName === 'SECTION' && e.classList.contains('entry') && e.children.length) {
+        for (var j = 0; j < e.children.length; j++) out.push({el: e.children[j], wrap: e});
+      } else out.push({el: e});
+    }
+    return out;
+  }
+
+  function lineBoxes(e) {
+    var rg = D.createRange();
+    rg.selectNodeContents(e);
+    var rs = Array.prototype.slice.call(rg.getClientRects()).filter(function (r) { return r.height > 0; });
+    rs.sort(function (a, b) { return a.top - b.top; });
+    var ls = [];
+    rs.forEach(function (r) {
+      var l = ls[ls.length - 1];
+      if (l && r.top < l.bottom - 2) l.bottom = Math.max(l.bottom, r.bottom);
+      else ls.push({top: r.top, bottom: r.bottom});
+    });
+    return ls;
+  }
+
+  function svgSize(sv) {
+    var w = parseFloat(sv.getAttribute('width')), h = parseFloat(sv.getAttribute('height'));
+    if (!(w > 0 && h > 0) || /%/.test((sv.getAttribute('width') || '') + (sv.getAttribute('height') || ''))) {
+      var vb = (sv.getAttribute('viewBox') || '').split(/[\s,]+/).map(parseFloat);
+      if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) { w = vb[2]; h = vb[3]; } else return null;
+    }
+    return {w: w, h: h};
+  }
+
+  function measure(g) {
+    mbox.textContent = '';
+    var sbx = mbox.appendChild(el('div', 'rd-scroll'));
+    sbx.style.overflowX = 'scroll';
+    sbx.appendChild(el('div')).style.width = '200%';
+    S.sb = sbx.offsetHeight - sbx.clientHeight;
+    sbx.remove();
+    var bl = blocksOf(), items = [], nodes = [], prevHead = '', wideT = [], figT = [];
+    var rects = bl.map(function (b) { return b.el.getBoundingClientRect(); });
+    for (var k = 0; k < bl.length; k++) {
+      var e = bl[k].el, r = rects[k], t = e.tagName, cs = getComputedStyle(e);
+      var it = {h: r.height, mb: parseFloat(cs.marginBottom) || 0}, nd = {el: e, wrap: bl[k].wrap, prev: prevHead};
+      if (bl[k].wrap && e === bl[k].wrap.firstElementChild) {
+        var wr = bl[k].wrap.getBoundingClientRect();
+        it.h += r.top - wr.top;
+      }
+      if (/^H[1-6]$/.test(t)) { it.keep = true; prevHead = e.textContent; }
+      else if (t === 'TABLE') {
+        var rows = [];
+        for (var b = 0; b < e.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(e.tBodies[b].rows));
+        var cap = e.caption ? e.caption.getBoundingClientRect().height : 0;
+        if (rows.length > 1) {
+          var tops = rows.map(function (x) { return x.getBoundingClientRect(); });
+          setRows(it, r, tops);
+          nd.thead = e.tHead ? tops[0].top - e.tHead.getBoundingClientRect().top : 0;
+          nd.cap = cap;
+          nd.rows = rows;
+          nd.cols = colWidths(e);
+          nd.tw = r.width;
+          if (r.width <= g.cw + 1) rowLines(it, nd, tops);
+        }
+        if (r.width > g.cw + 1) { it.spread = true; wideT.push(k); }
+      } else if (t === 'UL' || t === 'OL') {
+        var lis = Array.prototype.filter.call(e.children, function (x) { return x.tagName === 'LI'; });
+        if (lis.length && lis.length === e.children.length && (lis.length > 1 || r.height > g.bh)) {
+          var lr = lis.map(function (x) { return x.getBoundingClientRect(); });
+          setRows(it, r, lr);
+          nd.rows = lis;
+          listLines(it, nd, lr, g.bh);
+        }
+      } else if ((t === 'P' && r.height > g.bh) || t === 'PRE') {
+        var ls = lineBoxes(e);
+        if (ls.length > 1) {
+          setRows(it, r, ls);
+          it.tallOnly = t === 'P';
+          it.cont = it.head;
+          nd.lines = ls.map(function (l) { return l.top - r.top; });
+        }
+      } else if (t === 'FIGURE') {
+        var sv = e.querySelector('svg'), ct = sv || e.querySelector('table');
+        if (ct) {
+          var cr = ct.getBoundingClientRect();
+          nd.fig = {rest: r.height - cr.height, full: e.classList.contains('fig-full'), ct: ct};
+          var sz = sv && svgSize(sv);
+          if (sz) { nd.fig.nw = sz.w; nd.fig.nh = sz.h; } else if (!sv) figT.push(k);
+          else nd.fig = null;
+        }
+      }
+      if ((it.h > g.bh + EPS && !it.rows && !nd.fig) || S.overs[k + ':0']) nd.over = true;
+      items.push(it);
+      nodes.push(nd);
+    }
+    /* Second pass in mbox (kept until the build): wide tables, table figures, sample heights. */
+    var probes = [];
+    var later = [];
+    wideT.forEach(function (k) {
+      /* slightly wide: smaller type on the page; else the spread (or, on one page, a scroll box) */
+      var nd = nodes[k], tw = rects[k].width, n = nd.cols ? nd.cols.length : 1,
+        f = Math.min(1, Math.max(0.78, 0.98 * (g.cw - 9 * n) / Math.max(1, tw - 15 * n))), c1 = null;
+      if (tw <= 1.3 * g.cw) {
+        c1 = nd.el.cloneNode(true);
+        c1.classList.add('rd-tsm');
+        c1.style.setProperty('--rd-tf', f);
+        mbox.appendChild(el('div')).appendChild(c1);
+      }
+      probes.push(function () {
+        if (c1 && c1.getBoundingClientRect().width <= g.cw + 1) {
+          items[k].spread = false;
+          nd.tf = f;
+          measureTable(items[k], nd, c1, g.cw);
+        } else later.push(k);
+      });
+    });
+    figT.forEach(function (k) {
+      var w = el('div', 'rd-mnat'), c = nodes[k].fig.ct.cloneNode(true);
+      w.appendChild(c);
+      mbox.appendChild(w);
+      probes.push(function () { var r = c.getBoundingClientRect(); nodes[k].fig.nw = r.width; nodes[k].fig.nh = r.height; });
+    });
+    var st = el('table', 'rd-fx'), sc = el('caption', 'rd-cont'), sl = el('p', 'rd-fullp', 'x');
+    sc.appendChild(el('span', '', '(continued)'));
+    st.appendChild(sc);
+    mbox.appendChild(st);
+    mbox.appendChild(el('div')).appendChild(sl);
+    probes.forEach(function (f) { f(); });
+    if (later.length) {
+      var w2 = later.map(function (k) {
+        var c = nodes[k].el.cloneNode(true);
+        mbox.appendChild(el('div', g.wide ? 'rd-mw2' : '')).appendChild(c);
+        return c;
+      });
+      later.forEach(function (k, j) { measureTable(items[k], nodes[k], w2[j], g.wide ? g.cw2 : g.cw); });
+    }
+    var contH = sc.getBoundingClientRect().height, linkH = sl.getBoundingClientRect().height +
+      (parseFloat(getComputedStyle(sl).marginTop) || 0);
+    st.remove();
+    sl.parentNode.remove();
+    for (var k2 = 0; k2 < items.length; k2++) {
+      var it2 = items[k2], nd2 = nodes[k2];
+      if (nd2.thead !== undefined && it2.rows) it2.cont = nd2.thead + contH;
+      if (nd2.fig) {
+        var f = nd2.fig, fit = fitFigure(f, g.cw, g.cw2, g.bh, g.wide, linkH);
+        nd2.fit = fit;
+        it2.h = f.nh * fit.s + f.rest + (fit.link ? linkH : 0);
+        it2.spread = fit.spread;
+      }
+      if (nd2.over) it2.h = Math.max(it2.h, g.bh + 1);
+    }
+    return {items: items, nodes: nodes};
+  }
+
+  /* A list item taller than a page breaks between lines; nd.map: row -> [item, line] (-1 = whole). */
+  function listLines(it, nd, lr, bh) {
+    var rows = [], map = [], tall = false;
+    nd.rows.forEach(function (li, j) {
+      var adv = it.rows[j], ls = adv > bh ? lineBoxes(li) : [];
+      if (ls.length > 1) {
+        var base = lr[j].top, end = base + adv;
+        nd.liLines = nd.liLines || {};
+        nd.liLines[j] = ls.map(function (l) { return l.top - base; });
+        for (var m = 0; m < ls.length; m++) {
+          rows.push((m + 1 < ls.length ? ls[m + 1].top : end) - (m ? ls[m].top : base));
+          map.push([j, m]);
+        }
+        tall = true;
+      } else { rows.push(adv); map.push([j, -1]); }
+    });
+    if (tall) { it.rows = rows; nd.map = map; nd.liCuts = {}; }
+  }
+
+  function measureTable(it, nd, c, maxW) {
+    var r = c.getBoundingClientRect(), rows = [];
+    for (var b = 0; b < c.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(c.tBodies[b].rows));
+    nd.scroll = r.width > maxW + 1;
+    it.h = r.height + (nd.scroll ? S.sb : 0);
+    if (nd.rows) {
+      var rr = rows.map(function (x) { return x.getBoundingClientRect(); });
+      setRows(it, r, rr);
+      nd.thead = c.tHead ? rr[0].top - c.tHead.getBoundingClientRect().top : 0;
+      nd.cols = colWidths(c);
+      nd.tw = r.width;
+      nd.rows = rows;
+      if (nd.scroll) it.tail += S.sb;
+      rowLines(it, nd, rr);
+    }
+  }
+
+  /* A row taller than a page breaks at heights where no line of any cell is cut (nd.map as for lists). */
+  function rowLines(it, nd, rr) {
+    var lim = S.g.bh - (nd.thead || 0) - 40, rows = [], map = [], tall = false;
+    nd.rowLines = {};
+    nd.rowCuts = {};
+    nd.rows.forEach(function (tr, j) {
+      var adv = it.rows[j], ls = adv > lim ? rowCutLines(tr) : [];
+      if (ls.length > 1) {
+        var base = rr[j].top, end = base + adv;
+        nd.rowLines[j] = ls.map(function (l) { return l.top - base; });
+        for (var m = 0; m < ls.length; m++) {
+          rows.push((m + 1 < ls.length ? ls[m + 1].top : end) - (m ? ls[m].top : base));
+          map.push([j, m]);
+        }
+        tall = true;
+      } else { rows.push(adv); map.push([j, -1]); }
+    });
+    if (tall) { it.rows = rows; nd.map = map; } else nd.map = null;
+  }
+
+  /* Line tops that cut no line of any cell. */
+  function rowCutLines(tr) {
+    var all = [];
+    Array.prototype.forEach.call(tr.cells, function (c) { all = all.concat(lineBoxes(c)); });
+    all.sort(function (a, b) { return a.top - b.top; });
+    var out = [], last = -1e9;
+    all.forEach(function (l) {
+      var y = l.top;
+      if (y - last < 2) return;
+      for (var q = 0; q < all.length; q++) if (all[q].top < y - 1 && all[q].bottom > y + 1) return;
+      out.push({top: y});
+      last = y;
+    });
+    return out;
+  }
+
+  function rowPiece(tr, lines, cuts, a, b) {
+    var t2 = tr.cloneNode(false), top = tr.getBoundingClientRect().top, n = lines.length, rg = D.createRange();
+    if (a) { t2.removeAttribute('id'); t2.classList.add('rd-cont-row'); }
+    Array.prototype.forEach.call(tr.cells, function (c, ci) {
+      function at(k) {
+        if (k <= 0) return [c, 0];
+        if (k >= n) return [c, c.childNodes.length];
+        var key = ci + ':' + k;
+        return cuts[key] || (cuts[key] = caretAt(c, top + lines[k]));
+      }
+      var s0 = at(a), s1 = at(b), c2 = c.cloneNode(false);
+      rg.setStart(s0[0], s0[1]);
+      rg.setEnd(s1[0], s1[1]);
+      c2.appendChild(rg.cloneContents());
+      t2.appendChild(c2);
+    });
+    return t2;
+  }
+
+  function setRows(it, r, rr) {
+    var n = rr.length;
+    it.head = rr[0].top - r.top;
+    it.rows = [];
+    for (var k = 0; k < n; k++) it.rows.push(k + 1 < n ? rr[k + 1].top - rr[k].top : rr[k].bottom - rr[k].top);
+    it.tail = Math.max(0, r.bottom - rr[n - 1].bottom);
+    it.cont = it.head;
+  }
+
+  function colWidths(t) {
+    var best = null, rs = t.rows;
+    for (var k = 0; k < Math.min(rs.length, 4); k++) {
+      var ok = Array.prototype.every.call(rs[k].cells, function (c) { return c.colSpan === 1; });
+      if (ok && (!best || rs[k].cells.length > best.cells.length)) best = rs[k];
+    }
+    return best ? Array.prototype.map.call(best.cells, function (c) { return c.getBoundingClientRect().width; }) : null;
+  }
+
+  /* == building pages */
+
+  function caretAt(e, y) {
+    var tw = D.createTreeWalker(e, NodeFilter.SHOW_TEXT), n, rg = D.createRange();
+    /* a collapsed space belongs to the line of the character before it */
+    function top(node, o) {
+      for (var q = o; q >= 0; q--) {
+        rg.setStart(node, q);
+        rg.setEnd(node, q + 1);
+        var r = rg.getBoundingClientRect();
+        if (r.height) return r.top;
+      }
+      return -1e9;
+    }
+    while ((n = tw.nextNode())) {
+      var L = n.length;
+      if (!L || top(n, L - 1) < y - 1) continue;
+      var lo = 0, hi = L - 1;
+      while (lo < hi) { var m = (lo + hi) >> 1; if (top(n, m) >= y - 1) hi = m; else lo = m + 1; }
+      return [n, lo];
+    }
+    return [e, e.childNodes.length];
+  }
+
+  function linePiece(e, lines, cuts, a, b) {
+    var n = lines.length, top = e.getBoundingClientRect().top, rg = D.createRange();
+    function at(k) {
+      if (k <= 0) return [e, 0];
+      if (k >= n) return [e, e.childNodes.length];
+      return cuts[k] || (cuts[k] = caretAt(e, top + lines[k]));
+    }
+    var s = at(a), t = at(b);
+    rg.setStart(s[0], s[1]);
+    rg.setEnd(t[0], t[1]);
+    var sh = e.cloneNode(false);
+    sh.appendChild(rg.cloneContents());
+    if (a) sh.classList.add('rd-cont-p');
+    return sh;
+  }
+
+  function tablePiece(nd, a, b, cont) {
+    var e = nd.el, t = e.cloneNode(false), cg = el('colgroup');
+    t.classList.add('rd-fx');
+    t.style.width = nd.tw + 'px';
+    if (nd.cols) nd.cols.forEach(function (w) { var c = el('col'); c.style.width = w + 'px'; cg.appendChild(c); });
+    if (cont) t.appendChild(el('caption', 'rd-cont')).appendChild(el('span', '', (nd.prev ? nd.prev + ' ' : '') + '(continued)'));
+    else if (e.caption) t.appendChild(e.caption.cloneNode(true));
+    if (nd.cols) t.appendChild(cg);
+    if (e.tHead) t.appendChild(e.tHead.cloneNode(true));
+    var tb = (e.tBodies[0] || el('tbody')).cloneNode(false), map = nd.map, k = a;
+    while (k < b) {
+      if (!map || map[k][1] < 0) { tb.appendChild(nd.rows[map ? map[k][0] : k].cloneNode(true)); k++; continue; }
+      var j = map[k][0], k2 = k;
+      while (k2 < b && map[k2][0] === j) k2++;
+      var m2 = k2 < map.length && map[k2][0] === j ? map[k2][1] : nd.rowLines[j].length;
+      tb.appendChild(rowPiece(nd.rows[j], nd.rowLines[j], nd.rowCuts[j] || (nd.rowCuts[j] = {}), map[k][1], m2));
+      k = k2;
+    }
+    t.appendChild(tb);
+    return t;
+  }
+
+  function makeFrag(i, f) {
+    var it = S.items[i], nd = S.nodes[i], e = nd.el, out;
+    var whole = !(it.rows && f.b > f.a) || (f.a === 0 && f.b === it.rows.length && !nd.scroll);
+    if (whole) {
+      out = e.cloneNode(true);
+      if (nd.fit) fitClone(out, nd, i);
+      if (f.over || nd.over) out.classList.add('rd-over');
+      if (nd.scroll) out = scroller(out);
+    } else if (nd.lines) out = linePiece(e, nd.lines, nd.cuts || (nd.cuts = {}), f.a, f.b);
+    else if (e.tagName === 'TABLE') {
+      out = tablePiece(nd, f.a, f.b, f.a > 0);
+      if (nd.scroll) out = scroller(out);
+    } else if (nd.map) out = listPiece(nd, f.a, f.b);
+    else {
+      out = e.cloneNode(false);
+      if (e.tagName === 'OL') out.start = (e.start || 1) + f.a;
+      for (var k = f.a; k < f.b; k++) out.appendChild(nd.rows[k].cloneNode(true));
+    }
+    if (nd.tf) {
+      var tb = out.tagName === 'TABLE' ? out : out.querySelector('table');
+      tb.classList.add('rd-tsm');
+      tb.style.setProperty('--rd-tf', nd.tf);
+    }
+    if ((f.over || S.overs[i + ':' + f.a]) && !whole && !nd.lines) out = scroller(out, 'rd-over');
+    if (f.a) out.removeAttribute('id');
+    out.setAttribute('data-rd-k', i + '-' + f.a + '-' + f.b);
+    return out;
+  }
+
+  function listPiece(nd, a, b) {
+    var e = nd.el, out = e.cloneNode(false), map = nd.map, k = a;
+    if (e.tagName === 'OL') out.start = (e.start || 1) + map[a][0];
+    while (k < b) {
+      var j = map[k][0], m = map[k][1];
+      if (m < 0) { out.appendChild(nd.rows[j].cloneNode(true)); k++; continue; }
+      var k2 = k;
+      while (k2 < b && map[k2][0] === j) k2++;
+      var L = nd.liLines[j].length, m2 = k2 < map.length && map[k2][0] === j ? map[k2][1] : L;
+      var li = linePiece(nd.rows[j], nd.liLines[j], nd.liCuts[j] || (nd.liCuts[j] = {}), m, m2);
+      if (m > 0) li.classList.add('rd-cont-li');
+      out.appendChild(li);
+      k = k2;
+    }
+    return out;
+  }
+
+  function scroller(x, cls) { var d = el('div', cls || 'rd-scroll'); d.appendChild(x); return d; }
+
+  function fitClone(c, nd, i) {
+    var f = nd.fit, fi = nd.fig, sv = c.querySelector(fi.ct.tagName === 'svg' || fi.ct.tagName === 'SVG' ? 'svg' : 'table');
+    if (!sv) return;
+    var w = fi.nw * f.s, h = fi.nh * f.s;
+    if (/svg/i.test(sv.tagName)) {
+      sv.style.width = w + 'px';
+      sv.style.height = h + 'px';
+      sv.style.maxWidth = 'none';
+    } else {
+      var z = el('div', 'rd-zoom');
+      z.style.width = w + 'px';
+      z.style.height = h + 'px';
+      sv.parentNode.insertBefore(z, sv);
+      z.appendChild(sv);
+      sv.style.transform = 'scale(' + f.s + ')';
+      sv.style.width = fi.nw + 'px';
+    }
+    if (f.link) {
+      var p = el('p', 'rd-fullp'), a = el('a', 'rd-full', 'Open full size');
+      a.href = '#' + (nd.el.id || nd.el.getAttribute('data-rd-id') || '');
+      a.setAttribute('data-rd-full', i);
+      p.appendChild(a);
+      c.appendChild(p);
+    }
+  }
+
+  function build() {
+    var frag = D.createDocumentFragment(), g = S.g;
+    S.pageEls = S.pages.map(function (p, k) {
+      var pe = el('div', 'rd-page' + (p.span === 2 ? ' rd-wide' : '')), hd = el('div', 'rd-head', title),
+        body = el('div', 'rd-body rd-flow'), ft = el('div', 'rd-pfoot');
+      pe.hidden = true;
+      pe.rdIndex = k;
+      pe.setAttribute('role', 'group');
+      var last = null, lastWrap = null;
+      p.frags.forEach(function (f) {
+        var nd = S.nodes[f.i], x = makeFrag(f.i, f);
+        if (nd.wrap) {
+          if (lastWrap !== nd.wrap) {
+            last = nd.wrap.cloneNode(false);
+            if (nd.el !== nd.wrap.firstElementChild || f.a) last.removeAttribute('id');
+            lastWrap = nd.wrap;
+            body.appendChild(last);
+          }
+          last.appendChild(x);
+        } else { lastWrap = null; body.appendChild(x); }
+      });
+      if (p.blank) body.appendChild(el('p', 'rd-blank', 'Continued on the next pages.'));
+      pe.appendChild(hd);
+      pe.appendChild(body);
+      pe.appendChild(ft);
+      frag.appendChild(pe);
+      return pe;
+    });
+    pagesBox.textContent = '';
+    pagesBox.appendChild(frag);
+    /* one element per id in the reader: keep the first copy (split pieces repeat their wrappers) */
+    var seen = {}, all = pagesBox.querySelectorAll('[id]');
+    S.idPage = {};
+    for (var k = 0; k < all.length; k++) {
+      var x = all[k];
+      if (seen[x.id]) { x.removeAttribute('id'); continue; }
+      seen[x.id] = 1;
+      S.idPage[x.id] = x.closest('.rd-page').rdIndex;
+    }
+    var sp = spreadsOf(S.pages, g.wide);
+    S.list = sp.list;
+    S.total = sp.total;
+    S.pages.forEach(function (p, k) {
+      var pe = S.pageEls[k], n = p.span === 2 ? p.num + '-' + (p.num + 1) : '' + p.num;
+      pe.lastChild.textContent = n;
+      pe.setAttribute('aria-label', 'Page ' + n + ' of ' + S.total);
+      pe.classList.toggle('rd-r', g.wide && p.span === 1 && p.num % 2 === 0);
+    });
+  }
+
+  /* == layout, show, turn */
+
+  function layout(keep) {
+    var t0 = performance.now();
+    S.ready = false;
+    ids(true);
+    root.classList.remove('rd-ready');
+    var fs = SIZES[S.sizeIx];
+    root.style.setProperty('--rd-fs', fs + 'px');
+    Array.prototype.forEach.call(sizes.children, function (b, k) { b.setAttribute('aria-pressed', k === S.sizeIx ? 'true' : 'false'); });
+    var narrow = window.innerWidth < 900;
+    root.classList.toggle('rd-narrow', narrow);
+    if (tabs) (narrow ? tabStrip : spread).appendChild(tabs);
+    var tw = 0;
+    if (tabs && !narrow) {
+      tabs.classList.add('rd-tabsm');
+      tw = Math.ceil(Math.min(130, Math.max(56, tabs.scrollWidth + 2)));
+      tabs.classList.remove('rd-tabsm');
+    }
+    var sr = stage.getBoundingClientRect(), g = geometry(window.innerWidth, sr.width, sr.height, tw, fs);
+    if (!g.wide && !narrow) {
+      root.classList.add('rd-narrow');
+      if (tabs) tabStrip.appendChild(tabs);
+      sr = stage.getBoundingClientRect();
+      g = geometry(0, sr.width, sr.height, 0, fs);
+    }
+    S.g = g;
+    [['pw', g.pw], ['ph', g.ph], ['px', g.px], ['cw', g.cw], ['cw2', g.cw2], ['bh', g.bh], ['gut', g.gut], ['tw', g.tw]]
+      .forEach(function (v) { root.style.setProperty('--rd-' + v[0], v[1] + 'px'); });
+    main.classList.add('rd-flow');
+    var t1 = performance.now(), m = measure(g);
+    S.items = m.items;
+    S.nodes = m.nodes;
+    var t2 = performance.now();
+    var t3 = performance.now();
+    /* lay out, check every page box in one layout, repeat with corrections */
+    for (var pass = 0; pass < 12; pass++) {
+      S.pages = paginate(S.items, {H: g.bh, wide: g.wide, breaks: S.breaks});
+      build();
+      S.pageEls.forEach(function (pe) { pe.hidden = false; });
+      var changed = 0;
+      S.pageEls.forEach(function (pe) { if (fixPage(pe)) changed++; });
+      S.pageEls.forEach(function (pe) { pe.hidden = true; });
+      S.passes = pass + 1;
+      S.fixes += changed;
+      if (!changed) break;
+    }
+    mbox.textContent = '';
+    S.parts = [t1 - t0, t2 - t1, t3 - t2, performance.now() - t3].map(Math.round);
+    ids(false);
+    main.classList.remove('rd-flow');
+    root.classList.add('rd-ready');
+    S.shown = [];
+    S.ms = Math.round(performance.now() - t0);
+    S.ready = true;
+    if (keep) showPage(pageOfKey(S.pages, keep), false);
+    else goHash(location.hash, false);
+  }
+
+  function spreadOfPage(p) {
+    for (var s = 0; s < S.list.length; s++) if (S.list[s].indexOf(p) >= 0) return s;
+    return 0;
+  }
+
+  function label(s) {
+    var l = S.list[s], a = S.pages[l[0]], z = S.pages[l[l.length - 1]], hi = z.num + z.span - 1;
+    return (a.num === hi ? '' + a.num : a.num + '-' + hi) + ' of ' + S.total;
+  }
+
+  function show(s, focus) {
+    s = Math.max(0, Math.min(S.list.length - 1, s));
+    var old = S.shown || [], act = D.activeElement, inOld = false;
+    old.forEach(function (k) { var pe = S.pageEls[k]; if (pe && pe.contains(act)) inOld = true; pe && (pe.hidden = true); });
+    S.spread = s;
+    S.shown = S.list[s].slice();
+    S.shown.forEach(function (k) { S.pageEls[k].hidden = false; S.pageEls[k].children[1].scrollTop = 0; });
+    count.textContent = (S.g.wide ? 'Pages ' : 'Page ') + label(s);
+    prevBtn.disabled = s === 0 && !relHref('prev');
+    nextBtn.disabled = s === S.list.length - 1 && !relHref('next');
+    if (verify()) return;
+    if (focus === true || (focus !== false && inOld)) {
+      var b = S.pageEls[S.shown[0]].children[1];
+      b.tabIndex = -1;
+      b.focus({preventScroll: true});
+    }
+  }
+
+  /* An overflowing page gets a forced break before the overflowing block or row (or a scroll box when
+     nothing can move). True when something changed. */
+  function fixPage(pe) {
+    var body = pe.children[1], bottom = body.getBoundingClientRect().bottom, lc = body.lastElementChild;
+    if (!lc || lc.getBoundingClientRect().bottom <= bottom + 1) return false;
+    var over = lc.getBoundingClientRect().bottom - bottom, xs = body.querySelectorAll('[data-rd-k]'), key = null;
+    for (var k = 0; k < xs.length && !key; k++) {
+      if (xs[k].getBoundingClientRect().bottom <= bottom + 1) continue;
+      var kk = xs[k].getAttribute('data-rd-k').split('-').map(Number), it = S.items[kk[0]], nd = S.nodes[kk[0]];
+      if (it.rows && splittable(it, S.g.bh) && !nd.map && !nd.lines) {
+        var rows = xs[k].querySelectorAll('tbody > tr, :scope > li'), r = kk[1];
+        for (var q = 0; q < rows.length; q++) if (rows[q].getBoundingClientRect().bottom > bottom + 1) { r = kk[1] + q; break; }
+        key = [kk[0], r];
+      } else if (it.rows && splittable(it, S.g.bh)) {
+        /* split rows or lines: step back by as many as the overflow needs */
+        var sum = 0;
+        for (var q2 = kk[1]; q2 < kk[2]; q2++) sum += it.rows[q2];
+        var back = Math.max(1, Math.ceil(over / Math.max(1, sum / Math.max(1, kk[2] - kk[1]))));
+        key = [kk[0], Math.max(kk[1], kk[2] - back)];
+      } else key = [kk[0], 0];
+      if ((k === 0 && key[1] === kk[1]) || S.breaks[key[0] + ':' + key[1]]) { S.overs[kk[0] + ':' + kk[1]] = 1; key = null; break; }
+    }
+    if (key) S.breaks[key[0] + ':' + key[1]] = 1;
+    return true;
+  }
+
+  /* After showing: the safety net for a page the layout pass did not catch. */
+  function verify() {
+    for (var j = 0; j < S.shown.length; j++) {
+      if (!fixPage(S.pageEls[S.shown[j]])) continue;
+      if (++S.fixes > 400) {
+        if (S.fixes === 401 && window.console) console.warn('book reader: a page still overflows after 400 corrections');
+        continue;
+      }
+      var p0 = S.pages[S.shown[0]].frags[0];
+      layout(p0 ? [p0.i, p0.a] : [0, 0]);
+      return true;
+    }
+    return false;
+  }
+
+  function anchorOf(s) {
+    if (s === 0) return '';
+    var l = S.list[s];
+    for (var j = 0; j < l.length; j++) {
+      var x = S.pageEls[l[j]].querySelectorAll('[id]');
+      for (var k = 0; k < x.length; k++) if (!x[k].closest('svg')) return '#' + x[k].id;
+    }
+    var f = S.pages[l[0]].frags[0] || (S.pages[l[1]] || {frags: []}).frags[0];
+    return f ? '#rd-' + f.i + (f.a ? '-' + f.a : '') : '';
+  }
+
+  function showPage(p, focus) { show(spreadOfPage(p), focus); }
+
+  function setUrl() {
+    var h = anchorOf(S.spread);
+    if (h !== location.hash && history.replaceState) {
+      try { history.replaceState(history.state, '', location.pathname + location.search + h); } catch (e) { /* file: */ }
+    }
+  }
+
+  function turn(d) {
+    if (!S.ready) return;
+    var s = S.spread + d;
+    if (s < 0) { if (relHref('prev')) location.href = relHref('prev') + '#rd-end'; return; }
+    if (s >= S.list.length) { if (relHref('next')) location.href = relHref('next'); return; }
+    show(s);
+    setUrl();
+  }
+
+  function goHash(h, focus) {
+    var q = parseHash(h);
+    if (q.first) return show(0, focus);
+    if (q.last) return show(S.list.length - 1, focus);
+    if (q.key) return showPage(pageOfKey(S.pages, q.key), focus);
+    var p = S.idPage[q.id];
+    if (p === undefined || p < 0) return show(0, focus);
+    showPage(p, false);
+    var t = D.getElementById(q.id);
+    if (t && focus !== false) {
+      if (!t.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) t.tabIndex = -1;
+      t.focus({preventScroll: true});
+    }
+  }
+
+  function setSize(k) {
+    var p0 = S.pages[S.shown[0]].frags[0];
+    S.sizeIx = k;
+    S.breaks = {};
+    S.fixes = 0;
+    remember('rd-size', k);
+    layout(p0 ? [p0.i, p0.a] : [0, 0]);
+  }
+
+  /* == overlay (contents, full-size figure, figure details) */
+
+  var ovReturn = null;
+  function openOv(content, lab, ret) {
+    ovBody.textContent = '';
+    ovBody.appendChild(content);
+    ov.setAttribute('aria-label', lab);
+    ov.hidden = false;
+    ovReturn = ret || D.activeElement;
+    ovClose.focus();
+  }
+  function closeOv() {
+    if (ov.hidden) return;
+    if (toc && ovBody.contains(toc)) { wrap.insertBefore(toc, wrap.firstChild); tocBtn.setAttribute('aria-expanded', 'false'); }
+    ov.hidden = true;
+    ovBody.textContent = '';
+    if (ovReturn && ovReturn.focus) ovReturn.focus();
+  }
+  ovClose.onclick = closeOv;
+  ov.addEventListener('click', function (e) { if (e.target === ov) closeOv(); });
+  tocBtn.onclick = function () {
+    if (!toc) return;
+    tocBtn.setAttribute('aria-expanded', 'true');
+    openOv(toc, 'Contents', tocBtn);
+  };
+  function bare(x) {
+    var c = x.cloneNode(true), all = c.querySelectorAll('[id]');
+    c.removeAttribute && c.removeAttribute('id');
+    for (var k = 0; k < all.length; k++) all[k].removeAttribute('id');
+    return c;
+  }
+
+  /* == events */
+
+  book.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href], summary') : null;
+    if (!a || !book.contains(a) || ovBody.contains(a) && !a.matches('a[href^="#"]')) return;
+    if (a.tagName === 'SUMMARY') {
+      var det = a.parentNode;
+      if (!pagesBox.contains(det)) return;
+      e.preventDefault();
+      var c = bare(det);
+      c.open = true;
+      return openOv(c, a.textContent, a);
+    }
+    if (a.hasAttribute('data-rd-full')) {
+      e.preventDefault();
+      var nd = S.nodes[+a.getAttribute('data-rd-full')], f = bare(nd.el);
+      f.classList.add('rd-natural');
+      return openOv(f, 'Figure, full size', a);
+    }
+    var u;
+    try { u = new URL(a.href, location.href); } catch (x) { return; }
+    if (u.origin !== location.origin || u.pathname !== location.pathname || u.search !== location.search || !u.hash) return;
+    e.preventDefault();
+    closeOv();
+    if (u.hash !== location.hash && history.pushState) history.pushState(null, '', u.hash);
+    goHash(u.hash, true);
+  });
+  window.addEventListener('popstate', function () { if (S.ready) goHash(location.hash, false); });
+  window.addEventListener('hashchange', function () { if (S.ready) goHash(location.hash, true); });
+  D.addEventListener('keydown', function (e) {
+    if (!ov.hidden) { if (e.key === 'Escape') { e.preventDefault(); closeOv(); } return; }
+    var t = e.target;
+    if (e.altKey || e.ctrlKey || e.metaKey || (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))) return;
+    var k = e.key, d = 0;
+    if (k === 'ArrowRight' || k === 'PageDown') d = 1;
+    else if (k === 'ArrowLeft' || k === 'PageUp') d = -1;
+    else if (k === ' ' || k === 'Spacebar') {
+      if (t && /^(BUTTON|A|SUMMARY)$/.test(t.tagName)) return;  /* Space activates the focused control */
+      d = e.shiftKey ? -1 : 1;
+    } else if (k === 'Home' || k === 'End') {
+      e.preventDefault();
+      show(k === 'Home' ? 0 : S.list.length - 1);
+      return setUrl();
+    }
+    if (d) { e.preventDefault(); turn(d); }
+  });
+  var tx = null;
+  stage.addEventListener('touchstart', function (e) {
+    tx = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+  }, {passive: true});
+  stage.addEventListener('touchend', function (e) {
+    if (!tx || !e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - tx[0], dy = e.changedTouches[0].clientY - tx[1];
+    tx = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) turn(dx < 0 ? 1 : -1);
+  }, {passive: true});
+  var rt = null, lastSize = '';
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () {
+      var sz = window.innerWidth + 'x' + window.innerHeight;
+      if (sz === lastSize || !S.ready) return;
+      lastSize = sz;
+      var p0 = S.pages[S.shown[0]].frags[0];
+      S.breaks = {};
+      S.fixes = 0;
+      layout(p0 ? [p0.i, p0.a] : [0, 0]);
+    }, 150);
+  });
+
+  lastSize = window.innerWidth + 'x' + window.innerHeight;
+  layout(null);
+  api.state = function () {
+    return {ready: S.ready, wide: S.g.wide, spread: S.spread, spreads: S.list.length, total: S.total,
+            shown: S.shown.slice(), nums: S.shown.map(function (k) { return S.pages[k].num; }), label: count.textContent, ms: S.ms, parts: S.parts, fixes: S.fixes, passes: S.passes, geometry: S.g, pages: S.pages.length};
+  };
+  api.turn = turn;
+  api.show = show;
+  api.goHash = goHash;
+  api.layout = function () { S.breaks = {}; layout([0, 0]); };
+  window.bookReader = api;
+})();
+</script></body></html>

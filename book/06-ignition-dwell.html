@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>6. Ignition and dwell (draft)</title><link rel="prev" href="05-fuel.html"><link rel="next" href="07-knock.html"><style>body{font:16px/1.5 Georgia,serif;margin:0;color:#1d1d1f;background:#fbfbf8}
+.wrap{display:flex;min-height:100vh}nav.toc{width:17em;flex:none;background:#eeeee6;padding:1em;font:14px/1.4 system-ui,sans-serif;border-right:1px solid #ccc}
+nav.toc h2{font-size:13px;text-transform:uppercase;margin:1em 0 .3em;color:#555}nav.toc a{display:block;color:#1f3a5f;text-decoration:none;padding:1px 0}
+nav.toc a.cur{font-weight:bold}nav.toc a.stub{color:#888}main{max-width:62em;padding:1em 2em 4em;overflow-x:auto}
+nav.tabs{display:flex;flex-wrap:wrap;gap:2px;padding:4px 1em;background:#e2e2d8;font:13px/1.4 system-ui,sans-serif;border-bottom:1px solid #ccc}
+nav.tabs a{padding:2px 8px;color:#1f3a5f;text-decoration:none;border:1px solid #bbb;border-radius:3px;background:#f4f4ee}nav.tabs a.cur{font-weight:bold;background:#fff}
+h1{font-size:1.8em}h2{margin-top:1.8em;border-bottom:1px solid #ccc}code,pre{font:13px/1.4 Consolas,monospace;background:#f0f0ea}pre{padding:.6em;overflow-x:auto}
+table{border-collapse:collapse;margin:1em 0;font:14px/1.35 system-ui,sans-serif}td,th{border:1px solid #bbb;padding:3px 7px;vertical-align:top;text-align:left}th{background:#e8e8e0}
+thead{display:table-header-group}figure{margin:1em 0;break-inside:avoid}figure svg{max-width:100%;height:auto}
+a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-ui,sans-serif;border-radius:3px;padding:0 5px;white-space:nowrap;cursor:help;border:1px solid}
+.badge.car{background:#d6f0d6;border-color:#2e7d32}.badge.sim{background:#d6e6f8;border-color:#1565c0}.badge.disasm{background:#fdf1c7;border-color:#b58900}.badge.unproven{background:#f6d5d5;border-color:#b3261e}
+.foot{margin-top:3em;border-top:1px solid #ccc;font:13px system-ui,sans-serif;color:#555}.stub-note{background:#fff3cd;border:1px solid #e0c36a;padding:.6em 1em}
+@media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
+.pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
+.rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
+@media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
+</style><style>/* Book reader. Every rule applies only once reader.js has set html.rd, and only on screen:
+   without the script, and in print, the page is the plain page of the base style. */
+@media screen {
+html.rd,html.rd body{height:100%;overflow:hidden}
+html.rd body{display:flex;flex-direction:column;background:#d8d4c8}
+html.rd .draft-banner{flex:none}
+html.rd .wrap{position:absolute;left:-40000px;top:0;visibility:hidden;display:block;min-height:0}
+html.rd.rd-ready .wrap{display:none}
+html.rd main#content,.rd-mbox{width:var(--rd-cw);max-width:none;padding:0;margin:0;overflow:visible}
+.rd-mbox .rd-mw2{width:var(--rd-cw2)}.rd-mbox .rd-mnat{width:max-content}
+.rd-flow{font-size:var(--rd-fs);line-height:1.5;display:flow-root}
+.rd-flow>*,.rd-flow>section.entry>*{margin-top:0!important;margin-bottom:.7em}
+.rd-flow>section.entry{margin-bottom:0;padding-top:0;padding-bottom:0}
+.rd-flow h1{font-size:1.55em;line-height:1.2;margin-bottom:.6em}
+.rd-flow h2{font-size:1.3em;line-height:1.25;padding-top:.35em;margin-bottom:.5em}
+.rd-flow h3{font-size:1.12em;line-height:1.3;padding-top:.25em;margin-bottom:.4em}
+.rd-flow h4,.rd-flow h5,.rd-flow h6{font-size:1em;margin-bottom:.3em}
+.rd-flow table{font-size:calc(var(--rd-fs)*.875)}.rd-flow table.rd-tsm{font-size:calc(var(--rd-fs)*.875*var(--rd-tf))}.rd-flow table.rd-tsm td,.rd-flow table.rd-tsm th{padding:2px 4px}.rd-flow table.rd-tsm code{font-size:calc(var(--rd-fs)*.8125*var(--rd-tf))}
+.rd-flow code,.rd-flow pre{font-size:calc(var(--rd-fs)*.8125)}.rd-flow pre code{font-size:1em}
+.rd-flow .badge{font-size:calc(var(--rd-fs)*.69)}
+.rd-flow .foot{font-size:calc(var(--rd-fs)*.8125);padding-top:.4em}
+.rd-flow ul,.rd-flow ol{padding-left:1.6em}.rd-flow li.rd-cont-li{list-style:none}
+.rd-flow table.rd-fx{table-layout:fixed}
+.rd-flow caption.rd-cont{caption-side:top;text-align:left;font:italic calc(var(--rd-fs)*.8) Georgia,serif;color:#555;height:1.6em;line-height:1.6em;padding:0}
+.rd-flow caption.rd-cont>span{display:block;width:0;min-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-flow tr.rd-cont-row>*{border-top-style:dashed}
+.rd-flow figure svg{max-width:100%;height:auto}
+.rd-wide figure svg{display:block;margin:0 auto}.rd-flow figure{text-align:left}.rd-flow .rd-zoom{overflow:hidden}.rd-flow .rd-zoom>*{transform-origin:0 0}
+.rd-flow .rd-fullp{margin:.2em 0 0;font:calc(var(--rd-fs)*.8125)/1.4 system-ui,sans-serif}
+.rd-flow .rd-over{max-height:var(--rd-bh);overflow:auto}
+.rd-flow .rd-scroll{overflow-x:auto;max-width:100%}.rd-flow .rd-scroll>*,.rd-flow .rd-over>*{margin:0}
+.rd-flow .rd-blank{margin-top:40%!important;text-align:center;font-style:italic;color:#777}
+.rd-book{flex:1;display:flex;flex-direction:column;min-height:0;font:13px/1.3 system-ui,sans-serif}
+.rd-bar{flex:none;display:flex;align-items:center;gap:8px;padding:4px 12px;background:#e2e2d8;border-bottom:1px solid #c8c4b6}
+.rd-count{flex:1;text-align:center;font-variant-numeric:tabular-nums;color:#333}
+.rd-btn{font:inherit;padding:3px 10px;border:1px solid #aaa;border-radius:4px;background:#f6f5ef;color:#1f3a5f;cursor:pointer}
+.rd-sizes{display:flex;gap:3px}.rd-sizes .rd-btn{padding:0 8px;line-height:24px;height:28px}
+.rd-sz0{font-size:12px!important}.rd-sz1{font-size:15px!important}.rd-sz2{font-size:19px!important}
+.rd-btn[aria-pressed=true]{background:#1f3a5f;color:#fff;border-color:#1f3a5f}
+.rd-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;touch-action:pan-y;overflow:hidden}
+.rd-spread{position:relative;display:flex;margin:0 calc(var(--rd-tw) + 48px) 0 48px}
+.rd-narrow .rd-spread{margin:0}
+.rd-pages{display:flex;gap:var(--rd-gut)}
+.rd-page{box-sizing:border-box;width:var(--rd-pw);height:var(--rd-ph);padding:0 var(--rd-px);background:#fffefa;box-shadow:0 1px 5px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.rd-page[hidden],.rd-ov[hidden]{display:none!important}
+.rd-page.rd-wide{width:calc(2*var(--rd-pw) + var(--rd-gut))}
+.rd-head,.rd-pfoot{flex:none;height:30px;display:flex;align-items:center;font:12px system-ui,sans-serif;color:#6a675e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-head{border-bottom:1px solid #e3dfd2;font-style:italic;margin-bottom:6px}
+.rd-pfoot{font-variant-numeric:tabular-nums}
+.rd-r .rd-head,.rd-r .rd-pfoot{justify-content:flex-end}
+.rd-body{flex:none;height:var(--rd-bh);overflow:hidden}
+.rd-book .rd-body:focus,.rd-book [tabindex="-1"]:focus{outline:none}
+.rd-arrow{position:absolute;top:50%;margin-top:-40px;width:40px;height:80px;font:36px/1 Georgia,serif;color:#1f3a5f;background:rgba(255,255,255,.55);border:1px solid #b9b4a4;border-radius:6px;cursor:pointer;padding:0}
+.rd-arrow:disabled{opacity:.3;cursor:default}
+.rd-prev{right:calc(100% + 6px)}.rd-next{left:calc(100% + var(--rd-tw) + 6px)}
+html.rd .rd-spread nav.tabs{position:absolute;left:100%;top:14px;bottom:14px;width:var(--rd-tw);display:flex;flex-direction:column;flex-wrap:nowrap;gap:3px;padding:0;margin:0;background:none;border:0;overflow:hidden}
+html.rd .rd-spread nav.tabs.rd-tabsm{width:max-content;right:auto}
+html.rd .rd-spread nav.tabs a{flex:0 1 auto;min-height:18px;padding:6px 8px 6px 7px;border:1px solid #b9b4a4;border-left:0;border-radius:0 7px 7px 0;background:#e8e2cf;white-space:nowrap;overflow:hidden;font-size:12px;box-shadow:1px 1px 2px rgba(0,0,0,.15)}
+html.rd .rd-spread nav.tabs a.cur{background:#fffefa;font-weight:bold;margin-left:-1px;padding-left:8px}
+html.rd .rd-tabstrip nav.tabs{flex-wrap:nowrap;overflow-x:auto;padding:3px 8px}
+html.rd .rd-tabstrip nav.tabs a{white-space:nowrap}
+html.rd nav.toc{width:auto;max-width:24em;border:0;background:none}
+.rd-book :focus-visible,html.rd nav.tabs a:focus-visible{outline:3px solid #1f3a5f;outline-offset:1px}
+.rd-narrow .rd-arrow{top:auto;bottom:0;margin:0;height:30px;width:48px;font-size:24px;border:0;background:none}
+.rd-narrow .rd-prev{left:0;right:auto}.rd-narrow .rd-next{right:0;left:auto}
+.rd-narrow .rd-pfoot{justify-content:center}
+.rd-ov{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.5);display:flex;z-index:10}
+.rd-ovbox{margin:auto;background:#fffefa;max-width:96vw;max-height:94vh;overflow:auto;padding:10px 14px;box-sizing:border-box}
+.rd-close{position:sticky;top:0;float:right;z-index:1}
+.rd-bookbtn{position:fixed;top:6px;right:8px;z-index:5;font:13px system-ui,sans-serif;padding:3px 10px;border:1px solid #aaa;border-radius:4px;background:#f6f5ef;color:#1f3a5f;cursor:pointer}
+.rd-ovbody{font:16px/1.5 Georgia,serif}.rd-natural svg{max-width:none!important;height:auto}
+}
+@media screen and (prefers-reduced-motion:no-preference){.rd-page{animation:rd-in .16s ease-out}@keyframes rd-in{from{opacity:.4}to{opacity:1}}}
+@media print{.rd-book,.rd-bookbtn{display:none!important}}
+/* Revision stamp. Spread view (900px and wider): the stamp has no height of its own and its text
+   lies over the free left part of the toolbar, so the stage and with it every page break stay as without a stamp.
+   Narrow single-page view: one line of its own above the toolbar. Plain view and print: the base style. */
+@media screen {
+html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
+}
+@media screen and (min-width:900px) {
+html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
+html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
+}
+</style></head><body data-page="06-ignition-dwell" data-part="I" data-kind="chapter"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a class="cur" aria-current="true" href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary and the figures.</div><p class="rev-stamp"><span>Last updated 25 December 2026, revision 3. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+<a href="index.html">Title page</a>
+<a href="how-to-read.html">How to read this book</a>
+<a href="proof-levels.html">The four proof levels</a>
+<h2>Part I: How the control unit works</h2>
+<a href="01-hardware-cpu.html">1. Hardware and CPU</a>
+<a href="02-memory-layout-table-index.html">2. Memory layout and the table index</a>
+<a href="03-axis-and-lookup-rule.html">3. The axis and table lookup rule</a>
+<a href="04-air-and-load.html">4. Air mass and load</a>
+<a href="05-fuel.html">5. Fuel: base, start, warm-up, transient, overrun, injection phase</a>
+<a class="cur" href="06-ignition-dwell.html">6. Ignition and dwell</a>
+<a href="07-knock.html">7. Knock control</a>
+<a href="08-lambda-adaptation.html">8. Lambda control, adaptation, purge</a>
+<a href="09-idle.html">9. Idle</a>
+<a href="10-vanos.html">10. VANOS</a>
+<a href="11-limits.html">11. Limits</a>
+<a href="12-diagnosis-fault-memory.html">12. Diagnosis and fault memory</a>
+<a href="13-serial-protocol.html">13. Serial protocol</a>
+<a href="14-checksums-eprom.html">14. Checksums and EPROM handling</a>
+<a href="15-how-to-tune.html">15. How to tune</a>
+<a href="16-how-the-proofs-were-made.html">16. How the proofs were made</a>
+<a href="17-other-versions.html">17. The other software versions</a>
+<a href="18-open-questions.html">18. Open questions</a>
+<a class="stub" href="glossary.html">Glossary</a>
+<h2>Part II: Calibration reference</h2>
+<a href="cal-index.html">Calibration reference</a>
+<a href="cal-fuel.html">Calibration reference: fuel (part 1 of 4)</a>
+<a href="cal-fuel-2.html">Calibration reference: fuel (part 2 of 4)</a>
+<a href="cal-fuel-3.html">Calibration reference: fuel (part 3 of 4)</a>
+<a href="cal-fuel-4.html">Calibration reference: fuel (part 4 of 4)</a>
+<a href="cal-start.html">Calibration reference: start</a>
+<a href="cal-lambda.html">Calibration reference: lambda control, adaptation, purge (part 1 of 2)</a>
+<a href="cal-lambda-2.html">Calibration reference: lambda control, adaptation, purge (part 2 of 2)</a>
+<a href="cal-ignition.html">Calibration reference: ignition and dwell (part 1 of 3)</a>
+<a href="cal-ignition-2.html">Calibration reference: ignition and dwell (part 2 of 3)</a>
+<a href="cal-ignition-3.html">Calibration reference: ignition and dwell (part 3 of 3)</a>
+<a href="cal-knock.html">Calibration reference: knock control (part 1 of 2)</a>
+<a href="cal-knock-2.html">Calibration reference: knock control (part 2 of 2)</a>
+<a href="cal-idle.html">Calibration reference: idle (part 1 of 3)</a>
+<a href="cal-idle-2.html">Calibration reference: idle (part 2 of 3)</a>
+<a href="cal-idle-3.html">Calibration reference: idle (part 3 of 3)</a>
+<a href="cal-vanos.html">Calibration reference: VANOS</a>
+<a href="cal-limits.html">Calibration reference: limits</a>
+<a href="cal-diagnosis.html">Calibration reference: diagnosis and fault memory (part 1 of 4)</a>
+<a href="cal-diagnosis-2.html">Calibration reference: diagnosis and fault memory (part 2 of 4)</a>
+<a href="cal-diagnosis-3.html">Calibration reference: diagnosis and fault memory (part 3 of 4)</a>
+<a href="cal-diagnosis-4.html">Calibration reference: diagnosis and fault memory (part 4 of 4)</a>
+<a href="cal-core.html">Calibration reference: core</a>
+<a href="cal-other.html">Calibration reference: structure, checksum and everything else</a>
+<h2>Part III: Program reference</h2>
+<a href="prog-2000.html">Program 2000-2FFF</a>
+<a href="prog-3000.html">Program 3000-3FFF</a>
+<a href="prog-4000.html">Program 4000-4FFF</a>
+<a href="prog-5000.html">Program 5000-5FFF</a>
+<a href="prog-6000.html">Program 6000-6FFF</a>
+<a href="prog-7000.html">Program 7000-7FFF</a>
+<a href="prog-8000.html">Program 8000-8FFF</a>
+<a href="prog-9000.html">Program 9000-9FFF</a>
+<a href="prog-a000.html">Program A000-AFFF</a>
+<a href="prog-b000.html">Program B000-D001</a>
+<h2>Part IV: Appendices</h2>
+<a href="appendix-a.html">Appendix A: Table index</a>
+<a href="appendix-b.html">Appendix B: Routines</a>
+<a href="appendix-c.html">Appendix C: Constants and switches</a>
+<a href="appendix-d.html">Appendix D: RAM cells and flags</a>
+<a href="appendix-e.html">Appendix E: Car checks</a>
+<a href="atlas.html">Appendix F: ROM atlas</a>
+<a href="bits.html">Appendix G: Bit tables</a>
+<a href="revision-history.html">Revision history</a>
+<h2>Site</h2><a href="../">BROtronic app</a><a href="../map/">System map</a></nav><main id="content">
+<h1 id="ignition-and-dwell">Ignition and dwell</h1>
+<p>Software 623 (control unit 0261200413, data set 466.29). This chapter covers how the control unit works out the spark angle, how long it charges each coil, and how it turns both into moments on the crank wheel.</p>
+<h2 id="in-short">In short</h2>
+<p>The control unit fires one coil per cylinder, six times every two crank turns. For each spark it does four things.</p>
+<ol><li>It starts from a fixed base number and adds or subtracts the value of one <strong>base table</strong>. Which table it takes depends on the state of the engine: cranking, idle (or overrun with the fuel cut), part load or full load. For part load and full load there are two copies of each table, and a cam-position state picks one of them.</li><li>It adds <strong>corrections</strong>: a cold-engine term at idle, a term for the first minutes after a start, a term while the road-speed cut-in is active, a term that holds the idle speed steady, a term for the moment injection resumes after coasting, and the knock retard of chapter 7.</li><li>It limits the sum to an earliest and a latest angle.</li><li>It turns the angle into a moment on the crank wheel and starts the coil charging earlier by the <strong>dwell</strong>. The dwell is not a time but a crank angle taken from a table of engine speed and battery voltage. The table gives a larger angle at low battery voltage and at high engine speed, so the coil gets its charge in both cases.</li></ol>
+<p>Two safety checks watch the result. A counter per cylinder notices when no spark confirmation comes back, and finally switches that cylinder's injection off. The whole control unit resets when a coil was started and no spark followed.</p>
+<p>All angles in the tables are counted in small steps of 0.75 degrees of crankshaft. The neutral table value is 60: a table value above 60 fires earlier, below 60 later. How many degrees before top dead centre a given sum really means is proven at one car point only. The assignment of the six coil outputs to the cylinder numbers comes from the workshop manual, not from the firmware.</p>
+<h2 id="how-it-works">How it works</h2>
+<h3 id="the-sum-and-its-steps">The sum and its steps</h3>
+<ul><li>The spark routine runs twice in every pass of the main loop. <span class="badge disasm" title="listing 0x6684-0x66A0 (LDBZE R22,005Fh[R68]; ADD R22,#803Ch; LD R1A,#008Ah; SUB R20,R22,R1C; ST R1C,1508h); the routine is called at 0x5090 and 0x50BD; tests/test_proof_r4.py &quot;S_6684 is called twice per main-loop pass&quot; (notes/proof/P07-ignition-base.md 2.1, notes/proof/R4-ignition-items.md 2)">disasm e1</span></li><li>Its running value starts as the constant at <a class="addr" href="cal-ignition.html#c-D061">0xD061</a> plus 60, and then every table term adds (60 minus the table value), so 60 is neutral and a larger table value gives a smaller sum, which fires earlier. <span class="badge sim" title="listing 0x6979-0x6986 and 0x6987-0x6995 (unsigned LDBZE; ADD R20,#003Ch; SUB R20,R1C); tests/test_proof_p07.py &quot;RAD = D061 + sum(60 - map) at full load&quot;, &quot;one base-map count = one RAD count, opposite sign&quot;, &quot;DD27 stock maximum 101 &lt;= 127&quot; (notes/proof/P07-ignition-base.md 2.1)">sim e2</span></li><li>Table values are read as unsigned bytes, and no stock value in the four load tables is above 127. <span class="badge disasm" title="listing 0x6979-0x6986 and 0x6987-0x6995 (unsigned LDBZE; ADD R20,#003Ch; SUB R20,R1C); tests/test_proof_p07.py &quot;RAD = D061 + sum(60 - map) at full load&quot;, &quot;one base-map count = one RAD count, opposite sign&quot;, &quot;DD27 stock maximum 101 &lt;= 127&quot; (notes/proof/P07-ignition-base.md 2.1)">disasm e2</span></li><li>The first term is always map 69 (<a class="addr" href="atlas.html#a-DCB5">0xDCB5</a>, four points on engine speed, stock values 59 to 62); the dumps hold 0x80E0 minus its value at all three logged points. <span class="badge car" title="car dumps blank_start_idle_840_WE_off.BIN, blank_start_full_load_3440_WE_off.BIN, blank_start_full_load_6200_WE_off.BIN (0x1508 = 0x80A5, 0x80A4, 0x80A2); tests/test_proof_p07.py &quot;dump 3440 0x1508 = 80E0 - map69 (60)&quot;, &quot;dump 6200 ...&quot;, &quot;dump 840 ...&quot; (notes/proof/P07-ignition-base.md 2.4)">car e7</span></li><li>The code uses 160 counts per 120-degree segment, 4 counts per timer step of 3 degrees and 8 counts per tooth period, so one count is 0.75 degrees of crankshaft. <span class="badge disasm" title="listing 0xB5AC (MULUB R3E,RB0,#A0h), 0xB5BD-0xB5F8 (ANDB #07h; SHR #2; ADDB R40,14FEh; SUB R3E,R42), 0x6931-0x6950 (the cells 0x14FF and 0x14FE); tests/test_proof_p07.py &quot;code B5AC&quot;, &quot;code B5E3&quot;, &quot;code B5F0&quot;, &quot;code 3F30&quot;, &quot;code 3F43&quot;, &quot;code 3F46&quot; (notes/proof/P07-ignition-base.md 2.2, 2.3)">disasm e11</span></li><li>The simulator moved the spark by -0.72, -1.47 and -2.99 degrees at 3440 rpm, and by -0.75, -1.46 and -2.98 degrees at 6200 rpm, when the base tables were raised by 1, 2 and 4 counts. <span class="badge sim" title="tests/test_subtooth_slow.py spark_follows_base_map (+1, +2, +4 counts: -0.72, -1.47, -2.99 degrees at 3440 rpm; -0.75, -1.46, -2.98 at 6200 rpm); listing 0x3F2C-0x3F64 (AND R60,#000Eh; SHL R60,#2; MULU R5C,R92; SHRL R5C,#3; ADD HSI_TIME,R28,R5C) (notes/emulator-status.md (Sub-tooth spark and dwell timing), notes/proof/P07-ignition-base.md 2.2, 2.3)">sim e10</span></li><li>The sum is limited to the range 0x8000 to 0x80FF and stored as the target value RAD. <span class="badge disasm" title="listing 0x690C-0x6924 (clamp to 0x8000..0x80FF, STB R20,RAD); tests/test_proof_p07.py &quot;code 690C&quot;, &quot;code 6915&quot;, &quot;code 6924&quot; (notes/proof/P07-ignition-base.md 2.1)">disasm e4</span></li><li>The working value RAF follows the target RAD in steps. A step table (<a class="addr" href="cal-ignition.html#c-D024">0xD024</a>) sets how many segments pass between steps and how many counts each step moves, per state: rest, overrun entry, fuel resume, tip-in. <span class="badge disasm" title="listing 0x9C77-0x9CC0, 0xB3BC-0xB411, 0xB1DB-0xB1F7 (ramp states, resume maps 67 and 68); tests/test_proof_r3.py (read sites of 0xD02A, 0xD02C, 0xD067, 0xD068, 0xD06F to 0xD072) (notes/proof/R3-fuel-transient-overrun.md)">disasm e27</span></li><li>After the per-cylinder knock retard is added, the result is clamped between 47 counts (<a class="addr" href="cal-ignition.html#c-D023">0xD023</a>, earliest) and 118 counts (<a class="addr" href="cal-ignition.html#c-D022">0xD022</a>, latest) and stored as the final angle RAE. <span class="badge sim" title="listing 0xB574-0xB5A7 (LD R3C,0020h[R68]; CMPB R3B,#80h; STB R3A,RAE); ROM bytes 0xD022 = 0x76, 0xD023 = 0x2F; tests/test_proof_r4.py &quot;limit D023..D022: sum 80C8 -&gt; RAE 118&quot;, &quot;sum 800A -&gt; RAE 47&quot;, &quot;patched D022 = 100, D023 = 70: limits follow&quot; (notes/proof/R4-ignition-items.md 3)">sim e12</span></li><li>The same numbers in degrees before top dead centre depend on the zero point of the scale, which is known at one car point only. <span class="badge unproven">unproven</span></li></ul>
+<h3 id="which-base-table-is-used">Which base table is used</h3>
+<ul><li>While cranking (flag RB6.2) the sum takes map 70 (<a class="addr" href="atlas.html#a-DCBE">0xDCBE</a>, on engine speed) and map 71 (<a class="addr" href="atlas.html#a-DCC6">0xDCC6</a>, on coolant) and no base table. <span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></li><li>At idle (RB6.1), or in overrun with the fuel cut active (RC7.1 or RB7.3), the sum takes the idle table <a class="addr" href="atlas.html#a-DCF3">0xDCF3</a>, or <a class="addr" href="atlas.html#a-DD05">0xDD05</a> when flag RBA.2 is set. <span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></li><li>Flag RBA.2 is set when bit 6 of the code byte <a class="addr" href="cal-lambda.html#c-D00B">0xD00B</a> is set (it is on stock 623) and the debounced input line R9C.0 is active. Which wire R9C.0 is, and so what the two idle tables stand for, is not shown by the code. <span class="badge disasm" title="listing 0x8F7F-0x8F8D (ANDB RBA,#FBh; JBC R1C,6; JBC R9C,0; ORB RBA,#04h); ROM byte 0xD00B = 0x5F; tests/test_proof_p07.py &quot;D00B = 5F&quot;; tests/test_proof_r4.py &quot;RBA.2 = 0: idle block reads map 72&quot;, &quot;RBA.2 = 1: idle block reads map 73&quot; (notes/proof/P07-ignition-base.md 3, notes/proof/R4-ignition-items.md 5)">disasm e6</span></li><li>When bit 2 of RAM cell <a class="addr" href="bits.html#v-1020">0x1020</a> is set, the idle block takes map 148 (<a class="addr" href="atlas.html#a-E664">0xE664</a>: eight points on engine speed in units of 10 rpm, all 73 on stock) instead of both idle tables. <span class="badge sim" title="listing 0x66D0-0x66E7 and 0x7B1E-0x7B36; tests/test_proof_r4.py &quot;map 148 (1020.2 set, idle): axis input is [0x188B]&quot; (notes/proof/R4-ignition-items.md 4)">sim e30</span></li><li>While bit 0 or bit 1 of register RBB is set, the load tables are used even at idle. These bits come from a three-line input code whose source is not known. <span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></li><li>Otherwise the load tables are used: with the full-load flag RB6.0 set the sum takes the full-load table, with RB6.0 clear the part-load table. <span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></li><li>Each load table exists twice. Two cam-state bits, RE2.2 and RE2.3, pick the copy: when the bits differ the sum takes <a class="addr" href="atlas.html#a-DD27">0xDD27</a> (full load) or <a class="addr" href="atlas.html#a-DE8B">0xDE8B</a> (part load), when they are equal it takes <a class="addr" href="atlas.html#a-DDA1">0xDDA1</a> or <a class="addr" href="atlas.html#a-DF6B">0xDF6B</a>. <span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></li><li>RE2.2 is set or cleared by the cam-control routine, RE2.3 is cleared at every change and set again when the delay counter in cell <a class="addr" href="../map/#/v/18BE">0x18BE</a> has counted down, so the table choice changes only after that delay. <span class="badge disasm" title="listing 0x5933-0x59A0 (RE2.2, RE2.3 and the delay cell 0x18BE); tests/test_proof_p07.py &quot;code 5933 ...&quot;, &quot;code 59A0 ...&quot; (notes/proof/P07-ignition-base.md 3.3)">disasm e5</span></li><li>The names "retarded cam" and "advanced cam" for the two copies, and so which physical cam position each stands for, are inferred and not proven. <span class="badge unproven">unproven</span></li><li>In the 6200 rpm dump the cam state selects <a class="addr" href="atlas.html#a-DD27">0xDD27</a> and the spark bytes of the dump agree with that table modulo 8 (final angle modulo 8 equals 6; the other table would not). <span class="badge car" title="car dump blank_start_full_load_6200_WE_off.BIN (sub-tooth bytes at 0x1482, cells 0x18BF, 0x1878, 0x1886) and blank_start_full_load_3440_WE_off.BIN; tests/test_proof_p07.py &quot;dump 6200 spark sub-tooth: RAE &amp; 7 = 6&quot;, &quot;dump 6200 model RAE 86 matches sub-tooth (mod 8)&quot;, &quot;dump 3440 model RAE 90..91 within the observed 89..91&quot;, &quot;dump 3440 VANOS branch 5933 ... -&gt; DDA1&quot;, &quot;dump 6200 VANOS branch 596F ... -&gt; DD27&quot; (notes/proof/P07-ignition-base.md 2.4, 3.3)">car e8</span></li><li>In the 3440 rpm dump the cam state selects <a class="addr" href="atlas.html#a-DDA1">0xDDA1</a>; that dump was taken while the final angle was still changing, so it fits (final angle 89 to 91) but does not prove the table. <span class="badge car" title="car dump blank_start_full_load_6200_WE_off.BIN (sub-tooth bytes at 0x1482, cells 0x18BF, 0x1878, 0x1886) and blank_start_full_load_3440_WE_off.BIN; tests/test_proof_p07.py &quot;dump 6200 spark sub-tooth: RAE &amp; 7 = 6&quot;, &quot;dump 6200 model RAE 86 matches sub-tooth (mod 8)&quot;, &quot;dump 3440 model RAE 90..91 within the observed 89..91&quot;, &quot;dump 3440 VANOS branch 5933 ... -&gt; DDA1&quot;, &quot;dump 6200 VANOS branch 596F ... -&gt; DD27&quot; (notes/proof/P07-ignition-base.md 2.4, 3.3)">car e8</span></li><li>The full-load tables have 16 rows (engine speed) by 6 columns (load); the part-load tables have 16 rows by 12 columns. <span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></li><li>The engine-speed axis is the same 16 points in all four load tables: 680, 880, 1120, 1320, 1600, 2000, 2200, 2480, 2920, 3280, 3640, 4000, 4600, 5320, 6080, 6400 rpm. <span class="badge car" title="tests/test_proof_p00.py (RD0 = rpm / 40, RD5 = 0.05 ms, RD8 raw); car dumps (word 0x14CC = 4 x rpm) (notes/proof/P00-shared-axes.md)">car e31</span></li><li>The load axes run from 4.6 to 8.2 ms in six points (full load) and from 1.0 to 8.2 ms in twelve points (part load), in the tester's load scale. <span class="badge car" title="tests/test_proof_p00.py (RD0 = rpm / 40, RD5 = 0.05 ms, RD8 raw); car dumps (word 0x14CC = 4 x rpm) (notes/proof/P00-shared-axes.md)">car e31</span></li></ul>
+<h3 id="corrections">Corrections</h3>
+<ul><li>At idle and in overrun the sum adds a cold-engine term from map 72 (<a class="addr" href="atlas.html#a-DCCF">0xDCCF</a>) or, with RBA.2 set, from map 73 (<a class="addr" href="atlas.html#a-DCD9">0xDCD9</a>); both have four points on coolant and are neutral (60) at the highest point on stock. <span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></li><li>At part load but not at idle, a coolant term from map 80 (<a class="addr" href="atlas.html#a-DE13">0xDE13</a>, six points) is added only inside a window of 5000 rpm and 5.0 ms (<a class="addr" href="cal-ignition.html#c-D063">0xD063</a> = 125, <a class="addr" href="cal-ignition.html#c-D062">0xD062</a> = 100). <span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></li><li>The three coolant terms above are skipped at full load and when bit 0 or bit 1 of RAM cell <a class="addr" href="bits.html#v-1019">0x1019</a> (a fault of the coolant sensor or the intake-air sensor) is set. <span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></li><li>In the load region the term of map 79 (<a class="addr" href="atlas.html#a-DE07">0xDE07</a>, on coolant) is added at full load, or at part load once the load count reaches <a class="addr" href="cal-ignition.html#c-D064">0xD064</a> = 56 (2.8 ms). <span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></li><li>A second load-region term uses the constant <a class="addr" href="cal-ignition.html#c-D066">0xD066</a> = 60, neutral on stock, from 480 rpm (<a class="addr" href="cal-ignition.html#c-D065">0xD065</a> = 12) upward. <span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></li><li>After a start the code arms a decaying spark retard. At idle and in overrun it uses map 74 (<a class="addr" href="atlas.html#a-DCE4">0xDCE4</a>); at part load it uses map 81 (<a class="addr" href="atlas.html#a-DE20">0xDE20</a>) multiplied by the weight map 82 (<a class="addr" href="atlas.html#a-DE35">0xDE35</a>, 6 by 6). <span class="badge sim" title="listing 0x6741-0x681E; tests/test_proof_r4.py &quot;post-start term ...&quot;, &quot;hold: R7C - 0x1504 ...&quot;, &quot;decay: ...&quot;, &quot;840 dump: 0x1506 ... vs model&quot;, &quot;6200 dump: 0x14EC = 0x1000&quot;; car dumps (notes/proof/R4-ignition-items.md 2)">sim e24</span></li><li>The retard is held for a time taken from map 83 (<a class="addr" href="atlas.html#a-DE63">0xDE63</a>, on coolant at the end of the start) and then decays at a rate set by <a class="addr" href="cal-ignition.html#c-D069">0xD069</a>; because the routine runs twice per pass, the real decay is twice the table rate. <span class="badge sim" title="listing 0x6741-0x681E; tests/test_proof_r4.py &quot;post-start term ...&quot;, &quot;hold: R7C - 0x1504 ...&quot;, &quot;decay: ...&quot;, &quot;840 dump: 0x1506 ... vs model&quot;, &quot;6200 dump: 0x14EC = 0x1000&quot;; car dumps (notes/proof/R4-ignition-items.md 2)">sim e24</span></li><li>In the 840 rpm dump the decaying weight (cell <a class="addr" href="../map/#/v/1506">0x1506</a> = 1110, 0456h) is within 5 counts of the model value 1115. <span class="badge car" title="listing 0x6741-0x681E; tests/test_proof_r4.py &quot;post-start term ...&quot;, &quot;hold: R7C - 0x1504 ...&quot;, &quot;decay: ...&quot;, &quot;840 dump: 0x1506 ... vs model&quot;, &quot;6200 dump: 0x14EC = 0x1000&quot;; car dumps (notes/proof/R4-ignition-items.md 2)">car e24</span></li><li>That agreement is consistent with the hold clock, the two calls per pass and <a class="addr" href="cal-ignition.html#c-D069">0xD069</a> = 5 together at that one point; the retard itself was never measured on a car. <span class="badge sim" title="listing 0x6741-0x681E; tests/test_proof_r4.py &quot;post-start term ...&quot;, &quot;hold: R7C - 0x1504 ...&quot;, &quot;decay: ...&quot;, &quot;840 dump: 0x1506 ... vs model&quot;, &quot;6200 dump: 0x14EC = 0x1000&quot;; car dumps (notes/proof/R4-ignition-items.md 2)">sim e24</span></li><li>Why the code retards after a start is not known; any name for the purpose is a guess. <span class="badge unproven">unproven</span></li><li>While the road-speed limit state (RE2.1) is on, a term moves from 60 up to the constant <a class="addr" href="cal-limits.html#c-D093">0xD093</a> = 63 and is subtracted from the sum, so the spark is 3 counts (2.25 degrees) earlier. <span class="badge sim" title="listing 0x68A4-0x6909 and 0x9290-0x9389; tests/test_proof_p08.py, the fifth check (the limit-state term); car dump blank_start_full_load_6200_WE_off.BIN (0x18BF = 0x3F, 0x1022 bit 2) (notes/proof/P08-ignition-corrections.md 2.2)">sim e25</span></li><li>The term jumps to 63 at once when the speed count reaches <a class="addr" href="cal-limits.html#c-D094">0xD094</a> + <a class="addr" href="cal-limits.html#c-D095">0xD095</a> = 179 (hard state RBC.1). <span class="badge disasm" title="listing 0x68A4-0x6909 and 0x9290-0x9389; tests/test_proof_p08.py, the fifth check (the limit-state term); car dump blank_start_full_load_6200_WE_off.BIN (0x18BF = 0x3F, 0x1022 bit 2) (notes/proof/P08-ignition-corrections.md 2.2)">disasm e25</span></li><li>Otherwise the term ramps with a step of (remainder + elapsed ticks) divided by <a class="addr" href="cal-limits.html#c-D092">0xD092</a> = 60 per call while the speed count stays above <a class="addr" href="cal-limits.html#c-D094">0xD094</a> = 175. <span class="badge sim" title="listing 0x68A4-0x6909 and 0x9290-0x9389; tests/test_proof_p08.py, the fifth check (the limit-state term); car dump blank_start_full_load_6200_WE_off.BIN (0x18BF = 0x3F, 0x1022 bit 2) (notes/proof/P08-ignition-corrections.md 2.2)">sim e25</span></li><li>With the road-speed signal missing (fault 042) the limiter state follows engine speed above <a class="addr" href="cal-limits.html#c-D27E">0xD27E</a> = 150 (6000 rpm) instead of road speed. <span class="badge disasm" title="listing 0x68A4-0x6909 and 0x9290-0x9389; tests/test_proof_p08.py, the fifth check (the limit-state term); car dump blank_start_full_load_6200_WE_off.BIN (0x18BF = 0x3F, 0x1022 bit 2) (notes/proof/P08-ignition-corrections.md 2.2)">disasm e25</span></li><li>The 6200 rpm dump shows the term at exactly <a class="addr" href="cal-limits.html#c-D093">0xD093</a> = 63, with fault 042 stored. <span class="badge car" title="listing 0x68A4-0x6909 and 0x9290-0x9389; tests/test_proof_p08.py, the fifth check (the limit-state term); car dump blank_start_full_load_6200_WE_off.BIN (0x18BF = 0x3F, 0x1022 bit 2) (notes/proof/P08-ignition-corrections.md 2.2)">car e25</span></li><li>The idle-speed term adds up to 9 counts of advance (idle reference) or 8 (coast reference) when engine speed is below its reference, and up to 9 or 10 counts of retard when above it, from the tables <a class="addr" href="cal-ignition.html#c-D4E0">0xD4E0</a>, <a class="addr" href="cal-ignition.html#c-D4EC">0xD4EC</a>, <a class="addr" href="cal-ignition.html#c-D4C8">0xD4C8</a> and <a class="addr" href="cal-ignition.html#c-D4D4">0xD4D4</a>; the index step is 20 rpm. <span class="badge sim" title="listing 0xB4B7-0xB571 and 0x9471-0x94E4; tests/test_proof_r4.py &quot;idle-speed term: ...&quot;, &quot;coast window ...&quot; (notes/proof/R4-ignition-items.md 5)">sim e26</span></li><li>The idle-speed term runs only when the low five bits of RBB are clear and RC6.7 is set. At idle the reference is the idle target; while coasting inside a window of 560 to 2560 rpm and below 4.0 ms the reference is a slowly following copy of the engine speed. <span class="badge sim" title="listing 0xB4B7-0xB571 and 0x9471-0x94E4; tests/test_proof_r4.py &quot;idle-speed term: ...&quot;, &quot;coast window ...&quot; (notes/proof/R4-ignition-items.md 5)">sim e26</span></li><li>When fuel returns after overrun, the spark is first retarded by map 67 (<a class="addr" href="atlas.html#a-DCA1">0xDCA1</a>), or by map 68 (<a class="addr" href="atlas.html#a-DCAB">0xDCAB</a>) when the speed falls fast or the throttle opens, and then stepped back to the target at the pace of the step table at <a class="addr" href="cal-ignition.html#c-D024">0xD024</a>. <span class="badge disasm" title="listing 0x9C77-0x9CC0, 0xB3BC-0xB411, 0xB1DB-0xB1F7 (ramp states, resume maps 67 and 68); tests/test_proof_r3.py (read sites of 0xD02A, 0xD02C, 0xD067, 0xD068, 0xD06F to 0xD072) (notes/proof/R3-fuel-transient-overrun.md)">disasm e27</span></li><li>Three spark-limit interventions, started by input lines whose source is unknown, keep the final angle at or after a limit (not earlier than it): one takes its limit from map 91 or 92, one from map 95, one ramps towards a target set by <a class="addr" href="cal-ignition.html#c-D0ED">0xD0ED</a>. All of them end in one floor value, cell <a class="addr" href="../map/#/v/1512">0x1512</a>, below which the final angle may not fall. <span class="badge sim" title="listing 0xA041-0xA0F5, 0x6BF5-0x6C46, 0x9DD5; tests/test_proof_r5_slow.py scenarios gearbox, gearbox_long, adv_lim, retard (notes/proof/R5-knock-rom-items.md (Spark interventions))">sim e28</span></li><li>The knock retard of chapter 7 reaches the final angle on its own path: with knock control in its fallback state the single cell <a class="addr" href="../map/#/v/1878">0x1878</a> is added for every cylinder, otherwise the learned cell of that cylinder plus its fast-retard cell is added. <span class="badge disasm" title="listing 0xB414-0xB47B (LDB R3A,RAF; JBC RC5,7; LDBZE R3E,1878h; 11ECh[R3E] and 177Ah[R3E]; ADD R3A,R3E); 0xA018 STB R24,1878h (notes/proof/P07-ignition-base.md 2.2)">disasm e13</span></li></ul>
+<h3 id="from-the-angle-to-the-spark">From the angle to the spark</h3>
+<ul><li>The scheduler works in segments of 120 degrees. The final angle RAE counts from the segment reference at 160 counts per segment. <span class="badge disasm" title="listing 0xB5AC (MULUB R3E,RB0,#A0h), 0xB5BD-0xB5F8 (ANDB #07h; SHR #2; ADDB R40,14FEh; SUB R3E,R42), 0x6931-0x6950 (the cells 0x14FF and 0x14FE); tests/test_proof_p07.py &quot;code B5AC&quot;, &quot;code B5E3&quot;, &quot;code B5F0&quot;, &quot;code 3F30&quot;, &quot;code 3F43&quot;, &quot;code 3F46&quot; (notes/proof/P07-ignition-base.md 2.2, 2.3)">disasm e11</span></li><li>The dwell start is the spark angle minus the dwell value, in the same counts. <span class="badge disasm" title="listing 0x692A-0x6964 (LD R1A,#00B4h; LCALL S_20CD; STB 1880h; ST R48,1502h), 0xB5B3 (SUB R3A,R3E,1502h); tests/test_proof_p08.py dwell_value; ROM map 0xE0DA against the floor at each row speed (recomputed for this chapter) (notes/proof/P08-ignition-corrections.md 2.3)">disasm e15</span></li><li>The scheduler writes two entries per cylinder into the event tables, the dwell start (cells <a class="addr" href="../map/#/v/14A0">0x14A0</a>, <a class="addr" href="../map/#/v/14A2">0x14A2</a>) and the spark (cells <a class="addr" href="../map/#/v/1480">0x1480</a>, <a class="addr" href="../map/#/v/1482">0x1482</a>); carrying out an event sets or clears the bit of that cylinder in the ignition latch byte written to port <a class="addr" href="bits.html#v-0441">0x0441</a> (bit pattern 01 02 04 08 10 20 for slots 0 to 5). <span class="badge disasm" title="listing 0xB5FC-0xB671 (event tables), 0x3EF7-0x3F1E (ORB RA6,40F7h[R5C]; ANDB RA6,40F7h[R5C]; STB RA6,0441h); ROM table 0x40F7 = 01 02 04 08 10 20 (notes/emulator-status.md (Ignition event chain), notes/slot-to-cylinder.md 2.1)">disasm e14</span></li><li>Both angles are cut into whole timer steps (an even number of timer counts, 3 degrees per count, so whole teeth of 6 degrees) and a rest of 0 to 7 units of 0.75 degrees, the sub-tooth part. <span class="badge disasm" title="listing 0xB5AC (MULUB R3E,RB0,#A0h), 0xB5BD-0xB5F8 (ANDB #07h; SHR #2; ADDB R40,14FEh; SUB R3E,R42), 0x6931-0x6950 (the cells 0x14FF and 0x14FE); tests/test_proof_p07.py &quot;code B5AC&quot;, &quot;code B5E3&quot;, &quot;code B5F0&quot;, &quot;code 3F30&quot;, &quot;code 3F43&quot;, &quot;code 3F46&quot; (notes/proof/P07-ignition-base.md 2.2, 2.3)">disasm e11</span></li><li>When the rest is not larger than the limit in cell <a class="addr" href="../map/#/v/1880">0x1880</a>, the scheduler moves the event earlier by the lead <a class="addr" href="../map/#/v/14FF">0x14FF</a> timer counts and lengthens the delay by <a class="addr" href="../map/#/v/14FE">0x14FE</a> units, 4 units per count, which keeps the same instant. Both cells grow with engine speed. <span class="badge disasm" title="listing 0xB5AC (MULUB R3E,RB0,#A0h), 0xB5BD-0xB5F8 (ANDB #07h; SHR #2; ADDB R40,14FEh; SUB R3E,R42), 0x6931-0x6950 (the cells 0x14FF and 0x14FE); tests/test_proof_p07.py &quot;code B5AC&quot;, &quot;code B5E3&quot;, &quot;code B5F0&quot;, &quot;code 3F30&quot;, &quot;code 3F43&quot;, &quot;code 3F46&quot; (notes/proof/P07-ignition-base.md 2.2, 2.3)">disasm e11</span></li><li>The event interrupt turns the sub-tooth part into a delay of (units times the last tooth period) divided by 8, and the coil driver changes state at the falling edge of the timer output HSO.0 after that delay. <span class="badge sim" title="tests/test_subtooth_slow.py spark_follows_base_map (+1, +2, +4 counts: -0.72, -1.47, -2.99 degrees at 3440 rpm; -0.75, -1.46, -2.98 at 6200 rpm); listing 0x3F2C-0x3F64 (AND R60,#000Eh; SHL R60,#2; MULU R5C,R92; SHRL R5C,#3; ADD HSI_TIME,R28,R5C) (notes/emulator-status.md (Sub-tooth spark and dwell timing), notes/proof/P07-ignition-base.md 2.2, 2.3)">sim e10</span></li><li>A table value that is one larger gives a spark 0.75 degrees earlier at 3440 and at 6200 rpm. <span class="badge sim" title="tests/test_subtooth_slow.py spark_follows_base_map (+1, +2, +4 counts: -0.72, -1.47, -2.99 degrees at 3440 rpm; -0.75, -1.46, -2.98 at 6200 rpm); listing 0x3F2C-0x3F64 (AND R60,#000Eh; SHL R60,#2; MULU R5C,R92; SHRL R5C,#3; ADD HSI_TIME,R28,R5C) (notes/emulator-status.md (Sub-tooth spark and dwell timing), notes/proof/P07-ignition-base.md 2.2, 2.3)">sim e10</span></li><li>The crank-wheel gap lies in segments 2 and 5, where the next segment reference comes <a class="addr" href="bits.html#v-0024">0x24</a> timer counts after the previous one instead of <a class="addr" href="../map/#/v/0028">0x28</a>. <span class="badge disasm" title="tests/test_slot_cylinder.py (data_bytes, coil_chain, gap_geometry); listing 0xAB5E (INC R8E), 0xA750 (LDB RBF,4246h[R8E]), 0xA7AD (SUB R5E,#0004h), 0xAF18-0xAF35 (notes/slot-to-cylinder.md 2, 5)">disasm e22</span></li><li>The cam signal read at the gap decides whether the segment count restarts at 0 or at 3. <span class="badge sim" title="tests/test_slot_cylinder.py (data_bytes, coil_chain, gap_geometry); listing 0xAB5E (INC R8E), 0xA750 (LDB RBF,4246h[R8E]), 0xA7AD (SUB R5E,#0004h), 0xAF18-0xAF35 (notes/slot-to-cylinder.md 2, 5)">sim e22</span></li></ul>
+<h3 id="dwell">Dwell</h3>
+<ul><li>The dwell is looked up in map 90 (<a class="addr" href="atlas.html#a-E0DA">0xE0DA</a>, 12 rows on engine speed by 7 columns on the battery count) and stored in cell <a class="addr" href="../map/#/v/1502">0x1502</a> as a crank angle in the same counts as the spark angle. <span class="badge car" title="car dumps (0x1502 = 21, 84, 145 with event spacing equal to 0x1502); tests/test_proof_p08.py dumps (notes/proof/P08-ignition-corrections.md 2.3)">car e16</span></li><li>In all three running dumps the spark event lies <a class="addr" href="../map/#/v/1502">0x1502</a> counts after the dwell-start event (within one count, and 16 counts less across the wheel gap), and <a class="addr" href="../map/#/v/1502">0x1502</a> equals the model of the map to within one count. <span class="badge car" title="car dumps (0x1502 = 21, 84, 145 with event spacing equal to 0x1502); tests/test_proof_p08.py dumps (notes/proof/P08-ignition-corrections.md 2.3)">car e16</span></li><li>The dwell is not allowed below the floor floor(rpm / 512) + 2 counts; the emulator replaces a smaller table value by that floor. <span class="badge sim" title="listing 0x692A-0x6964 (LD R1A,#00B4h; LCALL S_20CD; STB 1880h; ST R48,1502h), 0xB5B3 (SUB R3A,R3E,1502h); tests/test_proof_p08.py dwell_value; ROM map 0xE0DA against the floor at each row speed (recomputed for this chapter) (notes/proof/P08-ignition-corrections.md 2.3)">sim e15</span></li><li>At every row speed of the stock table, the floor lies below the smallest table cell of the row. <span class="badge disasm" title="listing 0x692A-0x6964 (LD R1A,#00B4h; LCALL S_20CD; STB 1880h; ST R48,1502h), 0xB5B3 (SUB R3A,R3E,1502h); tests/test_proof_p08.py dwell_value; ROM map 0xE0DA against the floor at each row speed (recomputed for this chapter) (notes/proof/P08-ignition-corrections.md 2.3)">disasm e15</span></li><li>The coil-on time follows from the angle and the engine speed: time in ms = 125 times the table value divided by the rpm. <span class="badge sim" title="tests/test_subtooth_slow.py coil_on_follows_dwell_table (880 rpm, battery counts 206 and 234: 17.48 and 14.48 degrees) (notes/emulator-status.md, notes/proof/P08-ignition-corrections.md 2.4)">sim e17</span></li><li>In the emulator, battery counts 206 and 234 at 880 rpm give a coil-on angle of 17.48 and 14.48 degrees, a difference of exactly the 3.00 degrees of the 4 counts between the two table values. <span class="badge sim" title="tests/test_subtooth_slow.py coil_on_follows_dwell_table (880 rpm, battery counts 206 and 234: 17.48 and 14.48 degrees) (notes/emulator-status.md, notes/proof/P08-ignition-corrections.md 2.4)">sim e17</span></li><li>Twenty of the 84 stock cells are 16 counts or less (12 degrees). For such short dwell angles the interrupt moves the dwell event 2 timer counts earlier and caps the sub-tooth delay at 13 units; when the cap applies the coil-on time grows. <span class="badge sim" title="listing 0x3DBE-0x3DDC; tests/test_proof_r4.py &quot;short dwell: ...&quot; and &quot;stock dwell table: 20 of 84 cells are &lt;= 16 units&quot; (notes/proof/R4-ignition-items.md 5)">sim e29</span></li><li>Twenty stock cells sit at the cap of 152 counts (114 degrees), which leaves 6 degrees, one tooth, of the 120-degree segment without coil current. This is an observation, not a proven design rule. <span class="badge disasm" title="listing 0x692A-0x6964 (LD R1A,#00B4h; LCALL S_20CD; STB 1880h; ST R48,1502h), 0xB5B3 (SUB R3A,R3E,1502h); tests/test_proof_p08.py dwell_value; ROM map 0xE0DA against the floor at each row speed (recomputed for this chapter) (notes/proof/P08-ignition-corrections.md 2.3)">disasm e15</span></li><li>The battery axis is in raw counts of register RD8 (twice floor(ADC / 2)). Two plausible scales, about 14.7 and 15 counts per volt, put the stock axis point 206 at about 14.0 or 13.7 volts; which is right is not known. <span class="badge unproven">unproven</span></li></ul>
+<h3 id="the-missing-spark-check">The missing-spark check</h3>
+<ul><li>At the end of each segment the code tests the ignition feedback input (HSI.0 interrupt pending bit). With feedback the counter of that cylinder (the six cells from <a class="addr" href="../map/#/v/1272">0x1272</a>) falls by one; without it the counter rises by <a class="addr" href="cal-diagnosis-4.html#c-D27F">0xD27F</a> = 4 and is capped at <a class="addr" href="cal-diagnosis-4.html#c-D280">0xD280</a> = 50. <span class="badge sim" title="listing 0xAB11-0xAB53 (JBC INT_PENDING,4; ADDB R38,1272h[R8E]; CMPB R38,017Ah[R6A]; CMPB R38,017Bh[R6A]; ORB RE1,40E7h[R8E]); ROM bytes 0xD27F = 4, 0xD280 = 0x32, 0xD281 = 0x28; tests/test_proof_r8_slow.py d27f (fault 015 after 760 ms with step 4, after 1360 ms with step 2; counters stop at 0x32) (notes/slot-to-cylinder.md 2.1, notes/proof/R8-vanos-limits-diag.md)">sim e18</span></li><li>When the counter exceeds <a class="addr" href="cal-diagnosis-4.html#c-D281">0xD281</a> = 40, which takes 11 missed sparks in a row, the cut bit of that cylinder is set and its injection is skipped. <span class="badge sim" title="listing 0xAB11-0xAB53 (JBC INT_PENDING,4; ADDB R38,1272h[R8E]; CMPB R38,017Ah[R6A]; CMPB R38,017Bh[R6A]; ORB RE1,40E7h[R8E]); ROM bytes 0xD27F = 4, 0xD280 = 0x32, 0xD281 = 0x28; tests/test_proof_r8_slow.py d27f (fault 015 after 760 ms with step 4, after 1360 ms with step 2; counters stop at 0x32) (notes/slot-to-cylinder.md 2.1, notes/proof/R8-vanos-limits-diag.md)">sim e18</span></li><li>When all six cut bits are set the code stores fault 015; otherwise it stores the fault of the single cylinder (025, 052, 024, 051, 023 or 050 for slots 0 to 5). <span class="badge disasm" title="listing 0x7FF2-0x8085 (CMPB R26,#3Fh; fault from 60h[R6A] or 30h[R24]); ROM bytes 0xD136 to 0xD141 (19 00 34 00 18 00 33 00 17 00 32 00) and 0xD166 = 0x0F (notes/slot-to-cylinder.md 2.2)">disasm e20</span></li><li>The three running dumps show fault 015 stored, all six counters at the cap <a class="addr" href="../map/#/v/0032">0x32</a> and the flag bit of fault 015 set. <span class="badge car" title="tests/test_proof_p14.py spark_bytes, dump_spark_counters, spark_coil_descriptors, dump_codes; car dumps (the six cells from 0x1272 = 0x32, 0x1018 bit 6) (notes/proof/P14-diagnostics.md)">car e19</span></li><li>The control unit resets itself when a dwell bit stays set for 0x30D counts of the high byte of its free-running timer, about 0.4 s, without a spark event following. <span class="badge disasm" title="listing 0x9221-0x9230 (SUB R26,R1E,[R1C]+; CMP R26,#030Dh; RST) (notes/emulator-status.md (Ignition event chain))">disasm e21</span></li></ul>
+<h3 id="cylinder-order">Cylinder order</h3>
+<ul><li>Slot k (segment number 0 to 5) drives bit k of the ignition output, and consecutive slots fire 120 degrees apart. <span class="badge sim" title="tests/test_slot_cylinder.py (data_bytes, coil_chain, gap_geometry); listing 0xAB5E (INC R8E), 0xA750 (LDB RBF,4246h[R8E]), 0xA7AD (SUB R5E,#0004h), 0xAF18-0xAF35 (notes/slot-to-cylinder.md 2, 5)">sim e22</span></li><li>The firmware names the six coil faults after control-unit pins, and the workshop manual's pin table lists the coils at those pins as cylinders 5, 3, 6, 2, 4 and 1, the firing order starting at cylinder 5; so slots 0 to 5 are taken as cylinders 5, 3, 6, 2, 4, 1 (source e23 in the evidence table). <span class="badge unproven">unproven</span></li><li>The step "fault number equals connector pin" is a naming match over about 30 descriptors, and the step from pin to coil is a document fact. No car test or board wiring has confirmed the chain. <span class="badge unproven">unproven</span></li></ul>
+<h3 id="worked-example-1-the-spark-sum-at-the-6200-rpm-car-dump">Worked example 1: the spark sum at the 6200 rpm car dump</h3>
+<ul><li>Conditions: RD0 = 155 (word <a class="addr" href="../map/#/v/14CC">0x14CC</a> = 24875, 6218.75 rpm), full load, cam bits unequal so table <a class="addr" href="atlas.html#a-DD27">0xDD27</a>, load above the last breakpoint, coolant count 161, fault 042 and fault 015 stored, knock control in fallback. <span class="badge car" title="car dump blank_start_full_load_6200_WE_off.BIN (sub-tooth bytes at 0x1482, cells 0x18BF, 0x1878, 0x1886) and blank_start_full_load_3440_WE_off.BIN; tests/test_proof_p07.py &quot;dump 6200 spark sub-tooth: RAE &amp; 7 = 6&quot;, &quot;dump 6200 model RAE 86 matches sub-tooth (mod 8)&quot;, &quot;dump 3440 model RAE 90..91 within the observed 89..91&quot;, &quot;dump 3440 VANOS branch 5933 ... -&gt; DDA1&quot;, &quot;dump 6200 VANOS branch 596F ... -&gt; DD27&quot; (notes/proof/P07-ignition-base.md 2.4, 3.3)">car e8</span></li><li>Base <a class="addr" href="cal-ignition.html#c-D061">0xD061</a> = 104. <span class="badge disasm" title="listing 0x6684-0x66A0 (LDBZE R22,005Fh[R68]; ADD R22,#803Ch; LD R1A,#008Ah; SUB R20,R22,R1C; ST R1C,1508h); the routine is called at 0x5090 and 0x50BD; tests/test_proof_r4.py &quot;S_6684 is called twice per main-loop pass&quot; (notes/proof/P07-ignition-base.md 2.1, notes/proof/R4-ignition-items.md 2)">disasm e1</span></li><li>Map 69 at 155 gives 62, so the term is 60 - 62 = -2. <span class="badge car" title="car dumps blank_start_idle_840_WE_off.BIN, blank_start_full_load_3440_WE_off.BIN, blank_start_full_load_6200_WE_off.BIN (0x1508 = 0x80A5, 0x80A4, 0x80A2); tests/test_proof_p07.py &quot;dump 3440 0x1508 = 80E0 - map69 (60)&quot;, &quot;dump 6200 ...&quot;, &quot;dump 840 ...&quot; (notes/proof/P07-ignition-base.md 2.4)">car e7</span></li><li>Table <a class="addr" href="atlas.html#a-DD27">0xDD27</a> at 155 and the top load column gives 84 (both neighbouring rows hold 84), so the term is 60 - 84 = -24. <span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></li><li>Map 79 at coolant count 161 reads 60 in the test's model, so the term is 0. <span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></li><li>The limit-state cell <a class="addr" href="../map/#/v/18BF">0x18BF</a> is 63 in the dump, so the term is 60 - 63 = -3. <span class="badge car" title="listing 0x68A4-0x6909 and 0x9290-0x9389; tests/test_proof_p08.py, the fifth check (the limit-state term); car dump blank_start_full_load_6200_WE_off.BIN (0x18BF = 0x3F, 0x1022 bit 2) (notes/proof/P08-ignition-corrections.md 2.2)">car e25</span></li><li>The fallback knock retard <a class="addr" href="../map/#/v/1878">0x1878</a> is 11 in the dump. <span class="badge car" title="car dump blank_start_full_load_6200_WE_off.BIN (sub-tooth bytes at 0x1482, cells 0x18BF, 0x1878, 0x1886) and blank_start_full_load_3440_WE_off.BIN; tests/test_proof_p07.py &quot;dump 6200 spark sub-tooth: RAE &amp; 7 = 6&quot;, &quot;dump 6200 model RAE 86 matches sub-tooth (mod 8)&quot;, &quot;dump 3440 model RAE 90..91 within the observed 89..91&quot;, &quot;dump 3440 VANOS branch 5933 ... -&gt; DDA1&quot;, &quot;dump 6200 VANOS branch 596F ... -&gt; DD27&quot; (notes/proof/P07-ignition-base.md 2.4, 3.3)">car e8</span></li><li>Sum: 104 - 2 - 24 + 0 - 3 + 11 = 86. The sub-tooth bytes of all eight events in the dump show the final angle modulo 8 as 6, and 86 modulo 8 is 6. <span class="badge car" title="car dump blank_start_full_load_6200_WE_off.BIN (sub-tooth bytes at 0x1482, cells 0x18BF, 0x1878, 0x1886) and blank_start_full_load_3440_WE_off.BIN; tests/test_proof_p07.py &quot;dump 6200 spark sub-tooth: RAE &amp; 7 = 6&quot;, &quot;dump 6200 model RAE 86 matches sub-tooth (mod 8)&quot;, &quot;dump 3440 model RAE 90..91 within the observed 89..91&quot;, &quot;dump 3440 VANOS branch 5933 ... -&gt; DDA1&quot;, &quot;dump 6200 VANOS branch 596F ... -&gt; DD27&quot; (notes/proof/P07-ignition-base.md 2.4, 3.3)">car e8</span></li><li>At this one point 0.75 times (104 - 86) = 13.5 degrees, and the tester's log of the same dump shows 14. <span class="badge car" title="tester log in sources/tester/ramdumps/information.txt (14 degrees at 6200 rpm, 10 degrees at 3440 rpm); tests/test_proof_p07.py &quot;logged 14 deg at 6200: 0.75 x (104 - 86) = 13.50&quot;, &quot;logged 10 deg at 3440&quot; (notes/proof/P07-ignition-base.md 2.4)">car e9</span></li><li>The 3440 rpm dump gives 91 or 90 in the same sum (10.5 or 9.75 degrees against a logged 10), but it was transient and proves nothing. <span class="badge car" title="tester log in sources/tester/ramdumps/information.txt (14 degrees at 6200 rpm, 10 degrees at 3440 rpm); tests/test_proof_p07.py &quot;logged 14 deg at 6200: 0.75 x (104 - 86) = 13.50&quot;, &quot;logged 10 deg at 3440&quot; (notes/proof/P07-ignition-base.md 2.4)">car e9</span></li></ul>
+<h3 id="worked-example-2-the-dwell-at-the-same-dump">Worked example 2: the dwell at the same dump</h3>
+<ul><li>Conditions: RD0 = 155, battery source cell <a class="addr" href="../map/#/v/1453">0x1453</a> = 219, so the battery count is 218. <span class="badge car" title="car dumps (0x1502 = 21, 84, 145 with event spacing equal to 0x1502); tests/test_proof_p08.py dumps (notes/proof/P08-ignition-corrections.md 2.3)">car e16</span></li><li>The dump holds <a class="addr" href="../map/#/v/1502">0x1502</a> = 145 counts, which is 108.75 degrees of crankshaft. <span class="badge car" title="car dumps (0x1502 = 21, 84, 145 with event spacing equal to 0x1502); tests/test_proof_p08.py dumps (notes/proof/P08-ignition-corrections.md 2.3)">car e16</span></li><li>The emulator's lookup of map 90 at (155, 218) gives 144 counts (144.4 by linear interpolation), one count below the dump. <span class="badge sim" title="car dumps (0x1502 = 21, 84, 145 with event spacing equal to 0x1502); tests/test_proof_p08.py dumps (notes/proof/P08-ignition-corrections.md 2.3)">sim e16</span></li><li>At 6218.75 rpm the crankshaft turns 37.31 degrees per millisecond, so 108.75 degrees take 2.91 ms, which equals 125 times 145 divided by 6218.75. <span class="badge sim" title="tests/test_subtooth_slow.py coil_on_follows_dwell_table (880 rpm, battery counts 206 and 234: 17.48 and 14.48 degrees) (notes/emulator-status.md, notes/proof/P08-ignition-corrections.md 2.4)">sim e17</span></li><li>The coil current itself was not measured. <span class="badge unproven">unproven</span></li></ul>
+<h2 id="what-you-can-change">What you can change</h2>
+<ul><li>Values are raw counts unless stated; one count of the spark sum is 0.75 degrees of crankshaft. <span class="badge sim" title="tests/test_subtooth_slow.py spark_follows_base_map (+1, +2, +4 counts: -0.72, -1.47, -2.99 degrees at 3440 rpm; -0.75, -1.46, -2.98 at 6200 rpm); listing 0x3F2C-0x3F64 (AND R60,#000Eh; SHL R60,#2; MULU R5C,R92; SHRL R5C,#3; ADD HSI_TIME,R28,R5C) (notes/emulator-status.md (Sub-tooth spark and dwell timing), notes/proof/P07-ignition-base.md 2.2, 2.3)">sim e10</span></li><li>Engine speed count RD0 = rpm / 40 and load count RD5 = 0.05 ms hold at the logged dump points. <span class="badge car" title="tests/test_proof_p00.py (RD0 = rpm / 40, RD5 = 0.05 ms, RD8 raw); car dumps (word 0x14CC = 4 x rpm) (notes/proof/P00-shared-axes.md)">car e31</span></li><li>Coolant counts are given raw because the degrees-Celsius scale is proven only near 14 and 70 to 73 degrees Celsius; the battery count has no proven volts scale. <span class="badge unproven">unproven</span></li></ul>
+<table><thead><tr><th>Address</th><th>Our name</th><th>Size and axis</th><th>Raw to unit</th><th>Stock value</th><th>Level</th></tr></thead><tbody><tr><td><a class="addr" href="cal-ignition.html#c-D061">0xD061</a></td><td>spark_base_constant</td><td>1 byte</td><td>counts; +1 moves every operating point one count later</td><td>104</td><td><span class="badge sim" title="listing 0x6979-0x6986 and 0x6987-0x6995 (unsigned LDBZE; ADD R20,#003Ch; SUB R20,R1C); tests/test_proof_p07.py &quot;RAD = D061 + sum(60 - map) at full load&quot;, &quot;one base-map count = one RAD count, opposite sign&quot;, &quot;DD27 stock maximum 101 &lt;= 127&quot; (notes/proof/P07-ignition-base.md 2.1)">sim e2</span></td></tr><tr><td><a class="addr" href="atlas.html#a-DCB5">0xDCB5</a></td><td>spark_base_adjust_by_speed</td><td>4 bytes, RD0 16, 62, 100, 150</td><td>counts, 60 neutral</td><td>59 60 61 62</td><td><span class="badge car" title="car dumps blank_start_idle_840_WE_off.BIN, blank_start_full_load_3440_WE_off.BIN, blank_start_full_load_6200_WE_off.BIN (0x1508 = 0x80A5, 0x80A4, 0x80A2); tests/test_proof_p07.py &quot;dump 3440 0x1508 = 80E0 - map69 (60)&quot;, &quot;dump 6200 ...&quot;, &quot;dump 840 ...&quot; (notes/proof/P07-ignition-base.md 2.4)">car e7</span></td></tr><tr><td><a class="addr" href="atlas.html#a-DCBE">0xDCBE</a></td><td>crank_spark_1</td><td>3 bytes, RD0 4, 9, 18</td><td>counts, cranking only</td><td>67 77 84</td><td><span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></td></tr><tr><td><a class="addr" href="atlas.html#a-DCC6">0xDCC6</a></td><td>crank_spark_2</td><td>3 bytes, RD7 22, 77, 181</td><td>counts, cranking only</td><td>67 60 55</td><td><span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></td></tr><tr><td><a class="addr" href="atlas.html#a-DCF3">0xDCF3</a></td><td>idle_spark_mt</td><td>8 bytes, RD0 14, 15, 16, 24, 33, 40, 62, 91</td><td>counts, idle and overrun, RBA.2 clear</td><td>77 83 80 80 81 85 90 93</td><td><span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></td></tr><tr><td><a class="addr" href="atlas.html#a-DD05">0xDD05</a></td><td>idle_spark_at</td><td>8 bytes, RD0 13, 15, 16, 24, 33, 40, 62, 91</td><td>counts, idle and overrun, RBA.2 set</td><td>83 81 80 80 81 85 90 93</td><td><span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></td></tr><tr><td><a class="addr" href="atlas.html#a-E664">0xE664</a></td><td>idle_spark_alt</td><td>8 bytes, rpm/10 40 to 180 step 20</td><td>counts, replaces both idle tables when bit 2 of <a class="addr" href="bits.html#v-1020">0x1020</a> is set</td><td>73 in all eight points</td><td><span class="badge sim" title="listing 0x66D0-0x66E7 and 0x7B1E-0x7B36; tests/test_proof_r4.py &quot;map 148 (1020.2 set, idle): axis input is [0x188B]&quot; (notes/proof/R4-ignition-items.md 4)">sim e30</span></td></tr><tr><td><a class="addr" href="atlas.html#a-DD27">0xDD27</a></td><td>wot_spark_vanos_ret</td><td>96 bytes, 16 rows RD0 by 6 columns RD5 92 to 164</td><td>counts, full load, cam bits unequal</td><td>60 to 101</td><td><span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></td></tr><tr><td><a class="addr" href="atlas.html#a-DDA1">0xDDA1</a></td><td>wot_spark_vanos_adv</td><td>96 bytes, same axes</td><td>counts, full load, cam bits equal</td><td>55 to 102</td><td><span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></td></tr><tr><td><a class="addr" href="atlas.html#a-DE8B">0xDE8B</a></td><td>pt_spark_vanos_ret</td><td>192 bytes, 16 rows RD0 by 12 columns RD5 20 to 164</td><td>counts, part load, cam bits unequal</td><td>60 to 107</td><td><span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></td></tr><tr><td><a class="addr" href="atlas.html#a-DF6B">0xDF6B</a></td><td>pt_spark_vanos_adv</td><td>192 bytes, same axes</td><td>counts, part load, cam bits equal</td><td>55 to 108</td><td><span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></td></tr><tr><td><a class="addr" href="atlas.html#a-DCCF">0xDCCF</a></td><td>idle_spark_corr_mt</td><td>4 bytes, RD7 23, 51, 104, 144</td><td>counts, cold idle term, RBA.2 clear</td><td>72 68 62 60</td><td><span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></td></tr><tr><td><a class="addr" href="atlas.html#a-DCD9">0xDCD9</a></td><td>idle_spark_corr_at</td><td>4 bytes, RD7 23, 51, 104, 144</td><td>counts, cold idle term, RBA.2 set</td><td>74 70 64 60</td><td><span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></td></tr><tr><td><a class="addr" href="atlas.html#a-DE13">0xDE13</a></td><td>spark_corr_pt</td><td>6 bytes, RD7 24, 51, 77, 104, 144, 182</td><td>counts, part load inside the window</td><td>68 68 68 66 62 60</td><td><span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D062">0xD062</a></td><td>spark_corr_load_max</td><td>1 byte</td><td>RD5 limit of the map 80 window (x 0.05 ms)</td><td>100</td><td><span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D063">0xD063</a></td><td>spark_corr_rpm_max</td><td>1 byte</td><td>RD0 limit of the map 80 window (x 40 rpm)</td><td>125</td><td><span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></td></tr><tr><td><a class="addr" href="atlas.html#a-DE07">0xDE07</a></td><td>spark_corr_pt_wot</td><td>4 bytes, RD7 51, 185, 205, 217</td><td>counts, load-region coolant term</td><td>64 60 60 56</td><td><span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D064">0xD064</a></td><td>spark_corr_load_min</td><td>1 byte</td><td>RD5 threshold for map 79 and the <a class="addr" href="cal-ignition.html#c-D066">0xD066</a> term (x 0.05 ms)</td><td>56</td><td><span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D065">0xD065</a></td><td>spark_term_rpm_min</td><td>1 byte</td><td>RD0 threshold of the <a class="addr" href="cal-ignition.html#c-D066">0xD066</a> term (x 40 rpm)</td><td>12</td><td><span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D066">0xD066</a></td><td>spark_global_corr</td><td>1 byte</td><td>counts, load-region constant, 60 neutral</td><td>60</td><td><span class="badge sim" title="listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases &quot;S_6684 start / idle / overrun / idle + 0x1020 bit 2 / idle + RBB.0 / full load / part load ...&quot;, &quot;DDA1 at RD0=..&quot;, &quot;DE8B at RD0=..&quot;; tests/test_proof_r4.py &quot;map 79 ...&quot;, &quot;map 80 ...&quot;, &quot;D064 = 56 ...&quot;, &quot;D065 = 12 ...&quot;; tests/test_proof_p08.py cold_idle_maps (notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4)">sim e3</span></td></tr><tr><td><a class="addr" href="atlas.html#a-DCE4">0xDCE4</a></td><td>ign_post_start_term_idle_target_vs_coolant</td><td>5 bytes, RD7 51, 86, 87, 108, 116</td><td>counts, post-start retard target at idle (below 60 retards)</td><td>60 60 52 52 58</td><td><span class="badge sim" title="listing 0x6741-0x681E; tests/test_proof_r4.py &quot;post-start term ...&quot;, &quot;hold: R7C - 0x1504 ...&quot;, &quot;decay: ...&quot;, &quot;840 dump: 0x1506 ... vs model&quot;, &quot;6200 dump: 0x14EC = 0x1000&quot;; car dumps (notes/proof/R4-ignition-items.md 2)">sim e24</span></td></tr><tr><td><a class="addr" href="atlas.html#a-DE20">0xDE20</a></td><td>ign_post_start_term_part_load_target_vs_coolant</td><td>5 bytes, RD7 97, 104, 113, 137, 148</td><td>counts, post-start retard target at part load</td><td>50 42 30 29 40</td><td><span class="badge sim" title="listing 0x6741-0x681E; tests/test_proof_r4.py &quot;post-start term ...&quot;, &quot;hold: R7C - 0x1504 ...&quot;, &quot;decay: ...&quot;, &quot;840 dump: 0x1506 ... vs model&quot;, &quot;6200 dump: 0x14EC = 0x1000&quot;; car dumps (notes/proof/R4-ignition-items.md 2)">sim e24</span></td></tr><tr><td><a class="addr" href="atlas.html#a-DE35">0xDE35</a></td><td>ign_post_start_weight_rpm_axis_rd0</td><td>36 bytes, 6 rows RD0 22, 40, 55, 62, 73, 100 by 6 columns RD5 20, 40, 52, 64, 92, 106 (axes at <a class="addr" href="atlas.html#a-DE27">0xDE27</a> and <a class="addr" href="atlas.html#a-DE2F">0xDE2F</a>)</td><td>weight out of 256, not an angle</td><td>13 to 242</td><td><span class="badge sim" title="listing 0x6741-0x681E; tests/test_proof_r4.py &quot;post-start term ...&quot;, &quot;hold: R7C - 0x1504 ...&quot;, &quot;decay: ...&quot;, &quot;840 dump: 0x1506 ... vs model&quot;, &quot;6200 dump: 0x14EC = 0x1000&quot;; car dumps (notes/proof/R4-ignition-items.md 2)">sim e24</span></td></tr><tr><td><a class="addr" href="atlas.html#a-DE63">0xDE63</a></td><td>ign_post_start_term_hold_time_vs_coolant</td><td>8 bytes, RD7 51, 77, 86, 87, 108, 109, 161, 171</td><td>hold time = value x 256 ticks of 10 ms</td><td>0 0 6 86 86 12 12 35</td><td><span class="badge sim" title="listing 0x6741-0x681E; tests/test_proof_r4.py &quot;post-start term ...&quot;, &quot;hold: R7C - 0x1504 ...&quot;, &quot;decay: ...&quot;, &quot;840 dump: 0x1506 ... vs model&quot;, &quot;6200 dump: 0x14EC = 0x1000&quot;; car dumps (notes/proof/R4-ignition-items.md 2)">sim e24</span></td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D069">0xD069</a></td><td>ign_post_start_term_decay_rate</td><td>1 byte</td><td>decay per call (0 counts as 1)</td><td>5</td><td><span class="badge sim" title="listing 0x6741-0x681E; tests/test_proof_r4.py &quot;post-start term ...&quot;, &quot;hold: R7C - 0x1504 ...&quot;, &quot;decay: ...&quot;, &quot;840 dump: 0x1506 ... vs model&quot;, &quot;6200 dump: 0x14EC = 0x1000&quot;; car dumps (notes/proof/R4-ignition-items.md 2)">sim e24</span></td></tr><tr><td><a class="addr" href="cal-limits.html#c-D093">0xD093</a></td><td>speed_limit_spark</td><td>1 byte</td><td>counts, limit-state spark term, 60 neutral</td><td>63</td><td><span class="badge sim" title="listing 0x68A4-0x6909 and 0x9290-0x9389; tests/test_proof_p08.py, the fifth check (the limit-state term); car dump blank_start_full_load_6200_WE_off.BIN (0x18BF = 0x3F, 0x1022 bit 2) (notes/proof/P08-ignition-corrections.md 2.2)">sim e25</span></td></tr><tr><td><a class="addr" href="cal-limits.html#c-D092">0xD092</a></td><td>speed_limit_ramp_divisor</td><td>1 byte</td><td>divisor of the limit-state ramp step (larger is slower)</td><td>60</td><td><span class="badge sim" title="listing 0x68A4-0x6909 and 0x9290-0x9389; tests/test_proof_p08.py, the fifth check (the limit-state term); car dump blank_start_full_load_6200_WE_off.BIN (0x18BF = 0x3F, 0x1022 bit 2) (notes/proof/P08-ignition-corrections.md 2.2)">sim e25</span></td></tr><tr><td><a class="addr" href="cal-limits.html#c-D094">0xD094</a></td><td>speed_limit</td><td>1 byte</td><td>speed count where the limiter term starts (unit unproven)</td><td>175</td><td><span class="badge disasm" title="listing 0x68A4-0x6909 and 0x9290-0x9389; tests/test_proof_p08.py, the fifth check (the limit-state term); car dump blank_start_full_load_6200_WE_off.BIN (0x18BF = 0x3F, 0x1022 bit 2) (notes/proof/P08-ignition-corrections.md 2.2)">disasm e25</span></td></tr><tr><td><a class="addr" href="cal-limits.html#c-D095">0xD095</a></td><td>speed_limit_hyst</td><td>1 byte</td><td>added to <a class="addr" href="cal-limits.html#c-D094">0xD094</a> for the hard state</td><td>4</td><td><span class="badge disasm" title="listing 0x68A4-0x6909 and 0x9290-0x9389; tests/test_proof_p08.py, the fifth check (the limit-state term); car dump blank_start_full_load_6200_WE_off.BIN (0x18BF = 0x3F, 0x1022 bit 2) (notes/proof/P08-ignition-corrections.md 2.2)">disasm e25</span></td></tr><tr><td><a class="addr" href="cal-limits.html#c-D096">0xD096</a></td><td>speed_limit_exit_margin</td><td>1 byte</td><td>the state ends below <a class="addr" href="cal-limits.html#c-D094">0xD094</a> minus this value</td><td>1</td><td><span class="badge disasm" title="listing 0x68A4-0x6909 and 0x9290-0x9389; tests/test_proof_p08.py, the fifth check (the limit-state term); car dump blank_start_full_load_6200_WE_off.BIN (0x18BF = 0x3F, 0x1022 bit 2) (notes/proof/P08-ignition-corrections.md 2.2)">disasm e25</span></td></tr><tr><td><a class="addr" href="cal-limits.html#c-D27E">0xD27E</a></td><td>rev_limit_no_speed</td><td>1 byte</td><td>RD0 above which the state sets without a road-speed signal (x 40 rpm)</td><td>150</td><td><span class="badge disasm" title="listing 0x68A4-0x6909 and 0x9290-0x9389; tests/test_proof_p08.py, the fifth check (the limit-state term); car dump blank_start_full_load_6200_WE_off.BIN (0x18BF = 0x3F, 0x1022 bit 2) (notes/proof/P08-ignition-corrections.md 2.2)">disasm e25</span></td></tr><tr><td><a class="addr" href="atlas.html#a-E0DA">0xE0DA</a></td><td>coil_dwell_angle_map</td><td>84 bytes, 12 rows RD0 1 to 175 by 7 columns RD8 88, 117, 147, 176, 206, 235, 242 (axes at <a class="addr" href="atlas.html#a-E0C5">0xE0C5</a> and <a class="addr" href="atlas.html#a-E0D3">0xE0D3</a>)</td><td>counts of 0.75 degrees, coil-on angle</td><td>5 to 152</td><td><span class="badge car" title="car dumps (0x1502 = 21, 84, 145 with event spacing equal to 0x1502); tests/test_proof_p08.py dumps (notes/proof/P08-ignition-corrections.md 2.3)">car e16</span></td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D022">0xD022</a></td><td>spark_angle_limit_max</td><td>1 byte</td><td>latest final angle, counts</td><td>118</td><td><span class="badge sim" title="listing 0xB574-0xB5A7 (LD R3C,0020h[R68]; CMPB R3B,#80h; STB R3A,RAE); ROM bytes 0xD022 = 0x76, 0xD023 = 0x2F; tests/test_proof_r4.py &quot;limit D023..D022: sum 80C8 -&gt; RAE 118&quot;, &quot;sum 800A -&gt; RAE 47&quot;, &quot;patched D022 = 100, D023 = 70: limits follow&quot; (notes/proof/R4-ignition-items.md 3)">sim e12</span></td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D023">0xD023</a></td><td>ign_final_angle_limit_advance_min_rae_count</td><td>1 byte</td><td>earliest final angle, counts</td><td>47</td><td><span class="badge sim" title="listing 0xB574-0xB5A7 (LD R3C,0020h[R68]; CMPB R3B,#80h; STB R3A,RAE); ROM bytes 0xD022 = 0x76, 0xD023 = 0x2F; tests/test_proof_r4.py &quot;limit D023..D022: sum 80C8 -&gt; RAE 118&quot;, &quot;sum 800A -&gt; RAE 47&quot;, &quot;patched D022 = 100, D023 = 70: limits follow&quot; (notes/proof/R4-ignition-items.md 3)">sim e12</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D27F">0xD27F</a></td><td>spark_miss_step</td><td>1 byte</td><td>added to the missing-spark counter per missed spark</td><td>4</td><td><span class="badge sim" title="listing 0xAB11-0xAB53 (JBC INT_PENDING,4; ADDB R38,1272h[R8E]; CMPB R38,017Ah[R6A]; CMPB R38,017Bh[R6A]; ORB RE1,40E7h[R8E]); ROM bytes 0xD27F = 4, 0xD280 = 0x32, 0xD281 = 0x28; tests/test_proof_r8_slow.py d27f (fault 015 after 760 ms with step 4, after 1360 ms with step 2; counters stop at 0x32) (notes/slot-to-cylinder.md 2.1, notes/proof/R8-vanos-limits-diag.md)">sim e18</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D280">0xD280</a></td><td>spark_miss_cap</td><td>1 byte</td><td>cap of the counter</td><td>50</td><td><span class="badge car" title="tests/test_proof_p14.py spark_bytes, dump_spark_counters, spark_coil_descriptors, dump_codes; car dumps (the six cells from 0x1272 = 0x32, 0x1018 bit 6) (notes/proof/P14-diagnostics.md)">car e19</span></td></tr><tr><td><a class="addr" href="cal-diagnosis-4.html#c-D281">0xD281</a></td><td>spark_miss_threshold</td><td>1 byte</td><td>counter value above which the cylinder is cut</td><td>40</td><td><span class="badge sim" title="listing 0xAB11-0xAB53 (JBC INT_PENDING,4; ADDB R38,1272h[R8E]; CMPB R38,017Ah[R6A]; CMPB R38,017Bh[R6A]; ORB RE1,40E7h[R8E]); ROM bytes 0xD27F = 4, 0xD280 = 0x32, 0xD281 = 0x28; tests/test_proof_r8_slow.py d27f (fault 015 after 760 ms with step 4, after 1360 ms with step 2; counters stop at 0x32) (notes/slot-to-cylinder.md 2.1, notes/proof/R8-vanos-limits-diag.md)">sim e18</span></td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D4E0">0xD4E0</a></td><td>ign_idle_speed_term_advance_vs_speed_deficit_idle_reference</td><td>12 bytes</td><td>counts of advance, index = speed deficit / 20 rpm</td><td>0 1 3 6 8 9 9 9 8 4 3 3</td><td><span class="badge sim" title="listing 0xB4B7-0xB571 and 0x9471-0x94E4; tests/test_proof_r4.py &quot;idle-speed term: ...&quot;, &quot;coast window ...&quot; (notes/proof/R4-ignition-items.md 5)">sim e26</span></td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D4EC">0xD4EC</a></td><td>ign_idle_speed_term_retard_vs_speed_excess_idle_reference</td><td>12 bytes</td><td>counts of retard, index = speed excess / 20 rpm</td><td>0 1 2 4 6 8 9 9 8 4 3 3</td><td><span class="badge sim" title="listing 0xB4B7-0xB571 and 0x9471-0x94E4; tests/test_proof_r4.py &quot;idle-speed term: ...&quot;, &quot;coast window ...&quot; (notes/proof/R4-ignition-items.md 5)">sim e26</span></td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D4C8">0xD4C8</a></td><td>ign_idle_speed_term_advance_vs_speed_deficit_coast_reference</td><td>12 bytes</td><td>counts of advance, coast reference</td><td>0 1 3 6 7 8 8 8 8 8 8 8</td><td><span class="badge sim" title="listing 0xB4B7-0xB571 and 0x9471-0x94E4; tests/test_proof_r4.py &quot;idle-speed term: ...&quot;, &quot;coast window ...&quot; (notes/proof/R4-ignition-items.md 5)">sim e26</span></td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D4D4">0xD4D4</a></td><td>ign_idle_speed_term_retard_vs_speed_excess_coast_reference</td><td>12 bytes</td><td>counts of retard, coast reference</td><td>0 1 3 6 9 10 10 10 10 10 10 10</td><td><span class="badge sim" title="listing 0xB4B7-0xB571 and 0x9471-0x94E4; tests/test_proof_r4.py &quot;idle-speed term: ...&quot;, &quot;coast window ...&quot; (notes/proof/R4-ignition-items.md 5)">sim e26</span></td></tr></tbody></table>
+<h2 id="drill-down">Drill-down</h2>
+<h3 id="routines">Routines</h3>
+<table><thead><tr><th>Address</th><th>Our name</th><th>What it does</th><th>Evidence</th></tr></thead><tbody><tr><td><a class="addr" href="prog-6000.html#r-6684">0x6684</a></td><td>ignition_task</td><td>builds the spark sum, then looks up the dwell</td><td>e1</td></tr><tr><td><a class="addr" href="prog-6000.html#r-6979">0x6979</a>, <a class="addr" href="prog-6000.html#r-6987">0x6987</a></td><td>spark_lookup_2d, spark_lookup_3d</td><td>R20 = R20 + 60 - table value (unsigned)</td><td>e2</td></tr><tr><td><a class="addr" href="prog-6000.html#r-66A5">0x66A5</a></td><td>ignition_base_map_select</td><td>chooses the base tables</td><td>e3</td></tr><tr><td><a class="addr" href="prog-6000.html#r-692A">0x692A</a></td><td>coil_dwell</td><td>map 90, floor <a class="addr" href="../map/#/v/1880">0x1880</a>, store <a class="addr" href="../map/#/v/1502">0x1502</a></td><td>e15</td></tr><tr><td><a class="addr" href="prog-b000.html#r-B37F">0xB37F</a></td><td>ignition_angle_calc</td><td>steps RAF towards RAD, adds the knock retard, clamps, writes the event tables</td><td>e11, e12, e13</td></tr><tr><td><a class="addr" href="prog-3000.html#r-3E50">0x3E50</a>, <a class="addr" href="prog-3000.html#r-3EF7">0x3EF7</a>, <a class="addr" href="prog-3000.html#r-3F23">0x3F23</a></td><td>ign_event_interrupt, ign_event_coil_latch, ign_event_subtooth_delay</td><td>event interrupt, coil latch, sub-tooth delay</td><td>e14, e10</td></tr><tr><td>0x3DBE-0x3DDC</td><td>(no name)</td><td>short-dwell handling</td><td>e29</td></tr><tr><td><a class="addr" href="prog-a000.html#r-AB11">0xAB11</a></td><td>(no name)</td><td>per-segment missing-spark counters</td><td>e18</td></tr><tr><td><a class="addr" href="prog-7000.html#r-7FF2">0x7FF2</a></td><td>(no name)</td><td>stores fault 015 and the per-cylinder coil faults</td><td>e20</td></tr><tr><td>0x9290-0x9389</td><td>(no name)</td><td>road-speed limit state RE2.1 and RBC.1</td><td>e25</td></tr><tr><td><a class="addr" href="prog-9000.html#r-9DD5">0x9DD5</a>, <a class="addr" href="prog-a000.html#r-A041">0xA041</a>, <a class="addr" href="prog-a000.html#r-A0BB">0xA0BB</a></td><td>spark_ceiling_ramp, spark_event_ramp_update, spark_limit_collect</td><td>spark-limit interventions, floor <a class="addr" href="../map/#/v/1512">0x1512</a></td><td>e28</td></tr><tr><td><a class="addr" href="prog-6000.html#r-6BF5">0x6BF5</a>, <a class="addr" href="prog-6000.html#r-6995">0x6995</a></td><td>spark_margin_bytes, ignition_reference_levels</td><td>limit bytes <a class="addr" href="../map/#/v/15E6">0x15E6</a>, <a class="addr" href="../map/#/v/15E7">0x15E7</a>, <a class="addr" href="../map/#/v/150A">0x150A</a>, <a class="addr" href="../map/#/v/150C">0x150C</a></td><td>e28</td></tr><tr><td><a class="addr" href="prog-8000.html#r-8F7F">0x8F7F</a></td><td>(no name)</td><td>sets RBA.2</td><td>e6</td></tr></tbody></table>
+<h3 id="ram-cells-and-flags">RAM cells and flags</h3>
+<table><thead><tr><th>Cell</th><th>Content</th><th>Evidence</th></tr></thead><tbody><tr><td>RAD, RAF, RAE</td><td>target, working and final angle (registers <a class="addr" href="../map/#/v/00AD">0xAD</a>, <a class="addr" href="../map/#/v/00AF">0xAF</a>, <a class="addr" href="../map/#/v/00AE">0xAE</a>)</td><td>e1, e12, e13</td></tr><tr><td><a class="addr" href="../map/#/v/1508">0x1508</a></td><td>0x80E0 minus map 69</td><td>e7</td></tr><tr><td><a class="addr" href="../map/#/v/1502">0x1502</a></td><td>dwell angle</td><td>e16</td></tr><tr><td><a class="addr" href="../map/#/v/1880">0x1880</a></td><td>dwell floor, floor(rpm / 512) + 2, also the sub-tooth limit</td><td>e15</td></tr><tr><td><a class="addr" href="../map/#/v/14FE">0x14FE</a>, <a class="addr" href="../map/#/v/14FF">0x14FF</a></td><td>delay lengthening and lead of the scheduler</td><td>e11</td></tr><tr><td><a class="addr" href="../map/#/v/1480">0x1480</a>/<a class="addr" href="../map/#/v/1482">0x1482</a>, <a class="addr" href="../map/#/v/14A0">0x14A0</a>/<a class="addr" href="../map/#/v/14A2">0x14A2</a></td><td>spark and dwell-start event tables (timer word and sub-tooth byte, four bytes per cylinder)</td><td>e14</td></tr><tr><td><a class="addr" href="../map/#/v/18BF">0x18BF</a>, <a class="addr" href="../map/#/v/18C0">0x18C0</a></td><td>limit-state spark term and its remainder</td><td>e25</td></tr><tr><td><a class="addr" href="../map/#/v/1506">0x1506</a>/<a class="addr" href="../map/#/v/1507">0x1507</a>, <a class="addr" href="../map/#/v/14EC">0x14EC</a>/<a class="addr" href="../map/#/v/14ED">0x14ED</a>, <a class="addr" href="../map/#/v/1504">0x1504</a></td><td>post-start weight (high byte <a class="addr" href="../map/#/v/1507">0x1507</a>), hold time, arming time</td><td>e24</td></tr><tr><td><a class="addr" href="../map/#/v/1536">0x1536</a>, <a class="addr" href="../map/#/v/1537">0x1537</a></td><td>ticks since the previous pass of the main loop</td><td>e24</td></tr><tr><td><a class="addr" href="../map/#/v/188B">0x188B</a></td><td>rpm / 10</td><td>e31</td></tr><tr><td><a class="addr" href="../map/#/v/1873">0x1873</a>, <a class="addr" href="../map/#/v/1874">0x1874</a>, <a class="addr" href="../map/#/v/1875">0x1875</a>, <a class="addr" href="../map/#/v/1878">0x1878</a></td><td>knock path (chapter 7)</td><td>e13</td></tr><tr><td>the six cells from <a class="addr" href="../map/#/v/1272">0x1272</a>, <a class="addr" href="bits.html#v-1023">0x1023</a>, <a class="addr" href="bits.html#v-1018">0x1018</a></td><td>missing-spark counters, cut bits, flag of fault 015</td><td>e18, e19</td></tr><tr><td><a class="addr" href="bits.html#v-1019">0x1019</a> bits 0, 1</td><td>latches of the coolant-sensor and intake-air-sensor faults</td><td>e3</td></tr><tr><td><a class="addr" href="bits.html#v-1020">0x1020</a> bit 2</td><td>selects map 148</td><td>e30</td></tr><tr><td><a class="addr" href="../map/#/v/1512">0x1512</a>, <a class="addr" href="../map/#/v/150A">0x150A</a>, <a class="addr" href="../map/#/v/150C">0x150C</a>, <a class="addr" href="../map/#/v/150E">0x150E</a>, <a class="addr" href="../map/#/v/1510">0x1510</a>, <a class="addr" href="../map/#/v/189F">0x189F</a>, <a class="addr" href="../map/#/v/15E6">0x15E6</a>, <a class="addr" href="../map/#/v/15E7">0x15E7</a></td><td>spark-limit interventions</td><td>e28</td></tr><tr><td>RB6.0, RB6.1, RB6.2</td><td>full load, idle, cranking</td><td>e3</td></tr><tr><td>RC7.1, RB7.3</td><td>coast cut-off active, coast condition</td><td>e3</td></tr><tr><td>RBA.2</td><td>selects the second idle table pair</td><td>e6</td></tr><tr><td>RE2.1, RE2.2, RE2.3</td><td>limiter state, cam-state bits</td><td>e25, e5</td></tr><tr><td>RBC.1, RBC.2, RBC.3</td><td>hard limiter state, post-start finished, post-start decaying</td><td>e24, e25</td></tr><tr><td>RC5.5, RC5.7</td><td>knock dynamic mode, knock retard from <a class="addr" href="../map/#/v/1878">0x1878</a></td><td>e13</td></tr><tr><td>RC6.5, RC6.7</td><td>idle-speed term reference, term on</td><td>e26</td></tr></tbody></table>
+<h3 id="axis-layout">Axis layout</h3>
+<p>The axis of every table is a header of the form [input register][n][n gap bytes]. The stored bytes are interval widths that the code walks downward from the top breakpoint, so the breakpoints below are decoded values. (tests/test_proof_p07.py, "DD0F stored bytes are gaps"; evidence e3)</p>
+<table><thead><tr><th>Table</th><th>Header</th><th>Axis input</th><th>Breakpoints (raw)</th></tr></thead><tbody><tr><td>map 69</td><td><a class="addr" href="cal-ignition-2.html#c-DCAF">0xDCAF</a></td><td>RD0</td><td>16, 62, 100, 150</td></tr><tr><td>map 70</td><td><a class="addr" href="cal-start.html#c-DCB9">0xDCB9</a></td><td>RD0</td><td>4, 9, 18</td></tr><tr><td>map 71</td><td><a class="addr" href="cal-start.html#c-DCC1">0xDCC1</a></td><td>RD7</td><td>22, 77, 181</td></tr><tr><td>maps 72, 73</td><td><a class="addr" href="cal-ignition-2.html#c-DCC9">0xDCC9</a>, <a class="addr" href="cal-ignition-2.html#c-DCD3">0xDCD3</a></td><td>RD7</td><td>23, 51, 104, 144</td></tr><tr><td>map 74</td><td><a class="addr" href="cal-ignition-2.html#c-DCDD">0xDCDD</a></td><td>RD7</td><td>51, 86, 87, 108, 116</td></tr><tr><td>map 75 (idle)</td><td><a class="addr" href="cal-ignition-2.html#c-DCE9">0xDCE9</a></td><td>RD0</td><td>14, 15, 16, 24, 33, 40, 62, 91</td></tr><tr><td>map 76 (idle, RBA.2)</td><td><a class="addr" href="cal-ignition-2.html#c-DCFB">0xDCFB</a></td><td>RD0</td><td>13, 15, 16, 24, 33, 40, 62, 91</td></tr><tr><td>map 77</td><td><a class="addr" href="cal-ignition-2.html#c-DD0D">0xDD0D</a></td><td>RD0, RD5</td><td>RD0 17, 22, 28, 33, 40, 50, 55, 62, 73, 82, 91, 100, 115, 133, 152, 160; RD5 92, 106, 120, 132, 148, 164</td></tr><tr><td>map 78</td><td><a class="addr" href="cal-ignition-2.html#c-DD87">0xDD87</a></td><td>RD0, RD5</td><td>same axes as map 77</td></tr><tr><td>map 84</td><td><a class="addr" href="cal-ignition-3.html#c-DE6B">0xDE6B</a></td><td>RD0, RD5</td><td>RD0 as map 77; RD5 20, 30, 40, 52, 64, 78, 92, 106, 120, 132, 148, 164</td></tr><tr><td>map 85</td><td><a class="addr" href="cal-ignition-3.html#c-DF4B">0xDF4B</a></td><td>RD0, RD5</td><td>same axes as map 84</td></tr><tr><td>map 79</td><td><a class="addr" href="cal-ignition-2.html#c-DE01">0xDE01</a></td><td>RD7</td><td>51, 185, 205, 217</td></tr><tr><td>map 80</td><td><a class="addr" href="cal-ignition-2.html#c-DE0B">0xDE0B</a></td><td>RD7</td><td>24, 51, 77, 104, 144, 182</td></tr><tr><td>map 81</td><td><a class="addr" href="cal-ignition-2.html#c-DE19">0xDE19</a></td><td>RD7</td><td>97, 104, 113, 137, 148</td></tr><tr><td>map 82</td><td><a class="addr" href="cal-ignition-3.html#c-DE25">0xDE25</a></td><td>RD0, RD5</td><td>RD0 22, 40, 55, 62, 73, 100; RD5 20, 40, 52, 64, 92, 106</td></tr><tr><td>map 83</td><td><a class="addr" href="cal-ignition-3.html#c-DE59">0xDE59</a></td><td>RD7</td><td>51, 77, 86, 87, 108, 109, 161, 171</td></tr><tr><td>map 90</td><td><a class="addr" href="cal-ignition-3.html#c-E0C3">0xE0C3</a></td><td>RD0, RD8</td><td>RD0 1, 4, 8, 11, 16, 22, 26, 55, 88, 119, 144, 175; RD8 88, 117, 147, 176, 206, 235, 242</td></tr><tr><td>map 148</td><td><a class="addr" href="cal-ignition-3.html#c-E65A">0xE65A</a></td><td>cell <a class="addr" href="../map/#/v/188B">0x188B</a> (rpm / 10)</td><td>40, 60, 80, 100, 120, 140, 160, 180</td></tr><tr><td>maps 67, 68</td><td><a class="addr" href="cal-ignition-2.html#c-DC9B">0xDC9B</a>, <a class="addr" href="cal-ignition-2.html#c-DCA5">0xDCA5</a></td><td>RD0</td><td>24, 40, 50, 100 and 24, 40, 90, 150</td></tr><tr><td>maps 91, 92</td><td><a class="addr" href="cal-ignition-3.html#c-E12E">0xE12E</a>, <a class="addr" href="cal-ignition-3.html#c-E154">0xE154</a></td><td>RD0, RD5</td><td>RD0 45, 60, 75, 100; RD5 20, 50, 90, 120, 150, 170</td></tr><tr><td>map 95</td><td><a class="addr" href="cal-ignition-3.html#c-E1DC">0xE1DC</a></td><td>RD0, RD5</td><td>RD0 28, 60, 89, 125; RD5 30, 50, 80, 110</td></tr></tbody></table>
+<h3 id="items-of-the-ignition-path-that-are-not-in-the-tuning-table">Items of the ignition path that are not in the tuning table</h3>
+<table><thead><tr><th>Address</th><th>Our name</th><th>Stock</th><th>What the code does with it</th><th>Evidence</th></tr></thead><tbody><tr><td><a class="addr" href="atlas.html#a-DCA1">0xDCA1</a></td><td>spark_retard_at_normal_fuel_resume</td><td>17 12 10 6</td><td>retard added to RAF when fuel resumes normally</td><td>e27</td></tr><tr><td><a class="addr" href="atlas.html#a-DCAB">0xDCAB</a></td><td>spark_retard_at_fuel_resume_with_fast_rpm_drop_or_throttle_opening</td><td>8 6 5 4</td><td>the same after a fast speed drop or a throttle opening</td><td>e27</td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D024">0xD024</a></td><td>spark_ramp_step_table_period_step_per_state_1_3</td><td>03 01 01 06 01 03 02 01 02 01 08 13</td><td>period in segments and step in counts of the RAF ramp, states 1 to 6</td><td>e27</td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D02A">0xD02A</a>, <a class="addr" href="cal-ignition.html#c-D02B">0xD02B</a></td><td>spark_ramp_state_4_step_period_normal_fuel_resume, spark_ramp_state_4_step</td><td>2, 1</td><td>state 4 period and step</td><td>e27</td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D02C">0xD02C</a>, <a class="addr" href="cal-ignition.html#c-D02D">0xD02D</a></td><td>spark_ramp_state_5_step_period_resume_with_fast_rpm_drop, spark_ramp_state_5_step</td><td>2, 1</td><td>state 5 period and step</td><td>e27</td></tr><tr><td><a class="addr" href="cal-knock.html#c-D02E">0xD02E</a>, <a class="addr" href="cal-knock.html#c-D02F">0xD02F</a></td><td>tip_in_spark_ramp_segments_per_step_ramp_table_entry_6_low_byte, tip_in_spark_ramp_step_per_update_ramp_table_entry_6_high_byte</td><td>8, 19</td><td>the tip-in ramp, shared with chapter 7</td><td>e27</td></tr><tr><td><a class="addr" href="cal-knock.html#c-E1F8">0xE1F8</a></td><td>knock_dynamic_mode_spark_offset</td><td>5 bytes (data <a class="addr" href="atlas.html#a-E1FF">0xE1FF</a>), 06 07 0A 0D 17</td><td>retard added to RAF at a tip-in; explained in chapter 7</td><td>e27</td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D067">0xD067</a></td><td>spark_ramp_rest_state_speed_margin_over_idle_reference</td><td>0</td><td>rest-state selection of the ramp</td><td>e27</td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D068">0xD068</a></td><td>spark_ramp_rest_state_load_threshold</td><td>90</td><td>rest-state selection, RD5</td><td>e27</td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D06F">0xD06F</a>, <a class="addr" href="cal-ignition.html#c-D070">0xD070</a></td><td>overrun_resume_throttle_opening_threshold, overrun_resume_rpm_drop_threshold</td><td>10, 100</td><td>pick resume state 5 instead of 4</td><td>e27</td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D071">0xD071</a>, <a class="addr" href="cal-ignition.html#c-D072">0xD072</a></td><td>overrun_resume_duration_of_spark_state_5, overrun_resume_duration_of_spark_state_4</td><td>2, 3</td><td>duration of the resume states in engine cycles</td><td>e27</td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D08D">0xD08D</a>, <a class="addr" href="cal-ignition.html#c-D08E">0xD08E</a>, <a class="addr" href="cal-idle.html#c-D08F">0xD08F</a>, <a class="addr" href="cal-ignition.html#c-D090">0xD090</a>, <a class="addr" href="cal-ignition.html#c-D091">0xD091</a></td><td>shift_retard_s_9dd5_*</td><td>5, 2, 0, 5, 20</td><td>sampling, threshold and ramp-out of the input-requested spark floor <a class="addr" href="../map/#/v/189F">0x189F</a></td><td>e28</td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D097">0xD097</a>, <a class="addr" href="cal-ignition.html#c-D098">0xD098</a>, <a class="addr" href="cal-ignition.html#c-D099">0xD099</a>, <a class="addr" href="cal-ignition.html#c-D09A">0xD09A</a>, <a class="addr" href="cal-ignition.html#c-D09B">0xD09B</a></td><td>ign_idle_speed_term_*</td><td>14, 2, 64, 80, 28</td><td>coast window, speed threshold and filter gain of the idle-speed term</td><td>e26</td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D0EA">0xD0EA</a></td><td>gearbox_intervention_timeout</td><td>100</td><td>intervention time-out in 10 ms steps, then fault 057</td><td>e28</td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D0EB">0xD0EB</a>, <a class="addr" href="cal-ignition.html#c-D0EC">0xD0EC</a>, <a class="addr" href="cal-ignition.html#c-D0ED">0xD0ED</a></td><td>spark_retard_intervention_input_mode_rbb_4_*</td><td>7, 4, 80</td><td>ramp-in, ramp-out and target of one input-requested retard</td><td>e28</td></tr><tr><td><a class="addr" href="cal-ignition.html#c-D0EF">0xD0EF</a></td><td>spark_advance_limit_intervention_input_mode_rbb_3_release_step</td><td>4</td><td>release step of the held early limit</td><td>e28</td></tr><tr><td><a class="addr" href="atlas.html#a-E13C">0xE13C</a></td><td>gearbox_intervention_advance_limit_rpm_not_rising_at_the_start</td><td>4 x 6</td><td>early limit while the intervention runs, speed not rising at its start</td><td>e28</td></tr><tr><td><a class="addr" href="atlas.html#a-E162">0xE162</a></td><td>gearbox_intervention_advance_limit_rpm_rising_at_the_start</td><td>4 x 6</td><td>the same, speed rising</td><td>e28</td></tr><tr><td><a class="addr" href="atlas.html#a-E1E8">0xE1E8</a></td><td>advance_limit_intervention_input_mode_rbb_3_spark_limit</td><td>4 x 4</td><td>early limit of the held input mode</td><td>e28</td></tr></tbody></table>
+<p>Names with "gearbox" or "input mode" are our names for the code's behaviour; what drives the input lines is unproven.</p>
+<h3 id="coverage">Coverage</h3>
+<p>This chapter accounts for 24 maps (the 22 of the ignition system in <code>definitions/623.json</code> plus the cranking maps 70 and 71 of the start system), 42 constants (the 33 of the ignition system plus <a class="addr" href="cal-limits.html#c-D092">0xD092</a> to <a class="addr" href="cal-limits.html#c-D096">0xD096</a>, <a class="addr" href="cal-limits.html#c-D27E">0xD27E</a>, <a class="addr" href="cal-diagnosis-4.html#c-D27F">0xD27F</a>, <a class="addr" href="cal-diagnosis-4.html#c-D280">0xD280</a> and <a class="addr" href="cal-diagnosis-4.html#c-D281">0xD281</a> from the limits and diagnosis systems), 5 arrays, and all 60 rows of <code>proof/rom_items.csv</code> whose system is ignition or dwell. Every address of these lists is in the tuning table or in one of the Drill-down tables. Left out: none. Shared with chapter 7: <a class="addr" href="cal-knock.html#c-D02E">0xD02E</a>, <a class="addr" href="cal-knock.html#c-D02F">0xD02F</a> and the tip-in retard map 96 (<a class="addr" href="cal-knock.html#c-E1F8">0xE1F8</a>, data <a class="addr" href="atlas.html#a-E1FF">0xE1FF</a>), which chapter 7 explains. The limiter constants <a class="addr" href="cal-limits.html#c-D092">0xD092</a> to <a class="addr" href="cal-limits.html#c-D096">0xD096</a> and <a class="addr" href="cal-limits.html#c-D27E">0xD27E</a> are shown here only for their spark term; chapter 11 covers the limiter itself.</p>
+<h3 id="evidence">Evidence</h3>
+<table><thead><tr><th>Key</th><th>Code address, test name or dump</th><th>Note file</th></tr></thead><tbody><tr><td>e1</td><td>listing 0x6684-0x66A0 (LDBZE R22,005Fh[R68]; ADD R22,#803Ch; LD R1A,#008Ah; SUB R20,R22,R1C; ST R1C,1508h); the routine is called at 0x5090 and 0x50BD; tests/test_proof_r4.py "S_6684 is called twice per main-loop pass"</td><td>notes/proof/P07-ignition-base.md 2.1, notes/proof/R4-ignition-items.md 2</td></tr><tr><td>e2</td><td>listing 0x6979-0x6986 and 0x6987-0x6995 (unsigned LDBZE; ADD R20,#003Ch; SUB R20,R1C); tests/test_proof_p07.py "RAD = D061 + sum(60 - map) at full load", "one base-map count = one RAD count, opposite sign", "DD27 stock maximum 101 &lt;= 127"</td><td>notes/proof/P07-ignition-base.md 2.1</td></tr><tr><td>e3</td><td>listing 0x66A5-0x6732 and 0x67C6-0x6892; tests/test_proof_p07.py cases "S_6684 start / idle / overrun / idle + <a class="addr" href="bits.html#v-1020">0x1020</a> bit 2 / idle + RBB.0 / full load / part load ...", "DDA1 at RD0=..", "DE8B at RD0=.."; tests/test_proof_r4.py "map 79 ...", "map 80 ...", "D064 = 56 ...", "D065 = 12 ..."; tests/test_proof_p08.py cold_idle_maps</td><td>notes/proof/P07-ignition-base.md 3, notes/proof/P08-ignition-corrections.md 2.1, notes/proof/R4-ignition-items.md 3, 4</td></tr><tr><td>e4</td><td>listing 0x690C-0x6924 (clamp to 0x8000..0x80FF, STB R20,RAD); tests/test_proof_p07.py "code 690C", "code 6915", "code 6924"</td><td>notes/proof/P07-ignition-base.md 2.1</td></tr><tr><td>e5</td><td>listing 0x5933-0x59A0 (RE2.2, RE2.3 and the delay cell <a class="addr" href="../map/#/v/18BE">0x18BE</a>); tests/test_proof_p07.py "code 5933 ...", "code 59A0 ..."</td><td>notes/proof/P07-ignition-base.md 3.3</td></tr><tr><td>e6</td><td>listing 0x8F7F-0x8F8D (ANDB RBA,#FBh; JBC R1C,6; JBC R9C,0; ORB RBA,#04h); ROM byte <a class="addr" href="cal-lambda.html#c-D00B">0xD00B</a> = <a class="addr" href="bits.html#v-005F">0x5F</a>; tests/test_proof_p07.py "D00B = 5F"; tests/test_proof_r4.py "RBA.2 = 0: idle block reads map 72", "RBA.2 = 1: idle block reads map 73"</td><td>notes/proof/P07-ignition-base.md 3, notes/proof/R4-ignition-items.md 5</td></tr><tr><td>e7</td><td>car dumps blank_start_idle_840_WE_off.BIN, blank_start_full_load_3440_WE_off.BIN, blank_start_full_load_6200_WE_off.BIN (<a class="addr" href="../map/#/v/1508">0x1508</a> = 0x80A5, 0x80A4, 0x80A2); tests/test_proof_p07.py "dump 3440 <a class="addr" href="../map/#/v/1508">0x1508</a> = 80E0 - map69 (60)", "dump 6200 ...", "dump 840 ..."</td><td>notes/proof/P07-ignition-base.md 2.4</td></tr><tr><td>e8</td><td>car dump blank_start_full_load_6200_WE_off.BIN (sub-tooth bytes at <a class="addr" href="../map/#/v/1482">0x1482</a>, cells <a class="addr" href="../map/#/v/18BF">0x18BF</a>, <a class="addr" href="../map/#/v/1878">0x1878</a>, <a class="addr" href="bits.html#v-1886">0x1886</a>) and blank_start_full_load_3440_WE_off.BIN; tests/test_proof_p07.py "dump 6200 spark sub-tooth: RAE &amp; 7 = 6", "dump 6200 model RAE 86 matches sub-tooth (mod 8)", "dump 3440 model RAE 90..91 within the observed 89..91", "dump 3440 VANOS branch 5933 ... -&gt; DDA1", "dump 6200 VANOS branch 596F ... -&gt; DD27"</td><td>notes/proof/P07-ignition-base.md 2.4, 3.3</td></tr><tr><td>e9</td><td>tester log in sources/tester/ramdumps/information.txt (14 degrees at 6200 rpm, 10 degrees at 3440 rpm); tests/test_proof_p07.py "logged 14 deg at 6200: 0.75 x (104 - 86) = 13.50", "logged 10 deg at 3440"</td><td>notes/proof/P07-ignition-base.md 2.4</td></tr><tr><td>e10</td><td>tests/test_subtooth_slow.py spark_follows_base_map (+1, +2, +4 counts: -0.72, -1.47, -2.99 degrees at 3440 rpm; -0.75, -1.46, -2.98 at 6200 rpm); listing 0x3F2C-0x3F64 (AND R60,#000Eh; SHL R60,#2; MULU R5C,R92; SHRL R5C,#3; ADD HSI_TIME,R28,R5C)</td><td>notes/emulator-status.md (Sub-tooth spark and dwell timing), notes/proof/P07-ignition-base.md 2.2, 2.3</td></tr><tr><td>e11</td><td>listing 0xB5AC (MULUB R3E,RB0,#A0h), 0xB5BD-0xB5F8 (ANDB #07h; SHR #2; ADDB R40,14FEh; SUB R3E,R42), 0x6931-0x6950 (the cells <a class="addr" href="../map/#/v/14FF">0x14FF</a> and <a class="addr" href="../map/#/v/14FE">0x14FE</a>); tests/test_proof_p07.py "code B5AC", "code B5E3", "code B5F0", "code 3F30", "code 3F43", "code 3F46"</td><td>notes/proof/P07-ignition-base.md 2.2, 2.3</td></tr><tr><td>e12</td><td>listing 0xB574-0xB5A7 (LD R3C,0020h[R68]; CMPB R3B,#80h; STB R3A,RAE); ROM bytes <a class="addr" href="cal-ignition.html#c-D022">0xD022</a> = <a class="addr" href="../map/#/v/0076">0x76</a>, <a class="addr" href="cal-ignition.html#c-D023">0xD023</a> = 0x2F; tests/test_proof_r4.py "limit D023..D022: sum 80C8 -&gt; RAE 118", "sum 800A -&gt; RAE 47", "patched D022 = 100, D023 = 70: limits follow"</td><td>notes/proof/R4-ignition-items.md 3</td></tr><tr><td>e13</td><td>listing 0xB414-0xB47B (LDB R3A,RAF; JBC RC5,7; LDBZE R3E,1878h; 11ECh[R3E] and 177Ah[R3E]; ADD R3A,R3E); 0xA018 STB R24,1878h</td><td>notes/proof/P07-ignition-base.md 2.2</td></tr><tr><td>e14</td><td>listing 0xB5FC-0xB671 (event tables), 0x3EF7-0x3F1E (ORB RA6,40F7h[R5C]; ANDB RA6,40F7h[R5C]; STB RA6,0441h); ROM table <a class="addr" href="prog-4000.html#d-40F7">0x40F7</a> = 01 02 04 08 10 20</td><td>notes/emulator-status.md (Ignition event chain), notes/slot-to-cylinder.md 2.1</td></tr><tr><td>e15</td><td>listing 0x692A-0x6964 (LD R1A,#00B4h; LCALL S_20CD; STB 1880h; ST R48,1502h), 0xB5B3 (SUB R3A,R3E,1502h); tests/test_proof_p08.py dwell_value; ROM map <a class="addr" href="atlas.html#a-E0DA">0xE0DA</a> against the floor at each row speed (recomputed for this chapter)</td><td>notes/proof/P08-ignition-corrections.md 2.3</td></tr><tr><td>e16</td><td>car dumps (<a class="addr" href="../map/#/v/1502">0x1502</a> = 21, 84, 145 with event spacing equal to <a class="addr" href="../map/#/v/1502">0x1502</a>); tests/test_proof_p08.py dumps</td><td>notes/proof/P08-ignition-corrections.md 2.3</td></tr><tr><td>e17</td><td>tests/test_subtooth_slow.py coil_on_follows_dwell_table (880 rpm, battery counts 206 and 234: 17.48 and 14.48 degrees)</td><td>notes/emulator-status.md, notes/proof/P08-ignition-corrections.md 2.4</td></tr><tr><td>e18</td><td>listing 0xAB11-0xAB53 (JBC INT_PENDING,4; ADDB R38,1272h[R8E]; CMPB R38,017Ah[R6A]; CMPB R38,017Bh[R6A]; ORB RE1,40E7h[R8E]); ROM bytes <a class="addr" href="cal-diagnosis-4.html#c-D27F">0xD27F</a> = 4, <a class="addr" href="cal-diagnosis-4.html#c-D280">0xD280</a> = <a class="addr" href="../map/#/v/0032">0x32</a>, <a class="addr" href="cal-diagnosis-4.html#c-D281">0xD281</a> = <a class="addr" href="../map/#/v/0028">0x28</a>; tests/test_proof_r8_slow.py d27f (fault 015 after 760 ms with step 4, after 1360 ms with step 2; counters stop at <a class="addr" href="../map/#/v/0032">0x32</a>)</td><td>notes/slot-to-cylinder.md 2.1, notes/proof/R8-vanos-limits-diag.md</td></tr><tr><td>e19</td><td>tests/test_proof_p14.py spark_bytes, dump_spark_counters, spark_coil_descriptors, dump_codes; car dumps (the six cells from <a class="addr" href="../map/#/v/1272">0x1272</a> = <a class="addr" href="../map/#/v/0032">0x32</a>, <a class="addr" href="bits.html#v-1018">0x1018</a> bit 6)</td><td>notes/proof/P14-diagnostics.md</td></tr><tr><td>e20</td><td>listing 0x7FF2-0x8085 (CMPB R26,#3Fh; fault from 60h[R6A] or 30h[R24]); ROM bytes <a class="addr" href="cal-diagnosis-2.html#c-D136">0xD136</a> to 0xD141 (19 00 34 00 18 00 33 00 17 00 32 00) and <a class="addr" href="cal-diagnosis-3.html#c-D166">0xD166</a> = <a class="addr" href="bits.html#v-000F">0x0F</a></td><td>notes/slot-to-cylinder.md 2.2</td></tr><tr><td>e21</td><td>listing 0x9221-0x9230 (SUB R26,R1E,[R1C]+; CMP R26,#030Dh; RST)</td><td>notes/emulator-status.md (Ignition event chain)</td></tr><tr><td>e22</td><td>tests/test_slot_cylinder.py (data_bytes, coil_chain, gap_geometry); listing 0xAB5E (INC R8E), 0xA750 (LDB RBF,4246h[R8E]), 0xA7AD (SUB R5E,#0004h), 0xAF18-0xAF35</td><td>notes/slot-to-cylinder.md 2, 5</td></tr><tr><td>e23</td><td>workshop manual for the E36 (publisher Bentley), table of the control-unit pin assignment of the M3.3.1, printed pages 130-32 and 130-33</td><td>notes/slot-to-cylinder.md 2.2</td></tr><tr><td>e24</td><td>listing 0x6741-0x681E; tests/test_proof_r4.py "post-start term ...", "hold: R7C - <a class="addr" href="../map/#/v/1504">0x1504</a> ...", "decay: ...", "840 dump: <a class="addr" href="../map/#/v/1506">0x1506</a> ... vs model", "6200 dump: <a class="addr" href="../map/#/v/14EC">0x14EC</a> = 0x1000"; car dumps</td><td>notes/proof/R4-ignition-items.md 2</td></tr><tr><td>e25</td><td>listing 0x68A4-0x6909 and 0x9290-0x9389; tests/test_proof_p08.py, the fifth check (the limit-state term); car dump blank_start_full_load_6200_WE_off.BIN (<a class="addr" href="../map/#/v/18BF">0x18BF</a> = <a class="addr" href="../map/#/v/003F">0x3F</a>, <a class="addr" href="bits.html#v-1022">0x1022</a> bit 2)</td><td>notes/proof/P08-ignition-corrections.md 2.2</td></tr><tr><td>e26</td><td>listing 0xB4B7-0xB571 and 0x9471-0x94E4; tests/test_proof_r4.py "idle-speed term: ...", "coast window ..."</td><td>notes/proof/R4-ignition-items.md 5</td></tr><tr><td>e27</td><td>listing 0x9C77-0x9CC0, 0xB3BC-0xB411, 0xB1DB-0xB1F7 (ramp states, resume maps 67 and 68); tests/test_proof_r3.py (read sites of <a class="addr" href="cal-ignition.html#c-D02A">0xD02A</a>, <a class="addr" href="cal-ignition.html#c-D02C">0xD02C</a>, <a class="addr" href="cal-ignition.html#c-D067">0xD067</a>, <a class="addr" href="cal-ignition.html#c-D068">0xD068</a>, <a class="addr" href="cal-ignition.html#c-D06F">0xD06F</a> to <a class="addr" href="cal-ignition.html#c-D072">0xD072</a>)</td><td>notes/proof/R3-fuel-transient-overrun.md</td></tr><tr><td>e28</td><td>listing 0xA041-0xA0F5, 0x6BF5-0x6C46, <a class="addr" href="prog-9000.html#r-9DD5">0x9DD5</a>; tests/test_proof_r5_slow.py scenarios gearbox, gearbox_long, adv_lim, retard</td><td>notes/proof/R5-knock-rom-items.md (Spark interventions)</td></tr><tr><td>e29</td><td>listing 0x3DBE-0x3DDC; tests/test_proof_r4.py "short dwell: ..." and "stock dwell table: 20 of 84 cells are &lt;= 16 units"</td><td>notes/proof/R4-ignition-items.md 5</td></tr><tr><td>e30</td><td>listing 0x66D0-0x66E7 and 0x7B1E-0x7B36; tests/test_proof_r4.py "map 148 (1020.2 set, idle): axis input is [<a class="addr" href="../map/#/v/188B">0x188B</a>]"</td><td>notes/proof/R4-ignition-items.md 4</td></tr><tr><td>e31</td><td>tests/test_proof_p00.py (RD0 = rpm / 40, RD5 = 0.05 ms, RD8 raw); car dumps (word <a class="addr" href="../map/#/v/14CC">0x14CC</a> = 4 x rpm)</td><td>notes/proof/P00-shared-axes.md</td></tr></tbody></table>
+<h2 id="not-settled">Not settled</h2>
+<ul><li>The absolute angle: spark at top dead centre for a final angle of 104 counts is consistent with one valid car point (6200 rpm, 14 degrees logged against 13.5 computed). A timing light at idle, at part load and at full load on a car would test the zero point everywhere. (no test known) <span class="badge unproven">unproven</span></li><li>Which wire the input line R9C.0 is, and so what the two idle tables stand for. A car test with the line pulled would settle it. (test G01) <span class="badge unproven">unproven</span></li><li>Which physical cam position the two copies of each load table stand for. This needs the solenoid polarity and a cam-phase measurement (chapter 10). (test V01) <span class="badge unproven">unproven</span></li><li>Why the post-start retard exists, and its size on a car; only its two clocks are in the dumps. A timing light in the first minutes after a start would measure it. (test E01) <span class="badge unproven">unproven</span></li><li>Battery volts per count of the dwell axis, so every column header in volts. A logged battery voltage against the count in register RD8 would settle it. (test B01) <span class="badge unproven">unproven</span></li><li>Coil current: the coil-on time is computed, not measured. A current probe on one coil would measure it. (no test known) <span class="badge unproven">unproven</span></li><li>The degrees-Celsius scale below 14 degrees for every coolant axis in this chapter. A cold-start log with a thermometer would settle it. (test T01) <span class="badge unproven">unproven</span></li><li>The unit of the speed count behind the limiter threshold <a class="addr" href="cal-limits.html#c-D094">0xD094</a> (pulses per kilometre). (test S01) <span class="badge unproven">unproven</span></li><li>The load count RD5: the scale of 0.05 ms is the tester's load scale (two car points), and whether the underlying count is 1 or 2 microseconds per step is not proven. A flow-bench or injector-pulse measurement against the logged load would settle it. (test F01) <span class="badge unproven">unproven</span></li><li>What drives the three input lines of the spark interventions, and so the names of their modes. (test G03) <span class="badge unproven">unproven</span></li><li>The slot-to-cylinder assignment. Unplug the front coil (cylinder 1) of a car whose ignition monitoring works and read the fault memory: code 050 would confirm slot 5. (test C01) <span class="badge unproven">unproven</span></li><li>Short dwell handling for dwell angles of 16 counts or less on a whole-board run; the interrupt path was run only as a fragment. (no test known) <span class="badge unproven">unproven</span></li><li>The position of the crank-wheel gap relative to cylinder 1 top dead centre; no document in the repository gives it. (no test known) <span class="badge unproven">unproven</span></li></ul>
+<div class="foot">Proof markers in this chapter: 23 car-confirmed, 72 sim-confirmed, 26 disasm-confirmed, 21 unproven. Hover a marker to see its evidence.</div>
+<div class="pn"><span><a rel="prev" href="05-fuel.html">&larr; 5. Fuel: base, start, warm-up, transient, overrun, injection phase</a></span><span><a rel="next" href="07-knock.html">7. Knock control &rarr;</a></span></div></main></div><script>/* Book reader: shows <main id="content"> as fixed-size pages, two at a time on a wide screen
+   (one on a narrow one), turned a whole spread at a time. Self-contained: no network, no build step.
+   Without this script the page reads top to bottom; print always gives the plain page. */
+(function () {
+  'use strict';
+  var EPS = 0.5;
+
+  /* == pure layout logic (tested in Node) */
+
+  function splittable(it, H) {
+    return !!(it.rows && it.rows.length > 1 && !(it.tallOnly && it.h <= H + EPS));
+  }
+
+  function minChunk(it, H) {
+    return splittable(it, H) ? it.head + it.rows[0] + it.tail : Math.min(it.h, H);
+  }
+
+  /* items: {h, mb, keep, spread, rows, head, cont, tail, tallOnly}; o: {H, wide, breaks: {"i:row": 1}}.
+     Returns pages [{span, blank, frags: [{i, a, b, over}]}]; a..b is the row range (0..0 = the whole block). */
+  function paginate(items, o) {
+    var H = o.H, wide = !!o.wide, br = o.breaks || {}, pages = [], cur = null, used = 0, num = 0;
+    function open(span) { cur = {span: span, frags: []}; pages.push(cur); num += span; used = 0; }
+    function add(f, h, mb) { cur.frags.push(f); used += h + mb; }
+    function forced(i, r) { return br[i + ':' + r]; }
+    /* A wide block starts a spread; a short left page before it becomes the spread's top. */
+    function spreadStart(need) {
+      if (num % 2 === 0 || !cur) return;
+      if (cur.span === 1 && used <= H / 2 && used + need <= H + EPS) { cur.span = 2; num += 1; } else { open(1); cur.blank = true; }
+    }
+    function place(i, span) {
+      var it = items[i];
+      if (!cur || cur.span !== span) open(span);
+      if (splittable(it, H)) {
+        var r = 0, n = it.rows.length;
+        while (r < n) {
+          var top = r ? it.cont : it.head;
+          if (cur.frags.length && (forced(i, r) || used + top + it.rows[r] + it.tail > H + EPS)) open(span);
+          var h = top + it.tail + it.rows[r], k = r + 1;
+          while (k < n && !forced(i, k) && used + h + it.rows[k] <= H + EPS) { h += it.rows[k]; k++; }
+          add({i: i, a: r, b: k, over: h > H + EPS}, h, it.mb);
+          r = k;
+          if (r < n) open(span);
+        }
+      } else {
+        if (cur.frags.length && (forced(i, 0) || used + it.h > H + EPS)) open(span);
+        add({i: i, a: 0, b: 0, over: it.h > H + EPS}, it.h, it.mb);
+      }
+    }
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (wide && it.spread) {
+        if (!cur || cur.span !== 2) spreadStart(minChunk(it, H));
+        place(i, 2);
+        continue;
+      }
+      if (it.keep) {
+        var j = i, need = 0;
+        while (j < items.length && items[j].keep) { need += items[j].h + items[j].mb; j++; }
+        if (j < items.length && wide && items[j].spread) {
+          /* headings that introduce a wide block go on the spread with it */
+          if (!cur || cur.span !== 2) spreadStart(need + minChunk(items[j], H));
+          for (; i <= j; i++) place(i, 2);
+          i--;
+          continue;
+        }
+        need = j < items.length ? need + minChunk(items[j], H) : need - items[j - 1].mb;
+        if (cur && cur.span === 1 && cur.frags.length && used + need > H + EPS && need <= H + EPS) open(1);
+      }
+      place(i, 1);
+    }
+    if (!pages.length) open(1);
+    return pages;
+  }
+
+  /* Page numbers and spreads: a wide page is a spread of its own; narrow pages pair up odd-even. */
+  function spreadsOf(pages, wide) {
+    var out = [], n = 1;
+    for (var k = 0; k < pages.length; k++) {
+      var p = pages[k];
+      p.num = n;
+      n += p.span;
+      if (!wide || p.span === 2 || p.num % 2 === 1 || !out.length) out.push([k]);
+      else out[out.length - 1].push(k);
+    }
+    return {list: out, total: n - 1};
+  }
+
+  /* Figure fit, never split: scaled to a page, or to the spread when clearly larger. */
+  function fitFigure(f, W, W2, H, wide, linkH) {
+    function s(w, rest) { return Math.max(0.05, Math.min(1, w / f.nw, (H - rest) / f.nh)); }
+    var sp = s(W, f.rest), ss = wide ? s(W2, f.rest) : 0;
+    var spread = wide && f.nw > W + 1 && (ss > sp * 1.1 || (f.full && ss >= sp && ss > sp + 1e-6));
+    var w = spread ? W2 : W, sc = spread ? ss : sp, link = sc < 0.95;
+    if (link) sc = s(w, f.rest + linkH);
+    return {s: sc, spread: spread, link: link};
+  }
+
+  /* Page geometry from the stage (the area below the draft banner and the toolbar). */
+  function geometry(vw, stageW, stageH, tabsW, fs) {
+    var g = {wide: vw >= 900, gut: 28, head: 36, foot: 30, tw: tabsW};
+    if (g.wide) {
+      g.ph = Math.floor(Math.min(stageH - 20, 1150));
+      g.pw = Math.floor(Math.min((stageW - 2 * 46 - tabsW - g.gut - 16) / 2, g.ph * 0.8, 46 * fs));
+      if (g.pw < 300 || g.ph < 300) g.wide = false;
+    }
+    if (!g.wide) {
+      g.gut = 0;
+      g.pw = Math.floor(Math.min(stageW - 12, 42 * fs));
+      g.ph = Math.floor(stageH - 10);
+    }
+    g.px = g.wide ? Math.round(Math.max(20, g.pw * 0.055)) : 12;
+    g.cw = g.pw - 2 * g.px;
+    g.cw2 = 2 * g.pw + g.gut - 2 * g.px;
+    g.bh = g.ph - g.head - g.foot;
+    return g;
+  }
+
+  function keyCmp(a, b) { return a[0] - b[0] || a[1] - b[1]; }
+
+  /* Index of the last page whose first block starts at or before key [item, row]. */
+  function pageOfKey(pages, key) {
+    var best = 0;
+    for (var k = 0; k < pages.length; k++) {
+      var f = pages[k].frags[0];
+      if (f && keyCmp([f.i, f.a], key) <= 0) best = k;
+    }
+    return best;
+  }
+
+  function parseHash(h) {
+    h = (h || '').replace(/^#/, '');
+    try { h = decodeURIComponent(h); } catch (e) { /* keep as written */ }
+    if (!h) return {first: true};
+    if (h === 'rd-end') return {last: true};
+    var m = /^rd-(\d+)(?:-(\d+))?$/.exec(h);
+    if (m) return {key: [+m[1], +(m[2] || 0)]};
+    return {id: h};
+  }
+
+  var api = {paginate: paginate, spreadsOf: spreadsOf, fitFigure: fitFigure, geometry: geometry,
+             pageOfKey: pageOfKey, parseHash: parseHash};
+  if (typeof module === 'object' && module.exports) { module.exports = api; return; }
+  if (typeof document === 'undefined') return;
+
+  /* == the reader in the page */
+
+  var D = document, root = D.documentElement, main = D.getElementById('content');
+  if (!main || !root.classList || !window.getComputedStyle || !D.createRange) return;
+  var SIZES = [14, 16, 19], S = {sizeIx: 1, spread: 0, list: [], pages: [], items: [], nodes: [],
+    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}};
+  var el = function (tag, cls, text) {
+    var e = D.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  };
+  var title = (main.querySelector('h1') || {}).textContent || D.title.replace(/ \(draft\)$/, '');
+  var relHref = function (r) { var l = D.querySelector('link[rel="' + r + '"]'); return l ? l.getAttribute('href') : ''; };
+  var tabs = D.querySelector('nav.tabs'), toc = D.querySelector('nav.toc'), wrap = main.parentNode;
+  try { var sv = +localStorage.getItem('rd-size'); if (sv >= 0 && sv < SIZES.length) S.sizeIx = sv; } catch (e) { /* none */ }
+  function remember(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* none */ } }
+
+  /* Plain view (remembered): the page as without the script, plus a button back. */
+  var plain = false;
+  try { plain = localStorage.getItem('rd-plain') === '1'; } catch (e) { /* none */ }
+  if (plain) {
+    var bk = el('button', 'rd-bookbtn', 'Book view');
+    bk.type = 'button';
+    bk.setAttribute('aria-label', 'Show the book as two-page spreads');
+    bk.onclick = function () { remember('rd-plain', null); location.reload(); };
+    D.body.insertBefore(bk, D.body.firstChild);
+    api.state = function () { return {ready: true, plain: true}; };
+    window.bookReader = api;
+    return;
+  }
+
+  /* chrome: toolbar, stage, spread, arrows, overlay */
+  var book = el('div', 'rd-book'), bar = el('div', 'rd-bar'), stage = el('div', 'rd-stage'),
+    spread = el('div', 'rd-spread'), pagesBox = el('div', 'rd-pages');
+  book.setAttribute('role', 'region');
+  book.setAttribute('aria-label', 'Book pages');
+  var tocBtn = el('button', 'rd-btn', 'Contents');
+  tocBtn.type = 'button';
+  tocBtn.setAttribute('aria-expanded', 'false');
+  var count = el('span', 'rd-count');
+  count.setAttribute('aria-live', 'polite');
+  count.setAttribute('aria-atomic', 'true');
+  var sizes = el('span', 'rd-sizes');
+  sizes.setAttribute('role', 'group');
+  sizes.setAttribute('aria-label', 'Text size');
+  ['small', 'medium', 'large'].forEach(function (n, k) {
+    var b = el('button', 'rd-btn rd-sz' + k, 'A');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Text size ' + n);
+    b.onclick = function () { setSize(k); };
+    sizes.appendChild(b);
+  });
+  bar.appendChild(tocBtn);
+  bar.appendChild(count);
+  bar.appendChild(sizes);
+  var plainBtn = el('button', 'rd-btn', 'Plain view');
+  plainBtn.type = 'button';
+  plainBtn.setAttribute('aria-label', 'Show the page as one plain scrolling page');
+  plainBtn.onclick = function () {
+    remember('rd-plain', '1');
+    if (S.ready) setUrl();
+    location.reload();
+  };
+  bar.appendChild(plainBtn);
+  var tabStrip = el('div', 'rd-tabstrip');
+  function arrow(cls, label, sym, fn) {
+    var b = el('button', 'rd-arrow ' + cls, sym);
+    b.type = 'button';
+    b.setAttribute('aria-label', label);
+    b.onclick = fn;
+    return b;
+  }
+  var prevBtn = arrow('rd-prev', 'Previous pages', '‹', function () { turn(-1); });
+  var nextBtn = arrow('rd-next', 'Next pages', '›', function () { turn(1); });
+  spread.appendChild(pagesBox);
+  spread.appendChild(prevBtn);
+  spread.appendChild(nextBtn);
+  stage.appendChild(spread);
+  book.appendChild(bar);
+  book.appendChild(tabStrip);
+  book.appendChild(stage);
+  var ov = el('div', 'rd-ov'), ovBox = el('div', 'rd-ovbox'), ovClose = el('button', 'rd-btn rd-close', 'Close'),
+    ovBody = el('div', 'rd-ovbody');
+  ov.hidden = true;
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  ovClose.type = 'button';
+  ovBox.appendChild(ovClose);
+  ovBox.appendChild(ovBody);
+  ov.appendChild(ovBox);
+  book.appendChild(ov);
+  var mbox = el('div', 'rd-mbox rd-flow');
+  wrap.parentNode.insertBefore(book, wrap);
+  wrap.appendChild(mbox);
+  root.classList.add('rd');
+
+  /* == measuring */
+
+  function ids(on) {
+    var list = on ? main.querySelectorAll('[data-rd-id]') : main.querySelectorAll('[id]');
+    for (var k = 0; k < list.length; k++) {
+      var e = list[k];
+      if (on) { e.id = e.getAttribute('data-rd-id'); e.removeAttribute('data-rd-id'); }
+      else if (e !== main) { e.setAttribute('data-rd-id', e.id); e.removeAttribute('id'); }
+    }
+  }
+
+  function blocksOf() {
+    var out = [], c = main.children;
+    for (var k = 0; k < c.length; k++) {
+      var e = c[k];
+      if (e.classList.contains('pn')) continue;
+      if (e.tagName === 'SECTION' && e.classList.contains('entry') && e.children.length) {
+        for (var j = 0; j < e.children.length; j++) out.push({el: e.children[j], wrap: e});
+      } else out.push({el: e});
+    }
+    return out;
+  }
+
+  function lineBoxes(e) {
+    var rg = D.createRange();
+    rg.selectNodeContents(e);
+    var rs = Array.prototype.slice.call(rg.getClientRects()).filter(function (r) { return r.height > 0; });
+    rs.sort(function (a, b) { return a.top - b.top; });
+    var ls = [];
+    rs.forEach(function (r) {
+      var l = ls[ls.length - 1];
+      if (l && r.top < l.bottom - 2) l.bottom = Math.max(l.bottom, r.bottom);
+      else ls.push({top: r.top, bottom: r.bottom});
+    });
+    return ls;
+  }
+
+  function svgSize(sv) {
+    var w = parseFloat(sv.getAttribute('width')), h = parseFloat(sv.getAttribute('height'));
+    if (!(w > 0 && h > 0) || /%/.test((sv.getAttribute('width') || '') + (sv.getAttribute('height') || ''))) {
+      var vb = (sv.getAttribute('viewBox') || '').split(/[\s,]+/).map(parseFloat);
+      if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) { w = vb[2]; h = vb[3]; } else return null;
+    }
+    return {w: w, h: h};
+  }
+
+  function measure(g) {
+    mbox.textContent = '';
+    var sbx = mbox.appendChild(el('div', 'rd-scroll'));
+    sbx.style.overflowX = 'scroll';
+    sbx.appendChild(el('div')).style.width = '200%';
+    S.sb = sbx.offsetHeight - sbx.clientHeight;
+    sbx.remove();
+    var bl = blocksOf(), items = [], nodes = [], prevHead = '', wideT = [], figT = [];
+    var rects = bl.map(function (b) { return b.el.getBoundingClientRect(); });
+    for (var k = 0; k < bl.length; k++) {
+      var e = bl[k].el, r = rects[k], t = e.tagName, cs = getComputedStyle(e);
+      var it = {h: r.height, mb: parseFloat(cs.marginBottom) || 0}, nd = {el: e, wrap: bl[k].wrap, prev: prevHead};
+      if (bl[k].wrap && e === bl[k].wrap.firstElementChild) {
+        var wr = bl[k].wrap.getBoundingClientRect();
+        it.h += r.top - wr.top;
+      }
+      if (/^H[1-6]$/.test(t)) { it.keep = true; prevHead = e.textContent; }
+      else if (t === 'TABLE') {
+        var rows = [];
+        for (var b = 0; b < e.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(e.tBodies[b].rows));
+        var cap = e.caption ? e.caption.getBoundingClientRect().height : 0;
+        if (rows.length > 1) {
+          var tops = rows.map(function (x) { return x.getBoundingClientRect(); });
+          setRows(it, r, tops);
+          nd.thead = e.tHead ? tops[0].top - e.tHead.getBoundingClientRect().top : 0;
+          nd.cap = cap;
+          nd.rows = rows;
+          nd.cols = colWidths(e);
+          nd.tw = r.width;
+          if (r.width <= g.cw + 1) rowLines(it, nd, tops);
+        }
+        if (r.width > g.cw + 1) { it.spread = true; wideT.push(k); }
+      } else if (t === 'UL' || t === 'OL') {
+        var lis = Array.prototype.filter.call(e.children, function (x) { return x.tagName === 'LI'; });
+        if (lis.length && lis.length === e.children.length && (lis.length > 1 || r.height > g.bh)) {
+          var lr = lis.map(function (x) { return x.getBoundingClientRect(); });
+          setRows(it, r, lr);
+          nd.rows = lis;
+          listLines(it, nd, lr, g.bh);
+        }
+      } else if ((t === 'P' && r.height > g.bh) || t === 'PRE') {
+        var ls = lineBoxes(e);
+        if (ls.length > 1) {
+          setRows(it, r, ls);
+          it.tallOnly = t === 'P';
+          it.cont = it.head;
+          nd.lines = ls.map(function (l) { return l.top - r.top; });
+        }
+      } else if (t === 'FIGURE') {
+        var sv = e.querySelector('svg'), ct = sv || e.querySelector('table');
+        if (ct) {
+          var cr = ct.getBoundingClientRect();
+          nd.fig = {rest: r.height - cr.height, full: e.classList.contains('fig-full'), ct: ct};
+          var sz = sv && svgSize(sv);
+          if (sz) { nd.fig.nw = sz.w; nd.fig.nh = sz.h; } else if (!sv) figT.push(k);
+          else nd.fig = null;
+        }
+      }
+      if ((it.h > g.bh + EPS && !it.rows && !nd.fig) || S.overs[k + ':0']) nd.over = true;
+      items.push(it);
+      nodes.push(nd);
+    }
+    /* Second pass in mbox (kept until the build): wide tables, table figures, sample heights. */
+    var probes = [];
+    var later = [];
+    wideT.forEach(function (k) {
+      /* slightly wide: smaller type on the page; else the spread (or, on one page, a scroll box) */
+      var nd = nodes[k], tw = rects[k].width, n = nd.cols ? nd.cols.length : 1,
+        f = Math.min(1, Math.max(0.78, 0.98 * (g.cw - 9 * n) / Math.max(1, tw - 15 * n))), c1 = null;
+      if (tw <= 1.3 * g.cw) {
+        c1 = nd.el.cloneNode(true);
+        c1.classList.add('rd-tsm');
+        c1.style.setProperty('--rd-tf', f);
+        mbox.appendChild(el('div')).appendChild(c1);
+      }
+      probes.push(function () {
+        if (c1 && c1.getBoundingClientRect().width <= g.cw + 1) {
+          items[k].spread = false;
+          nd.tf = f;
+          measureTable(items[k], nd, c1, g.cw);
+        } else later.push(k);
+      });
+    });
+    figT.forEach(function (k) {
+      var w = el('div', 'rd-mnat'), c = nodes[k].fig.ct.cloneNode(true);
+      w.appendChild(c);
+      mbox.appendChild(w);
+      probes.push(function () { var r = c.getBoundingClientRect(); nodes[k].fig.nw = r.width; nodes[k].fig.nh = r.height; });
+    });
+    var st = el('table', 'rd-fx'), sc = el('caption', 'rd-cont'), sl = el('p', 'rd-fullp', 'x');
+    sc.appendChild(el('span', '', '(continued)'));
+    st.appendChild(sc);
+    mbox.appendChild(st);
+    mbox.appendChild(el('div')).appendChild(sl);
+    probes.forEach(function (f) { f(); });
+    if (later.length) {
+      var w2 = later.map(function (k) {
+        var c = nodes[k].el.cloneNode(true);
+        mbox.appendChild(el('div', g.wide ? 'rd-mw2' : '')).appendChild(c);
+        return c;
+      });
+      later.forEach(function (k, j) { measureTable(items[k], nodes[k], w2[j], g.wide ? g.cw2 : g.cw); });
+    }
+    var contH = sc.getBoundingClientRect().height, linkH = sl.getBoundingClientRect().height +
+      (parseFloat(getComputedStyle(sl).marginTop) || 0);
+    st.remove();
+    sl.parentNode.remove();
+    for (var k2 = 0; k2 < items.length; k2++) {
+      var it2 = items[k2], nd2 = nodes[k2];
+      if (nd2.thead !== undefined && it2.rows) it2.cont = nd2.thead + contH;
+      if (nd2.fig) {
+        var f = nd2.fig, fit = fitFigure(f, g.cw, g.cw2, g.bh, g.wide, linkH);
+        nd2.fit = fit;
+        it2.h = f.nh * fit.s + f.rest + (fit.link ? linkH : 0);
+        it2.spread = fit.spread;
+      }
+      if (nd2.over) it2.h = Math.max(it2.h, g.bh + 1);
+    }
+    return {items: items, nodes: nodes};
+  }
+
+  /* A list item taller than a page breaks between lines; nd.map: row -> [item, line] (-1 = whole). */
+  function listLines(it, nd, lr, bh) {
+    var rows = [], map = [], tall = false;
+    nd.rows.forEach(function (li, j) {
+      var adv = it.rows[j], ls = adv > bh ? lineBoxes(li) : [];
+      if (ls.length > 1) {
+        var base = lr[j].top, end = base + adv;
+        nd.liLines = nd.liLines || {};
+        nd.liLines[j] = ls.map(function (l) { return l.top - base; });
+        for (var m = 0; m < ls.length; m++) {
+          rows.push((m + 1 < ls.length ? ls[m + 1].top : end) - (m ? ls[m].top : base));
+          map.push([j, m]);
+        }
+        tall = true;
+      } else { rows.push(adv); map.push([j, -1]); }
+    });
+    if (tall) { it.rows = rows; nd.map = map; nd.liCuts = {}; }
+  }
+
+  function measureTable(it, nd, c, maxW) {
+    var r = c.getBoundingClientRect(), rows = [];
+    for (var b = 0; b < c.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(c.tBodies[b].rows));
+    nd.scroll = r.width > maxW + 1;
+    it.h = r.height + (nd.scroll ? S.sb : 0);
+    if (nd.rows) {
+      var rr = rows.map(function (x) { return x.getBoundingClientRect(); });
+      setRows(it, r, rr);
+      nd.thead = c.tHead ? rr[0].top - c.tHead.getBoundingClientRect().top : 0;
+      nd.cols = colWidths(c);
+      nd.tw = r.width;
+      nd.rows = rows;
+      if (nd.scroll) it.tail += S.sb;
+      rowLines(it, nd, rr);
+    }
+  }
+
+  /* A row taller than a page breaks at heights where no line of any cell is cut (nd.map as for lists). */
+  function rowLines(it, nd, rr) {
+    var lim = S.g.bh - (nd.thead || 0) - 40, rows = [], map = [], tall = false;
+    nd.rowLines = {};
+    nd.rowCuts = {};
+    nd.rows.forEach(function (tr, j) {
+      var adv = it.rows[j], ls = adv > lim ? rowCutLines(tr) : [];
+      if (ls.length > 1) {
+        var base = rr[j].top, end = base + adv;
+        nd.rowLines[j] = ls.map(function (l) { return l.top - base; });
+        for (var m = 0; m < ls.length; m++) {
+          rows.push((m + 1 < ls.length ? ls[m + 1].top : end) - (m ? ls[m].top : base));
+          map.push([j, m]);
+        }
+        tall = true;
+      } else { rows.push(adv); map.push([j, -1]); }
+    });
+    if (tall) { it.rows = rows; nd.map = map; } else nd.map = null;
+  }
+
+  /* Line tops that cut no line of any cell. */
+  function rowCutLines(tr) {
+    var all = [];
+    Array.prototype.forEach.call(tr.cells, function (c) { all = all.concat(lineBoxes(c)); });
+    all.sort(function (a, b) { return a.top - b.top; });
+    var out = [], last = -1e9;
+    all.forEach(function (l) {
+      var y = l.top;
+      if (y - last < 2) return;
+      for (var q = 0; q < all.length; q++) if (all[q].top < y - 1 && all[q].bottom > y + 1) return;
+      out.push({top: y});
+      last = y;
+    });
+    return out;
+  }
+
+  function rowPiece(tr, lines, cuts, a, b) {
+    var t2 = tr.cloneNode(false), top = tr.getBoundingClientRect().top, n = lines.length, rg = D.createRange();
+    if (a) { t2.removeAttribute('id'); t2.classList.add('rd-cont-row'); }
+    Array.prototype.forEach.call(tr.cells, function (c, ci) {
+      function at(k) {
+        if (k <= 0) return [c, 0];
+        if (k >= n) return [c, c.childNodes.length];
+        var key = ci + ':' + k;
+        return cuts[key] || (cuts[key] = caretAt(c, top + lines[k]));
+      }
+      var s0 = at(a), s1 = at(b), c2 = c.cloneNode(false);
+      rg.setStart(s0[0], s0[1]);
+      rg.setEnd(s1[0], s1[1]);
+      c2.appendChild(rg.cloneContents());
+      t2.appendChild(c2);
+    });
+    return t2;
+  }
+
+  function setRows(it, r, rr) {
+    var n = rr.length;
+    it.head = rr[0].top - r.top;
+    it.rows = [];
+    for (var k = 0; k < n; k++) it.rows.push(k + 1 < n ? rr[k + 1].top - rr[k].top : rr[k].bottom - rr[k].top);
+    it.tail = Math.max(0, r.bottom - rr[n - 1].bottom);
+    it.cont = it.head;
+  }
+
+  function colWidths(t) {
+    var best = null, rs = t.rows;
+    for (var k = 0; k < Math.min(rs.length, 4); k++) {
+      var ok = Array.prototype.every.call(rs[k].cells, function (c) { return c.colSpan === 1; });
+      if (ok && (!best || rs[k].cells.length > best.cells.length)) best = rs[k];
+    }
+    return best ? Array.prototype.map.call(best.cells, function (c) { return c.getBoundingClientRect().width; }) : null;
+  }
+
+  /* == building pages */
+
+  function caretAt(e, y) {
+    var tw = D.createTreeWalker(e, NodeFilter.SHOW_TEXT), n, rg = D.createRange();
+    /* a collapsed space belongs to the line of the character before it */
+    function top(node, o) {
+      for (var q = o; q >= 0; q--) {
+        rg.setStart(node, q);
+        rg.setEnd(node, q + 1);
+        var r = rg.getBoundingClientRect();
+        if (r.height) return r.top;
+      }
+      return -1e9;
+    }
+    while ((n = tw.nextNode())) {
+      var L = n.length;
+      if (!L || top(n, L - 1) < y - 1) continue;
+      var lo = 0, hi = L - 1;
+      while (lo < hi) { var m = (lo + hi) >> 1; if (top(n, m) >= y - 1) hi = m; else lo = m + 1; }
+      return [n, lo];
+    }
+    return [e, e.childNodes.length];
+  }
+
+  function linePiece(e, lines, cuts, a, b) {
+    var n = lines.length, top = e.getBoundingClientRect().top, rg = D.createRange();
+    function at(k) {
+      if (k <= 0) return [e, 0];
+      if (k >= n) return [e, e.childNodes.length];
+      return cuts[k] || (cuts[k] = caretAt(e, top + lines[k]));
+    }
+    var s = at(a), t = at(b);
+    rg.setStart(s[0], s[1]);
+    rg.setEnd(t[0], t[1]);
+    var sh = e.cloneNode(false);
+    sh.appendChild(rg.cloneContents());
+    if (a) sh.classList.add('rd-cont-p');
+    return sh;
+  }
+
+  function tablePiece(nd, a, b, cont) {
+    var e = nd.el, t = e.cloneNode(false), cg = el('colgroup');
+    t.classList.add('rd-fx');
+    t.style.width = nd.tw + 'px';
+    if (nd.cols) nd.cols.forEach(function (w) { var c = el('col'); c.style.width = w + 'px'; cg.appendChild(c); });
+    if (cont) t.appendChild(el('caption', 'rd-cont')).appendChild(el('span', '', (nd.prev ? nd.prev + ' ' : '') + '(continued)'));
+    else if (e.caption) t.appendChild(e.caption.cloneNode(true));
+    if (nd.cols) t.appendChild(cg);
+    if (e.tHead) t.appendChild(e.tHead.cloneNode(true));
+    var tb = (e.tBodies[0] || el('tbody')).cloneNode(false), map = nd.map, k = a;
+    while (k < b) {
+      if (!map || map[k][1] < 0) { tb.appendChild(nd.rows[map ? map[k][0] : k].cloneNode(true)); k++; continue; }
+      var j = map[k][0], k2 = k;
+      while (k2 < b && map[k2][0] === j) k2++;
+      var m2 = k2 < map.length && map[k2][0] === j ? map[k2][1] : nd.rowLines[j].length;
+      tb.appendChild(rowPiece(nd.rows[j], nd.rowLines[j], nd.rowCuts[j] || (nd.rowCuts[j] = {}), map[k][1], m2));
+      k = k2;
+    }
+    t.appendChild(tb);
+    return t;
+  }
+
+  function makeFrag(i, f) {
+    var it = S.items[i], nd = S.nodes[i], e = nd.el, out;
+    var whole = !(it.rows && f.b > f.a) || (f.a === 0 && f.b === it.rows.length && !nd.scroll);
+    if (whole) {
+      out = e.cloneNode(true);
+      if (nd.fit) fitClone(out, nd, i);
+      if (f.over || nd.over) out.classList.add('rd-over');
+      if (nd.scroll) out = scroller(out);
+    } else if (nd.lines) out = linePiece(e, nd.lines, nd.cuts || (nd.cuts = {}), f.a, f.b);
+    else if (e.tagName === 'TABLE') {
+      out = tablePiece(nd, f.a, f.b, f.a > 0);
+      if (nd.scroll) out = scroller(out);
+    } else if (nd.map) out = listPiece(nd, f.a, f.b);
+    else {
+      out = e.cloneNode(false);
+      if (e.tagName === 'OL') out.start = (e.start || 1) + f.a;
+      for (var k = f.a; k < f.b; k++) out.appendChild(nd.rows[k].cloneNode(true));
+    }
+    if (nd.tf) {
+      var tb = out.tagName === 'TABLE' ? out : out.querySelector('table');
+      tb.classList.add('rd-tsm');
+      tb.style.setProperty('--rd-tf', nd.tf);
+    }
+    if ((f.over || S.overs[i + ':' + f.a]) && !whole && !nd.lines) out = scroller(out, 'rd-over');
+    if (f.a) out.removeAttribute('id');
+    out.setAttribute('data-rd-k', i + '-' + f.a + '-' + f.b);
+    return out;
+  }
+
+  function listPiece(nd, a, b) {
+    var e = nd.el, out = e.cloneNode(false), map = nd.map, k = a;
+    if (e.tagName === 'OL') out.start = (e.start || 1) + map[a][0];
+    while (k < b) {
+      var j = map[k][0], m = map[k][1];
+      if (m < 0) { out.appendChild(nd.rows[j].cloneNode(true)); k++; continue; }
+      var k2 = k;
+      while (k2 < b && map[k2][0] === j) k2++;
+      var L = nd.liLines[j].length, m2 = k2 < map.length && map[k2][0] === j ? map[k2][1] : L;
+      var li = linePiece(nd.rows[j], nd.liLines[j], nd.liCuts[j] || (nd.liCuts[j] = {}), m, m2);
+      if (m > 0) li.classList.add('rd-cont-li');
+      out.appendChild(li);
+      k = k2;
+    }
+    return out;
+  }
+
+  function scroller(x, cls) { var d = el('div', cls || 'rd-scroll'); d.appendChild(x); return d; }
+
+  function fitClone(c, nd, i) {
+    var f = nd.fit, fi = nd.fig, sv = c.querySelector(fi.ct.tagName === 'svg' || fi.ct.tagName === 'SVG' ? 'svg' : 'table');
+    if (!sv) return;
+    var w = fi.nw * f.s, h = fi.nh * f.s;
+    if (/svg/i.test(sv.tagName)) {
+      sv.style.width = w + 'px';
+      sv.style.height = h + 'px';
+      sv.style.maxWidth = 'none';
+    } else {
+      var z = el('div', 'rd-zoom');
+      z.style.width = w + 'px';
+      z.style.height = h + 'px';
+      sv.parentNode.insertBefore(z, sv);
+      z.appendChild(sv);
+      sv.style.transform = 'scale(' + f.s + ')';
+      sv.style.width = fi.nw + 'px';
+    }
+    if (f.link) {
+      var p = el('p', 'rd-fullp'), a = el('a', 'rd-full', 'Open full size');
+      a.href = '#' + (nd.el.id || nd.el.getAttribute('data-rd-id') || '');
+      a.setAttribute('data-rd-full', i);
+      p.appendChild(a);
+      c.appendChild(p);
+    }
+  }
+
+  function build() {
+    var frag = D.createDocumentFragment(), g = S.g;
+    S.pageEls = S.pages.map(function (p, k) {
+      var pe = el('div', 'rd-page' + (p.span === 2 ? ' rd-wide' : '')), hd = el('div', 'rd-head', title),
+        body = el('div', 'rd-body rd-flow'), ft = el('div', 'rd-pfoot');
+      pe.hidden = true;
+      pe.rdIndex = k;
+      pe.setAttribute('role', 'group');
+      var last = null, lastWrap = null;
+      p.frags.forEach(function (f) {
+        var nd = S.nodes[f.i], x = makeFrag(f.i, f);
+        if (nd.wrap) {
+          if (lastWrap !== nd.wrap) {
+            last = nd.wrap.cloneNode(false);
+            if (nd.el !== nd.wrap.firstElementChild || f.a) last.removeAttribute('id');
+            lastWrap = nd.wrap;
+            body.appendChild(last);
+          }
+          last.appendChild(x);
+        } else { lastWrap = null; body.appendChild(x); }
+      });
+      if (p.blank) body.appendChild(el('p', 'rd-blank', 'Continued on the next pages.'));
+      pe.appendChild(hd);
+      pe.appendChild(body);
+      pe.appendChild(ft);
+      frag.appendChild(pe);
+      return pe;
+    });
+    pagesBox.textContent = '';
+    pagesBox.appendChild(frag);
+    /* one element per id in the reader: keep the first copy (split pieces repeat their wrappers) */
+    var seen = {}, all = pagesBox.querySelectorAll('[id]');
+    S.idPage = {};
+    for (var k = 0; k < all.length; k++) {
+      var x = all[k];
+      if (seen[x.id]) { x.removeAttribute('id'); continue; }
+      seen[x.id] = 1;
+      S.idPage[x.id] = x.closest('.rd-page').rdIndex;
+    }
+    var sp = spreadsOf(S.pages, g.wide);
+    S.list = sp.list;
+    S.total = sp.total;
+    S.pages.forEach(function (p, k) {
+      var pe = S.pageEls[k], n = p.span === 2 ? p.num + '-' + (p.num + 1) : '' + p.num;
+      pe.lastChild.textContent = n;
+      pe.setAttribute('aria-label', 'Page ' + n + ' of ' + S.total);
+      pe.classList.toggle('rd-r', g.wide && p.span === 1 && p.num % 2 === 0);
+    });
+  }
+
+  /* == layout, show, turn */
+
+  function layout(keep) {
+    var t0 = performance.now();
+    S.ready = false;
+    ids(true);
+    root.classList.remove('rd-ready');
+    var fs = SIZES[S.sizeIx];
+    root.style.setProperty('--rd-fs', fs + 'px');
+    Array.prototype.forEach.call(sizes.children, function (b, k) { b.setAttribute('aria-pressed', k === S.sizeIx ? 'true' : 'false'); });
+    var narrow = window.innerWidth < 900;
+    root.classList.toggle('rd-narrow', narrow);
+    if (tabs) (narrow ? tabStrip : spread).appendChild(tabs);
+    var tw = 0;
+    if (tabs && !narrow) {
+      tabs.classList.add('rd-tabsm');
+      tw = Math.ceil(Math.min(130, Math.max(56, tabs.scrollWidth + 2)));
+      tabs.classList.remove('rd-tabsm');
+    }
+    var sr = stage.getBoundingClientRect(), g = geometry(window.innerWidth, sr.width, sr.height, tw, fs);
+    if (!g.wide && !narrow) {
+      root.classList.add('rd-narrow');
+      if (tabs) tabStrip.appendChild(tabs);
+      sr = stage.getBoundingClientRect();
+      g = geometry(0, sr.width, sr.height, 0, fs);
+    }
+    S.g = g;
+    [['pw', g.pw], ['ph', g.ph], ['px', g.px], ['cw', g.cw], ['cw2', g.cw2], ['bh', g.bh], ['gut', g.gut], ['tw', g.tw]]
+      .forEach(function (v) { root.style.setProperty('--rd-' + v[0], v[1] + 'px'); });
+    main.classList.add('rd-flow');
+    var t1 = performance.now(), m = measure(g);
+    S.items = m.items;
+    S.nodes = m.nodes;
+    var t2 = performance.now();
+    var t3 = performance.now();
+    /* lay out, check every page box in one layout, repeat with corrections */
+    for (var pass = 0; pass < 12; pass++) {
+      S.pages = paginate(S.items, {H: g.bh, wide: g.wide, breaks: S.breaks});
+      build();
+      S.pageEls.forEach(function (pe) { pe.hidden = false; });
+      var changed = 0;
+      S.pageEls.forEach(function (pe) { if (fixPage(pe)) changed++; });
+      S.pageEls.forEach(function (pe) { pe.hidden = true; });
+      S.passes = pass + 1;
+      S.fixes += changed;
+      if (!changed) break;
+    }
+    mbox.textContent = '';
+    S.parts = [t1 - t0, t2 - t1, t3 - t2, performance.now() - t3].map(Math.round);
+    ids(false);
+    main.classList.remove('rd-flow');
+    root.classList.add('rd-ready');
+    S.shown = [];
+    S.ms = Math.round(performance.now() - t0);
+    S.ready = true;
+    if (keep) showPage(pageOfKey(S.pages, keep), false);
+    else goHash(location.hash, false);
+  }
+
+  function spreadOfPage(p) {
+    for (var s = 0; s < S.list.length; s++) if (S.list[s].indexOf(p) >= 0) return s;
+    return 0;
+  }
+
+  function label(s) {
+    var l = S.list[s], a = S.pages[l[0]], z = S.pages[l[l.length - 1]], hi = z.num + z.span - 1;
+    return (a.num === hi ? '' + a.num : a.num + '-' + hi) + ' of ' + S.total;
+  }
+
+  function show(s, focus) {
+    s = Math.max(0, Math.min(S.list.length - 1, s));
+    var old = S.shown || [], act = D.activeElement, inOld = false;
+    old.forEach(function (k) { var pe = S.pageEls[k]; if (pe && pe.contains(act)) inOld = true; pe && (pe.hidden = true); });
+    S.spread = s;
+    S.shown = S.list[s].slice();
+    S.shown.forEach(function (k) { S.pageEls[k].hidden = false; S.pageEls[k].children[1].scrollTop = 0; });
+    count.textContent = (S.g.wide ? 'Pages ' : 'Page ') + label(s);
+    prevBtn.disabled = s === 0 && !relHref('prev');
+    nextBtn.disabled = s === S.list.length - 1 && !relHref('next');
+    if (verify()) return;
+    if (focus === true || (focus !== false && inOld)) {
+      var b = S.pageEls[S.shown[0]].children[1];
+      b.tabIndex = -1;
+      b.focus({preventScroll: true});
+    }
+  }
+
+  /* An overflowing page gets a forced break before the overflowing block or row (or a scroll box when
+     nothing can move). True when something changed. */
+  function fixPage(pe) {
+    var body = pe.children[1], bottom = body.getBoundingClientRect().bottom, lc = body.lastElementChild;
+    if (!lc || lc.getBoundingClientRect().bottom <= bottom + 1) return false;
+    var over = lc.getBoundingClientRect().bottom - bottom, xs = body.querySelectorAll('[data-rd-k]'), key = null;
+    for (var k = 0; k < xs.length && !key; k++) {
+      if (xs[k].getBoundingClientRect().bottom <= bottom + 1) continue;
+      var kk = xs[k].getAttribute('data-rd-k').split('-').map(Number), it = S.items[kk[0]], nd = S.nodes[kk[0]];
+      if (it.rows && splittable(it, S.g.bh) && !nd.map && !nd.lines) {
+        var rows = xs[k].querySelectorAll('tbody > tr, :scope > li'), r = kk[1];
+        for (var q = 0; q < rows.length; q++) if (rows[q].getBoundingClientRect().bottom > bottom + 1) { r = kk[1] + q; break; }
+        key = [kk[0], r];
+      } else if (it.rows && splittable(it, S.g.bh)) {
+        /* split rows or lines: step back by as many as the overflow needs */
+        var sum = 0;
+        for (var q2 = kk[1]; q2 < kk[2]; q2++) sum += it.rows[q2];
+        var back = Math.max(1, Math.ceil(over / Math.max(1, sum / Math.max(1, kk[2] - kk[1]))));
+        key = [kk[0], Math.max(kk[1], kk[2] - back)];
+      } else key = [kk[0], 0];
+      if ((k === 0 && key[1] === kk[1]) || S.breaks[key[0] + ':' + key[1]]) { S.overs[kk[0] + ':' + kk[1]] = 1; key = null; break; }
+    }
+    if (key) S.breaks[key[0] + ':' + key[1]] = 1;
+    return true;
+  }
+
+  /* After showing: the safety net for a page the layout pass did not catch. */
+  function verify() {
+    for (var j = 0; j < S.shown.length; j++) {
+      if (!fixPage(S.pageEls[S.shown[j]])) continue;
+      if (++S.fixes > 400) {
+        if (S.fixes === 401 && window.console) console.warn('book reader: a page still overflows after 400 corrections');
+        continue;
+      }
+      var p0 = S.pages[S.shown[0]].frags[0];
+      layout(p0 ? [p0.i, p0.a] : [0, 0]);
+      return true;
+    }
+    return false;
+  }
+
+  function anchorOf(s) {
+    if (s === 0) return '';
+    var l = S.list[s];
+    for (var j = 0; j < l.length; j++) {
+      var x = S.pageEls[l[j]].querySelectorAll('[id]');
+      for (var k = 0; k < x.length; k++) if (!x[k].closest('svg')) return '#' + x[k].id;
+    }
+    var f = S.pages[l[0]].frags[0] || (S.pages[l[1]] || {frags: []}).frags[0];
+    return f ? '#rd-' + f.i + (f.a ? '-' + f.a : '') : '';
+  }
+
+  function showPage(p, focus) { show(spreadOfPage(p), focus); }
+
+  function setUrl() {
+    var h = anchorOf(S.spread);
+    if (h !== location.hash && history.replaceState) {
+      try { history.replaceState(history.state, '', location.pathname + location.search + h); } catch (e) { /* file: */ }
+    }
+  }
+
+  function turn(d) {
+    if (!S.ready) return;
+    var s = S.spread + d;
+    if (s < 0) { if (relHref('prev')) location.href = relHref('prev') + '#rd-end'; return; }
+    if (s >= S.list.length) { if (relHref('next')) location.href = relHref('next'); return; }
+    show(s);
+    setUrl();
+  }
+
+  function goHash(h, focus) {
+    var q = parseHash(h);
+    if (q.first) return show(0, focus);
+    if (q.last) return show(S.list.length - 1, focus);
+    if (q.key) return showPage(pageOfKey(S.pages, q.key), focus);
+    var p = S.idPage[q.id];
+    if (p === undefined || p < 0) return show(0, focus);
+    showPage(p, false);
+    var t = D.getElementById(q.id);
+    if (t && focus !== false) {
+      if (!t.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) t.tabIndex = -1;
+      t.focus({preventScroll: true});
+    }
+  }
+
+  function setSize(k) {
+    var p0 = S.pages[S.shown[0]].frags[0];
+    S.sizeIx = k;
+    S.breaks = {};
+    S.fixes = 0;
+    remember('rd-size', k);
+    layout(p0 ? [p0.i, p0.a] : [0, 0]);
+  }
+
+  /* == overlay (contents, full-size figure, figure details) */
+
+  var ovReturn = null;
+  function openOv(content, lab, ret) {
+    ovBody.textContent = '';
+    ovBody.appendChild(content);
+    ov.setAttribute('aria-label', lab);
+    ov.hidden = false;
+    ovReturn = ret || D.activeElement;
+    ovClose.focus();
+  }
+  function closeOv() {
+    if (ov.hidden) return;
+    if (toc && ovBody.contains(toc)) { wrap.insertBefore(toc, wrap.firstChild); tocBtn.setAttribute('aria-expanded', 'false'); }
+    ov.hidden = true;
+    ovBody.textContent = '';
+    if (ovReturn && ovReturn.focus) ovReturn.focus();
+  }
+  ovClose.onclick = closeOv;
+  ov.addEventListener('click', function (e) { if (e.target === ov) closeOv(); });
+  tocBtn.onclick = function () {
+    if (!toc) return;
+    tocBtn.setAttribute('aria-expanded', 'true');
+    openOv(toc, 'Contents', tocBtn);
+  };
+  function bare(x) {
+    var c = x.cloneNode(true), all = c.querySelectorAll('[id]');
+    c.removeAttribute && c.removeAttribute('id');
+    for (var k = 0; k < all.length; k++) all[k].removeAttribute('id');
+    return c;
+  }
+
+  /* == events */
+
+  book.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href], summary') : null;
+    if (!a || !book.contains(a) || ovBody.contains(a) && !a.matches('a[href^="#"]')) return;
+    if (a.tagName === 'SUMMARY') {
+      var det = a.parentNode;
+      if (!pagesBox.contains(det)) return;
+      e.preventDefault();
+      var c = bare(det);
+      c.open = true;
+      return openOv(c, a.textContent, a);
+    }
+    if (a.hasAttribute('data-rd-full')) {
+      e.preventDefault();
+      var nd = S.nodes[+a.getAttribute('data-rd-full')], f = bare(nd.el);
+      f.classList.add('rd-natural');
+      return openOv(f, 'Figure, full size', a);
+    }
+    var u;
+    try { u = new URL(a.href, location.href); } catch (x) { return; }
+    if (u.origin !== location.origin || u.pathname !== location.pathname || u.search !== location.search || !u.hash) return;
+    e.preventDefault();
+    closeOv();
+    if (u.hash !== location.hash && history.pushState) history.pushState(null, '', u.hash);
+    goHash(u.hash, true);
+  });
+  window.addEventListener('popstate', function () { if (S.ready) goHash(location.hash, false); });
+  window.addEventListener('hashchange', function () { if (S.ready) goHash(location.hash, true); });
+  D.addEventListener('keydown', function (e) {
+    if (!ov.hidden) { if (e.key === 'Escape') { e.preventDefault(); closeOv(); } return; }
+    var t = e.target;
+    if (e.altKey || e.ctrlKey || e.metaKey || (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))) return;
+    var k = e.key, d = 0;
+    if (k === 'ArrowRight' || k === 'PageDown') d = 1;
+    else if (k === 'ArrowLeft' || k === 'PageUp') d = -1;
+    else if (k === ' ' || k === 'Spacebar') {
+      if (t && /^(BUTTON|A|SUMMARY)$/.test(t.tagName)) return;  /* Space activates the focused control */
+      d = e.shiftKey ? -1 : 1;
+    } else if (k === 'Home' || k === 'End') {
+      e.preventDefault();
+      show(k === 'Home' ? 0 : S.list.length - 1);
+      return setUrl();
+    }
+    if (d) { e.preventDefault(); turn(d); }
+  });
+  var tx = null;
+  stage.addEventListener('touchstart', function (e) {
+    tx = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+  }, {passive: true});
+  stage.addEventListener('touchend', function (e) {
+    if (!tx || !e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - tx[0], dy = e.changedTouches[0].clientY - tx[1];
+    tx = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) turn(dx < 0 ? 1 : -1);
+  }, {passive: true});
+  var rt = null, lastSize = '';
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () {
+      var sz = window.innerWidth + 'x' + window.innerHeight;
+      if (sz === lastSize || !S.ready) return;
+      lastSize = sz;
+      var p0 = S.pages[S.shown[0]].frags[0];
+      S.breaks = {};
+      S.fixes = 0;
+      layout(p0 ? [p0.i, p0.a] : [0, 0]);
+    }, 150);
+  });
+
+  lastSize = window.innerWidth + 'x' + window.innerHeight;
+  layout(null);
+  api.state = function () {
+    return {ready: S.ready, wide: S.g.wide, spread: S.spread, spreads: S.list.length, total: S.total,
+            shown: S.shown.slice(), nums: S.shown.map(function (k) { return S.pages[k].num; }), label: count.textContent, ms: S.ms, parts: S.parts, fixes: S.fixes, passes: S.passes, geometry: S.g, pages: S.pages.length};
+  };
+  api.turn = turn;
+  api.show = show;
+  api.goHash = goHash;
+  api.layout = function () { S.breaks = {}; layout([0, 0]); };
+  window.bookReader = api;
+})();
+</script></body></html>
