@@ -1805,7 +1805,7 @@
             {"source": "ROM", "ref": "0xD74F", "note": "3 x 1 bytes, read with LDB (u8)"}
           ],
           "conflicts": [
-            "master XDF places the data at 0xD74E, one byte early (last breakpoint)"
+            "the data bytes start at 0xD74F; 0xD74E is the last breakpoint (M078)"
           ]
         },
         "meaning": {
@@ -7868,13 +7868,13 @@
             {"source": "ROM", "ref": "0xE4E8", "note": "10 x 1 bytes, read with LDB (u8)"}
           ],
           "conflicts": [
-            "master XDF (M179) defines 0xE4E8 as a 10x6 table; the code reads it as a 10-point curve"
+            "the code reads 0xE4E8 as a 10-point curve (old reading: 10x6 table; M179)"
           ]
         },
         "meaning": {
           "level": "unproven",
           "evidence": [
-            {"source": "MT", "ref": "M179", "note": "category Knock Control"},
+            {"source": "MT", "ref": "M179", "note": "master XDF row (wording not copied)"},
             {"source": "MT", "ref": "M179", "note": "proof run 1 P09: verdict identified"}
           ],
           "conflicts": [
@@ -9218,7 +9218,7 @@
           ]
         }
       },
-      "notes": "Breakpoints x = 1024 + 2048 i, i = 0..27 (constants 411A = 0400h, 411C = 001Bh, 411E = 0Bh; routine 35A8). Axis in 188C counts: 4 + 8 i (the high byte of R20); in R8A counts 8 + 16 i (one 188C count = 2 R8A counts); at the tester's 0.25 kg/h per R8A count that is 2 + 4 i kg/h, scale unproven (the P01 wording '1 + 2 i kg/h' used 0.25 kg/h per 188C count, which is wrong by a factor 2). Table spans D490..D4C7 (last word FFFFh at D4C6). Only caller A412 (idle task): A40F LD R1E,R20, A412 LCALL S_20BB, A415 LD R22,R48; optional correction (RB6.2 clear, map 126); high byte clamped to D0AE..D0AF; A457 MULU R1C,R22,#1388h gives on-time = R22 x 5000 / 65536, limited to 01F4h..1194h (500..4500 counts), A473 ST R1C,0084h; A58E-A5B6 issue HSO commands 33h and 02h at R82 + R84 with A59A ADD R82,#1388h: a 5000-count period (10 ms only with TIMER1 = 2 us, ROM count x TIMER1 = 2 us, car-checked only in combination). Whether this is a two-winding rotary idle valve and which HSO line drives which winding is not proven here (document-level at best). Axis not decoded in the master. Sim: d490_idle_valve, 1779 inputs, 0 mismatches. Pass 2 (R6C, unproven): R6C table D490. curve of 28 words interpolated at 0x35FB-0x3602 (axis 1024 + 2048 x i on the word the caller passes); the idle-valve duty curve per P01 (meaning: P01 verdict, not re-derived here) Scaling: u16 raw; master X / 655.35 (P01: confirmed). Levels (R6C): address, size, reader: disasm-confirmed; meaning and scaling as stated in the text. Evidence: 35EE LD R50, 0202h[R4C]; 35F3 LD R48, 0202h[R4E]; index: R5A = (R1E - [411Ah]) >> ([411Eh] = 11) = (R1E - 1024) / 2048, capped at [411Ch] = 27; R4C = 2 x R5A, R4E = R4C + 2 (0x35AA-0x35E6); R1E is the word the caller passes; bound: 0x35C3 CMP R5A,411Ch with [411C] = 001Bh = 27: entries 0..27 = 28 words; use: axis of an interpolation: R48 = R50 + (D490[i+1] - D490[i]) x R58 (0x35FB-0x3602). Master row: M049."
+      "notes": "Breakpoints x = 1024 + 2048 i, i = 0..27 (constants 411A = 0400h, 411C = 001Bh, 411E = 0Bh; routine 35A8). Axis in 188C counts: 4 + 8 i (the high byte of R20); in R8A counts 8 + 16 i (one 188C count = 2 R8A counts); at the tester's 0.25 kg/h per R8A count that is 2 + 4 i kg/h, scale unproven (the P01 wording '1 + 2 i kg/h' used 0.25 kg/h per 188C count, which is wrong by a factor 2). Table spans D490..D4C7 (last word FFFFh at D4C6). Only caller A412 (idle task): A40F LD R1E,R20, A412 LCALL S_20BB, A415 LD R22,R48; optional correction (RB6.2 clear, map 126); high byte clamped to D0AE..D0AF; A457 MULU R1C,R22,#1388h gives on-time = R22 x 5000 / 65536, limited to 01F4h..1194h (500..4500 counts), A473 ST R1C,0084h; A58E-A5B6 issue HSO commands 33h and 02h at R82 + R84 with A59A ADD R82,#1388h: a 5000-count period (10 ms only with TIMER1 = 2 us, ROM count x TIMER1 = 2 us, car-checked only in combination). Whether this is a two-winding rotary idle valve and which HSO line drives which winding is not proven here (document-level at best). Axis not decoded in the master. Sim: d490_idle_valve, 1779 inputs, 0 mismatches. Pass 2 (R6C, unproven): R6C table D490. curve of 28 words interpolated at 0x35FB-0x3602 (axis 1024 + 2048 x i on the word the caller passes); the idle-valve duty curve per P01 (meaning: P01 verdict, not re-derived here) Scaling: u16 raw; X / 655.35 (P01: confirmed, M049). Levels (R6C): address, size, reader: disasm-confirmed; meaning and scaling as stated in the text. Evidence: 35EE LD R50, 0202h[R4C]; 35F3 LD R48, 0202h[R4E]; index: R5A = (R1E - [411Ah]) >> ([411Eh] = 11) = (R1E - 1024) / 2048, capped at [411Ch] = 27; R4C = 2 x R5A, R4E = R4C + 2 (0x35AA-0x35E6); R1E is the word the caller passes; bound: 0x35C3 CMP R5A,411Ch with [411C] = 001Bh = 27: entries 0..27 = 28 words; use: axis of an interpolation: R48 = R50 + (D490[i+1] - D490[i]) x R58 (0x35FB-0x3602). Master row: M049."
     },
     {
       "id": "ign_idle_speed_term_advance_vs_speed_deficit_coast_refer",
