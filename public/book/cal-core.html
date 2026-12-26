@@ -99,7 +99,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="cal-core" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary and the figures.</div><p class="rev-stamp"><span>Last updated 26 December 2026, revision 5. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="cal-core" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary.</div><p class="rev-stamp"><span>Last updated 26 December 2026, revision 6. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -222,7 +222,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>What it does.</b> A time, in ticks of the main-loop clock, for which one switched output is kept in its rest state after a trigger. The output is bit 2 of the latch 0x0421 (RAM image <a class="addr" href="bits.html#v-1886">0x1886</a>); the rest state is the bit set. Stock 1000 ticks. <span class="badge disasm" title="0x5758-0x5765; 0x578B-0x579D; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The block works only while the debounced input R9C bit 3 is active, outside the start phase, and with the timer <a class="addr" href="../map/#/v/17B4">0x17B4</a> at zero. Then, with no trigger and no window running, it sets RBC bit 6 and clears the output bit (after the delay of <a class="addr" href="#c-D0F2">0xD0F2</a>). A trigger is one of two cases. Case (a): the full-load flag RB6 bit 0 has just come on, the engine speed count RD0 is below the byte at <a class="addr" href="cal-limits.html#c-D0F6">0xD0F6</a> and the road-speed count <a class="addr" href="../map/#/v/187B">0x187B</a> is below the byte at <a class="addr" href="cal-limits.html#c-D0F4">0xD0F4</a>. Case (b): the rate byte RCD is at or above the byte at <a class="addr" href="#c-D0F3">0xD0F3</a>, RD0 is below <a class="addr" href="cal-limits.html#c-D0F6">0xD0F6</a> and <a class="addr" href="../map/#/v/187B">0x187B</a> is below the byte at <a class="addr" href="cal-limits.html#c-D0F5">0xD0F5</a>. <span class="badge disasm" title="0x56B6-0x5718; disasm/413_623_466.29.asm">disasm e2</span></p>
 <p>On a trigger with the output bit cleared and window 2 not running, this word is loaded into the timer <a class="addr" href="../map/#/v/1590">0x1590</a> and the bit is set again at once. While <a class="addr" href="../map/#/v/1590">0x1590</a> counts down the block keeps the bit set, trigger or not. When it reaches zero, the word at <a class="addr" href="#c-D07A">0xD07A</a> is loaded into the second timer. <span class="badge disasm" title="0x568C-0x56B2; 0x571A-0x572E; 0x57A2-0x57AC; disasm/413_623_466.29.asm">disasm e3</span></p>
-<p>As the definition file records it: Output-control window 1. Word: loaded into 0x1590 at the first trigger, and the always-on test at 574B; while 0x1590 is non-zero no request is made <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p>As the definition file records it: Output-control window 1. Word: loaded into 0x1590 at the first trigger, and the always-on test at 574B; while 0x1590 is non-zero no request is made. <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> Read as a word at 0x572A into R22, which is stored to <a class="addr" href="../map/#/v/1590">0x1590</a> at 0x57A7. The timer falls by the byte <a class="addr" href="../map/#/v/1536">0x1536</a> each pass (0x568C-0x569B); <a class="addr" href="../map/#/v/1536">0x1536</a> is the number of ticks of R7C since the pass before (0x5012-0x501D). <span class="badge disasm" title="0x568C-0x56B2; 0x571A-0x572E; 0x57A2-0x57AC; disasm/413_623_466.29.asm">disasm e3</span></p>
 <p>Read a second time at 0x574B only to see whether it is zero. With the word at zero and a trigger present (RB7 bit 6) the jump at 0x5756 skips the instructions that set the bit: a trigger then never puts the output into its rest state. <span class="badge disasm" title="0x5733-0x576F; 0x5771; 0x56B4-0x57AC; disasm/413_623_466.29.asm">disasm e4</span></p>
 <p>While RBE bit 2 is set (tests at 0x5736 and 0x5771) the output bit, the latch 0x0421 and 0x0404 are not written and the wait byte <a class="addr" href="../map/#/v/1592">0x1592</a> is stored as zero; the timers <a class="addr" href="../map/#/v/1590">0x1590</a>, <a class="addr" href="../map/#/v/158E">0x158E</a> and <a class="addr" href="../map/#/v/17B4">0x17B4</a> and the flag bits RB7 bit 6 and RBC bit 6 still run. <span class="badge disasm" title="0x5733-0x576F; 0x5771; 0x56B4-0x57AC; disasm/413_623_466.29.asm">disasm e4</span></p>
@@ -232,6 +232,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>output_control_window_1</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>E8 03</code> = 1000 raw</td></tr>
+<tr><td>Time (stock)</td><td>1000 x 10 ms = 10 s <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>10 ms tick (R7C), at 569B <code>SUB R22, R26</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>G02 (<a href="appendix-e.html">appendix E</a>)</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D078">D078</a></td></tr>
 <tr><td>Explained in</td><td>5. Fuel: <a href="05-fuel.html#coverage-of-the-definitions-and-the-item-list">Coverage of the definitions and the item list</a></td></tr>
@@ -243,15 +245,15 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D078</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: disasm-confirmed; addr/size/reader: disasm-confirmed; output line: 0x0421 bit 2 (disasm-confirmed); device name: document-level (A/C compressor control, code 048); unit: R7C ticks; car check G02</td></tr>
 <tr><td>symbols entry at D078</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x572A: LD R22, 76h[R68] (word read)</li><li>address, size and reader: listing 0x574B: ADD R24, ZERO_REG, 0076h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D078: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D078">0xD078</a>: R2.csv</li></ul>
+<ul><li>address, size and reader: listing 0x572A: LD R22, 76h[R68] (word read)</li><li>address, size and reader: listing 0x574B: ADD R24, ZERO_REG, 0076h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D078: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D078">0xD078</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger word keeps the output bit set for more ticks after a trigger; zero switches the trigger action off. The protection the code gives is only this: after a trigger the output stays in its rest state for at least this many ticks; while RBE bit 2 is set the output is not written at all, so the word then changes only how long the timer <a class="addr" href="../map/#/v/1590">0x1590</a> runs. It works together with <a class="addr" href="#c-D07A">0xD07A</a>, <a class="addr" href="#c-D0F1">0xD0F1</a>, <a class="addr" href="#c-D0F2">0xD0F2</a>, <a class="addr" href="#c-D0F3">0xD0F3</a> and the limits <a class="addr" href="cal-limits.html#c-D0F4">0xD0F4</a>, <a class="addr" href="cal-limits.html#c-D0F5">0xD0F5</a>, <a class="addr" href="cal-limits.html#c-D0F6">0xD0F6</a>. <span class="badge disasm" title="0x568C-0x56B2; 0x571A-0x572E; 0x57A2-0x57AC; disasm/413_623_466.29.asm">disasm e3</span></p>
-<ul><li>unknown: which device the output line switches and which switch drives input R9C bit 3. Document-level only: air-conditioning compressor (not shown by the code; car check G02).</li><li>unknown: the length of one tick in milliseconds; the code counts R7C ticks, no stopwatch measurement exists. Car check H03.</li></ul>
+<ul><li>unknown: which device the output line switches and which switch drives input R9C bit 3. Document-level only: air-conditioning compressor (not shown by the code; car check G02).</li></ul>
 </section>
 <section class="entry" id="c-D07A">
 <h2>D07A: Output-control window 2</h2>
 <p>Single value, two bytes, low byte first. Bytes D07A-D07B (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The second time of the same output block, in ticks: a quiet period after window 1 (<a class="addr" href="#c-D078">0xD078</a>) has run out. A trigger that arrives while it runs does not start window 1 again and does not set the output bit; the block goes on as if there were no trigger. Stock 3000 ticks. <span class="badge disasm" title="0x5691-0x56B2; 0x571A-0x5720; 0x57A2; 0x4A90; disasm/413_623_466.29.asm">disasm e1</span></p>
-<p>As the definition file records it: Output-control window 2. Word: loaded into 0x158E when 0x1590 runs out; a trigger while 0x158E is non-zero requests at once <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p>As the definition file records it: Output-control window 2. Word: loaded into 0x158E when 0x1590 runs out; a trigger while 0x158E is non-zero requests at once. <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> Loaded into R20 at 0x56A2 on the pass in which the timer <a class="addr" href="../map/#/v/1590">0x1590</a> reaches zero, stored to <a class="addr" href="../map/#/v/158E">0x158E</a> at 0x57A2 and counted down by the tick byte <a class="addr" href="../map/#/v/1536">0x1536</a> on every later pass (0x56A8-0x56B2). The trigger path tests R20 at 0x571D: not zero jumps to 0x5715, the no-trigger path. <a class="addr" href="../map/#/v/158E">0x158E</a> is cleared at 0x4A90 at start-up. <span class="badge disasm" title="0x5691-0x56B2; 0x571A-0x5720; 0x57A2; 0x4A90; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 56A2 in routine <a href="prog-5000.html#r-528B">528B</a> sensor_and_timer_task.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -259,6 +261,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>output_control_window_2</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>B8 0B</code> = 3000 raw</td></tr>
+<tr><td>Time (stock)</td><td>3000 x 10 ms = 30 s <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>10 ms tick (R7C), at 56AD <code>SUB R20, R26</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D07A">D07A</a></td></tr>
 <tr><td>Explained in</td><td>5. Fuel: <a href="05-fuel.html#coverage-of-the-definitions-and-the-item-list">Coverage of the definitions and the item list</a></td></tr>
@@ -270,9 +274,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D07A</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: disasm</td></tr>
 <tr><td>symbols entry at D07A</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x56A2: LD R20, 78h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D07A: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D07A">0xD07A</a>: R2.csv</li></ul>
+<ul><li>address, size and reader: listing 0x56A2: LD R20, 78h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D07A: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D07A">0xD07A</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger word lengthens the time after a trigger action during which further triggers are ignored; zero allows a new window 1 as soon as the output bit has been cleared again. <span class="badge disasm" title="0x5691-0x56B2; 0x571A-0x5720; 0x57A2; 0x4A90; disasm/413_623_466.29.asm">disasm e1</span></p>
-<ul><li>unknown: the length of one tick in milliseconds. Car check H03.</li><li>unknown: the device behind the output; see <a class="addr" href="#c-D078">0xD078</a>. Car check G02.</li></ul>
+<ul><li>unknown: the device behind the output; see <a class="addr" href="#c-D078">0xD078</a>. Car check G02.</li></ul>
 </section>
 <section class="entry" id="c-D07C">
 <h2>D07C: Throttle closed position, cold value and ceiling</h2>
@@ -299,7 +303,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D07C</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: disasm-confirmed/sim-confirmed</td></tr>
 <tr><td>symbols entry at D07C</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x4731: LDB R1D, 007Ah[R68] (byte read)</li><li>address, size and reader: listing 0x4C62: LDB R1C, 007Ah[R68] (byte read)</li><li>address, size and reader: listing 0x5CAD: SUBB R27, R26, 007Ah[R68] (byte read)</li><li>address, size and reader: listing 0x973D: LDB R1D, 007Ah[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D07C: 5 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D07C">0xD07C</a>: R1.csv</li></ul>
+<ul><li>address, size and reader: listing 0x4731: LDB R1D, 007Ah[R68] (byte read)</li><li>address, size and reader: listing 0x4C62: LDB R1C, 007Ah[R68] (byte read)</li><li>address, size and reader: listing 0x5CAD: SUBB R27, R26, 007Ah[R68] (byte read)</li><li>address, size and reader: listing 0x973D: LDB R1D, 007Ah[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D07C: 5 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D07C">0xD07C</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte makes every fresh start of the learning begin at a higher closed position and allows the plus-3 step to go higher. The learned value itself can afterwards rise again only up to the ceiling <a class="addr" href="../map/#/v/189E">0x189E</a>, see <a class="addr" href="#c-D07D">0xD07D</a>. <span class="badge disasm" title="0x4731; 0x4C62; 0x5CAD; 0x973D; 0x9B66; disasm/413_623_466.29.asm">disasm e4</span></p>
 <ul><li>unknown: the voltage or the throttle angle one A/D count stands for; only the count is in the code. Car check P01.</li></ul>
 </section>
@@ -326,14 +330,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D07D</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: disasm-confirmed/car-confirmed</td></tr>
 <tr><td>symbols entry at D07D</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x99BE: ADDB R53, 007Bh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D07D: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D07D">0xD07D</a>: R1.csv</li></ul>
+<ul><li>address, size and reader: listing 0x99BE: ADDB R53, 007Bh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D07D: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D07D">0xD07D</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte leaves more room for the learned value to rise again after it has fallen. The ceiling goes back up only where the code stores <a class="addr" href="#c-D07C">0xD07C</a> into <a class="addr" href="../map/#/v/189E">0x189E</a> (0x4C62, 0x9753). <span class="badge disasm" title="0x999F-0x99CA; 0x4C62-0x4C67; 0x9753; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D07E">
 <h2>D07E: Throttle closed position, slow learning weight</h2>
 <p>Single value, one byte. Bytes D07E (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The two bytes set how fast the learned closed-throttle position follows the throttle A/D reading while the idle flag is held. On each learning pass the learned 32-bit value moves toward the reading (reading x 256 + 128 in its upper word) by the difference times the weight / 65536. <a class="addr" href="#c-D07F">0xD07F</a> is the weight while the pass counter <a class="addr" href="../map/#/v/17FE">0x17FE</a> is not zero (the fast phase after a reset, its length set by <a class="addr" href="#c-D080">0xD080</a>); <a class="addr" href="#c-D07E">0xD07E</a> is the weight once the counter is zero. Stock 252 (about 1/260 of the difference per pass) and 64 (1/1024 per pass). <span class="badge disasm" title="0x9965-0x999C; 0x363D-0x3678; disasm/413_623_466.29.asm">disasm e1</span></p>
-<p>As the definition file records it: Throttle closed position, slow learning weight. Weight R56 of the 32-bit filter S_20EB (0x363D) when the pass counter 17FE is zero: learned word R52 moves toward (ADC x 256 + 128) by |difference| x 64 / 65536 per learning pass = 1/1024 per pass. Learning runs only while the idle flag RB6.1 holds (0x9958 via 0x98DA / 0x9912 / 0x994E) and RD8 &gt;= 0x75 (0x995D-0x9960) <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p>As the definition file records it: Throttle closed position, slow learning weight. Weight R56 of the 32-bit filter S_20EB (0x363D) when the pass counter 17FE is zero: learned word R52 moves toward (ADC x 256 + 128) by |difference| x 64 / 65536 per learning pass = 1/1024 per pass. Learning runs only while the idle flag RB6.1 holds (0x9958 via 0x98DA / 0x9912 / 0x994E) and RD8 &gt;= 0x75 (0x995D-0x9960). <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> 0x9965 tests the counter <a class="addr" href="../map/#/v/17FE">0x17FE</a>: not zero, it is counted down by one and 0x9974 loads <a class="addr" href="#c-D07F">0xD07F</a> into R56; zero, 0x997B loads <a class="addr" href="#c-D07E">0xD07E</a>. R56 is the weight of the filter routine at <a class="addr" href="prog-3000.html#r-363D">0x363D</a>, called at 0x999C. <span class="badge disasm" title="0x9965-0x999C; 0x363D-0x3678; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The pass is reached only on the branches that hold or set the idle flag RB6 bit 1, and it is left at 0x9960 when the supply count RD8 is below 117. <span class="badge disasm" title="0x98D7-0x9960; disasm/413_623_466.29.asm">disasm e2</span></p>
 <p><b>Readers.</b> Read at 997B in routine <a href="prog-9000.html#r-96F5">96F5</a> throttle_position_and_alpha_n.</p>
@@ -342,6 +346,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>throttle_closed_position_slow_learning_weight</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>40</code> = 64 raw</td></tr>
+<tr><td>Time (stock)</td><td>64 / 65536 of the gap per 10 ms; about two thirds of the way in 65536 / 64 x 10 ms = 10.24 s <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 999C <code>LCALL S_20EB</code>; counted only while the closed position is being learned. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D07E">D07E</a></td></tr>
 <tr><td>Explained in</td><td>4. Air mass and load: <a href="04-air-and-load.html#what-you-can-change">What you can change</a></td></tr>
@@ -353,16 +359,16 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D07E</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: disasm-confirmed/sim-confirmed</td></tr>
 <tr><td>symbols entry at D07E</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x997B: LDB R56, 007Ch[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D07E: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D07E">0xD07E</a>: R1.csv</li></ul>
+<ul><li>address, size and reader: listing 0x997B: LDB R56, 007Ch[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D07E: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D07E">0xD07E</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte makes the learned position follow the reading faster in its phase. The result is still cut to the ceiling <a class="addr" href="../map/#/v/189E">0x189E</a>, see <a class="addr" href="#c-D07D">0xD07D</a>. <span class="badge disasm" title="0x9965-0x999C; 0x363D-0x3678; disasm/413_623_466.29.asm">disasm e1</span></p>
-<ul><li>unknown: the time of one learning pass on the car; the code gives one pass per run of the routine, not a time. Car check H03.</li><li>unknown: the supply voltage that the count 117 of RD8 stands for. Car check B01.</li></ul>
+<ul><li>unknown: the supply voltage that the count 117 of RD8 stands for. Car check B01.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D07F">D07F</a>.</p>
 </section>
 <section class="entry" id="c-D07F">
 <h2>D07F: Throttle closed position, fast learning weight</h2>
 <p>Single value, one byte. Bytes D07F (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The two bytes set how fast the learned closed-throttle position follows the throttle A/D reading while the idle flag is held. On each learning pass the learned 32-bit value moves toward the reading (reading x 256 + 128 in its upper word) by the difference times the weight / 65536. <a class="addr" href="#c-D07F">0xD07F</a> is the weight while the pass counter <a class="addr" href="../map/#/v/17FE">0x17FE</a> is not zero (the fast phase after a reset, its length set by <a class="addr" href="#c-D080">0xD080</a>); <a class="addr" href="#c-D07E">0xD07E</a> is the weight once the counter is zero. Stock 252 (about 1/260 of the difference per pass) and 64 (1/1024 per pass). <span class="badge disasm" title="0x9965-0x999C; 0x363D-0x3678; disasm/413_623_466.29.asm">disasm e1</span></p>
-<p>As the definition file records it: Throttle closed position, fast learning weight. Weight R56 used while 17FE is non-zero (17FE is decremented once per learning pass, 0x996D-0x996F): step = |difference| x 252 / 65536 = 1/260 per pass, about 4 times faster than D07E <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p>As the definition file records it: Throttle closed position, fast learning weight. Weight R56 used while 17FE is non-zero (17FE is decremented once per learning pass, 0x996D-0x996F): step = |difference| x 252 / 65536 = 1/260 per pass, about 4 times faster than D07E. <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> 0x9965 tests the counter <a class="addr" href="../map/#/v/17FE">0x17FE</a>: not zero, it is counted down by one and 0x9974 loads <a class="addr" href="#c-D07F">0xD07F</a> into R56; zero, 0x997B loads <a class="addr" href="#c-D07E">0xD07E</a>. R56 is the weight of the filter routine at <a class="addr" href="prog-3000.html#r-363D">0x363D</a>, called at 0x999C. <span class="badge disasm" title="0x9965-0x999C; 0x363D-0x3678; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The pass is reached only on the branches that hold or set the idle flag RB6 bit 1, and it is left at 0x9960 when the supply count RD8 is below 117. <span class="badge disasm" title="0x98D7-0x9960; disasm/413_623_466.29.asm">disasm e2</span></p>
 <p><b>Readers.</b> Read at 9974 in routine <a href="prog-9000.html#r-96F5">96F5</a> throttle_position_and_alpha_n.</p>
@@ -371,6 +377,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>throttle_closed_position_fast_learning_weight</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>FC</code> = 252 raw</td></tr>
+<tr><td>Time (stock)</td><td>252 / 65536 of the gap per 10 ms; about two thirds of the way in 65536 / 252 x 10 ms = 2.601 s <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 999C <code>LCALL S_20EB</code>; counted only while the closed position is being learned. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D07F">D07F</a></td></tr>
 <tr><td>Explained in</td><td>4. Air mass and load: <a href="04-air-and-load.html#what-you-can-change">What you can change</a></td></tr>
@@ -382,16 +390,16 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D07F</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: disasm-confirmed/sim-confirmed</td></tr>
 <tr><td>symbols entry at D07F</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x9974: LDB R56, 007Dh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D07F: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D07F">0xD07F</a>: R1.csv</li></ul>
+<ul><li>address, size and reader: listing 0x9974: LDB R56, 007Dh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D07F: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D07F">0xD07F</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte makes the learned position follow the reading faster in its phase. The result is still cut to the ceiling <a class="addr" href="../map/#/v/189E">0x189E</a>, see <a class="addr" href="#c-D07D">0xD07D</a>. <span class="badge disasm" title="0x9965-0x999C; 0x363D-0x3678; disasm/413_623_466.29.asm">disasm e1</span></p>
-<ul><li>unknown: the time of one learning pass on the car; the code gives one pass per run of the routine, not a time. Car check H03.</li><li>unknown: the supply voltage that the count 117 of RD8 stands for. Car check B01.</li></ul>
+<ul><li>unknown: the supply voltage that the count 117 of RD8 stands for. Car check B01.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D07E">D07E</a>.</p>
 </section>
 <section class="entry" id="c-D080">
 <h2>D080: Throttle closed position, fast-phase length</h2>
 <p>Single value, one byte. Bytes D080 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The length of the fast learning phase of the closed-throttle position. After a reset of the learning the pass counter <a class="addr" href="../map/#/v/17FE">0x17FE</a> is set to this byte x 256; while the counter is not zero each learning pass uses the fast weight <a class="addr" href="#c-D07F">0xD07F</a> and counts it down by one. Stock 8, so 2048 passes. <span class="badge disasm" title="0x9758-0x975D; 0x9B66-0x9B86; 0x9965-0x9979; disasm/413_623_466.29.asm">disasm e1</span></p>
-<p>As the definition file records it: Throttle closed position, fast-phase length. High byte of the pass counter 17FE after a learning reset: 17FE = D080 x 256 = 0x0800 = 2048 passes of the fast weight D07F (S_9B66 at 0x9B7C-0x9B81, same code inline at 0x9758-0x975D). The reset runs when the throttle ADC is at or below D260 (0x9730-0x9762) or when the mirror 12D0 differs from 11E1 (0x9980-0x998C) <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p>As the definition file records it: Throttle closed position, fast-phase length. High byte of the pass counter 17FE after a learning reset: 17FE = D080 x 256 = 0x0800 = 2048 passes of the fast weight D07F (S_9B66 at 0x9B7C-0x9B81, same code inline at 0x9758-0x975D). The reset runs when the throttle ADC is at or below D260 (0x9730-0x9762) or when the mirror 12D0 differs from 11E1 (0x9980-0x998C). <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> Loaded into the high byte R1D at 0x9B7C (reset routine <a class="addr" href="prog-9000.html#r-9B66">0x9B66</a>) and at 0x9758 (low-signal fault of the throttle reading); the low byte R1C is zero at both places, and the word goes to <a class="addr" href="../map/#/v/17FE">0x17FE</a>. <span class="badge disasm" title="0x9758-0x975D; 0x9B66-0x9B86; 0x9965-0x9979; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 9758 in routine <a href="prog-9000.html#r-96F5">96F5</a> throttle_position_and_alpha_n; 9B7C in routine <a href="prog-9000.html#r-9B66">9B66</a> closed_throttle_learn_reset.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -399,6 +407,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>throttle_closed_position_fast_phase_length</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>08</code> = 8 raw</td></tr>
+<tr><td>Time (stock)</td><td>8 x 256 x 10 ms = 20.48 s <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 996D <code>DEC R1C</code>; the number of passes with the fast share 0xD07F; counted only while the closed position is being learned. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D080">D080</a></td></tr>
 <tr><td>Explained in</td><td>4. Air mass and load: <a href="04-air-and-load.html#what-you-can-change">What you can change</a></td></tr>
@@ -410,9 +420,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D080</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: disasm-confirmed/sim-confirmed</td></tr>
 <tr><td>symbols entry at D080</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x9758: LDB R1D, 007Eh[R68] (byte read)</li><li>address, size and reader: listing 0x9B7C: LDB R1D, 007Eh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D080: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D080">0xD080</a>: R1.csv</li></ul>
+<ul><li>address, size and reader: listing 0x9758: LDB R1D, 007Eh[R68] (byte read)</li><li>address, size and reader: listing 0x9B7C: LDB R1D, 007Eh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D080: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D080">0xD080</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte keeps the fast weight for more learning passes after a reset; zero goes straight to the slow weight <a class="addr" href="#c-D07E">0xD07E</a>. <span class="badge disasm" title="0x9758-0x975D; 0x9B66-0x9B86; 0x9965-0x9979; disasm/413_623_466.29.asm">disasm e1</span></p>
-<ul><li>unknown: the time of one learning pass on the car. Car check H03.</li></ul>
 </section>
 <section class="entry" id="c-D0BB">
 <h2>D0BB: After-run minimum time before the final store</h2>
@@ -420,7 +429,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>What it does.</b> The shortest time the after-run loop runs before it leaves for its final steps, counted in overflows of TIMER1 (the count R7A). The loop notes R7A at its entry in <a class="addr" href="../map/#/v/17B2">0x17B2</a>. It leaves at 0x81FD only when the counter <a class="addr" href="../map/#/v/18C5">0x18C5</a> is above 1 and more than this many overflows have gone by since the entry. Stock 34. <span class="badge disasm" title="0x814B; 0x81E2-0x820F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><a class="addr" href="../map/#/v/18C5">0x18C5</a> is the loop's own check that the crank has stopped: it goes up when TIMER2 has not changed for 15 loop passes, or changed only after 3 or more passes, and goes back to zero when TIMER2 changes after fewer than 3 passes. <span class="badge disasm" title="0x81AC-0x81DD; disasm/413_623_466.29.asm">disasm e2</span></p>
 <p>As long as the loop has not left, a set bit 4 of PORT2 at 0x81F7 ends it with a reset instruction, which restarts the program. <span class="badge disasm" title="0x814B; 0x81E2-0x820F; disasm/413_623_466.29.asm">disasm e1</span></p>
-<p>As the definition file records it: After-run minimum time before the final store. After-run loop (17B2 = R7A at entry, 814B): when 18C5 &gt; 1 (it goes up when TIMER2 (crank) has not changed for 15 loop passes or changed only after 3 or more passes, and is cleared when TIMER2 changes after fewer than 3 passes, 81AC-81DD) and R7A - 17B2 &gt; D0BB (81E7-81F5), the loop ends (81FD, then S_8274 and the wait for power-off with 12EE = 0); before that, ignition on (PORT2.4) gives RST (hot restart). What S_8274 stores was not traced. <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p>The routine at <a class="addr" href="prog-8000.html#r-8274">0x8274</a>, called after the loop, brings the fault flags <a class="addr" href="bits.html#v-1018">0x1018</a> to <a class="addr" href="bits.html#v-1024">0x1024</a> into line with the fault list before the supply ends: where the flag of a code is clear, its record is marked as healed; where a flag is set without an active record, the flag is cleared. It also marks codes 202 and 026 as healed, and clears bit 7 of <a class="addr" href="bits.html#v-1018">0x1018</a> and bits 1, 6 and 7 of <a class="addr" href="bits.html#v-101B">0x101B</a>. <span class="badge disasm" title="0x8206, 0x8274-0x8335; the flag of each code is in the table at 0x42A2; disasm/413_623_466.29.asm">disasm e3</span></p>
+<p>As the definition file records it: After-run minimum time before the final store. After-run loop (17B2 = R7A at entry, 814B): when 18C5 &gt; 1 (it goes up when TIMER2 (crank) has not changed for 15 loop passes or changed only after 3 or more passes, and is cleared when TIMER2 changes after fewer than 3 passes, 81AC-81DD) and R7A - 17B2 &gt; D0BB (81E7-81F5), the loop ends (81FD, then S_8274 and the wait for power-off with 12EE = 0); before that, ignition on (PORT2.4) gives RST (hot restart). S_8274 brings the fault flags 1018-1024 into line with the fault list and marks codes 026 and 202 as healed. <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> Read at 0x81ED, zero-extended to a word, and compared at 0x81F2 with R7A minus <a class="addr" href="../map/#/v/17B2">0x17B2</a>; the jump at 0x81F5 is taken only when the difference is higher than the byte. After the exit the code calls <a class="addr" href="prog-8000.html#r-8274">0x8274</a> and then the checksum routine through the stub <a class="addr" href="prog-2000.html#r-20C4">0x20C4</a>. <span class="badge disasm" title="0x814B; 0x81E2-0x820F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 81ED in routine <a href="prog-8000.html#r-8086">8086</a> ignition_off_afterrun.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -428,6 +438,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>after_run_minimum_time_before_the_final_store</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>22</code> = 34 raw</td></tr>
+<tr><td>Time (stock)</td><td>(34 + 1) x 131.072 ms = 4.588 s <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>TIMER1 overflow (R7A), at 81E7 <code>SUB R1C, R7A, 17B2h</code>; the first overflow can come at once, so 4.456 s to 4.588 s; the count has to be passed. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D0BB">D0BB</a></td></tr>
 </tbody></table>
@@ -438,9 +450,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0BB</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=disasm (S_8274 not traced) scaling=disasm unit=disasm</td></tr>
 <tr><td>symbols entry at D0BB</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x81ED: LDBZE R1E, 00B9h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0BB: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0BB">0xD0BB</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x81ED: LDBZE R1E, 00B9h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0BB: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0BB">0xD0BB</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte keeps the unit in the after-run loop longer after the engine has stopped, before the final steps and the checksum run. <span class="badge disasm" title="0x814B; 0x81E2-0x820F; disasm/413_623_466.29.asm">disasm e1</span></p>
-<ul><li>unknown: the time in seconds; it depends on the period of TIMER1, which no measurement in the project pins. Car check H03.</li><li>unknown: what the routine at <a class="addr" href="prog-8000.html#r-8274">0x8274</a> writes before power-off; this text did not trace it. No test known.</li><li>unknown: which signal is on PORT2 bit 4. Car check H06.</li></ul>
+<ul><li>unknown: which signal is on PORT2 bit 4. Car check H06.</li></ul>
 </section>
 <section class="entry" id="c-D0EE">
 <h2>D0EE: Input-code monitor, line 7 hold time</h2>
@@ -456,6 +468,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>input_code_monitor_line_7_hold_time</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>FE</code> = 254 raw</td></tr>
+<tr><td>Time (stock)</td><td>254 x 10 ms = 2.54 s <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 95ED <code>DJNZ R1E, L_9590</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D0EE">D0EE</a></td></tr>
 <tr><td>Explained in</td><td>1. Hardware and CPU: <a href="01-hardware-cpu.html#drill-down">Drill-down</a>, <a href="01-hardware-cpu.html#what-you-can-change">What you can change</a>; 12. Diagnosis and fault memory: <a href="12-diagnosis-fault-memory.html#accounting-the-items-of-this-chapter">Accounting: the items of this chapter</a>, <a href="12-diagnosis-fault-memory.html#reactions-to-a-fault-substitute-values">Reactions to a fault: substitute values</a>, <a href="12-diagnosis-fault-memory.html#the-fault-list">The fault list</a>, <a href="12-diagnosis-fault-memory.html#what-you-can-change">What you can change</a></td></tr>
@@ -467,9 +481,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0EE</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: sim-confirmed</td></tr>
 <tr><td>symbols entry at D0EE</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x4C38: LDB R1E, 00ECh[R68] (byte read)</li><li>address, size and reader: listing 0x9567: ADDB R1E, ZERO_REG, 00ECh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0EE: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0EE">0xD0EE</a>: R8.csv</li></ul>
+<ul><li>address, size and reader: listing 0x4C38: LDB R1E, 00ECh[R68] (byte read)</li><li>address, size and reader: listing 0x9567: ADDB R1E, ZERO_REG, 00ECh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0EE: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0EE">0xD0EE</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A smaller byte stores the fault after fewer passes of a held line; zero removes the line from the code altogether. The protection in the code: a line that sticks active stops steering the input modes, because the code is forced to 000. The whole monitor is switched by <a class="addr" href="#c-D28B">0xD28B</a>. <span class="badge disasm" title="0x958A-0x9626; 0x95AD-0x95B3; 0x9649; 0x4C38-0x4C47; disasm/413_623_466.29.asm">disasm e1</span></p>
-<ul><li>unknown: which unit drives the three lines and what its codes ask for. Car check G03.</li><li>unknown: which component a workshop tester names for these fault codes; the code gives the number only. Car check D03.</li><li>unknown: the time of one pass on the car; the simulator runs one pass per tick of its clock. Car check H03.</li></ul>
+<ul><li>unknown: which unit drives the three lines and what its codes ask for. Car check G03.</li><li>unknown: which component a workshop tester names for these fault codes; the code gives the number only. Car check D03.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0F0">D0F0</a>.</p>
 </section>
 <section class="entry" id="c-D0F0">
@@ -486,6 +500,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>input_code_monitor_line_6_hold_time</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>FE</code> = 254 raw</td></tr>
+<tr><td>Time (stock)</td><td>254 x 10 ms = 2.54 s <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 960D <code>DJNZ R1F, L_959B</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D0F0">D0F0</a></td></tr>
 <tr><td>Explained in</td><td>1. Hardware and CPU: <a href="01-hardware-cpu.html#drill-down">Drill-down</a>, <a href="01-hardware-cpu.html#what-you-can-change">What you can change</a>; 12. Diagnosis and fault memory: <a href="12-diagnosis-fault-memory.html#accounting-the-items-of-this-chapter">Accounting: the items of this chapter</a>, <a href="12-diagnosis-fault-memory.html#reactions-to-a-fault-substitute-values">Reactions to a fault: substitute values</a>, <a href="12-diagnosis-fault-memory.html#the-fault-list">The fault list</a>, <a href="12-diagnosis-fault-memory.html#what-you-can-change">What you can change</a></td></tr>
@@ -497,16 +513,16 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0F0</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: sim-confirmed</td></tr>
 <tr><td>symbols entry at D0F0</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x4C42: LDB R1F, 00EEh[R68] (byte read)</li><li>address, size and reader: listing 0x9572: ADDB R1F, ZERO_REG, 00EEh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0F0: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0F0">0xD0F0</a>: R8.csv</li></ul>
+<ul><li>address, size and reader: listing 0x4C42: LDB R1F, 00EEh[R68] (byte read)</li><li>address, size and reader: listing 0x9572: ADDB R1F, ZERO_REG, 00EEh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0F0: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0F0">0xD0F0</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A smaller byte stores the fault after fewer passes of a held line; zero removes the line from the code altogether. The protection in the code: a line that sticks active stops steering the input modes, because the code is forced to 000. The whole monitor is switched by <a class="addr" href="#c-D28B">0xD28B</a>. <span class="badge disasm" title="0x958A-0x9626; 0x95AD-0x95B3; 0x9649; 0x4C38-0x4C47; disasm/413_623_466.29.asm">disasm e1</span></p>
-<ul><li>unknown: which unit drives the three lines and what its codes ask for. Car check G03.</li><li>unknown: which component a workshop tester names for these fault codes; the code gives the number only. Car check D03.</li><li>unknown: the time of one pass on the car; the simulator runs one pass per tick of its clock. Car check H03.</li></ul>
+<ul><li>unknown: which unit drives the three lines and what its codes ask for. Car check G03.</li><li>unknown: which component a workshop tester names for these fault codes; the code gives the number only. Car check D03.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0EE">D0EE</a>.</p>
 </section>
 <section class="entry" id="c-D0F1">
 <h2>D0F1: Output hold time after release</h2>
 <p>Single value, one byte. Bytes D0F1 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The shortest time, in ticks, that the output bit of the block at 0x568C stays cleared once the block has cleared it. When the request goes away the bit is set again only after this timer has run out. A trigger does not wait: it clears the timer at 0x572E first. Stock 38 ticks. <span class="badge disasm" title="0x572E; 0x5739-0x5749; 0x5771-0x579D; 0x57AC; disasm/413_623_466.29.asm">disasm e1</span></p>
-<p>As the definition file records it: Output hold time after release. Value loaded into 0x1592 when the output bit 1886.2 is cleared (5786); the bit returns after it counts out <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p>As the definition file records it: Output hold time after release. Value loaded into 0x1592 when the output bit 1886.2 is cleared (5786); the bit returns after it counts out. <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> Loaded into R24 at 0x5786, in the same pass that clears bit 2 of <a class="addr" href="bits.html#v-1886">0x1886</a> and of the latch 0x0421 and writes 0 to 0x0404; stored to the timer <a class="addr" href="../map/#/v/1592">0x1592</a> at 0x57AC. With the bit cleared, 0x5741-0x5749 subtract the tick byte <a class="addr" href="../map/#/v/1536">0x1536</a> and leave the bit alone while the result is above zero. <span class="badge disasm" title="0x572E; 0x5739-0x5749; 0x5771-0x579D; 0x57AC; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 5786 in routine <a href="prog-5000.html#r-528B">528B</a> sensor_and_timer_task.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -514,9 +530,11 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>output_hold_time_after_release</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>26</code> = 38 raw</td></tr>
+<tr><td>Time (stock)</td><td>38 x 10 ms = 0.38 s <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>10 ms tick (R7C), at 5781 <code>SUBB R24, R26</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>G02 (<a href="appendix-e.html">appendix E</a>)</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D0F1">D0F1</a></td></tr>
-<tr><td>Explained in</td><td>5. Fuel: <a href="05-fuel.html#coverage-of-the-definitions-and-the-item-list">Coverage of the definitions and the item list</a></td></tr>
+<tr><td>Explained in</td><td>5. Fuel: <a href="05-fuel.html#coverage-of-the-definitions-and-the-item-list">Coverage of the definitions and the item list</a>; 9. Idle: <a href="09-idle.html#from-the-target-to-the-valve">From the target to the valve</a></td></tr>
 </tbody></table>
 <table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
@@ -525,15 +543,15 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0F1</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: disasm-confirmed; addr/size/reader: disasm-confirmed; timing: emulator run acut printed, not asserted (R9C.3 branch); trigger paths: disasm-confirmed (code read; the emulator does not reach RB6.0); output line: 0x0421 bit 2 (disasm-confirmed); device name: document-level (code 048); car check G02</td></tr>
 <tr><td>symbols entry at D0F1</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x5786: LDB R24, 00EFh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0F1: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0F1">0xD0F1</a>: R2.csv</li></ul>
+<ul><li>address, size and reader: listing 0x5786: LDB R24, 00EFh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0F1: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0F1">0xD0F1</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte holds the output in its switched state longer after the request has gone. <span class="badge disasm" title="0x572E; 0x5739-0x5749; 0x5771-0x579D; 0x57AC; disasm/413_623_466.29.asm">disasm e1</span></p>
-<ul><li>unknown: the length of one tick in milliseconds. Car check H03.</li><li>unknown: the device behind the output; see <a class="addr" href="#c-D078">0xD078</a>. Car check G02.</li></ul>
+<ul><li>unknown: the device behind the output; see <a class="addr" href="#c-D078">0xD078</a>. Car check G02.</li></ul>
 </section>
 <section class="entry" id="c-D0F2">
 <h2>D0F2: Output request delay</h2>
 <p>Single value, one byte. Bytes D0F2 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The delay, in ticks, between the request and the switching of the output of the block at 0x568C. While the output bit is set the timer <a class="addr" href="../map/#/v/1592">0x1592</a> is reloaded with this byte on every pass without a request; once the request is there (RBC bit 6 set) the timer counts down and the bit is cleared when it has run out. Stock 48 ticks. <span class="badge disasm" title="0x5758-0x576F; 0x5771-0x5784; 0x57AC; 0x4A95; disasm/413_623_466.29.asm">disasm e1</span></p>
-<p>As the definition file records it: Output request delay. Reload of 0x1592 while the bit is set (576A); the bit is cleared after a request has lasted D0F2 ticks <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p>As the definition file records it: Output request delay. Reload of 0x1592 while the bit is set (576A); the bit is cleared after a request has lasted D0F2 ticks. <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> Loaded into R24 at 0x576A and stored to <a class="addr" href="../map/#/v/1592">0x1592</a> at 0x57AC; counted down at 0x577C-0x5784 by the tick byte <a class="addr" href="../map/#/v/1536">0x1536</a>. Also written to <a class="addr" href="../map/#/v/1592">0x1592</a> at 0x4A95 at start-up. <span class="badge disasm" title="0x5758-0x576F; 0x5771-0x5784; 0x57AC; 0x4A95; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 4A95 in routine <a href="prog-4000.html#r-4815">4815</a> startup_stage2_init; 576A in routine <a href="prog-5000.html#r-528B">528B</a> sensor_and_timer_task.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -541,8 +559,11 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>output_request_delay</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>30</code> = 48 raw</td></tr>
+<tr><td>Time (stock)</td><td>48 x 10 ms = 0.48 s <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>10 ms tick (R7C), at 5746 <code>SUBB R24, R26</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>G02 (<a href="appendix-e.html">appendix E</a>)</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D0F2">D0F2</a></td></tr>
+<tr><td>Explained in</td><td>9. Idle: <a href="09-idle.html#from-the-target-to-the-valve">From the target to the valve</a></td></tr>
 </tbody></table>
 <table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
@@ -551,15 +572,15 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0F2</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: disasm-confirmed; addr/size/reader: disasm-confirmed; timing: emulator run acut printed, not asserted (R9C.3 branch); trigger paths: disasm-confirmed (code read; the emulator does not reach RB6.0); output line: 0x0421 bit 2 (disasm-confirmed); device name: document-level (code 048); car check G02</td></tr>
 <tr><td>symbols entry at D0F2</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x4A95: LDB R1C, 00F0h[R68] (byte read)</li><li>address, size and reader: listing 0x576A: LDB R24, 00F0h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0F2: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0F2">0xD0F2</a>: R2.csv</li></ul>
+<ul><li>address, size and reader: listing 0x4A95: LDB R1C, 00F0h[R68] (byte read)</li><li>address, size and reader: listing 0x576A: LDB R24, 00F0h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0F2: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0F2">0xD0F2</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte makes the output switch later after the request appears. <span class="badge disasm" title="0x5758-0x576F; 0x5771-0x5784; 0x57AC; 0x4A95; disasm/413_623_466.29.asm">disasm e1</span></p>
-<ul><li>unknown: the length of one tick in milliseconds. Car check H03.</li><li>unknown: the device behind the output; see <a class="addr" href="#c-D078">0xD078</a>. Car check G02.</li></ul>
+<ul><li>unknown: the device behind the output; see <a class="addr" href="#c-D078">0xD078</a>. Car check G02.</li></ul>
 </section>
 <section class="entry" id="c-D0F3">
 <h2>D0F3: Tip-in rate trigger</h2>
 <p>Single value, one byte. Bytes D0F3 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The threshold of trigger (b) of the output block at 0x568C, on the rate byte RCD. RCD grows with how fast the air-mass sum R3C rises from one visit of a segment slot to the next, divided by the air mass itself (0xAE25-0xAE5A). With RCD at or above this byte, the engine speed count RD0 below the byte at <a class="addr" href="cal-limits.html#c-D0F6">0xD0F6</a> and the road-speed count <a class="addr" href="../map/#/v/187B">0x187B</a> below the byte at <a class="addr" href="cal-limits.html#c-D0F5">0xD0F5</a>, the block treats the pass as a trigger. Stock 128. <span class="badge disasm" title="0x56B6-0x570E; 0xAE25-0xAE5A; disasm/413_623_466.29.asm">disasm e1</span></p>
-<p>As the definition file records it: Tip-in rate trigger. Trigger (b): RCD &gt;= D0F3 with RD0 &lt; D0F6 and speed counter &lt; D0F5 <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p>As the definition file records it: Tip-in rate trigger. Trigger (b): RCD &gt;= D0F3 with RD0 &lt; D0F6 and speed counter &lt; D0F5. <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> One byte compare at 0x56F6; RCD below the byte jumps to 0x5710, the no-trigger path. The compare is reached only with input R9C bit 3 active, outside the start phase and with the timer <a class="addr" href="../map/#/v/17B4">0x17B4</a> at zero. <span class="badge disasm" title="0x56B6-0x570E; 0xAE25-0xAE5A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 56F6 in routine <a href="prog-5000.html#r-528B">528B</a> sensor_and_timer_task.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -567,6 +588,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>tip_in_rate_trigger</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>80</code> = 128 raw</td></tr>
+<tr><td>Time (stock)</td><td>compared with the change over 1 x 120 / rpm s = 40 ms at 3000 rpm <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>engine cycle of 720 degrees, at AE25 <code>SUB R42, R3C, 17CEh[R3E]</code>; the air mass is compared with that of the same segment one cycle before. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>G02 (<a href="appendix-e.html">appendix E</a>)</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D0F3">D0F3</a></td></tr>
 </tbody></table>
@@ -577,7 +600,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0F3</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: disasm-confirmed; addr/size/reader: disasm-confirmed; timing: emulator run acut printed, not asserted (R9C.3 branch); trigger paths: disasm-confirmed (code read; the emulator does not reach RB6.0); output line: 0x0421 bit 2 (disasm-confirmed); device name: document-level (code 048); car check G02</td></tr>
 <tr><td>symbols entry at D0F3</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x56F6: CMPB RCD, 00F1h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0F3: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0F3">0xD0F3</a>: R2.csv</li></ul>
+<ul><li>address, size and reader: listing 0x56F6: CMPB RCD, 00F1h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0F3: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0F3">0xD0F3</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte needs a faster rise of the air mass before the trigger fires. <span class="badge disasm" title="0x56B6-0x570E; 0xAE25-0xAE5A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: the device behind the output; see <a class="addr" href="#c-D078">0xD078</a>. Car check G02.</li><li>unknown: the road speed in km/h that a count of <a class="addr" href="../map/#/v/187B">0x187B</a> stands for. Car check S01.</li></ul>
 </section>
@@ -595,6 +618,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>input_code_monitor_invalid_code_hold_time</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>14</code> = 20 raw</td></tr>
+<tr><td>Time (stock)</td><td>20 x 10 ms = 0.2 s <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 95CD <code>DJNZ R22, L_964D</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D28B">D28B</a></td></tr>
 <tr><td>Explained in</td><td>1. Hardware and CPU: <a href="01-hardware-cpu.html#drill-down">Drill-down</a>, <a href="01-hardware-cpu.html#what-you-can-change">What you can change</a>; 12. Diagnosis and fault memory: <a href="12-diagnosis-fault-memory.html#accounting-the-items-of-this-chapter">Accounting: the items of this chapter</a>, <a href="12-diagnosis-fault-memory.html#reactions-to-a-fault-substitute-values">Reactions to a fault: substitute values</a>, <a href="12-diagnosis-fault-memory.html#the-fault-list">The fault list</a>, <a href="12-diagnosis-fault-memory.html#what-you-can-change">What you can change</a></td></tr>
@@ -606,9 +631,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D28B</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: sim-confirmed</td></tr>
 <tr><td>symbols entry at D28B</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x4C58: LDB R22, 0185h[R6A] (byte read)</li><li>address, size and reader: listing 0x9559: ADDB R22, ZERO_REG, 0185h[R6A] (byte read)</li><li>address, size and reader: cross reference scalars.csv D28B: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D28B">0xD28B</a>: R8.csv</li></ul>
+<ul><li>address, size and reader: listing 0x4C58: LDB R22, 0185h[R6A] (byte read)</li><li>address, size and reader: listing 0x9559: ADDB R22, ZERO_REG, 0185h[R6A] (byte read)</li><li>address, size and reader: cross reference scalars.csv D28B: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D28B">0xD28B</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte tolerates an unknown code for more passes; zero makes the program see the code 000 always, so none of the input modes decoded at 0x965A-0x9699 is ever entered. It interacts with <a class="addr" href="#c-D0EE">0xD0EE</a>, <a class="addr" href="#c-D0F0">0xD0F0</a> and <a class="addr" href="#c-D28C">0xD28C</a>, which time the single lines. <span class="badge disasm" title="0x9559-0x9565; 0x95B5-0x95E6; 0x964D-0x9699; 0x4C58-0x4C5D; disasm/413_623_466.29.asm">disasm e2</span></p>
-<ul><li>unknown: which unit drives the three lines and what the modes do on a car. Car check G03.</li><li>unknown: the time of one pass on the car. Car check H03.</li></ul>
+<ul><li>unknown: which unit drives the three lines and what the modes do on a car. Car check G03.</li></ul>
 </section>
 <section class="entry" id="c-D28C">
 <h2>D28C: Input-code monitor, line 5 hold time</h2>
@@ -623,6 +648,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>input_code_monitor_line_5_hold_time</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>02</code> = 2 raw</td></tr>
+<tr><td>Time (stock)</td><td>2 x 256 x 10 ms = 5.12 s <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 962D <code>DEC R20</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D28C">D28C</a></td></tr>
 <tr><td>Explained in</td><td>1. Hardware and CPU: <a href="01-hardware-cpu.html#drill-down">Drill-down</a>, <a href="01-hardware-cpu.html#what-you-can-change">What you can change</a>; 12. Diagnosis and fault memory: <a href="12-diagnosis-fault-memory.html#accounting-the-items-of-this-chapter">Accounting: the items of this chapter</a>, <a href="12-diagnosis-fault-memory.html#reactions-to-a-fault-substitute-values">Reactions to a fault: substitute values</a>, <a href="12-diagnosis-fault-memory.html#the-fault-list">The fault list</a>, <a href="12-diagnosis-fault-memory.html#what-you-can-change">What you can change</a></td></tr>
@@ -634,9 +661,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D28C</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: sim-confirmed</td></tr>
 <tr><td>symbols entry at D28C</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x4C4E: LDB R21, 0186h[R6A] (byte read)</li><li>address, size and reader: listing 0x957F: ADDB R21, ZERO_REG, 0186h[R6A] (byte read)</li><li>address, size and reader: cross reference scalars.csv D28C: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D28C">0xD28C</a>: R8.csv</li></ul>
+<ul><li>address, size and reader: listing 0x4C4E: LDB R21, 0186h[R6A] (byte read)</li><li>address, size and reader: listing 0x957F: ADDB R21, ZERO_REG, 0186h[R6A] (byte read)</li><li>address, size and reader: cross reference scalars.csv D28C: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D28C">0xD28C</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A smaller byte stores the fault sooner, in steps of 256 passes; zero removes line 5 from the code. With bit 3 of the switch byte at <a class="addr" href="cal-lambda.html#c-D00B">0xD00B</a> clear the throttle routine also tests the same debounced line (0x97B0), and a zero here clears the line before that test. <span class="badge disasm" title="0x9587; 0x97A8-0x97B0; disasm/413_623_466.29.asm">disasm e3</span></p>
-<ul><li>unknown: which unit drives the line. Car check G03.</li><li>unknown: the time of one pass on the car. Car check H03.</li></ul>
+<ul><li>unknown: which unit drives the line. Car check G03.</li></ul>
 </section>
 <section class="entry" id="c-E67E">
 <h2>E67E: First word of the table of tables</h2>
@@ -659,7 +686,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>scaling <code>raw_word</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
 <tr><td>symbols entry at E67E</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: symbols file calibration <a class="addr" href="#c-E67E">0xE67E</a>: size 2</li><li>address, size and reader: cross reference scalars.csv E67E: no base-register access of this width found</li><li>address, size and reader: listing <a class="addr" href="prog-3000.html#r-33C2">0x33C2</a>: ADD R1A, R6E: every lookup adds its offset to R6E, whose value is this address, so the word and its size are where the index starts; what is open is only a reader: no operand has offset 0 from R6E or this absolute address</li><li>meaning: listing 33C2-33C5, 343C-343F</li><li>meaning: symbols file calibration <a class="addr" href="#c-E67E">0xE67E</a>: P15 'Table index (M188)'</li></ul>
+<ul><li>address, size and reader: symbols file calibration <a class="addr" href="#c-E67E">0xE67E</a>: size 2</li><li>address, size and reader: cross reference scalars.csv E67E: no base-register access of this width found</li><li>address, size and reader: listing <a class="addr" href="prog-3000.html#r-33C2">0x33C2</a>: ADD R1A, R6E: every lookup adds its offset to R6E, whose value is this address, so the word and its size are where the index starts; what is open is only a reader: no operand has offset 0 from R6E or this absolute address</li><li>meaning: listing 33C2-33C5, 343C-343F</li><li>meaning: symbols file calibration <a class="addr" href="#c-E67E">0xE67E</a>: our proof notes, reference row M188</li></ul>
 <p><b>Tuning.</b> Changing it alters nothing the listing shows except the calibration checksum, which then has to be corrected at <a class="addr" href="cal-other.html#c-E7B0">0xE7B0</a>. <span class="badge disasm" title="0x3CD6-0x3D56; P15-eprom-ident.md">disasm e2</span></p>
 <ul><li>unknown: whether address, size and reader of this item are right. The definition file records them as unproven. No test known.</li><li>unknown: whether anything outside the program (a production or update tool) uses the word; the listing was searched for a read with offset 0 from R6E and for the absolute address. No test known.</li></ul>
 </section>
@@ -813,7 +840,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
   var D = document, root = D.documentElement, main = D.getElementById('content');
   if (!main || !root.classList || !window.getComputedStyle || !D.createRange) return;
   var SIZES = [14, 16, 19], S = {sizeIx: 1, spread: 0, list: [], pages: [], items: [], nodes: [],
-    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}};
+    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}, anchor: null};
   var el = function (tag, cls, text) {
     var e = D.createElement(tag);
     if (cls) e.className = cls;
@@ -1422,7 +1449,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
     S.shown = [];
     S.ms = Math.round(performance.now() - t0);
     S.ready = true;
-    if (keep) showPage(pageOfKey(S.pages, keep), false);
+    /* the entry a link opened stays in view when the pages change; else the first block shown before */
+    if (S.anchor) goHash('#' + encodeURIComponent(S.anchor), false);
+    else if (keep) showPage(pageOfKey(S.pages, keep), false);
     else goHash(location.hash, false);
   }
 
@@ -1520,17 +1549,20 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
     var s = S.spread + d;
     if (s < 0) { if (relHref('prev')) location.href = relHref('prev') + '#rd-end'; return; }
     if (s >= S.list.length) { if (relHref('next')) location.href = relHref('next'); return; }
+    S.anchor = null;
     show(s);
     setUrl();
   }
 
   function goHash(h, focus) {
     var q = parseHash(h);
+    S.anchor = null;
     if (q.first) return show(0, focus);
     if (q.last) return show(S.list.length - 1, focus);
     if (q.key) return showPage(pageOfKey(S.pages, q.key), focus);
     var p = S.idPage[q.id];
     if (p === undefined || p < 0) return show(0, focus);
+    S.anchor = q.id;
     showPage(p, false);
     var t = D.getElementById(q.id);
     if (t && focus !== false) {
@@ -1621,6 +1653,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
       d = e.shiftKey ? -1 : 1;
     } else if (k === 'Home' || k === 'End') {
       e.preventDefault();
+      S.anchor = null;
       show(k === 'Home' ? 0 : S.list.length - 1);
       return setUrl();
     }
@@ -1657,9 +1690,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
             shown: S.shown.slice(), nums: S.shown.map(function (k) { return S.pages[k].num; }), label: count.textContent, ms: S.ms, parts: S.parts, fixes: S.fixes, passes: S.passes, geometry: S.g, pages: S.pages.length};
   };
   api.turn = turn;
-  api.show = show;
+  api.show = function (s, focus) { S.anchor = null; show(s, focus); };
   api.goHash = goHash;
-  api.layout = function () { S.breaks = {}; layout([0, 0]); };
+  api.layout = function () { S.breaks = {}; S.anchor = null; layout([0, 0]); };
   window.bookReader = api;
 })();
 </script></body></html>

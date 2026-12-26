@@ -99,7 +99,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="10-vanos" data-part="I" data-kind="chapter"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a class="cur" aria-current="true" href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary and the figures.</div><p class="rev-stamp"><span>Last updated 25 December 2026, revision 3. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="10-vanos" data-part="I" data-kind="chapter"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a class="cur" aria-current="true" href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary.</div><p class="rev-stamp"><span>Last updated 26 December 2026, revision 6. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -180,22 +180,317 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h3 id="the-two-states-and-the-output">The two states and the output</h3>
 <p>The decision writes one output bit, bit 3 of the output latch (image in <a class="addr" href="bits.html#v-1886">0x1886</a>, port 0x0421). One path (0x5933) clears the bit and sets RE2 bit 2; the other path (0x596F) sets the bit and clears RE2 bit 2. Neither write is done while bit 4 of RBE is set. <span class="badge disasm" title="0x5885-0x59BF decision, listing and ROM bytes (D6E6, D6F8, D70A, D718, D72A, D73C headers) (P12)">disasm e1</span></p>
 <p>In this book "advanced" is the state of path 0x5933 (bit 3 = 0) and "retarded" the state of path 0x596F (bit 3 = 1). This is the naming of the community definition files; the mechanical direction of the cam and the solenoid state are unproven. <span class="badge unproven">unproven</span></p>
+<figure id="fig-vanos-signal-path" class="fig fig-column fig-block" data-level="disasm">
+<svg role="img" aria-labelledby="svg-vanos-signal-path-t svg-vanos-signal-path-d" width="502" height="382" viewBox="0 0 502 382" font-family="sans-serif" class="fig-svg">
+<title id="svg-vanos-signal-path-t">From the inputs to the solenoid output and the maps</title>
+<desc id="svg-vanos-signal-path-d">Block diagram. Load, throttle and engine speed are compared with the threshold maps, coolant and intake air with their enable constants, and the hold timer after a reset with zero. The decision writes the output bit and on a change loads the wait timer from a map by coolant. When the timer has run out the fuel, spark and injection-timing maps change to the other set.</desc>
+<defs><marker id="svg-vanos-signal-path-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#111"/></marker></defs>
+<rect x="0" y="0" width="502" height="382" fill="#fff"/>
+<g fill="none" stroke="#111" stroke-width="1.3">
+<path d="M246.6,65 L246.6,89" marker-end="url(#svg-vanos-signal-path-arrow)"/>
+<path d="M415.5,65 L415.5,75.5 L246.6,75.5 L246.6,89" marker-end="url(#svg-vanos-signal-path-arrow)"/>
+<path d="M246.6,144 L246.6,154.5 L75.2,154.5 L75.2,168" marker-end="url(#svg-vanos-signal-path-arrow)"/>
+<path d="M246.6,144 L246.6,168" marker-end="url(#svg-vanos-signal-path-arrow)"/>
+<path d="M246.6,223 L246.6,247" marker-end="url(#svg-vanos-signal-path-arrow)"/>
+<path d="M246.6,287 L246.6,311" marker-end="url(#svg-vanos-signal-path-arrow)"/>
+</g>
+<g><path d="M193.3,10 L310,10 L300,65 L183.3,65 Z" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="246.6" y="27" font-size="12" text-anchor="middle">Load, throttle,</text><text x="246.6" y="42" font-size="12" text-anchor="middle">engine speed</text><text x="246.6" y="56" font-size="11" text-anchor="middle" fill="#333">0x58D2-0x592B</text></g>
+<g><path d="M350,10 L491,10 L481,65 L340,65 Z" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="415.5" y="27" font-size="12" text-anchor="middle">Coolant, intake air,</text><text x="415.5" y="42" font-size="12" text-anchor="middle">hold timer</text><text x="415.5" y="56" font-size="11" text-anchor="middle" fill="#333">0x58AB-0x58BB</text></g>
+<g><rect x="186.5" y="89" width="120.3" height="55" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="246.6" y="106" font-size="12" text-anchor="middle">Decision:</text><text x="246.6" y="121" font-size="12" text-anchor="middle">one of two states</text><text x="246.6" y="135" font-size="11" text-anchor="middle" fill="#333">0x58A2-0x5930</text></g>
+<g><path d="M20,168 L140.4,168 L130.4,223 L10,223 Z" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="75.2" y="185" font-size="12" text-anchor="middle">Output 0x0421,</text><text x="75.2" y="200" font-size="12" text-anchor="middle">bit 3</text><text x="75.2" y="214" font-size="11" text-anchor="middle" fill="#333">0x5946</text></g>
+<g><rect x="170.4" y="168" width="152.5" height="55" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="246.6" y="185" font-size="12" text-anchor="middle">On a change: wait</text><text x="246.6" y="200" font-size="12" text-anchor="middle">(map header 0xD73C)</text><text x="246.6" y="214" font-size="11" text-anchor="middle" fill="#333">0x5961-0x5968</text></g>
+<g><rect x="166.1" y="247" width="161" height="40" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="246.6" y="264" font-size="12" text-anchor="middle">Wait over: RE2 bit 3 set</text><text x="246.6" y="278" font-size="11" text-anchor="middle" fill="#333">0x598C-0x59A0</text></g>
+<g><rect x="154.6" y="311" width="183.9" height="61" fill="#f6f6f6" stroke="none"/><path d="M154.6,311 H338.6 M154.6,315 H338.6 M154.6,372 H338.6" fill="none" stroke="#111" stroke-width="1.4"/><text x="246.6" y="331" font-size="12" text-anchor="middle">Fuel, spark, injection-timing</text><text x="246.6" y="346" font-size="12" text-anchor="middle">maps of the new state</text><text x="246.6" y="360" font-size="11" text-anchor="middle" fill="#333">0x5F69-0x5F9A</text></g>
+</svg>
+<details class="fig-steps"><summary>The steps in words</summary><ol><li>Input or output: Load, throttle,
+engine speed (0x58D2-0x592B) Then: step 3.</li><li>Input or output: Coolant, intake air,
+hold timer (0x58AB-0x58BB)</li><li>Step: Decision:
+one of two states (0x58A2-0x5930) then: step 4; then: step 5.</li><li>Input or output: Output 0x0421,
+bit 3 (0x5946) Then: end.</li><li>Step: On a change: wait
+(map header 0xD73C) (0x5961-0x5968)</li><li>Step: Wait over: RE2 bit 3 set (0x598C-0x59A0)</li><li>Stored value: Fuel, spark, injection-timing maps of the new state (0x5F69-0x5F9A) Then: end.</li></ol></details>
+<figcaption><b>From the inputs to the solenoid output and the maps.</b> One decision has two effects: the output bit changes at once, the fuel, spark and injection-timing maps follow after the wait. What the solenoid and the cam do in each state is not proven. <span class="badge disasm" title="0x5885-0x59BF decision, listing and ROM bytes (D6E6, D6F8, D70A, D718, D72A, D73C headers)">disasm e1</span></figcaption>
+</figure>
+
 <p>The two recordings of a running engine at load show both values: bit 3 is 0 (<a class="addr" href="bits.html#v-1886">0x1886</a> = C6h) in the 3440 rpm recording and 1 (<a class="addr" href="bits.html#v-1886">0x1886</a> = CEh) in the 6200 rpm recording and in the idle recording. <span class="badge car" title="sources/tester/ramdumps (blank_start_idle_840_WE_off.BIN, blank_start_full_load_3440_WE_off.BIN, blank_start_full_load_6200_WE_off.BIN, blank_start_off_on_off.BIN) (P12)">car e8</span></p>
 <h3 id="the-order-of-the-checks">The order of the checks</h3>
 <p>Each pass runs these tests. The first one that decides ends the pass. <span class="badge disasm" title="0x5885-0x59BF decision, listing and ROM bytes (D6E6, D6F8, D70A, D718, D72A, D73C headers) (P12)">disasm e1</span></p>
-<ol><li>A forced state (RB7 bit 5, or bit 4 of <a class="addr" href="bits.html#v-101C">0x101C</a>) leaves the output as it is. <span class="badge disasm" title="0x5885-0x59BF decision, listing and ROM bytes (D6E6, D6F8, D70A, D718, D72A, D73C headers) (P12)">disasm e1</span></li><li>During cranking, with the idle flag, or in the overrun cut (RC7 bit 1) the output is set to the retarded state. <span class="badge disasm" title="0x5885-0x59BF decision, listing and ROM bytes (D6E6, D6F8, D70A, D718, D72A, D73C headers) (P12)">disasm e1</span></li><li>The coolant count must be above <a class="addr" href="cal-vanos.html#c-D0E8">0xD0E8</a> (stock 144) or the intake-air count above <a class="addr" href="cal-vanos.html#c-D0E9">0xD0E9</a> (stock 77); otherwise retarded. <span class="badge sim" title="tests/test_proof_p12.py decision_preconditions, enable_cases; 0x58AB, 0x58B2, 0x58C9 (P12, R8)">sim e3</span></li><li>While the hold timer <a class="addr" href="../map/#/v/17B4">0x17B4</a> is not zero, retarded. <span class="badge disasm" title="0x5885-0x59BF decision, listing and ROM bytes (D6E6, D6F8, D70A, D718, D72A, D73C headers) (P12)">disasm e1</span></li><li>If the speed count <a class="addr" href="../map/#/v/187B">0x187B</a> is at or above <a class="addr" href="cal-vanos.html#c-D0E7">0xD0E7</a> (stock 201), advanced without looking at the tables. <span class="badge sim" title="tests/test_proof_p12.py decision_preconditions, enable_cases; 0x58AB, 0x58B2, 0x58C9 (P12, R8)">sim e3</span></li><li>Entry into advanced: the load count must be at or above the sum of map <a class="addr" href="atlas.html#a-D6F0">0xD6F0</a> (by engine speed) and map <a class="addr" href="atlas.html#a-D712">0xD712</a> (by coolant), and the throttle count RCC must be at or below map <a class="addr" href="atlas.html#a-D734">0xD734</a> (by engine speed). <span class="badge sim" title="tests/test_proof_p12.py decision_throttle_tables, decision_load_tables (P12)">sim e2</span></li><li>Exit to retarded: the load count below the sum of map <a class="addr" href="atlas.html#a-D702">0xD702</a> and map <a class="addr" href="atlas.html#a-D712">0xD712</a>, or RCC above map <a class="addr" href="atlas.html#a-D722">0xD722</a>. The exit throttle map <a class="addr" href="atlas.html#a-D722">0xD722</a> is only looked at while the state is advanced. <span class="badge sim" title="tests/test_proof_p12.py decision_throttle_tables, decision_load_tables (P12)">sim e2</span></li><li>In between, the state is kept. <span class="badge sim" title="tests/test_proof_p12.py decision_throttle_tables, decision_load_tables (P12)">sim e2</span></li></ol>
+<ol><li>A forced state leaves the output as it is: the first pass of the program after start-up (RB7 bit 5), or a stored fault of this output (bit 4 of <a class="addr" href="bits.html#v-101C">0x101C</a>). <span class="badge disasm" title="0x5885-0x59BF decision, listing and ROM bytes (D6E6, D6F8, D70A, D718, D72A, D73C headers) (P12)">disasm e1</span></li><li>During cranking, with the idle flag, or in the overrun cut (RC7 bit 1) the output is set to the retarded state. <span class="badge disasm" title="0x5885-0x59BF decision, listing and ROM bytes (D6E6, D6F8, D70A, D718, D72A, D73C headers) (P12)">disasm e1</span></li><li>The coolant count must be above <a class="addr" href="cal-vanos.html#c-D0E8">0xD0E8</a> (stock 144) or the intake-air count above <a class="addr" href="cal-vanos.html#c-D0E9">0xD0E9</a> (stock 77); otherwise retarded. <span class="badge sim" title="tests/test_proof_p12.py decision_preconditions, enable_cases; 0x58AB, 0x58B2, 0x58C9 (P12, R8)">sim e3</span></li><li>While the hold timer <a class="addr" href="../map/#/v/17B4">0x17B4</a> is not zero, retarded. <span class="badge disasm" title="0x5885-0x59BF decision, listing and ROM bytes (D6E6, D6F8, D70A, D718, D72A, D73C headers) (P12)">disasm e1</span></li><li>If the speed count <a class="addr" href="../map/#/v/187B">0x187B</a> is at or above <a class="addr" href="cal-vanos.html#c-D0E7">0xD0E7</a> (stock 201), advanced without looking at the tables. <span class="badge sim" title="tests/test_proof_p12.py decision_preconditions, enable_cases; 0x58AB, 0x58B2, 0x58C9 (P12, R8)">sim e3</span></li><li>Entry into advanced: the load count must be at or above the sum of map <a class="addr" href="atlas.html#a-D6F0">0xD6F0</a> (by engine speed) and map <a class="addr" href="atlas.html#a-D712">0xD712</a> (by coolant), and the throttle count RCC must be at or below map <a class="addr" href="atlas.html#a-D734">0xD734</a> (by engine speed). <span class="badge sim" title="tests/test_proof_p12.py decision_throttle_tables, decision_load_tables (P12)">sim e2</span></li><li>Exit to retarded: the load count below the sum of map <a class="addr" href="atlas.html#a-D702">0xD702</a> and map <a class="addr" href="atlas.html#a-D712">0xD712</a>, or RCC above map <a class="addr" href="atlas.html#a-D722">0xD722</a>. The exit throttle map <a class="addr" href="atlas.html#a-D722">0xD722</a> is only looked at while the state is advanced. <span class="badge sim" title="tests/test_proof_p12.py decision_throttle_tables, decision_load_tables (P12)">sim e2</span></li><li>In between, the state is kept. <span class="badge sim" title="tests/test_proof_p12.py decision_throttle_tables, decision_load_tables (P12)">sim e2</span></li></ol>
 <p>The sums of load map and temperature map saturate at 255, so a high value in the load map cannot wrap round. <span class="badge disasm" title="0x5885-0x59BF decision, listing and ROM bytes (D6E6, D6F8, D70A, D718, D72A, D73C headers) (P12)">disasm e1</span></p>
+<figure id="fig-vanos-state-choice-p1" class="fig fig-column fig-flow" data-level="disasm">
+<svg role="img" aria-labelledby="svg-vanos-state-choice-p1-t svg-vanos-state-choice-p1-d" width="371" height="660" viewBox="0 0 371 660" font-family="sans-serif" class="fig-svg">
+<title id="svg-vanos-state-choice-p1-t">How the control unit picks the cam state (part 1 of 3)</title>
+<desc id="svg-vanos-state-choice-p1-d">Flow chart in three parts. Start phase, overrun cut or idle, a cold engine with cold intake air, or the hold timer still running give the retarded state. A road-speed count at or above 201 gives the advanced state. Otherwise the advanced state is entered when the load is at or above the entry load and the throttle not above the entry throttle. If not, it is left when the load is below the exit load or the throttle above the exit throttle. In between the state is kept.</desc>
+<defs><marker id="svg-vanos-state-choice-p1-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#111"/></marker></defs>
+<rect x="0" y="0" width="371" height="660" fill="#fff"/>
+<g fill="none" stroke="#111" stroke-width="1.3">
+<path d="M162.6,50 L162.6,74" marker-end="url(#svg-vanos-state-choice-p1-arrow)"/>
+<path d="M36.5,123 L10,123 L10,196 L10,294 L10,318 L10,416 L10,436.5 L86.3,436.5 L86.3,458 L86.3,556 L86.3,576.5 L162.6,576.5 L162.6,598" marker-end="url(#svg-vanos-state-choice-p1-arrow)"/>
+<path d="M162.6,172 L162.6,196" marker-end="url(#svg-vanos-state-choice-p1-arrow)"/>
+<path d="M297.1,245 L315.1,245 L315.1,318 L315.1,416 L315.1,445.5 L238.9,445.5 L238.9,458" marker-end="url(#svg-vanos-state-choice-p1-arrow)"/>
+<path d="M162.6,294 L162.6,318" marker-end="url(#svg-vanos-state-choice-p1-arrow)"/>
+<path d="M162.6,416 L162.6,436.5 L238.9,436.5 L238.9,458" marker-end="url(#svg-vanos-state-choice-p1-arrow)"/>
+<path d="M28,367 L16,367 L16,445.5 L86.3,445.5 L86.3,458 L86.3,556 L86.3,576.5 L162.6,576.5 L162.6,598" marker-end="url(#svg-vanos-state-choice-p1-arrow)"/>
+<path d="M117.3,507 L105.3,507 L105.3,585.5 L162.6,585.5 L162.6,598" marker-end="url(#svg-vanos-state-choice-p1-arrow)"/>
+<path d="M238.9,556 L238.9,576.5 L297.6,576.5 L297.6,598" marker-end="url(#svg-vanos-state-choice-p1-arrow)"/>
+</g>
+<g><rect x="114.4" y="10" width="96.4" height="40" rx="20" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="162.6" y="27" font-size="12" text-anchor="middle">Each pass</text><text x="162.6" y="41" font-size="11" text-anchor="middle" fill="#333">0x58A2</text></g>
+<g><path d="M162.6,74 L288.7,123 L162.6,172 L36.5,123 Z" fill="#ececec" stroke="#111" stroke-width="1.4"/><text x="162.6" y="112.5" font-size="12" text-anchor="middle">Start phase,</text><text x="162.6" y="127.5" font-size="12" text-anchor="middle">overrun cut or idle?</text><text x="162.6" y="141.5" font-size="11" text-anchor="middle" fill="#333">0x58A2-0x58A8</text></g>
+<g><path d="M162.6,196 L297.1,245 L162.6,294 L28,245 Z" fill="#ececec" stroke="#111" stroke-width="1.4"/><text x="162.6" y="234.5" font-size="12" text-anchor="middle">Coolant count above</text><text x="162.6" y="249.5" font-size="12" text-anchor="middle">144 (0xD0E8)?</text><text x="162.6" y="263.5" font-size="11" text-anchor="middle" fill="#333">0x58AB</text></g>
+<g><path d="M162.6,318 L297.1,367 L162.6,416 L28,367 Z" fill="#ececec" stroke="#111" stroke-width="1.4"/><text x="162.6" y="356.5" font-size="12" text-anchor="middle">Intake-air count</text><text x="162.6" y="371.5" font-size="12" text-anchor="middle">above 77 (0xD0E9)?</text><text x="162.6" y="385.5" font-size="11" text-anchor="middle" fill="#333">0x58B2</text></g>
+<g><path d="M238.9,458 L360.4,507 L238.9,556 L117.3,507 Z" fill="#ececec" stroke="#111" stroke-width="1.4"/><text x="238.9" y="496.5" font-size="12" text-anchor="middle">Hold timer 0x17B4</text><text x="238.9" y="511.5" font-size="12" text-anchor="middle">still running?</text><text x="238.9" y="525.5" font-size="11" text-anchor="middle" fill="#333">0x58BB</text></g>
+<g><path d="M110.1,598 H215.1 V640 L162.6,650 L110.1,640 Z" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="162.6" y="615" font-size="12" text-anchor="middle">1: continues in</text><text x="162.6" y="630" font-size="12" text-anchor="middle">part 3</text></g>
+<g><path d="M245.1,598 H350 V640 L297.6,650 L245.1,640 Z" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="297.6" y="615" font-size="12" text-anchor="middle">2: continues in</text><text x="297.6" y="630" font-size="12" text-anchor="middle">part 2</text></g>
+<rect x="8.8" y="109" width="25.7" height="13" fill="#fff"/><text x="11.8" y="119" font-size="11" font-weight="bold">yes</text>
+<rect x="165.6" y="173" width="20.1" height="13" fill="#fff"/><text x="168.6" y="183" font-size="11" font-weight="bold">no</text>
+<rect x="299.1" y="231" width="25.7" height="13" fill="#fff"/><text x="302.1" y="241" font-size="11" font-weight="bold">yes</text>
+<rect x="165.6" y="295" width="20.1" height="13" fill="#fff"/><text x="168.6" y="305" font-size="11" font-weight="bold">no</text>
+<rect x="165.6" y="417" width="25.7" height="13" fill="#fff"/><text x="168.6" y="427" font-size="11" font-weight="bold">yes</text>
+<rect x="19" y="374" width="20.1" height="13" fill="#fff"/><text x="22" y="384" font-size="11" font-weight="bold">no</text>
+<rect x="89.7" y="493" width="25.7" height="13" fill="#fff"/><text x="92.7" y="503" font-size="11" font-weight="bold">yes</text>
+<rect x="241.9" y="557" width="20.1" height="13" fill="#fff"/><text x="244.9" y="567" font-size="11" font-weight="bold">no</text>
+</svg>
+<details class="fig-steps"><summary>The steps in words</summary><ol><li>Start: Each pass (0x58A2)</li><li>Question: Start phase, overrun cut or idle? (0x58A2-0x58A8) yes: step 6; no: step 3.</li><li>Question: Coolant count above 144 (0xD0E8)? (0x58AB) yes: step 5; no: step 4.</li><li>Question: Intake-air count above 77 (0xD0E9)? (0x58B2) yes: step 5; no: step 6.</li><li>Question: Hold timer 0x17B4 still running? (0x58BB) yes: step 6; no: step 7.</li><li>Connector: 1: continues in part 3</li><li>Connector: 2: continues in part 2</li></ol></details>
+<figcaption><b>How the control unit picks the cam state (part 1 of 3).</b> Part 1 of 3. "Advanced" and "retarded" are working names; the real direction of the cam is not measured. The two forced cases (<a class="addr" href="prog-5000.html#r-5885">0x5885</a>, 0x588A) and the hold-off by RBE bit 4 are left out. <span class="badge disasm" title="0x5885-0x59BF decision, listing and ROM bytes (D6E6, D6F8, D70A, D718, D72A, D73C headers)">disasm e1</span></figcaption>
+</figure>
+<figure id="fig-vanos-state-choice-p2" class="fig fig-column fig-flow" data-level="disasm">
+<svg role="img" aria-labelledby="svg-vanos-state-choice-p2-t svg-vanos-state-choice-p2-d" width="343" height="535" viewBox="0 0 343 535" font-family="sans-serif" class="fig-svg">
+<title id="svg-vanos-state-choice-p2-t">How the control unit picks the cam state (part 2 of 3)</title>
+<desc id="svg-vanos-state-choice-p2-d">Flow chart in three parts. Start phase, overrun cut or idle, a cold engine with cold intake air, or the hold timer still running give the retarded state. A road-speed count at or above 201 gives the advanced state. Otherwise the advanced state is entered when the load is at or above the entry load and the throttle not above the entry throttle. If not, it is left when the load is below the exit load or the throttle above the exit throttle. In between the state is kept.</desc>
+<defs><marker id="svg-vanos-state-choice-p2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#111"/></marker></defs>
+<rect x="0" y="0" width="343" height="535" fill="#fff"/>
+<g fill="none" stroke="#111" stroke-width="1.3">
+<path d="M157.6,169 L157.6,202" marker-end="url(#svg-vanos-state-choice-p2-arrow)"/>
+<path d="M305.2,120 L317.2,120 L317.2,189.5 L287.2,189.5 L287.2,202 L287.2,300 L287.2,320.5 L301.7,320.5 L301.7,333 L301.7,431 L301.7,460.5 L229.7,460.5 L229.7,473" marker-end="url(#svg-vanos-state-choice-p2-arrow)"/>
+<path d="M157.6,300 L157.6,333" marker-end="url(#svg-vanos-state-choice-p2-arrow)"/>
+<path d="M46,251 L13.5,251 L13.5,333 L13.5,431 L13.5,451.5 L85.6,451.5 L85.6,473" marker-end="url(#svg-vanos-state-choice-p2-arrow)"/>
+<path d="M157.6,431 L157.6,451.5 L229.7,451.5 L229.7,473" marker-end="url(#svg-vanos-state-choice-p2-arrow)"/>
+<path d="M31.5,382 L19.5,382 L19.5,460.5 L85.6,460.5 L85.6,473" marker-end="url(#svg-vanos-state-choice-p2-arrow)"/>
+<path d="M157.6,47 L157.6,71" marker-end="url(#svg-vanos-state-choice-p2-arrow)"/>
+</g>
+<g><path d="M108.6,10 H206.6 V37 L157.6,47 L108.6,37 Z" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="157.6" y="27" font-size="12" text-anchor="middle">2: from part 1</text></g>
+<g><path d="M157.6,71 L305.2,120 L157.6,169 L10,120 Z" fill="#ececec" stroke="#111" stroke-width="1.4"/><text x="157.6" y="109.5" font-size="12" text-anchor="middle">Road-speed count 201</text><text x="157.6" y="124.5" font-size="12" text-anchor="middle">or more (0xD0E7)?</text><text x="157.6" y="138.5" font-size="11" text-anchor="middle" fill="#333">0x58C4-0x58CE</text></g>
+<g><path d="M157.6,202 L269.2,251 L157.6,300 L46,251 Z" fill="#ececec" stroke="#111" stroke-width="1.4"/><text x="157.6" y="240.5" font-size="12" text-anchor="middle">Load at or above</text><text x="157.6" y="255.5" font-size="12" text-anchor="middle">the entry load?</text><text x="157.6" y="269.5" font-size="11" text-anchor="middle" fill="#333">0x58D2-0x58F2</text></g>
+<g><path d="M157.6,333 L283.7,382 L157.6,431 L31.5,382 Z" fill="#ececec" stroke="#111" stroke-width="1.4"/><text x="157.6" y="371.5" font-size="12" text-anchor="middle">Throttle at or below</text><text x="157.6" y="386.5" font-size="12" text-anchor="middle">the entry throttle?</text><text x="157.6" y="400.5" font-size="11" text-anchor="middle" fill="#333">0x58F4-0x58FE</text></g>
+<g><path d="M177.2,473 H282.2 V515 L229.7,525 L177.2,515 Z" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="229.7" y="490" font-size="12" text-anchor="middle">3: continues in</text><text x="229.7" y="505" font-size="12" text-anchor="middle">part 3</text></g>
+<g><path d="M33.1,473 H138 V515 L85.6,525 L33.1,515 Z" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="85.6" y="490" font-size="12" text-anchor="middle">4: continues in</text><text x="85.6" y="505" font-size="12" text-anchor="middle">part 3</text></g>
+<rect x="160.6" y="170" width="20.1" height="13" fill="#fff"/><text x="163.6" y="180" font-size="11" font-weight="bold">no</text>
+<rect x="307.2" y="106" width="25.7" height="13" fill="#fff"/><text x="310.2" y="116" font-size="11" font-weight="bold">yes</text>
+<rect x="160.6" y="301" width="25.7" height="13" fill="#fff"/><text x="163.6" y="311" font-size="11" font-weight="bold">yes</text>
+<rect x="24" y="237" width="20.1" height="13" fill="#fff"/><text x="27" y="247" font-size="11" font-weight="bold">no</text>
+<rect x="160.6" y="432" width="25.7" height="13" fill="#fff"/><text x="163.6" y="442" font-size="11" font-weight="bold">yes</text>
+<rect x="22.5" y="389" width="20.1" height="13" fill="#fff"/><text x="25.5" y="399" font-size="11" font-weight="bold">no</text>
+</svg>
+<details class="fig-steps"><summary>The steps in words</summary><ol><li>Connector: 2: from part 1</li><li>Question: Road-speed count 201 or more (0xD0E7)? (0x58C4-0x58CE) no: step 3; yes: step 6.</li><li>Question: Load at or above the entry load? (0x58D2-0x58F2) yes: step 4; no: step 5.</li><li>Question: Throttle at or below the entry throttle? (0x58F4-0x58FE) yes: step 6; no: step 5.</li><li>Connector: 4: continues in part 3</li><li>Connector: 3: continues in part 3</li></ol></details>
+<figcaption><b>How the control unit picks the cam state (part 2 of 3).</b> Part 2 of 3. "Advanced" and "retarded" are working names; the real direction of the cam is not measured. The two forced cases (<a class="addr" href="prog-5000.html#r-5885">0x5885</a>, 0x588A) and the hold-off by RBE bit 4 are left out. <span class="badge disasm" title="0x5885-0x59BF decision, listing and ROM bytes (D6E6, D6F8, D70A, D718, D72A, D73C headers)">disasm e1</span></figcaption>
+</figure>
+<figure id="fig-vanos-state-choice-p3" class="fig fig-column fig-flow" data-level="disasm">
+<svg role="img" aria-labelledby="svg-vanos-state-choice-p3-t svg-vanos-state-choice-p3-d" width="507" height="508" viewBox="0 0 507 508" font-family="sans-serif" class="fig-svg">
+<title id="svg-vanos-state-choice-p3-t">How the control unit picks the cam state (part 3 of 3)</title>
+<desc id="svg-vanos-state-choice-p3-d">Flow chart in three parts. Start phase, overrun cut or idle, a cold engine with cold intake air, or the hold timer still running give the retarded state. A road-speed count at or above 201 gives the advanced state. Otherwise the advanced state is entered when the load is at or above the entry load and the throttle not above the entry throttle. If not, it is left when the load is below the exit load or the throttle above the exit throttle. In between the state is kept.</desc>
+<defs><marker id="svg-vanos-state-choice-p3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#111"/></marker></defs>
+<rect x="0" y="0" width="507" height="508" fill="#fff"/>
+<g fill="none" stroke="#111" stroke-width="1.3">
+<path d="M167.1,120 L138.1,120 L138.1,193 L138.1,291 L138.1,311.5 L10,311.5 L10,333 L10,401 L10,421.5 L136.1,421.5 L136.1,443" marker-end="url(#svg-vanos-state-choice-p3-arrow)"/>
+<path d="M262.3,169 L262.3,193" marker-end="url(#svg-vanos-state-choice-p3-arrow)"/>
+<path d="M156.1,242 L144.1,242 L144.1,320.5 L10,320.5 L10,333 L10,401 L10,421.5 L136.1,421.5 L136.1,443" marker-end="url(#svg-vanos-state-choice-p3-arrow)"/>
+<path d="M262.3,291 L262.3,333" marker-end="url(#svg-vanos-state-choice-p3-arrow)"/>
+<path d="M262.3,401 L262.3,421.5 L343.9,421.5 L343.9,443" marker-end="url(#svg-vanos-state-choice-p3-arrow)"/>
+<path d="M156.1,367 L136.1,367 L136.1,443" marker-end="url(#svg-vanos-state-choice-p3-arrow)"/>
+<path d="M262.3,47 L262.3,71" marker-end="url(#svg-vanos-state-choice-p3-arrow)"/>
+<path d="M447.5,385.5 L447.5,430.5 L343.9,430.5 L343.9,443" marker-end="url(#svg-vanos-state-choice-p3-arrow)"/>
+<path d="M77,385.5 L77,430.5 L136.1,430.5 L136.1,443" marker-end="url(#svg-vanos-state-choice-p3-arrow)"/>
+</g>
+<g><path d="M28,348.5 H126.1 V375.5 L77,385.5 L28,375.5 Z" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="77" y="365.5" font-size="12" text-anchor="middle">1: from part 1</text></g>
+<g><path d="M398.4,348.5 H496.5 V375.5 L447.5,385.5 L398.4,375.5 Z" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="447.5" y="365.5" font-size="12" text-anchor="middle">3: from part 2</text></g>
+<g><path d="M213.2,10 H311.3 V37 L262.3,47 L213.2,37 Z" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="262.3" y="27" font-size="12" text-anchor="middle">4: from part 2</text></g>
+<g><path d="M262.3,71 L357.5,120 L262.3,169 L167.1,120 Z" fill="#ececec" stroke="#111" stroke-width="1.4"/><text x="262.3" y="109.5" font-size="12" text-anchor="middle">Load below</text><text x="262.3" y="124.5" font-size="12" text-anchor="middle">the exit load?</text><text x="262.3" y="138.5" font-size="11" text-anchor="middle" fill="#333">0x5902-0x5922</text></g>
+<g><path d="M262.3,193 L368.4,242 L262.3,291 L156.1,242 Z" fill="#ececec" stroke="#111" stroke-width="1.4"/><text x="262.3" y="231.5" font-size="12" text-anchor="middle">Throttle above</text><text x="262.3" y="246.5" font-size="12" text-anchor="middle">the exit throttle?</text><text x="262.3" y="260.5" font-size="11" text-anchor="middle" fill="#333">0x5924-0x592E</text></g>
+<g><path d="M262.3,333 L368.4,367 L262.3,401 L156.1,367 Z" fill="#ececec" stroke="#111" stroke-width="1.4"/><text x="262.3" y="364" font-size="12" text-anchor="middle">Advanced now?</text><text x="262.3" y="378" font-size="11" text-anchor="middle" fill="#333">0x5930</text></g>
+<g><rect x="253.9" y="443" width="180.1" height="55" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="343.9" y="460" font-size="12" text-anchor="middle">Advanced (working name):</text><text x="343.9" y="475" font-size="12" text-anchor="middle">output bit 3 = 0</text><text x="343.9" y="489" font-size="11" text-anchor="middle" fill="#333">0x5933-0x5946</text></g>
+<g><rect x="48.4" y="443" width="175.5" height="55" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="136.1" y="460" font-size="12" text-anchor="middle">Retarded (working name):</text><text x="136.1" y="475" font-size="12" text-anchor="middle">output bit 3 = 1</text><text x="136.1" y="489" font-size="11" text-anchor="middle" fill="#333">0x596F-0x597F</text></g>
+<rect x="139.4" y="106" width="25.7" height="13" fill="#fff"/><text x="142.4" y="116" font-size="11" font-weight="bold">yes</text>
+<rect x="265.3" y="170" width="20.1" height="13" fill="#fff"/><text x="268.3" y="180" font-size="11" font-weight="bold">no</text>
+<rect x="147.1" y="252" width="25.7" height="13" fill="#fff"/><text x="150.1" y="262" font-size="11" font-weight="bold">yes</text>
+<rect x="265.3" y="292" width="20.1" height="13" fill="#fff"/><text x="268.3" y="302" font-size="11" font-weight="bold">no</text>
+<rect x="265.3" y="402" width="25.7" height="13" fill="#fff"/><text x="268.3" y="412" font-size="11" font-weight="bold">yes</text>
+<rect x="134" y="353" width="20.1" height="13" fill="#fff"/><text x="137" y="363" font-size="11" font-weight="bold">no</text>
+</svg>
+<details class="fig-steps"><summary>The steps in words</summary><ol><li>Connector: 4: from part 2</li><li>Question: Load below the exit load? (0x5902-0x5922) yes: step 7; no: step 3.</li><li>Question: Throttle above the exit throttle? (0x5924-0x592E) yes: step 7; no: step 5.</li><li>Connector: 1: from part 1 Then: step 7.</li><li>Question: Advanced now? (0x5930) yes: step 8; no: step 7.</li><li>Connector: 3: from part 2 Then: step 8.</li><li>Step: Retarded (working name): output bit 3 = 1 (0x596F-0x597F) Then: end.</li><li>Step: Advanced (working name): output bit 3 = 0 (0x5933-0x5946) Then: end.</li></ol></details>
+<figcaption><b>How the control unit picks the cam state (part 3 of 3).</b> Part 3 of 3. "Advanced" and "retarded" are working names; the real direction of the cam is not measured. The two forced cases (<a class="addr" href="prog-5000.html#r-5885">0x5885</a>, 0x588A) and the hold-off by RBE bit 4 are left out. <span class="badge disasm" title="0x5885-0x59BF decision, listing and ROM bytes (D6E6, D6F8, D70A, D718, D72A, D73C headers)">disasm e1</span></figcaption>
+</figure>
+
+<figure id="fig-vanos-load-window" class="fig fig-column fig-chart" data-level="disasm">
+<svg role="img" aria-labelledby="svg-vanos-load-window-t svg-vanos-load-window-d" width="520" height="348" viewBox="0 0 520 348" font-family="sans-serif" class="fig-svg">
+<title id="svg-vanos-load-window-t">Load needed for the advanced state, warm engine</title>
+<desc id="svg-vanos-load-window-d">Two curves of load against engine speed. Entry falls from 10 ms at 800 rpm to 1.6 ms from 2040 rpm on and jumps to 12 ms at 4560 rpm. Exit falls from 10 ms at 680 rpm to 1.0 ms from 1960 rpm on and jumps to 12 ms at 4680 rpm.</desc>
+<rect x="0" y="0" width="520" height="348" fill="#fff"/>
+<g transform="translate(0,0)">
+<text x="10" y="22" font-size="12">x: engine speed /40 (RD0), rpm</text>
+<text x="10" y="38" font-size="12">y: ms (tester load scale)</text>
+<g stroke="#bbb" stroke-width="0.6">
+<path d="M36.1,308 H502"/>
+<path d="M36.1,271.3 H502"/>
+<path d="M36.1,234.7 H502"/>
+<path d="M36.1,198 H502"/>
+<path d="M36.1,161.3 H502"/>
+<path d="M36.1,124.7 H502"/>
+<path d="M36.1,88 H502"/>
+</g>
+<path d="M36.1,88 V308 H502" fill="none" stroke="#111"/>
+<text x="31.1" y="312" font-size="11" text-anchor="end">0</text>
+<text x="31.1" y="275.3" font-size="11" text-anchor="end">2</text>
+<text x="31.1" y="238.7" font-size="11" text-anchor="end">4</text>
+<text x="31.1" y="202" font-size="11" text-anchor="end">6</text>
+<text x="31.1" y="165.3" font-size="11" text-anchor="end">8</text>
+<text x="31.1" y="128.7" font-size="11" text-anchor="end">10</text>
+<text x="31.1" y="92" font-size="11" text-anchor="end">12</text>
+<path d="M36.1,308 V312" stroke="#111"/>
+<text x="36.1" y="324" font-size="11" text-anchor="middle">680</text>
+<path d="M50,308 V325" stroke="#111"/>
+<text x="50" y="337" font-size="11" text-anchor="middle">800</text>
+<path d="M87.3,308 V312" stroke="#111"/>
+<text x="87.3" y="324" font-size="11" text-anchor="middle">1120</text>
+<path d="M92,308 V325" stroke="#111"/>
+<text x="92" y="337" font-size="11" text-anchor="middle">1160</text>
+<path d="M101.3,308 V312" stroke="#111"/>
+<path d="M106,308 V312" stroke="#111"/>
+<path d="M143.2,308 V312" stroke="#111"/>
+<text x="143.2" y="324" font-size="11" text-anchor="middle">1600</text>
+<path d="M157.2,308 V325" stroke="#111"/>
+<text x="157.2" y="337" font-size="11" text-anchor="middle">1720</text>
+<path d="M185.2,308 V312" stroke="#111"/>
+<text x="185.2" y="324" font-size="11" text-anchor="middle">1960</text>
+<path d="M194.5,308 V325" stroke="#111"/>
+<text x="194.5" y="337" font-size="11" text-anchor="middle">2040</text>
+<path d="M306.3,308 V312" stroke="#111"/>
+<text x="306.3" y="324" font-size="11" text-anchor="middle">3000</text>
+<path d="M483.4,308 V312" stroke="#111"/>
+<text x="483.4" y="324" font-size="11" text-anchor="middle">4520</text>
+<path d="M488,308 V325" stroke="#111"/>
+<text x="488" y="337" font-size="11" text-anchor="middle">4560</text>
+<path d="M497.3,308 V312" stroke="#111"/>
+<path d="M502,308 V312" stroke="#111"/>
+<path d="M50,124.7 L101.3,234.7 L106,256.7 L157.2,260.3 L194.5,278.7 L306.3,278.7 L483.4,278.7 L488,88" fill="none" stroke="#111" stroke-width="1.4"/>
+<circle cx="50" cy="124.7" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="101.3" cy="234.7" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="106" cy="256.7" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="157.2" cy="260.3" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="194.5" cy="278.7" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="306.3" cy="278.7" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="483.4" cy="278.7" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="488" cy="88" r="3.2" fill="#fff" stroke="#111"/>
+<path d="M10,50 H50" fill="none" stroke="#111" stroke-width="1.4"/>
+<circle cx="30" cy="50" r="3.2" fill="#fff" stroke="#111"/>
+<text x="58" y="54" font-size="12">entry: advanced from this load up (map 0xD6F0)</text>
+<path d="M36.1,124.7 L87.3,242 L92,267.7 L143.2,271.3 L185.2,289.7 L306.3,289.7 L497.3,289.7 L502,88" fill="none" stroke="#111" stroke-width="1.4" stroke-dasharray="6 3"/>
+<rect x="32.9" y="121.5" width="6.4" height="6.4" fill="#111"/>
+<rect x="84.1" y="238.8" width="6.4" height="6.4" fill="#111"/>
+<rect x="88.8" y="264.5" width="6.4" height="6.4" fill="#111"/>
+<rect x="140" y="268.1" width="6.4" height="6.4" fill="#111"/>
+<rect x="182" y="286.5" width="6.4" height="6.4" fill="#111"/>
+<rect x="303.1" y="286.5" width="6.4" height="6.4" fill="#111"/>
+<rect x="494.1" y="286.5" width="6.4" height="6.4" fill="#111"/>
+<rect x="498.8" y="84.8" width="6.4" height="6.4" fill="#111"/>
+<path d="M10,66 H50" fill="none" stroke="#111" stroke-width="1.4" stroke-dasharray="6 3"/>
+<rect x="26.8" y="62.8" width="6.4" height="6.4" fill="#111"/>
+<text x="58" y="70" font-size="12">exit: retarded below this load (map 0xD702); jumps from 4640 to 4680 rpm</text>
+</g>
+</svg>
+<details class="fig-table"><summary>The values as a table</summary><table class="fig-data"><caption>x: engine speed /40 (RD0), rpm; y: ms (tester load scale)</caption><thead><tr><th scope="col">curve</th><th scope="col" colspan="8">breakpoint: value</th></tr></thead><tbody><tr><th scope="row">entry: advanced from this load up (map 0xD6F0)</th><td>800: 10</td><td>1240: 4</td><td>1280: 2.800</td><td>1720: 2.600</td><td>2040: 1.600</td><td>3000: 1.600</td><td>4520: 1.600</td><td>4560: 12</td></tr><tr><th scope="row">exit: retarded below this load (map 0xD702); jumps from 4640 to 4680 rpm</th><td>680: 10</td><td>1120: 3.600</td><td>1160: 2.200</td><td>1600: 2</td><td>1960: 1</td><td>3000: 1</td><td>4640: 1</td><td>4680: 12</td></tr></tbody></table></details>
+<figcaption><b>Load needed for the advanced state, warm engine.</b> Between the two curves the state is kept. The dashed curve lies below or to the right of the solid one, so the control unit leaves the state later than it entered it. A coolant count below 157 lifts both curves. The jumps to 12 ms lie between 4520 and 4560 rpm (entry) and between 4640 and 4680 rpm (exit). <span class="badge disasm" title="0x5885-0x59BF decision, listing and ROM bytes (D6E6, D6F8, D70A, D718, D72A, D73C headers)">disasm e1</span></figcaption>
+</figure>
+
 <h3 id="hysteresis-worked-from-the-simulator">Hysteresis, worked from the simulator</h3>
 <p>The test test_proof_p12.py ramps the throttle from 0 to 255 and back with the load saturated and the coolant warm. The stock data give, at engine speed count 86 (3440 rpm): the state leaves advanced one count above the exit map (231 reads 232) and comes back at the entry map (218). Between 218 and 231 the state is held. <span class="badge sim" title="tests/test_proof_p12.py decision_throttle_tables, decision_load_tables (P12)">sim e2</span></p>
+<figure id="fig-vanos-throttle-window" class="fig fig-column fig-chart" data-level="disasm">
+<svg role="img" aria-labelledby="svg-vanos-throttle-window-t svg-vanos-throttle-window-d" width="520" height="348" viewBox="0 0 520 348" font-family="sans-serif" class="fig-svg">
+<title id="svg-vanos-throttle-window-t">Throttle limits of the advanced state</title>
+<desc id="svg-vanos-throttle-window-d">Two rising curves of throttle count against engine speed. Entry rises from 0 at 1200 rpm to 102 at 3120 rpm and 218 from 3160 rpm on. Exit rises from 0 at 1000 rpm to 115 at 3040 rpm and 231 from 3080 rpm on. The exit curve is above the entry curve at every speed.</desc>
+<rect x="0" y="0" width="520" height="348" fill="#fff"/>
+<g transform="translate(0,0)">
+<text x="10" y="22" font-size="12">x: engine speed /40 (RD0), rpm</text>
+<text x="10" y="38" font-size="12">y: ADC counts above the learned closed-throttle count</text>
+<g stroke="#bbb" stroke-width="0.6">
+<path d="M43.1,308 H502"/>
+<path d="M43.1,264 H502"/>
+<path d="M43.1,220 H502"/>
+<path d="M43.1,176 H502"/>
+<path d="M43.1,132 H502"/>
+<path d="M43.1,88 H502"/>
+</g>
+<path d="M43.1,88 V308 H502" fill="none" stroke="#111"/>
+<text x="38.1" y="312" font-size="11" text-anchor="end">0</text>
+<text x="38.1" y="268" font-size="11" text-anchor="end">50</text>
+<text x="38.1" y="224" font-size="11" text-anchor="end">100</text>
+<text x="38.1" y="180" font-size="11" text-anchor="end">150</text>
+<text x="38.1" y="136" font-size="11" text-anchor="end">200</text>
+<text x="38.1" y="92" font-size="11" text-anchor="end">250</text>
+<path d="M43.1,308 V312" stroke="#111"/>
+<text x="43.1" y="324" font-size="11" text-anchor="middle">1000</text>
+<path d="M57.7,308 V325" stroke="#111"/>
+<text x="57.7" y="337" font-size="11" text-anchor="middle">1120</text>
+<path d="M67.5,308 V312" stroke="#111"/>
+<path d="M77.3,308 V312" stroke="#111"/>
+<text x="77.3" y="324" font-size="11" text-anchor="middle">1280</text>
+<path d="M116.3,308 V312" stroke="#111"/>
+<text x="116.3" y="324" font-size="11" text-anchor="middle">1600</text>
+<path d="M126.1,308 V325" stroke="#111"/>
+<text x="126.1" y="337" font-size="11" text-anchor="middle">1680</text>
+<path d="M160.3,308 V312" stroke="#111"/>
+<text x="160.3" y="324" font-size="11" text-anchor="middle">1960</text>
+<path d="M170,308 V325" stroke="#111"/>
+<text x="170" y="337" font-size="11" text-anchor="middle">2040</text>
+<path d="M292.1,308 V312" stroke="#111"/>
+<text x="292.1" y="324" font-size="11" text-anchor="middle">3040</text>
+<path d="M297,308 V325" stroke="#111"/>
+<text x="297" y="337" font-size="11" text-anchor="middle">3080</text>
+<path d="M301.8,308 V312" stroke="#111"/>
+<path d="M306.7,308 V312" stroke="#111"/>
+<path d="M487.4,308 V312" stroke="#111"/>
+<text x="487.4" y="324" font-size="11" text-anchor="middle">4640</text>
+<path d="M492.2,308 V325" stroke="#111"/>
+<text x="492.2" y="337" font-size="11" text-anchor="middle">4680</text>
+<path d="M497.1,308 V312" stroke="#111"/>
+<path d="M502,308 V312" stroke="#111"/>
+<path d="M67.5,308 L77.3,285.1 L126.1,246.4 L170,228.8 L301.8,218.2 L306.7,116.2 L497.1,116.2 L502,116.2" fill="none" stroke="#111" stroke-width="1.4"/>
+<circle cx="67.5" cy="308" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="77.3" cy="285.1" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="126.1" cy="246.4" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="170" cy="228.8" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="301.8" cy="218.2" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="306.7" cy="116.2" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="497.1" cy="116.2" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="502" cy="116.2" r="3.2" fill="#fff" stroke="#111"/>
+<path d="M10,50 H50" fill="none" stroke="#111" stroke-width="1.4"/>
+<circle cx="30" cy="50" r="3.2" fill="#fff" stroke="#111"/>
+<text x="58" y="54" font-size="12">entry: advanced up to this throttle (map 0xD734)</text>
+<path d="M43.1,308 L57.7,274.6 L116.3,235 L160.3,218.2 L292.1,206.8 L297,104.7 L487.4,104.7 L492.2,104.7" fill="none" stroke="#111" stroke-width="1.4" stroke-dasharray="6 3"/>
+<rect x="39.9" y="304.8" width="6.4" height="6.4" fill="#111"/>
+<rect x="54.5" y="271.4" width="6.4" height="6.4" fill="#111"/>
+<rect x="113.1" y="231.8" width="6.4" height="6.4" fill="#111"/>
+<rect x="157.1" y="215" width="6.4" height="6.4" fill="#111"/>
+<rect x="288.9" y="203.6" width="6.4" height="6.4" fill="#111"/>
+<rect x="293.8" y="101.5" width="6.4" height="6.4" fill="#111"/>
+<rect x="484.2" y="101.5" width="6.4" height="6.4" fill="#111"/>
+<rect x="489" y="101.5" width="6.4" height="6.4" fill="#111"/>
+<path d="M10,66 H50" fill="none" stroke="#111" stroke-width="1.4" stroke-dasharray="6 3"/>
+<rect x="26.8" y="62.8" width="6.4" height="6.4" fill="#111"/>
+<text x="58" y="70" font-size="12">exit: retarded above this throttle (map 0xD722)</text>
+</g>
+</svg>
+<details class="fig-table"><summary>The values as a table</summary><table class="fig-data"><caption>x: engine speed /40 (RD0), rpm; y: ADC counts above the learned closed-throttle count</caption><thead><tr><th scope="col">curve</th><th scope="col" colspan="8">breakpoint: value</th></tr></thead><tbody><tr><th scope="row">entry: advanced up to this throttle (map 0xD734)</th><td>1200: 0</td><td>1280: 26</td><td>1680: 70</td><td>2040: 90</td><td>3120: 102</td><td>3160: 218</td><td>4720: 218</td><td>4760: 218</td></tr><tr><th scope="row">exit: retarded above this throttle (map 0xD722)</th><td>1000: 0</td><td>1120: 38</td><td>1600: 83</td><td>1960: 102</td><td>3040: 115</td><td>3080: 231</td><td>4640: 231</td><td>4680: 231</td></tr></tbody></table></details>
+<figcaption><b>Throttle limits of the advanced state.</b> To enter the advanced state the throttle must be at or below the lower curve; once in it, the throttle may open up to the upper curve. The gap keeps the state from fluttering. The throttle is in counts above closed; degrees are not proven. <span class="badge disasm" title="0x5885-0x59BF decision, listing and ROM bytes (D6E6, D6F8, D70A, D718, D72A, D73C headers)">disasm e1</span></figcaption>
+</figure>
+
 <p>When the two maps are exchanged in the test, the held band shrinks to one count. <span class="badge sim" title="tests/test_proof_p12.py decision_throttle_tables, decision_load_tables (P12)">sim e2</span></p>
 <p>At the same speed count the stock data of the two maps are 218 for the entry and 231 for the exit, read from the ROM. <span class="badge disasm" title="0x5885-0x59BF decision, listing and ROM bytes (D6E6, D6F8, D70A, D718, D72A, D73C headers) (P12)">disasm e1</span></p>
 <h3 id="after-a-switch">After a switch</h3>
 <p>On every switch, in either direction, the dwell timer <a class="addr" href="../map/#/v/18BE">0x18BE</a> is loaded from the map <a class="addr" href="atlas.html#a-D744">0xD744</a> (by coolant count) and counts down one per 10 ms tick. When it reaches zero RE2 bit 3 is set; only then do the fuel, spark and injection-timing maps follow the new state (the maps are chosen by the equality of RE2 bits 2 and 3). <span class="badge sim" title="0x5950-0x59BD; tests/test_proof_p12.py dwell_timer (P12)">sim e4</span></p>
-<p>Stock values of the dwell map are 200, 100, 35, 45, 50, 50 counts (2.00, 1.00, 0.35, 0.45, 0.50, 0.50 s if a tick is 10 ms) at coolant counts 23, 50, 77, 104, 144, 177. <span class="badge disasm" title="0x5950-0x59BD; tests/test_proof_p12.py dwell_timer (P12)">disasm e4</span></p>
+<p>Stock values of the dwell map are 200, 100, 35, 45, 50, 50 counts ((value + 1) x 10 ms = 2.01 s (200), 1.01 s (100), 0.36 s (35), 0.46 s (45), 0.51 s (50)) at coolant counts 23, 50, 77, 104, 144, 177. <span class="badge disasm" title="0x5950-0x59BD; tests/test_proof_p12.py dwell_timer (P12)">disasm e4</span></p>
 <h3 id="hold-after-a-reset">Hold after a reset</h3>
-<p>At reset the hold timer <a class="addr" href="../map/#/v/17B4">0x17B4</a> is loaded with 03E8h (1000) and counted down by the elapsed ticks, except while cranking. <span class="badge disasm" title="0x4A9F, 0x56B6-0x56C8; sim: board run, 0x17B4 = 0 at 10.1 s (P12)">disasm e5</span></p>
+<p>At reset the hold timer <a class="addr" href="../map/#/v/17B4">0x17B4</a> is loaded with 03E8h (1000) and counted down by the elapsed ticks, except while cranking: 1000 x 10 ms = 10 s. <span class="badge disasm" title="0x4A9F, 0x56B6-0x56C8; sim: board run, 0x17B4 = 0 at 10.1 s (P12)">disasm e5</span></p>
 <p>In the recording taken with the engine never started (off-on-off) <a class="addr" href="../map/#/v/17B4">0x17B4</a> holds 03E8h; in the three running recordings it is 0. <span class="badge car" title="sources/tester/ramdumps (blank_start_idle_840_WE_off.BIN, blank_start_full_load_3440_WE_off.BIN, blank_start_full_load_6200_WE_off.BIN, blank_start_off_on_off.BIN) (P12)">car e8</span></p>
-<p>A board probe run recorded in the note P12 (not a test file) found the timer zero at 10.1 s; 1000 ticks is 10 s only if one tick is 10 ms. <span class="badge disasm" title="0x4A9F, 0x56B6-0x56C8; sim: board run, 0x17B4 = 0 at 10.1 s (P12)">disasm e5</span></p>
+<p>A board probe run recorded in the note P12 (not a test file) found the timer zero at 10.1 s, which fits: 1000 ticks x 10 ms = 10 s, plus the start-up. <span class="badge disasm" title="0x4A9F, 0x56B6-0x56C8; sim: board run, 0x17B4 = 0 at 10.1 s (P12)">disasm e5</span></p>
 <h3 id="the-output-hold-off-byte">The output hold-off byte</h3>
 <p>Bit 4 of the byte <a class="addr" href="cal-vanos.html#c-D00C">0xD00C</a> (stock 08, bit 4 clear) holds the VANOS output latch bit at 0 whatever the decision says; the decision still runs. With the bit set the dwell timer no longer sets RE2 bit 3, so after the first switch the map choice follows the inverse of RE2 bit 2. <span class="badge sim" title="0x51FD-0x5265, 0x5936, 0x596F; tests/test_proof_p12.py d00c_bits (P12)">sim e9</span></p>
 <h3 id="worked-example-the-two-full-load-recordings">Worked example: the two full-load recordings</h3>
@@ -208,20 +503,20 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>Running the decision with the registers of these two recordings in the simulator gives the same bit 3 in both (C6h and CEh). <span class="badge sim" title="tests/test_proof_p12.py car_dumps and tools/inj_probe.py --dumps (P12)">sim e7</span></p>
 <h2 id="what-you-can-change">What you can change</h2>
 <p>Every VANOS constant and map of the definition file, plus the hold-off byte, in raw counts where the unit is not proven:</p>
-<table><thead><tr><th>address</th><th>our name</th><th>size</th><th>raw-to-unit rule</th><th>stock value</th><th>proof level</th></tr></thead><tbody><tr><td><a class="addr" href="cal-vanos.html#c-D0E7">0xD0E7</a></td><td>VANOS, speed bypass</td><td>1 byte</td><td>count of 187B per 655.36 ms; km/h unproven (test S01)</td><td>201</td><td><span class="badge disasm" title="readers 0x58C9; level from the definition record of 0xD0E7 (P12)">disasm e101</span></td></tr><tr><td><a class="addr" href="cal-vanos.html#c-D0E8">0xD0E8</a></td><td>VANOS, coolant enable</td><td>1 byte</td><td>raw count of the temperature input; degrees C unproven (test T01)</td><td>144</td><td><span class="badge disasm" title="readers 0x58AB; level from the definition record of 0xD0E8 (P12)">disasm e102</span></td></tr><tr><td><a class="addr" href="cal-vanos.html#c-D0E9">0xD0E9</a></td><td>VANOS, intake-air enable</td><td>1 byte</td><td>raw count of the temperature input; degrees C unproven (test T01)</td><td>77</td><td><span class="badge disasm" title="readers 0x58B2; level from the definition record of 0xD0E9 (P12)">disasm e103</span></td></tr><tr><td><a class="addr" href="atlas.html#a-D6F0">0xD6F0</a></td><td>Map: Load threshold (RD5 units, x*0.05 ms on the P00 load scale) by rpm</td><td>8 bytes</td><td>x 0.05 ms (load count RD5; the ms unit is unproven, test F01)</td><td>200 80 56 52 32 32 32 240</td><td><span class="badge disasm" title="readers 0x58D6; level from the definition record of 0xD6F0 (P12)">disasm e104</span></td></tr><tr><td><a class="addr" href="atlas.html#a-D702">0xD702</a></td><td>Map: Load threshold (RD5 units, x*0.05 ms) by rpm</td><td>8 bytes</td><td>x 0.05 ms (load count RD5; the ms unit is unproven, test F01)</td><td>200 72 44 40 20 20 20 240</td><td><span class="badge disasm" title="readers 0x5912; level from the definition record of 0xD702 (P12)">disasm e105</span></td></tr><tr><td><a class="addr" href="atlas.html#a-D712">0xD712</a></td><td>Map: VANOS temperature correction</td><td>6 bytes</td><td>x 0.05 ms (load count RD5; the ms unit is unproven, test F01)</td><td>200 90 26 20 16 0</td><td><span class="badge disasm" title="readers 0x58E2, 0x5906; level from the definition record of 0xD712 (P12)">disasm e106</span></td></tr><tr><td><a class="addr" href="atlas.html#a-D722">0xD722</a></td><td>Map: VANOS advanced-state exit throttle limit by rpm</td><td>8 bytes</td><td>throttle counts above closed (angle unproven)</td><td>0 38 83 102 115 231 231 231</td><td><span class="badge disasm" title="readers 0x5928; level from the definition record of 0xD722 (P12)">disasm e107</span></td></tr><tr><td><a class="addr" href="atlas.html#a-D734">0xD734</a></td><td>Map: VANOS entry throttle limit by rpm</td><td>8 bytes</td><td>throttle counts above closed (angle unproven)</td><td>0 26 70 90 102 218 218 218</td><td><span class="badge disasm" title="readers 0x58F8; level from the definition record of 0xD734 (P12)">disasm e108</span></td></tr><tr><td><a class="addr" href="atlas.html#a-D744">0xD744</a></td><td>Map: VANOS dwell</td><td>6 bytes</td><td>raw count (unit unproven)</td><td>200 100 35 45 50 50</td><td><span class="badge disasm" title="readers 0x5965; level from the definition record of 0xD744 (P12)">disasm e109</span></td></tr><tr><td><a class="addr" href="cal-vanos.html#c-D00C">0xD00C</a></td><td>Output hold-off byte, bit 4: holds the VANOS output latch bit at 0</td><td>1 bit of 1 byte</td><td>bit mask 10</td><td>08 (bit 4 clear)</td><td><span class="badge sim" title="0x51FD-0x5265, 0x5936, 0x596F; tests/test_proof_p12.py d00c_bits (P12)">sim e9</span></td></tr></tbody></table>
+<table><thead><tr><th>address</th><th>our name</th><th>size</th><th>raw-to-unit rule</th><th>stock value</th><th>proof level</th></tr></thead><tbody><tr><td><a class="addr" href="cal-vanos.html#c-D0E7">0xD0E7</a></td><td>VANOS, speed bypass</td><td>1 byte</td><td>count of 187B per 655.36 ms; km/h unproven (test S01); 201 pulses / 0.65536 s = 306.7 pulses per second</td><td>201</td><td><span class="badge disasm" title="readers 0x58C9; level from the definition record of 0xD0E7 (P12)">disasm e101</span></td></tr><tr><td><a class="addr" href="cal-vanos.html#c-D0E8">0xD0E8</a></td><td>VANOS, coolant enable</td><td>1 byte</td><td>raw count of the temperature input; degrees C unproven (test T01)</td><td>144</td><td><span class="badge disasm" title="readers 0x58AB; level from the definition record of 0xD0E8 (P12)">disasm e102</span></td></tr><tr><td><a class="addr" href="cal-vanos.html#c-D0E9">0xD0E9</a></td><td>VANOS, intake-air enable</td><td>1 byte</td><td>raw count of the temperature input; degrees C unproven (test T01)</td><td>77</td><td><span class="badge disasm" title="readers 0x58B2; level from the definition record of 0xD0E9 (P12)">disasm e103</span></td></tr><tr><td><a class="addr" href="atlas.html#a-D6F0">0xD6F0</a></td><td>Map: Load threshold (RD5 units, x*0.05 ms on the P00 load scale) by rpm</td><td>8 bytes</td><td>x 0.05 ms (load count RD5; the ms unit is unproven, test F01)</td><td>200 80 56 52 32 32 32 240</td><td><span class="badge disasm" title="readers 0x58D6; level from the definition record of 0xD6F0 (P12)">disasm e104</span></td></tr><tr><td><a class="addr" href="atlas.html#a-D702">0xD702</a></td><td>Map: Load threshold (RD5 units, x*0.05 ms) by rpm</td><td>8 bytes</td><td>x 0.05 ms (load count RD5; the ms unit is unproven, test F01)</td><td>200 72 44 40 20 20 20 240</td><td><span class="badge disasm" title="readers 0x5912; level from the definition record of 0xD702 (P12)">disasm e105</span></td></tr><tr><td><a class="addr" href="atlas.html#a-D712">0xD712</a></td><td>Map: VANOS temperature correction</td><td>6 bytes</td><td>x 0.05 ms (load count RD5; the ms unit is unproven, test F01)</td><td>200 90 26 20 16 0</td><td><span class="badge disasm" title="readers 0x58E2, 0x5906; level from the definition record of 0xD712 (P12)">disasm e106</span></td></tr><tr><td><a class="addr" href="atlas.html#a-D722">0xD722</a></td><td>Map: VANOS advanced-state exit throttle limit by rpm</td><td>8 bytes</td><td>throttle counts above closed (angle unproven)</td><td>0 38 83 102 115 231 231 231</td><td><span class="badge disasm" title="readers 0x5928; level from the definition record of 0xD722 (P12)">disasm e107</span></td></tr><tr><td><a class="addr" href="atlas.html#a-D734">0xD734</a></td><td>Map: VANOS entry throttle limit by rpm</td><td>8 bytes</td><td>throttle counts above closed (angle unproven)</td><td>0 26 70 90 102 218 218 218</td><td><span class="badge disasm" title="readers 0x58F8; level from the definition record of 0xD734 (P12)">disasm e108</span></td></tr><tr><td><a class="addr" href="atlas.html#a-D744">0xD744</a></td><td>Map: VANOS dwell</td><td>6 bytes</td><td>raw count (unit unproven)</td><td>200 100 35 45 50 50</td><td><span class="badge disasm" title="readers 0x5965; level from the definition record of 0xD744 (P12)">disasm e109</span></td></tr><tr><td><a class="addr" href="cal-vanos.html#c-D00C">0xD00C</a></td><td>Output hold-off byte, bit 4: holds the VANOS output latch bit at 0</td><td>1 bit of 1 byte</td><td>bit mask 10</td><td>08 (bit 4 clear)</td><td><span class="badge sim" title="0x51FD-0x5265, 0x5936, 0x596F; tests/test_proof_p12.py d00c_bits (P12)">sim e9</span></td></tr></tbody></table>
 <h2 id="drill-down">Drill-down</h2>
 <h3 id="routines-and-cells">Routines and cells</h3>
 <table><thead><tr><th>address</th><th>name</th><th>role</th></tr></thead><tbody><tr><td><a class="addr" href="prog-5000.html#r-5885">0x5885</a></td><td>VANOS decision</td><td>checks, hysteresis, latch write (0x5933, 0x596F)</td></tr><tr><td>0x58F4</td><td>entry throttle test</td><td>map <a class="addr" href="atlas.html#a-D734">0xD734</a>, RCC at or below it enters advanced</td></tr><tr><td>0x5924</td><td>exit throttle test</td><td>map <a class="addr" href="atlas.html#a-D722">0xD722</a>, acts only while advanced (0x5930)</td></tr><tr><td>0x58EF</td><td>entry load test</td><td>RD5 against <a class="addr" href="atlas.html#a-D6F0">0xD6F0</a> + <a class="addr" href="atlas.html#a-D712">0xD712</a></td></tr><tr><td>0x591F</td><td>exit load test</td><td>RD5 against <a class="addr" href="atlas.html#a-D702">0xD702</a> + <a class="addr" href="atlas.html#a-D712">0xD712</a></td></tr><tr><td>0x5961</td><td>dwell load</td><td>map <a class="addr" href="atlas.html#a-D744">0xD744</a> into <a class="addr" href="../map/#/v/18BE">0x18BE</a></td></tr><tr><td>0x598C</td><td>dwell countdown</td><td>sets RE2 bit 3 at zero</td></tr><tr><td><a class="addr" href="prog-5000.html#r-51FD">0x51FD</a></td><td>power-on hold-off</td><td>builds RBE from <a class="addr" href="bits.html#v-101C">0x101C</a> and <a class="addr" href="cal-vanos.html#c-D00C">0xD00C</a></td></tr></tbody></table>
 <table><thead><tr><th>cell</th><th>name</th><th>meaning</th></tr></thead><tbody><tr><td><a class="addr" href="bits.html#v-1886">0x1886</a></td><td>output latch copy</td><td>bit 3 is the VANOS output</td></tr><tr><td><a class="addr" href="../map/#/v/17B4">0x17B4</a></td><td>VANOS hold timer</td><td>1000 at reset</td></tr><tr><td><a class="addr" href="../map/#/v/18BE">0x18BE</a></td><td>VANOS dwell timer</td><td>counts down per 10 ms tick</td></tr><tr><td><a class="addr" href="../map/#/v/187B">0x187B</a></td><td>speed count</td><td>pulses per 655.36 ms, unit unproven</td></tr></tbody></table>
 <h3 id="master-rows-of-the-project-s-reference-definition-file">Master rows of the project's reference definition file</h3>
-<p>By id only: M003 (hold-off byte, bit 4), M070 to M077 (load and throttle maps with their axes, temperature map, dwell map), M104 (hot-soak decay, chapter 8). M075 and M076: the two throttle maps keep their roles as listed in the table above (<a class="addr" href="atlas.html#a-D734">0xD734</a> enters, <a class="addr" href="atlas.html#a-D722">0xD722</a> leaves); an earlier reading that exchanged them was corrected by the hysteresis analysis. The fuel, spark and injection-timing maps that are chosen by the state are in the chapters 5 and 6.</p>
+<p>By id only: M003 (hold-off byte, bit 4), M070 to M077 (load and throttle maps with their axes, temperature map, dwell map), M104 (hot-soak decay, chapter 8). Rows M075 and M076 have their descriptions swapped. The table at <a class="addr" href="atlas.html#a-D734">0xD734</a> (row M076) is used to decide when the advanced state may begin, the table at <a class="addr" href="atlas.html#a-D722">0xD722</a> (row M075) when it ends. The fuel, spark and injection-timing maps that are chosen by the state are in the chapters 5 and 6.</p>
 <h3 id="counts">Counts</h3>
 <p>Table rows in "What you can change": 9 from the definition file plus 1 hand-written row. Levels of the rows: 1 sim, 9 disasm, 0 unproven.</p>
 <h3 id="evidence">Evidence</h3>
 <table><thead><tr><th>key</th><th>code address, test name or dump</th><th>note file</th></tr></thead><tbody><tr><td>e1</td><td>0x5885-0x59BF decision, listing and ROM bytes (D6E6, D6F8, D70A, D718, D72A, D73C headers)</td><td>P12</td></tr><tr><td>e2</td><td>tests/test_proof_p12.py decision_throttle_tables, decision_load_tables</td><td>P12</td></tr><tr><td>e3</td><td>tests/test_proof_p12.py decision_preconditions, enable_cases; 0x58AB, 0x58B2, 0x58C9</td><td>P12, R8</td></tr><tr><td>e4</td><td>0x5950-0x59BD; tests/test_proof_p12.py dwell_timer</td><td>P12</td></tr><tr><td>e5</td><td>0x4A9F, 0x56B6-0x56C8; sim: board run, <a class="addr" href="../map/#/v/17B4">0x17B4</a> = 0 at 10.1 s</td><td>P12</td></tr><tr><td>e7</td><td>tests/test_proof_p12.py car_dumps and tools/inj_probe.py --dumps</td><td>P12</td></tr><tr><td>e8</td><td>sources/tester/ramdumps (blank_start_idle_840_WE_off.BIN, blank_start_full_load_3440_WE_off.BIN, blank_start_full_load_6200_WE_off.BIN, blank_start_off_on_off.BIN)</td><td>P12</td></tr><tr><td>e9</td><td>0x51FD-0x5265, 0x5936, 0x596F; tests/test_proof_p12.py d00c_bits</td><td>P12</td></tr><tr><td>e101</td><td>readers 0x58C9; level from the definition record of <a class="addr" href="cal-vanos.html#c-D0E7">0xD0E7</a></td><td>P12</td></tr><tr><td>e102</td><td>readers 0x58AB; level from the definition record of <a class="addr" href="cal-vanos.html#c-D0E8">0xD0E8</a></td><td>P12</td></tr><tr><td>e103</td><td>readers 0x58B2; level from the definition record of <a class="addr" href="cal-vanos.html#c-D0E9">0xD0E9</a></td><td>P12</td></tr><tr><td>e104</td><td>readers 0x58D6; level from the definition record of <a class="addr" href="atlas.html#a-D6F0">0xD6F0</a></td><td>P12</td></tr><tr><td>e105</td><td>readers 0x5912; level from the definition record of <a class="addr" href="atlas.html#a-D702">0xD702</a></td><td>P12</td></tr><tr><td>e106</td><td>readers 0x58E2, 0x5906; level from the definition record of <a class="addr" href="atlas.html#a-D712">0xD712</a></td><td>P12</td></tr><tr><td>e107</td><td>readers 0x5928; level from the definition record of <a class="addr" href="atlas.html#a-D722">0xD722</a></td><td>P12</td></tr><tr><td>e108</td><td>readers 0x58F8; level from the definition record of <a class="addr" href="atlas.html#a-D734">0xD734</a></td><td>P12</td></tr><tr><td>e109</td><td>readers 0x5965; level from the definition record of <a class="addr" href="atlas.html#a-D744">0xD744</a></td><td>P12</td></tr></tbody></table>
 <h2 id="not-settled">Not settled</h2>
-<ul><li>Which way the cam moves in each state, whether the solenoid is energised when bit 3 is 0, and so whether "advanced" and "retarded" are named the right way round: car check V01.</li><li>The temperature thresholds and axes in degrees C (coolant 144 and intake air 77 are raw counts; the scale matches the car only at raw 82 and raw 158 to 161): car check T01.</li><li>The unit of the speed bypass <a class="addr" href="cal-vanos.html#c-D0E7">0xD0E7</a> (counts per 655.36 ms; km/h unknown): car check S01.</li><li>The 10 s hold and the dwell times in seconds (they assume a 10 ms tick): car check H03.</li><li>The throttle count at which the state really changes on a car, and whether RCC is at or below 218 at 3440 rpm: no test known.</li><li>The meaning of the forced state of RB7 bit 5 and of RC7 bit 1 in this decision, and the fault reaction when the output is held off: no test known.</li><li>Which other outputs the bits 0 to 3 and 5 of <a class="addr" href="cal-vanos.html#c-D00C">0xD00C</a> hold off: no test known.</li></ul>
-<div class="foot">Proof markers in this chapter: 5 car-confirmed, 12 sim-confirmed, 21 disasm-confirmed, 1 unproven. Hover a marker to see its evidence.</div>
+<ul><li>Which way the cam moves in each state, whether the solenoid is energised when bit 3 is 0, and so whether "advanced" and "retarded" are named the right way round: car check V01.</li><li>The temperature thresholds and axes in degrees C (coolant 144 and intake air 77 are raw counts; the scale matches the car only at raw 82 and raw 158 to 161): car check T01.</li><li>The unit of the speed bypass <a class="addr" href="cal-vanos.html#c-D0E7">0xD0E7</a> (counts per 655.36 ms; km/h unknown): car check S01.</li><li>The throttle count at which the state really changes on a car, and whether RCC is at or below 218 at 3440 rpm: no test known.</li><li>The fault reaction when the output is held off: no test known.</li><li>Which other outputs the bits 0 to 3 and 5 of <a class="addr" href="cal-vanos.html#c-D00C">0xD00C</a> hold off: no test known.</li></ul>
+<div class="foot">Proof markers in this chapter: 5 car-confirmed, 12 sim-confirmed, 25 disasm-confirmed, 1 unproven. Hover a marker to see its evidence.</div>
 <div class="pn"><span><a rel="prev" href="09-idle.html">&larr; 9. Idle</a></span><span><a rel="next" href="11-limits.html">11. Limits &rarr;</a></span></div></main></div><script>/* Book reader: shows <main id="content"> as fixed-size pages, two at a time on a wide screen
    (one on a narrow one), turned a whole spread at a time. Self-contained: no network, no build step.
    Without this script the page reads top to bottom; print always gives the plain page. */
@@ -371,7 +666,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
   var D = document, root = D.documentElement, main = D.getElementById('content');
   if (!main || !root.classList || !window.getComputedStyle || !D.createRange) return;
   var SIZES = [14, 16, 19], S = {sizeIx: 1, spread: 0, list: [], pages: [], items: [], nodes: [],
-    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}};
+    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}, anchor: null};
   var el = function (tag, cls, text) {
     var e = D.createElement(tag);
     if (cls) e.className = cls;
@@ -980,7 +1275,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
     S.shown = [];
     S.ms = Math.round(performance.now() - t0);
     S.ready = true;
-    if (keep) showPage(pageOfKey(S.pages, keep), false);
+    /* the entry a link opened stays in view when the pages change; else the first block shown before */
+    if (S.anchor) goHash('#' + encodeURIComponent(S.anchor), false);
+    else if (keep) showPage(pageOfKey(S.pages, keep), false);
     else goHash(location.hash, false);
   }
 
@@ -1078,17 +1375,20 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
     var s = S.spread + d;
     if (s < 0) { if (relHref('prev')) location.href = relHref('prev') + '#rd-end'; return; }
     if (s >= S.list.length) { if (relHref('next')) location.href = relHref('next'); return; }
+    S.anchor = null;
     show(s);
     setUrl();
   }
 
   function goHash(h, focus) {
     var q = parseHash(h);
+    S.anchor = null;
     if (q.first) return show(0, focus);
     if (q.last) return show(S.list.length - 1, focus);
     if (q.key) return showPage(pageOfKey(S.pages, q.key), focus);
     var p = S.idPage[q.id];
     if (p === undefined || p < 0) return show(0, focus);
+    S.anchor = q.id;
     showPage(p, false);
     var t = D.getElementById(q.id);
     if (t && focus !== false) {
@@ -1179,6 +1479,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
       d = e.shiftKey ? -1 : 1;
     } else if (k === 'Home' || k === 'End') {
       e.preventDefault();
+      S.anchor = null;
       show(k === 'Home' ? 0 : S.list.length - 1);
       return setUrl();
     }
@@ -1215,9 +1516,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
             shown: S.shown.slice(), nums: S.shown.map(function (k) { return S.pages[k].num; }), label: count.textContent, ms: S.ms, parts: S.parts, fixes: S.fixes, passes: S.passes, geometry: S.g, pages: S.pages.length};
   };
   api.turn = turn;
-  api.show = show;
+  api.show = function (s, focus) { S.anchor = null; show(s, focus); };
   api.goHash = goHash;
-  api.layout = function () { S.breaks = {}; layout([0, 0]); };
+  api.layout = function () { S.breaks = {}; S.anchor = null; layout([0, 0]); };
   window.bookReader = api;
 })();
 </script></body></html>

@@ -99,7 +99,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="prog-8000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary and the figures.</div><p class="rev-stamp"><span>Last updated 26 December 2026, revision 5. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="prog-8000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary.</div><p class="rev-stamp"><span>Last updated 26 December 2026, revision 6. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -240,12 +240,12 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-start.html#c-D014">D014</a></td><td>calibration</td><td>Hot-soak correction, pre-start passes before it acts (constant)</td><td>read, word</td><td>8194</td></tr>
+<tr><td><a class="addr" href="cal-start.html#c-D014">D014</a></td><td>calibration</td><td>Hot-soak correction, pre-start passes before it acts (constant); time: (10 + 1) x 10 ms = 0.11 s; looked at every 250 ms, so the first look, at 0.25 s, finds it passed</td><td>read, word</td><td>8194</td></tr>
 <tr><td><a class="addr" href="cal-fuel.html#c-D05A">D05A</a></td><td>calibration</td><td>Hot-soak after-run coolant threshold (constant)</td><td>read, byte</td><td>8188</td></tr>
-<tr><td><a class="addr" href="cal-core.html#c-D0BB">D0BB</a></td><td>calibration</td><td>After-run minimum time before the final store (constant)</td><td>read, byte</td><td>81ED</td></tr>
-<tr><td><a class="addr" href="cal-fuel.html#c-D538">D538</a></td><td>calibration</td><td>RCF step by coolant (array)</td><td>read, byte, start of a table indexed through a register that holds the calibration base</td><td>80BF</td></tr>
+<tr><td><a class="addr" href="cal-core.html#c-D0BB">D0BB</a></td><td>calibration</td><td>After-run minimum time before the final store (constant); time: (34 + 1) x 131.072 ms = 4.588 s</td><td>read, byte</td><td>81ED</td></tr>
+<tr><td><a class="addr" href="cal-fuel.html#c-D538">D538</a></td><td>calibration</td><td>RCF step by coolant (array); time: value / 256 of the gap per 250 ms; about two thirds of the way in 256 / value x 250 ms = 12.8 s (5), 9.143 s (7)</td><td>read, byte, start of a table indexed through a register that holds the calibration base</td><td>80BF</td></tr>
 <tr><td><a class="addr" href="cal-fuel-3.html#c-D947">D947</a></td><td>table lookup</td><td>table 43 of the index</td><td>looked up</td><td>8094</td></tr>
-<tr><td><a href="prog-4000.html#d-41F8">41F8</a></td><td>code-area table</td><td>const_41f8</td><td>read, byte</td><td>823F</td></tr>
+<tr><td><a href="prog-4000.html#d-41F8">41F8</a></td><td>code-area table</td><td>const_41f8; time: 100 x 10 ms = 1 s</td><td>read, byte</td><td>823F</td></tr>
 <tr><td><a class="addr" href="../map/#/v/08FF">08FF</a></td><td>RAM</td><td></td><td>written, byte</td><td>8146</td></tr>
 <tr><td><a class="addr" href="../map/#/v/11DC">11DC</a></td><td>RAM</td><td>fault_memory_end_ptr</td><td>read, word</td><td>821F</td></tr>
 <tr><td><a class="addr" href="../map/#/v/12EC">12EC</a></td><td>RAM</td><td>maf_multiplier</td><td>written, word</td><td>8265</td></tr>
@@ -296,6 +296,13 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-00C7">00C7</a></td><td>register</td><td>flags_c7</td><td>read and written, byte</td><td>80D1</td></tr>
 <tr><td><a class="addr" href="../map/#/v/00D7">00D7</a></td><td>register</td><td>coolant_temp</td><td>read, byte</td><td>80A4 8188</td></tr>
 </tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td>81A3</td><td>step of the hot-soak correction in the after-run (0x154D)</td><td>25 x 10 ms = 0.25 s</td><td>10 ms pass of the after-run loop</td><td>8185</td></tr>
+<tr><td>81C2</td><td>time without a crank edge that counts as standing still (0x18C4)</td><td>15 x 10 ms = 0.15 s</td><td>10 ms pass of the after-run loop</td><td>81B6</td></tr>
+<tr><td><a class="addr" href="cal-core.html#c-D0BB">D0BB</a></td><td>the first overflow can come at once, so 4.456 s to 4.588 s; the count has to be passed</td><td>(34 + 1) x 131.072 ms = 4.588 s</td><td>TIMER1 overflow (R7A)</td><td>81E7</td></tr>
+</tbody></table>
 <p>4 operand(s) go through a pointer register; the cells they reach are not derived here.</p>
 <h4>Never run in the simulator</h4>
 <table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
@@ -326,6 +333,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>System</td><td>diag</td></tr>
 <tr><td>Level of the description</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
 <tr><td>Evidence</td><td>listing 8274-8335. instructions pinned by a test: 8290 ANDB ZERO_REG, R1C, 1018h[R1E]</td></tr>
+<tr><td>Explained in</td><td><a href="12-diagnosis-fault-memory.html#evidence">12. Diagnosis and fault memory</a></td></tr>
 <tr><td>Branches and ends</td><td>10 conditional branches; RET at 8335</td></tr>
 <tr><td>Simulator</td><td>never ran in the 45 simulator runs behind the code close-out (194 bytes); the conditions are in the table below</td></tr>
 </tbody></table>
@@ -412,7 +420,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="cal-fuel.html#c-D004">D004</a></td><td>calibration</td><td>Injection phase, cold-phase coolant threshold (constant)</td><td>read, byte</td><td>8339</td></tr>
 <tr><td><a class="addr" href="cal-fuel.html#c-D005">D005</a></td><td>calibration</td><td>Injection phase, cold-phase hysteresis (constant)</td><td>read, byte</td><td>8341</td></tr>
 <tr><td><a class="addr" href="cal-fuel.html#c-D007">D007</a></td><td>calibration</td><td>Burst parameter slots value (constant)</td><td>read, byte</td><td>8417</td></tr>
-<tr><td><a class="addr" href="cal-fuel.html#c-D008">D008</a></td><td>calibration</td><td>Injection phase, largest step of 0x1464 per pass (constant)</td><td>read, byte</td><td>83D6 83DD 83EA 83F1</td></tr>
+<tr><td><a class="addr" href="cal-fuel.html#c-D008">D008</a></td><td>calibration</td><td>Injection phase, largest step of 0x1464 per pass (constant); time: 21 per main-loop pass; way / 21 x pass time: no fixed time; 840 counts per second with a pass of 25 ms (idle recording)</td><td>read, byte</td><td>83D6 83DD 83EA 83F1</td></tr>
 <tr><td><a class="addr" href="cal-fuel.html#c-D5A4">D5A4</a></td><td>table lookup</td><td>table 2 of the index</td><td>looked up</td><td>8352</td></tr>
 <tr><td><a class="addr" href="cal-fuel-2.html#c-D5D2">D5D2</a></td><td>table lookup</td><td>table 4 of the index</td><td>looked up</td><td>838B</td></tr>
 <tr><td><a class="addr" href="cal-fuel-2.html#c-D626">D626</a></td><td>table lookup</td><td>table 5 of the index</td><td>looked up</td><td>838B</td></tr>
@@ -446,6 +454,11 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-00B9">00B9</a></td><td>register</td><td>flags_b9</td><td>read and written, byte</td><td>833E 834B 8357 8396</td></tr>
 <tr><td><a class="addr" href="../map/#/v/00D7">00D7</a></td><td>register</td><td>coolant_temp</td><td>read, byte</td><td>8346</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00E2">00E2</a></td><td>register</td><td>flags_e2</td><td>read, byte</td><td>835E 8361 836A 8378 837B 8384</td></tr>
+</tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-fuel.html#c-D008">D008</a></td><td>calibration item</td><td>21 per main-loop pass; way / 21 x pass time: no fixed time; 840 counts per second with a pass of 25 ms (idle recording)</td><td>main-loop pass</td><td>83D6</td></tr>
 </tbody></table>
 <h4>Never run in the simulator</h4>
 <table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
@@ -538,6 +551,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>Otherwise, with bit 5 of RB7 set, it first clears R25, sets the state bytes <a class="addr" href="bits.html#v-129B">0x129B</a> and <a class="addr" href="bits.html#v-12BF">0x12BF</a> to 02h and the bytes <a class="addr" href="../map/#/v/1298">0x1298</a> and <a class="addr" href="../map/#/v/12BC">0x12BC</a> to zero. On every pass it then clears bit 0 of R25 and calls <a class="addr" href="#r-89D4">0x89D4</a>. It stores bits 0 and 2 of <a class="addr" href="bits.html#v-101B">0x101B</a> in <a class="addr" href="bits.html#v-12A7">0x12A7</a>, and bits 1 and 3, shifted right once, in <a class="addr" href="../map/#/v/12CB">0x12CB</a>. It runs the step <a class="addr" href="#r-8629">0x8629</a> with the offset R26 = 0 and bit 6 of RB8 clear and, when bit 6 of RE2 is clear, again with the offset 24h and bit 6 of RB8 set. <span class="badge disasm" title="0x850B JBC RB7, 5, L_8529; 0x850E CLRB R25; 0x8515 STB R24, 129Bh; 0x851A STB R24, 12BFh; 0x851F STB ZERO_REG, 1298h; 0x8524 STB ZERO_REG, 12BCh; 0x8529 ANDB R25, #FEh; 0x852C LCALL S_89D4; 0x8534 ANDB R1C, #05h; 0x8537 STB R1C, 12A7h; 0x8541 ANDB R1C, #0Ah; 0x8544 SHRB R1C, #1; 0x8547 STB R1C, 12CBh; 0x854C CLR R26; 0x8550 ANDB RB8, #BFh; 0x8553 SCALL S_8629; 0x8555 JBS RE2, 6, L_8561; 0x8558 LD R26, #0024h; 0x855C ORB RB8, #40h; 0x855F SCALL S_8629">disasm e2</span></p>
 <p>Then it writes <a class="addr" href="bits.html#v-12A7">0x12A7</a> ORed with <a class="addr" href="../map/#/v/12CB">0x12CB</a> shifted left once to <a class="addr" href="bits.html#v-101B">0x101B</a>. It takes the state byte <a class="addr" href="bits.html#v-129B">0x129B</a>, ORed with <a class="addr" href="bits.html#v-12BF">0x12BF</a> when bit 6 of RE2 is clear; if bit 0 of that is clear it clears bit 3 of R25. It stores R25 in <a class="addr" href="bits.html#v-1283">0x1283</a> and calls <a class="addr" href="#r-8C79">0x8C79</a> and then <a class="addr" href="#r-8A87">0x8A87</a>. <span class="badge disasm" title="0x8561 LDB R52, 12A7h; 0x8566 LDB R1C, 12CBh; 0x856B SHLB R1C, #1; 0x856E ORB R52, R1C; 0x8571 STB R52, 101Bh; 0x8576 LDB R1C, 129Bh; 0x857B JBS RE2, 6, L_8583; 0x857E ORB R1C, 12BFh; 0x8583 JBS R1C, 0, L_8589; 0x8586 ANDB R25, #F7h; 0x8589 STB R25, 1283h; 0x858E LCALL S_8C79; 0x8591 LCALL S_8A87">disasm e3</span></p>
 <p>Then it adds the words <a class="addr" href="../map/#/v/1288">0x1288</a>, <a class="addr" href="../map/#/v/128A">0x128A</a> and <a class="addr" href="../map/#/v/1572">0x1572</a> and stores the sum in <a class="addr" href="../map/#/v/1564">0x1564</a>, with interrupts off for that store. It doubles the signed distance of the sum from 8000h, limits it to 7FFFh upward and 8000h downward, adds 8000h back and stores the result in <a class="addr" href="../map/#/v/155E">0x155E</a>. With bit 6 of RE2 clear it forms <a class="addr" href="../map/#/v/12AC">0x12AC</a> plus <a class="addr" href="../map/#/v/12AE">0x12AE</a> plus <a class="addr" href="../map/#/v/1572">0x1572</a> the same way into <a class="addr" href="../map/#/v/1560">0x1560</a>; that sum itself is not stored. Last it copies the byte <a class="addr" href="bits.html#v-128D">0x128D</a> into the six bytes <a class="addr" href="../map/#/v/154E">0x154E</a> to 0x1553. The byte <a class="addr" href="../map/#/v/12B1">0x12B1</a> is loaded too, but the selector byte R1D is 00h, so it is not stored. <span class="badge disasm" title="0x8594 LD R24, 1572h; 0x8599 LD R1C, 1288h; 0x859E ADD R1C, 128Ah; 0x85A3 ADD R1C, R24; 0x85A6 DI; 0x85A7 ST R1C, 1564h; 0x85AC EI; 0x85AD ADD R1C, #8000h; 0x85B1 SHL R1C, #1; 0x85B4 JC L_85BF; 0x85B6 JBC R1D, 7, L_85C6; 0x85B9 LD R1C, #7FFFh; 0x85BF JBS R1D, 7, L_85C6; 0x85C2 LD R1C, #8000h; 0x85C6 ADD R1C, #8000h; 0x85CA ST R1C, 155Eh; 0x85CF JBS RE2, 6, L_8601; 0x85D2 LD R1C, 12ACh; 0x85D7 ADD R1C, 12AEh; 0x85FC ST R1C, 1560h; 0x8601 LDB R1C, #06h; 0x8604 LDB R1D, #00h; 0x860B LDB R20, 128Dh; 0x8610 LDB R21, 12B1h; 0x8615 SHRB R1D, #1; 0x8618 JNC L_8622; 0x8622 STB R20, [R1E]+">disasm e4</span></p>
+<p><a class="addr" href="../map/#/v/155E">0x155E</a> is the lambda factor for the injection co-processor, 8000h for a factor of 1. The second pass and the word
+<a class="addr" href="../map/#/v/1560">0x1560</a> belong to a second sensor bank that this program never uses: bit 6 of RE2 is set at the start and on every
+pass, and nothing clears it. <span class="badge disasm" title="0x4A16 ORB RE2, #40h; 0x4F04 ORB RE2, #40h; 0x8555 JBS RE2, 6, L_8561; 0x85CF JBS RE2, 6, L_8601">disasm e6</span></p>
 <p><b>When it runs.</b> Called at 0x96B6, in the long part of the service pass <a class="addr" href="prog-9000.html#r-916C">0x916C</a>, only on a pass where bit 1 of RB9 was set (test at 0x93EA). <span class="badge disasm" title="0x96B6 LCALL S_84C3; 0x93EA JBS RB9, 1, L_93F0; 0x93ED LJMP L_96F4">disasm e5</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>called routine</td></tr>
@@ -616,7 +632,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>861A-8621</td><td>8</td><td>needs an input or operating state that no run produced</td><td>runs when last bit shifted out by `SHRB R1D, #1` at 8615 = 1</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>Cells reached through a pointer register (2 operands): not derived.</li><li>What the multiplier words <a class="addr" href="../map/#/v/155E">0x155E</a> and <a class="addr" href="../map/#/v/1560">0x1560</a> do to the fuel is unknown here; the names lambda control and bank are document-level; car check L01.</li></ul>
+<ul><li>Cells reached through a pointer register (2 operands): not derived.</li><li>How the injection co-processor applies the word <a class="addr" href="../map/#/v/155E">0x155E</a> is unknown; car check F06. The volts of the sensor counts
+are unknown; car check L01.</li></ul>
 </section>
 <section class="entry" id="r-8629">
 <h3>8629 lambda_bank_step</h3>
@@ -697,18 +714,18 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="cal-lambda.html#c-D0C2">D0C2</a></td><td>calibration</td><td>O2 rich/lean switching threshold (constant)</td><td>read, byte</td><td>8793</td></tr>
 <tr><td><a class="addr" href="cal-diagnosis.html#c-D0C3">D0C3</a></td><td>calibration</td><td>O2 inactive band, upper limit (constant)</td><td>read, byte</td><td>87B7</td></tr>
 <tr><td><a class="addr" href="cal-diagnosis.html#c-D0C4">D0C4</a></td><td>calibration</td><td>O2 inactive band, lower limit (constant)</td><td>read, byte</td><td>87BE</td></tr>
-<tr><td><a class="addr" href="cal-lambda.html#c-D0C5">D0C5</a></td><td>calibration</td><td>O2 readiness time in the band to not ready (constant)</td><td>read, byte</td><td>8865</td></tr>
-<tr><td><a class="addr" href="cal-lambda.html#c-D0C6">D0C6</a></td><td>calibration</td><td>O2 readiness time out of the band to ready (constant)</td><td>read, byte</td><td>8899</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D0C5">D0C5</a></td><td>calibration</td><td>O2 readiness time in the band to not ready (constant); time: (180 + 1) x 10 ms = 1.81 s</td><td>read, byte</td><td>8865</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D0C6">D0C6</a></td><td>calibration</td><td>O2 readiness time out of the band to ready (constant); time: (30 + 1) x 10 ms = 0.31 s</td><td>read, byte</td><td>8899</td></tr>
 <tr><td><a class="addr" href="cal-diagnosis.html#c-D11C">D11C</a></td><td>calibration</td><td>Fault 013 descriptor (blink 1221) (constant)</td><td>read, byte/word</td><td>8713 874D 87D3 8814</td></tr>
 <tr><td><a class="addr" href="cal-diagnosis.html#c-D11E">D11E</a></td><td>calibration</td><td>Fault 012 descriptor (blink 1212) (constant)</td><td>read, byte/word</td><td>871A 8754 87DA 881B</td></tr>
 <tr><td><a class="addr" href="cal-lambda.html#c-D24C">D24C</a></td><td>calibration</td><td>Lambda integrator raised ceiling (lean check) (constant)</td><td>read, word</td><td>8726</td></tr>
 <tr><td><a class="addr" href="cal-lambda.html#c-D250">D250</a></td><td>calibration</td><td>Lambda integrator ceiling (constant)</td><td>read, word</td><td>866F</td></tr>
 <tr><td><a class="addr" href="cal-lambda.html#c-D271">D271</a></td><td>calibration</td><td>O2 high limit in raw A/D counts (stock 0xED = 237) (constant)</td><td>read, byte</td><td>86A9</td></tr>
 <tr><td><a class="addr" href="cal-lambda.html#c-D272">D272</a></td><td>calibration</td><td>O2 low limit in raw A/D counts (stock 0x41 = 65) (constant)</td><td>read, byte</td><td>86BC</td></tr>
-<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D273">D273</a></td><td>calibration</td><td>O2 high-voltage fault time (constant)</td><td>read, byte</td><td>86C3</td></tr>
-<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D274">D274</a></td><td>calibration</td><td>O2 no-activity fault time (constant)</td><td>read, byte</td><td>884B 887F</td></tr>
-<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D275">D275</a></td><td>calibration</td><td>O2 low-voltage time before the raised ceiling (constant)</td><td>read, byte</td><td>86C8</td></tr>
-<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D276">D276</a></td><td>calibration</td><td>O2 lean fault time at the raised ceiling (constant)</td><td>read, byte</td><td>86D2 86F0</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D273">D273</a></td><td>calibration</td><td>O2 high-voltage fault time (constant); time: (254 + 1) x 10 ms = 2.55 s</td><td>read, byte</td><td>86C3</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D274">D274</a></td><td>calibration</td><td>O2 no-activity fault time (constant); time: (250 + 1) x 10 ms = 2.51 s</td><td>read, byte</td><td>884B 887F</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D275">D275</a></td><td>calibration</td><td>O2 low-voltage time before the raised ceiling (constant); time: (254 + 1) x 10 ms = 2.55 s</td><td>read, byte</td><td>86C8</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D276">D276</a></td><td>calibration</td><td>O2 lean fault time at the raised ceiling (constant); time: (50 + 1) x 10 ms = 0.51 s</td><td>read, byte</td><td>86D2 86F0</td></tr>
 <tr><td><a class="addr" href="cal-lambda.html#c-D278">D278</a></td><td>calibration</td><td>O2 model threshold for the no-activity check (constant)</td><td>read, byte</td><td>87FA</td></tr>
 <tr><td><a class="addr" href="cal-diagnosis-4.html#c-D279">D279</a></td><td>calibration</td><td>O2 fault healing, switches needed (constant)</td><td>read, byte</td><td>876B 8832</td></tr>
 <tr><td><a class="addr" href="../map/#/c/FE85">FE85</a></td><td>ROM above the calibration</td><td>read at 867E; used when RB8.6 is clear (8683), else replaced by FE87 (8686); FFh is replaced by 80h (868B-8690); no definition entry yet</td><td>read, byte</td><td>867E</td></tr>
@@ -747,6 +764,16 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-00C7">00C7</a></td><td>register</td><td>flags_c7</td><td>read, byte</td><td>86B0 86B3</td></tr>
 <tr><td><a class="addr" href="../map/#/v/00D0">00D0</a></td><td>register</td><td>rpm_div40</td><td>read, byte</td><td>875E 8825</td></tr>
 <tr><td><a class="addr" href="../map/#/v/00D7">00D7</a></td><td>register</td><td>coolant_temp</td><td>read, byte</td><td>8763 882A</td></tr>
+</tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-lambda.html#c-D0C5">D0C5</a></td><td>the first pass only loads the counter</td><td>(180 + 1) x 10 ms = 1.81 s</td><td>pass of the 10 ms task</td><td>8860</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D0C6">D0C6</a></td><td>the first pass only loads the counter</td><td>(30 + 1) x 10 ms = 0.31 s</td><td>pass of the 10 ms task</td><td>8894</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D273">D273</a></td><td>it ends at the next count after the counter has reached 0</td><td>(254 + 1) x 10 ms = 2.55 s</td><td>pass of the 10 ms task</td><td>870A</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D274">D274</a></td><td>it ends at the next count after the counter has reached 0</td><td>(250 + 1) x 10 ms = 2.51 s</td><td>pass of the 10 ms task</td><td>8809</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D275">D275</a></td><td>it ends at the next count after the counter has reached 0</td><td>(254 + 1) x 10 ms = 2.55 s</td><td>pass of the 10 ms task</td><td>86E9</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D276">D276</a></td><td>it ends at the next count after the counter has reached 0</td><td>(50 + 1) x 10 ms = 0.51 s</td><td>pass of the 10 ms task</td><td>8744</td></tr>
 </tbody></table>
 <p>32 operand(s) go through a pointer register; the cells they reach are not derived here.</p>
 <h4>Never run in the simulator</h4>
@@ -798,7 +825,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="cal-diagnosis.html#c-D120">D120</a></td><td>calibration</td><td>Fault 201 descriptor (blink 1222) (constant)</td><td>read, byte/word</td><td>8988 899B 89C1</td></tr>
 <tr><td><a class="addr" href="cal-diagnosis.html#c-D122">D122</a></td><td>calibration</td><td>Fault 203 descriptor (blink 1213) (constant)</td><td>read, byte/word</td><td>898F 89A2 89C8</td></tr>
 <tr><td><a class="addr" href="cal-lambda.html#c-D24E">D24E</a></td><td>calibration</td><td>Lambda integrator floor (constant)</td><td>read, word</td><td>8907 890E</td></tr>
-<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D252">D252</a></td><td>calibration</td><td>Lambda integrator limit time before fault (constant)</td><td>read, word</td><td>8959 896B</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D252">D252</a></td><td>calibration</td><td>Lambda integrator limit time before fault (constant); time: (500 + 1) x 10 ms = 5.01 s</td><td>read, word</td><td>8959 896B</td></tr>
 <tr><td><a class="addr" href="../map/#/v/1284">1284</a></td><td>RAM</td><td></td><td>read, byte</td><td>88D3</td></tr>
 <tr><td><a class="addr" href="../map/#/v/1285">1285</a></td><td>RAM</td><td></td><td>read, byte</td><td>88F6</td></tr>
 <tr><td><a class="addr" href="../map/#/v/1286">1286</a></td><td>RAM</td><td></td><td>read, byte</td><td>88E0</td></tr>
@@ -824,6 +851,13 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-00BD">00BD</a></td><td>register</td><td></td><td>read, byte</td><td>8918 8940</td></tr>
 <tr><td><a class="addr" href="../map/#/v/00D0">00D0</a></td><td>register</td><td>rpm_div40</td><td>read, byte</td><td>89AC</td></tr>
 <tr><td><a class="addr" href="../map/#/v/00D7">00D7</a></td><td>register</td><td>coolant_temp</td><td>read, byte</td><td>89B1</td></tr>
+</tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-diagnosis-4.html#c-D252">D252</a></td><td>it ends at the next count after the counter has reached 0</td><td>(500 + 1) x 10 ms = 5.01 s</td><td>pass of the 10 ms task</td><td>8923</td></tr>
+<tr><td><a class="addr" href="cal-lambda-2.html#c-E204">E204</a></td><td>calibration item</td><td>applied every 10 ms, 100 times per second</td><td>pass of the 10 ms task</td><td>88FB</td></tr>
+<tr><td><a class="addr" href="cal-lambda-2.html#c-E30C">E30C</a></td><td>calibration item</td><td>value x 10 ms = 50 ms (5), 40 ms (4), 30 ms (3), 20 ms (2), 10 ms (1)</td><td>pass of the 10 ms task</td><td>88C9</td></tr>
 </tbody></table>
 <p>15 operand(s) go through a pointer register; the cells they reach are not derived here.</p>
 <h4>Never run in the simulator</h4>
@@ -869,8 +903,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>None: the routine calls nothing and leaves only by its own return or reset.</p>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-lambda.html#c-D03C">D03C</a></td><td>calibration</td><td>Closed-loop load-ceiling delay (constant)</td><td>read, word</td><td>8A5D</td></tr>
-<tr><td><a class="addr" href="cal-lambda.html#c-D0BC">D0BC</a></td><td>calibration</td><td>Closed loop full load gate speed threshold during 127c (constant)</td><td>read, byte</td><td>89EC</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D03C">D03C</a></td><td>calibration</td><td>Closed-loop load-ceiling delay (constant); time: 0 x 10 ms = 0 s (at once)</td><td>read, word</td><td>8A5D</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D0BC">D0BC</a></td><td>calibration</td><td>Closed loop full load gate speed threshold during 127c (constant); time: 74 pulses / 0.65536 s = 112.9 pulses per second</td><td>read, byte</td><td>89EC</td></tr>
 <tr><td><a class="addr" href="cal-lambda.html#c-D0BD">D0BD</a></td><td>calibration</td><td>Closed-loop full-load gate, rpm threshold (constant)</td><td>read, byte</td><td>89F3</td></tr>
 <tr><td><a class="addr" href="cal-lambda.html#c-D0BF">D0BF</a></td><td>calibration</td><td>Closed-loop coolant threshold (part load) (constant)</td><td>read, byte</td><td>8A17</td></tr>
 <tr><td><a class="addr" href="cal-lambda.html#c-D0C0">D0C0</a></td><td>calibration</td><td>Closed-loop coolant threshold (idle) (constant)</td><td>read, byte</td><td>8A1F</td></tr>
@@ -892,6 +926,12 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="../map/#/v/00D5">00D5</a></td><td>register</td><td>load</td><td>read, byte</td><td>8A48</td></tr>
 <tr><td><a class="addr" href="../map/#/v/00D7">00D7</a></td><td>register</td><td>coolant_temp</td><td>read, byte</td><td>8A2E</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00E2">00E2</a></td><td>register</td><td>flags_e2</td><td>read, byte</td><td>8A0C</td></tr>
+</tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-lambda.html#c-D03A">D03A</a></td><td>the counter is empty after 24000 passes; its readers look at it before it is counted, so they see that one pass later</td><td>(24000 + 1) x 10 ms = 240.01 s (4 min)</td><td>pass of the 10 ms task</td><td>89E0</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D03C">D03C</a></td><td>a value above 0 lasts one pass more, because the first pass only loads the counter</td><td>0 x 10 ms = 0 s (at once)</td><td>pass of the 10 ms task</td><td>8A74</td></tr>
 </tbody></table>
 <h4>Never run in the simulator</h4>
 <table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
@@ -959,6 +999,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>What it does.</b> Learn step for one bank (offset R26). Bit 1 of RC4 picks a data set. Clear: the word R24 from <a class="addr" href="../map/#/v/1290">0x1290</a>, the word R22 from <a class="addr" href="../map/#/v/1292">0x1292</a> and the gain R21 from the byte <a class="addr" href="cal-lambda.html#c-D0C8">0xD0C8</a> shifted right once. Set: R24 from <a class="addr" href="../map/#/v/128A">0x128A</a>, R22 from <a class="addr" href="../map/#/v/1294">0x1294</a> and R21 from the byte <a class="addr" href="cal-lambda.html#c-D0C9">0xD0C9</a> shifted right once. It forms the word <a class="addr" href="../map/#/v/1288">0x1288</a> minus the word at <a class="addr" href="cal-lambda.html#c-D038">0xD038</a> plus <a class="addr" href="../map/#/v/128A">0x128A</a> minus R24, multiplies its high byte by R21 as signed bytes and adds the product to R22. <span class="badge disasm" title="0x8ABD JBS RC4, 1, L_8AD4; 0x8AC0 LD R24, 1290h[R26]; 0x8AC5 LD R22, 1292h[R26]; 0x8ACA LDB R21, 00C6h[R68]; 0x8ACF SHRB R21, #1; 0x8AD4 LD R24, 128Ah[R26]; 0x8AD9 LD R22, 1294h[R26]; 0x8ADE LDB R21, 00C7h[R68]; 0x8AE3 SHRB R21, #1; 0x8AE6 LD R1C, 1288h[R26]; 0x8AEB SUB R1C, 0036h[R68]; 0x8AF0 ADD R1C, 128Ah[R26]; 0x8AF5 SUB R1C, R24; 0x8AF8 MULB R1C, R1D, R21; 0x8AFD ADD R22, R1C">disasm e1</span></p>
 <p>If that add overflows as a signed word, R22 is cleared. On an overflow upward R24 is raised by 256 (its high byte R25 plus one) when R24 is below the word at <a class="addr" href="cal-lambda.html#c-D03E">0xD03E</a>; on an overflow downward R24 is lowered by 256 when it is above the word at <a class="addr" href="cal-lambda.html#c-D040">0xD040</a>. Both compares are signed. In this routine R25 is the high byte of the word R24, not the flag byte of <a class="addr" href="#r-84C3">0x84C3</a>. <span class="badge disasm" title="0x8B00 JNV L_8B1C; 0x8B02 JLT L_8B11; 0x8B04 CLR R22; 0x8B06 CMP R24, 003Ch[R68]; 0x8B0B JGE L_8B1C; 0x8B0D INCB R25; 0x8B11 CLR R22; 0x8B13 CMP R24, 003Eh[R68]; 0x8B18 JLE L_8B1C; 0x8B1A DECB R25">disasm e2</span></p>
 <p>With bit 1 clear it stores R24 and R22 back into <a class="addr" href="../map/#/v/1290">0x1290</a> and <a class="addr" href="../map/#/v/1292">0x1292</a> and lowers the byte <a class="addr" href="../map/#/v/129C">0x129C</a> by one. When that reaches zero it reloads it from the byte <a class="addr" href="cal-lambda.html#c-D0CA">0xD0CA</a> and adds the sign-extended high byte of (<a class="addr" href="../map/#/v/1290">0x1290</a> minus <a class="addr" href="../map/#/v/128A">0x128A</a>) to the word <a class="addr" href="../map/#/v/1296">0x1296</a>; on a signed overflow the result is 7FFFh upward and 8000h downward. With bit 1 set it writes <a class="addr" href="../map/#/v/1288">0x1288</a> plus <a class="addr" href="../map/#/v/128A">0x128A</a> minus R24 to <a class="addr" href="../map/#/v/1288">0x1288</a> and stores R24 in <a class="addr" href="../map/#/v/128A">0x128A</a> and R22 in <a class="addr" href="../map/#/v/1294">0x1294</a>. Every path goes on into <a class="addr" href="#r-8B83">0x8B83</a>. <span class="badge disasm" title="0x8B1C JBS RC4, 1, L_8B2B; 0x8B1F ST R24, 1290h[R26]; 0x8B24 ST R22, 1292h[R26]; 0x8B47 JBS RC4, 1, S_8B83; 0x8B4F DECB R1C; 0x8B51 STB R1C, 129Ch[R26]; 0x8B56 JNE S_8B83; 0x8B58 LDB R1C, 00C8h[R68]; 0x8B62 LD R1C, 1290h[R26]; 0x8B67 SUB R1C, 128Ah[R26]; 0x8B6C LDBSE R1C, R1D; 0x8B6F ADD R1C, 1296h[R26]; 0x8B74 JNV L_8B7E; 0x8B76 LD R1C, #7FFFh; 0x8B7A JGE L_8B7E; 0x8B7C INC R1C; 0x8B7E ST R1C, 1296h[R26]; 0x8B2B LD R1C, 1288h[R26]; 0x8B30 ADD R1C, 128Ah[R26]; 0x8B35 SUB R1C, R24; 0x8B38 ST R1C, 1288h[R26]; 0x8B3D ST R24, 128Ah[R26]; 0x8B42 ST R22, 1294h[R26]">disasm e3</span></p>
+<p><a class="addr" href="../map/#/v/128A">0x128A</a> is the learned correction for part load: it is part of the lambda factor, so it works as a percentage.
+<a class="addr" href="../map/#/v/1296">0x1296</a> is the learned correction for idle. Divided by engine speed it becomes <a class="addr" href="../map/#/v/128C">0x128C</a>, whose high byte goes to the
+injection co-processor with every ignition: an amount per time, large at idle and small at high speed. <span class="badge disasm" title="0x859E ADD R1C, 128Ah; 0x860B LDB R20, 128Dh; 0x8622 STB R20, [R1E]+">disasm e4</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>called routine</td></tr>
 <tr><td>Extent</td><td>8ABD-8B82 (198 bytes, 53 instructions)</td></tr>
@@ -986,9 +1029,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="cal-lambda.html#c-D038">D038</a></td><td>calibration</td><td>Lambda integrator neutral value (1.0) (constant)</td><td>read, word</td><td>8AEB</td></tr>
 <tr><td><a class="addr" href="cal-lambda.html#c-D03E">D03E</a></td><td>calibration</td><td>Lambda adaptation upper limit (128A, 1290) (constant)</td><td>read, word</td><td>8B06</td></tr>
 <tr><td><a class="addr" href="cal-lambda.html#c-D040">D040</a></td><td>calibration</td><td>Lambda adaptation lower limit (128A, 1290) (constant)</td><td>read, word</td><td>8B13</td></tr>
-<tr><td><a class="addr" href="cal-lambda.html#c-D0C8">D0C8</a></td><td>calibration</td><td>Idle lambda adaptation step gain (constant)</td><td>read, byte</td><td>8ACA</td></tr>
-<tr><td><a class="addr" href="cal-lambda.html#c-D0C9">D0C9</a></td><td>calibration</td><td>Part-load lambda adaptation step gain (constant)</td><td>read, byte</td><td>8ADE</td></tr>
-<tr><td><a class="addr" href="cal-lambda.html#c-D0CA">D0CA</a></td><td>calibration</td><td>Idle additive adaptation, update interval (constant)</td><td>read, byte</td><td>8B58</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D0C8">D0C8</a></td><td>calibration</td><td>Idle lambda adaptation step gain (constant); time: applied every 10 ms, 100 times per second</td><td>read, byte</td><td>8ACA</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D0C9">D0C9</a></td><td>calibration</td><td>Part-load lambda adaptation step gain (constant); time: applied every 10 ms, 100 times per second</td><td>read, byte</td><td>8ADE</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D0CA">D0CA</a></td><td>calibration</td><td>Idle additive adaptation, update interval (constant); time: 6 x 10 ms = 60 ms</td><td>read, byte</td><td>8B58</td></tr>
 <tr><td><a class="addr" href="../map/#/v/1288">1288</a></td><td>RAM</td><td>lambda_integrator</td><td>read and written, word, base of an indexed access</td><td>8AE6 8B2B 8B38</td></tr>
 <tr><td><a class="addr" href="../map/#/v/128A">128A</a></td><td>RAM</td><td>lambda_adapt_partload</td><td>read and written, word, base of an indexed access</td><td>8AD4 8AF0 8B30 8B3D 8B67</td></tr>
 <tr><td><a class="addr" href="../map/#/v/1290">1290</a></td><td>RAM</td><td>lambda_idle_accumulator</td><td>read and written, word, base of an indexed access</td><td>8AC0 8B1F 8B62</td></tr>
@@ -1004,6 +1047,13 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-0025">0025</a></td><td>register</td><td></td><td>read and written, byte</td><td>8B0D 8B1A</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00C4">00C4</a></td><td>register</td><td>flags_c4</td><td>read, byte</td><td>8ABD 8B1C 8B47</td></tr>
 </tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-lambda.html#c-D0C8">D0C8</a></td><td>calibration item</td><td>applied every 10 ms, 100 times per second</td><td>pass of the 10 ms task</td><td>8AFD</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D0C9">D0C9</a></td><td>calibration item</td><td>applied every 10 ms, 100 times per second</td><td>pass of the 10 ms task</td><td>8AFD</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D0CA">D0CA</a></td><td>calibration item</td><td>6 x 10 ms = 60 ms</td><td>pass of the 10 ms task</td><td>8B4F</td></tr>
+</tbody></table>
 <p>20 operand(s) go through a pointer register; the cells they reach are not derived here.</p>
 <h4>Never run in the simulator</h4>
 <table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
@@ -1016,7 +1066,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>8B47-8B82</td><td>60</td><td>needs an input or operating state that no run produced</td><td>runs when R1C bit 0 = 0 (8A91) and RBD bit 0 = 0 (8A94) and (RC4 &amp; #F8h) = 0 (8A99) and inside 8ABD (entered from 8AB3 or 8AB5 or 8ABB)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>Cells reached through a pointer register (20 operands): not derived.</li><li>What the learned words <a class="addr" href="../map/#/v/128A">0x128A</a> and <a class="addr" href="../map/#/v/1296">0x1296</a> mean for the mixture on the car is unknown; car check L04.</li></ul>
+<ul><li>Cells reached through a pointer register (20 operands): not derived.</li><li>How the injection co-processor applies the byte of <a class="addr" href="../map/#/v/128C">0x128C</a> is unknown; car check F06.</li></ul>
 </section>
 <section class="entry" id="r-8B83">
 <h3>8B83 idle_adapt_fuel_term</h3>
@@ -1235,20 +1285,20 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-lambda.html#c-D046">D046</a></td><td>calibration</td><td>Purge on-phase, extendable tail (constant)</td><td>read, word</td><td>8CD3 8CE7</td></tr>
-<tr><td><a class="addr" href="cal-lambda.html#c-D048">D048</a></td><td>calibration</td><td>Purge on-phase, base length (constant)</td><td>read, word</td><td>8CE3</td></tr>
-<tr><td><a class="addr" href="cal-lambda.html#c-D04A">D04A</a></td><td>calibration</td><td>Purge off-phase length (constant)</td><td>read, word</td><td>8CDC</td></tr>
-<tr><td><a class="addr" href="cal-lambda.html#c-D04C">D04C</a></td><td>calibration</td><td>Purge valve ramp, rise per pass (constant)</td><td>read, word</td><td>8DA7 8DBB 8E2E</td></tr>
-<tr><td><a class="addr" href="cal-lambda.html#c-D04E">D04E</a></td><td>calibration</td><td>Purge valve ramp, fall per pass (rich) (constant)</td><td>read, word</td><td>8D91 8E36</td></tr>
-<tr><td><a class="addr" href="cal-lambda.html#c-D050">D050</a></td><td>calibration</td><td>Purge correction weight, decay at high load (constant)</td><td>read, word</td><td>8DB5</td></tr>
-<tr><td><a class="addr" href="cal-lambda.html#c-D052">D052</a></td><td>calibration</td><td>Purge correction weight, decay in overrun / full load (constant)</td><td>read, word</td><td>8D4A 8D58 8D9C</td></tr>
-<tr><td><a class="addr" href="cal-lambda.html#c-D054">D054</a></td><td>calibration</td><td>Purge ramp and weight fall, purge disabled (constant)</td><td>read, word</td><td>8D7D 8D83</td></tr>
-<tr><td><a class="addr" href="cal-diagnosis.html#c-D056">D056</a></td><td>calibration</td><td>Purge correction weight decay, closed loop off / fault (constant)</td><td>read, word</td><td>8D8B</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D046">D046</a></td><td>calibration</td><td>Purge on-phase, extendable tail (constant); time: 3300 x 10 ms = 33 s</td><td>read, word</td><td>8CD3 8CE7</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D048">D048</a></td><td>calibration</td><td>Purge on-phase, base length (constant); time: (10700 + 1) x 10 ms = 107.01 s</td><td>read, word</td><td>8CE3</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D04A">D04A</a></td><td>calibration</td><td>Purge off-phase length (constant); time: (2000 + 1) x 10 ms = 20.01 s</td><td>read, word</td><td>8CDC</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D04C">D04C</a></td><td>calibration</td><td>Purge valve ramp, rise per pass (constant); time: 43 per 10 ms = 4300 per second; the whole way of 65535: 65535 / 43 = 1524.1, so 1525 passes x 10 ms = 15.25 s</td><td>read, word</td><td>8DA7 8DBB 8E2E</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D04E">D04E</a></td><td>calibration</td><td>Purge valve ramp, fall per pass (rich) (constant); time: 504 per 10 ms = 50400 per second; the whole way of 65535: 65535 / 504 = 130.03, so 131 passes x 10 ms = 1.31 s</td><td>read, word</td><td>8D91 8E36</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D050">D050</a></td><td>calibration</td><td>Purge correction weight, decay at high load (constant); time: 29 per 10 ms = 2900 per second; the whole way of 65535: 65535 / 29 = 2259.8, so 2260 passes x 10 ms = 22.6 s</td><td>read, word</td><td>8DB5</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D052">D052</a></td><td>calibration</td><td>Purge correction weight, decay in overrun / full load (constant); time: 53 per 10 ms = 5300 per second; the whole way of 65535: 65535 / 53 = 1236.5, so 1237 passes x 10 ms = 12.37 s</td><td>read, word</td><td>8D4A 8D58 8D9C</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D054">D054</a></td><td>calibration</td><td>Purge ramp and weight fall, purge disabled (constant); time: 85 per 10 ms = 8500 per second; the whole way of 65535: 65535 / 85 = 771 passes x 10 ms = 7.71 s</td><td>read, word</td><td>8D7D 8D83</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis.html#c-D056">D056</a></td><td>calibration</td><td>Purge correction weight decay, closed loop off / fault (constant); time: 52 per 10 ms = 5200 per second; the whole way of 65535: 65535 / 52 = 1260.3, so 1261 passes x 10 ms = 12.61 s</td><td>read, word</td><td>8D8B</td></tr>
 <tr><td><a class="addr" href="cal-lambda.html#c-D0CF">D0CF</a></td><td>calibration</td><td>Purge correction upper limit (constant)</td><td>read, byte</td><td>8CCC 8E66 8E6D</td></tr>
 <tr><td><a class="addr" href="cal-lambda.html#c-D0D0">D0D0</a></td><td>calibration</td><td>Purge correction lower limit (constant)</td><td>read, byte</td><td>8E74 8E7B</td></tr>
 <tr><td><a class="addr" href="cal-lambda.html#c-D0D1">D0D1</a></td><td>calibration</td><td>Purge ramp direction threshold (integrator high byte) (constant)</td><td>read, byte</td><td>8E27</td></tr>
 <tr><td><a class="addr" href="cal-lambda.html#c-D0D3">D0D3</a></td><td>calibration</td><td>Purge coolant minimum (constant)</td><td>read, byte</td><td>8CF9</td></tr>
-<tr><td><a class="addr" href="cal-lambda.html#c-D0D4">D0D4</a></td><td>calibration</td><td>Purge correction learning rate (constant)</td><td>read, byte</td><td>8E3C</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D0D4">D0D4</a></td><td>calibration</td><td>Purge correction learning rate (constant); time: 1 / 256 of the gap per 10 ms; about two thirds of the way in 256 / 1 x 10 ms = 2.56 s</td><td>read, byte</td><td>8E3C</td></tr>
 <tr><td><a class="addr" href="cal-lambda.html#c-D105">D105</a></td><td>calibration</td><td>Minimum purge valve command (constant)</td><td>read, byte</td><td>8ECB</td></tr>
 <tr><td><a class="addr" href="bits.html#v-1283">1283</a></td><td>RAM</td><td>lambda_control_flags</td><td>read and written, byte</td><td>8D06 8D1E</td></tr>
 <tr><td><a class="addr" href="../map/#/v/1288">1288</a></td><td>RAM</td><td>lambda_integrator</td><td>read and written, word, base of an indexed access</td><td>8E46 8E97 8E9D</td></tr>
@@ -1289,6 +1339,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-00BE">00BE</a></td><td>register</td><td>output_holdoff_flags</td><td>read, byte</td><td>8EE3</td></tr>
 <tr><td><a class="addr" href="../map/#/v/00D7">00D7</a></td><td>register</td><td>coolant_temp</td><td>read, byte</td><td>8CF9</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00E2">00E2</a></td><td>register</td><td>flags_e2</td><td>read, byte</td><td>8C80 8EA2</td></tr>
+</tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-lambda.html#c-D046">D046</a></td><td>the last part of the on-phase, 0xD048 + 0xD046 + 1 = 14001 passes = 140.01 s in all; in it the phase may end early</td><td>3300 x 10 ms = 33 s</td><td>pass of the 10 ms task</td><td>8CBA</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D048">D048</a></td><td>the shortest on-phase; the pass that finds the counter below 0xD046 may end it</td><td>(10700 + 1) x 10 ms = 107.01 s</td><td>pass of the 10 ms task</td><td>8CBA</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D04A">D04A</a></td><td>the off-phase; it ends at the next count after the counter has reached 0</td><td>(2000 + 1) x 10 ms = 20.01 s</td><td>pass of the 10 ms task</td><td>8CBA</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D0D4">D0D4</a></td><td>calibration item</td><td>1 / 256 of the gap per 10 ms; about two thirds of the way in 256 / 1 x 10 ms = 2.56 s</td><td>pass of the 10 ms task</td><td>8E63</td></tr>
 </tbody></table>
 <p>4 operand(s) go through a pointer register; the cells they reach are not derived here.</p>
 <h4>Never run in the simulator</h4>
@@ -1345,6 +1403,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="../map/#/v/1576">1576</a></td><td>RAM</td><td></td><td>read and written, word</td><td>8F0A 8F13</td></tr>
 <tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, word</td><td>8F08 8F0A 8F11 8F13</td></tr>
 </tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-lambda.html#c-D050">D050</a></td><td>calibration item</td><td>29 per 10 ms = 2900 per second; the whole way of 65535: 65535 / 29 = 2259.8, so 2260 passes x 10 ms = 22.6 s</td><td>pass of the 10 ms task</td><td>8F0A</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D052">D052</a></td><td>calibration item</td><td>53 per 10 ms = 5300 per second; the whole way of 65535: 65535 / 53 = 1236.5, so 1237 passes x 10 ms = 12.37 s</td><td>pass of the 10 ms task</td><td>8F0A</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D054">D054</a></td><td>calibration item</td><td>85 per 10 ms = 8500 per second; the whole way of 65535: 65535 / 85 = 771 passes x 10 ms = 7.71 s</td><td>pass of the 10 ms task</td><td>8F0A</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis.html#c-D056">D056</a></td><td>calibration item</td><td>52 per 10 ms = 5200 per second; the whole way of 65535: 65535 / 52 = 1260.3, so 1261 passes x 10 ms = 12.61 s</td><td>pass of the 10 ms task</td><td>8F0A</td></tr>
+</tbody></table>
 <h4>Unknown</h4>
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
@@ -1374,6 +1440,11 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
 <tr><td><a class="addr" href="../map/#/v/1578">1578</a></td><td>RAM</td><td></td><td>read and written, word</td><td>8F19 8F24</td></tr>
 <tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, word</td><td>8F19 8F20 8F24</td></tr>
+</tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-lambda.html#c-D04C">D04C</a></td><td>calibration item</td><td>43 per 10 ms = 4300 per second; the whole way of 65535: 65535 / 43 = 1524.1, so 1525 passes x 10 ms = 15.25 s</td><td>pass of the 10 ms task</td><td>8F19</td></tr>
 </tbody></table>
 <h4>Never run in the simulator</h4>
 <table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
@@ -1408,6 +1479,11 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
 <tr><td><a class="addr" href="../map/#/v/1578">1578</a></td><td>RAM</td><td></td><td>read and written, word</td><td>8F2C 8F35</td></tr>
 <tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, word</td><td>8F2A 8F2C 8F33 8F35</td></tr>
+</tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-lambda.html#c-D04E">D04E</a></td><td>calibration item</td><td>504 per 10 ms = 50400 per second; the whole way of 65535: 65535 / 504 = 130.03, so 131 passes x 10 ms = 1.31 s</td><td>pass of the 10 ms task</td><td>8F2C</td></tr>
 </tbody></table>
 <h4>Unknown</h4>
 <p>Nothing is recorded as unknown for this entry.</p>
@@ -1801,7 +1877,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
   var D = document, root = D.documentElement, main = D.getElementById('content');
   if (!main || !root.classList || !window.getComputedStyle || !D.createRange) return;
   var SIZES = [14, 16, 19], S = {sizeIx: 1, spread: 0, list: [], pages: [], items: [], nodes: [],
-    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}};
+    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}, anchor: null};
   var el = function (tag, cls, text) {
     var e = D.createElement(tag);
     if (cls) e.className = cls;
@@ -2410,7 +2486,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
     S.shown = [];
     S.ms = Math.round(performance.now() - t0);
     S.ready = true;
-    if (keep) showPage(pageOfKey(S.pages, keep), false);
+    /* the entry a link opened stays in view when the pages change; else the first block shown before */
+    if (S.anchor) goHash('#' + encodeURIComponent(S.anchor), false);
+    else if (keep) showPage(pageOfKey(S.pages, keep), false);
     else goHash(location.hash, false);
   }
 
@@ -2508,17 +2586,20 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
     var s = S.spread + d;
     if (s < 0) { if (relHref('prev')) location.href = relHref('prev') + '#rd-end'; return; }
     if (s >= S.list.length) { if (relHref('next')) location.href = relHref('next'); return; }
+    S.anchor = null;
     show(s);
     setUrl();
   }
 
   function goHash(h, focus) {
     var q = parseHash(h);
+    S.anchor = null;
     if (q.first) return show(0, focus);
     if (q.last) return show(S.list.length - 1, focus);
     if (q.key) return showPage(pageOfKey(S.pages, q.key), focus);
     var p = S.idPage[q.id];
     if (p === undefined || p < 0) return show(0, focus);
+    S.anchor = q.id;
     showPage(p, false);
     var t = D.getElementById(q.id);
     if (t && focus !== false) {
@@ -2609,6 +2690,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
       d = e.shiftKey ? -1 : 1;
     } else if (k === 'Home' || k === 'End') {
       e.preventDefault();
+      S.anchor = null;
       show(k === 'Home' ? 0 : S.list.length - 1);
       return setUrl();
     }
@@ -2645,9 +2727,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
             shown: S.shown.slice(), nums: S.shown.map(function (k) { return S.pages[k].num; }), label: count.textContent, ms: S.ms, parts: S.parts, fixes: S.fixes, passes: S.passes, geometry: S.g, pages: S.pages.length};
   };
   api.turn = turn;
-  api.show = show;
+  api.show = function (s, focus) { S.anchor = null; show(s, focus); };
   api.goHash = goHash;
-  api.layout = function () { S.breaks = {}; layout([0, 0]); };
+  api.layout = function () { S.breaks = {}; S.anchor = null; layout([0, 0]); };
   window.bookReader = api;
 })();
 </script></body></html>
