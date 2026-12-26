@@ -883,7 +883,7 @@
         }
       ],
       "data": {"address": "0xD59F", "element": "u8", "rows": 5, "cols": 1, "size_bytes": 5, "stock_raw": "00 00 04 04 02"},
-      "description": "Map 1 (header D598, axis D59A, 5 points by coolant RD7 23 51 77 104 184): value that the start code sends to the injection co-processor at its initialisation: 3000 x map 1 / 8 ti counts (map value x 375), times D06B/256 on a quick restart. Stock 00 00 04 04 02.",
+      "description": "Map 1 (header D598, axis D59A, 5 points by coolant RD7 23 51 77 104 184): value that the start code sends to the injection co-processor at its initialisation: 3000 x map 1 / 8 ti counts (map value x 375), times D06B/256 when bit 0 of 0x13E9 is set (0x5176; the cold bit RC0.1 is not tested on this path). Stock 00 00 04 04 02.",
       "system": "start",
       "category": "Start",
       "scaling": "raw_byte",
@@ -986,7 +986,7 @@
       "description": "Turns the raw 8-bit ADC byte (axis input R27) into the linearised temperature cells: channel 1 (0x1450) -> RD3 intake air at 0x5349, channel 5 (0x1451) -> RD7 coolant at 0x53BC. Routine 0x528B runs it every main-loop pass; the start-up path 0x3C25 runs it once. High count (cold) gives a low value. Data in the same scale as RD3 / RD7.",
       "system": "sched",
       "category": "Scheduler",
-      "scaling": "temperature_c",
+      "scaling": "raw_byte",
       "lookup": {
         "routines": ["0x33C2"],
         "code_sites": ["0x52F2", "0x5355"]
@@ -1015,7 +1015,7 @@
           ]
         }
       },
-      "notes": "Proof run 1 on the master rows: M058 (P01): verdict identified; attribute levels: address:sim-confirmed; axis:sim-confirmed; data_scaling:disasm-confirmed | M059 (P01): verdict error; attribute levels: address:sim-confirmed; data_scaling:wrong | M060 (P01): verdict identified; attribute levels: address:sim-confirmed; data_scaling:sim-confirmed; name:wrong."
+      "notes": "The cells are the RD3 / RD7 count, printed raw. The degree formula (scaling temperature_c) is unproven as a whole and is not applied to this table; car check T01. Proof run 1 on the master rows: M058 (P01): verdict identified; attribute levels: address:sim-confirmed; axis:sim-confirmed; data_scaling:disasm-confirmed | M059 (P01): verdict error; attribute levels: address:sim-confirmed; data_scaling:wrong | M060 (P01): verdict identified; attribute levels: address:sim-confirmed; data_scaling:sim-confirmed; name:wrong."
     },
     {
       "id": "inj_phase_pt_ret",
@@ -1344,7 +1344,7 @@
           ]
         },
         "meaning": {
-          "level": "sim-confirmed",
+          "level": "disasm-confirmed",
           "evidence": [
             {"source": "TF", "ref": "§4 Cranking (D6D6 data)"},
             {"source": "DTS", "ref": "§2"},
@@ -3796,7 +3796,7 @@
           ]
         },
         "meaning": {
-          "level": "sim-confirmed",
+          "level": "disasm-confirmed",
           "evidence": [
             {"source": "SYM", "ref": "maps 0xDBA5", "note": "P06 §5"},
             {"source": "ASM", "ref": "5D99-5DA2, 5DCF-5DD8"},
@@ -6550,7 +6550,7 @@
         }
       ],
       "data": {"address": "0xE364", "element": "u8", "rows": 6, "cols": 1, "size_bytes": 6, "stock_raw": "C8 7C 6C 68 5F 5A"},
-      "description": "Closed-loop load ceiling by engine speed (header 0xE35C, RD0, 6 points, x0.05 tester load scale): above it closed loop is released; filling with 00 turns lambda control off (sim-confirmed).",
+      "description": "Closed-loop load ceiling by engine speed (header 0xE35C, RD0, 6 points, x0.05 tester load scale): while the load count RD5 is above it the lambda controller is stopped: bit 2 of the release byte 0x1283 is cleared at 0x8A7D, at once when the word at 0xD03C is 0 and otherwise after the 0x127E count-down; filling with 00 turns lambda control off (sim-confirmed).",
       "system": "lambda",
       "category": "Lambda",
       "scaling": "load_ms",
@@ -6620,6 +6620,7 @@
         "meaning": {
           "level": "sim-confirmed",
           "evidence": [
+            {"source": "SYM", "ref": "maps 0xE36A", "note": "tests/test_speed_pulses_slow.py limiter_full, limiter_light"},
             {"source": "P13", "ref": "§3.2"},
             {"source": "P13", "ref": "§5"},
             {"source": "ASM", "ref": "0x5B02-0x5B09"},
@@ -6765,7 +6766,7 @@
           ]
         },
         "meaning": {
-          "level": "sim-confirmed",
+          "level": "disasm-confirmed",
           "evidence": [
             {"source": "P05", "ref": "§3, §6"},
             {"source": "SYM", "ref": "maps 0xE394", "note": "proof/rom_items/R2.csv"}
@@ -6811,7 +6812,7 @@
           ]
         },
         "meaning": {
-          "level": "sim-confirmed",
+          "level": "disasm-confirmed",
           "evidence": [
             {"source": "P05", "ref": "§3, §6"},
             {"source": "SYM", "ref": "maps 0xE3A2", "note": "proof/rom_items/R2.csv"}
@@ -6915,7 +6916,7 @@
     },
     {
       "id": "idle_valve_base",
-      "name": "Idle valve base position by rpm x coolant (0 closed, 255 open)",
+      "name": "Target of the filtered word 0x157C by engine speed and coolant count",
       "kind": "3d",
       "index": {"number": 111, "entry_address": "0xE75C", "offset": "0x00DE"},
       "pointer": "0xE3BC",
@@ -6951,7 +6952,7 @@
         "order": "first_axis_major",
         "stock_raw": "8B 52 36 2B 21 1F 7F 46 2A 1F 15 13 7F 46 2A 1F 15 13 7A 45 38 32 2E 2D 7B 46 39 33 2F 2E 9E 9E 9E 9E 9E 9E"
       },
-      "description": "Idle valve base position by rpm x coolant (0 closed, 255 open).",
+      "description": "Target of the filtered word 0x157C by engine speed and coolant count: map 111 (header 0xE3BC, 6 rows RD0 x 6 columns RD7), looked up at 0x6172-0x6185 while bit 1 of RC7 is clear. The result (adjusted at 0x618E-0x61AB while bit 2 of RBC is clear) is the target the word 0x157C is filtered toward (0x61FC-0x620C); the high byte of 0x157C is taken into R21 (0x6211). What a count stands for on the car is unproven.",
       "system": "idle",
       "category": "Idle",
       "scaling": "raw_byte",
@@ -6970,8 +6971,9 @@
           ]
         },
         "meaning": {
-          "level": "unproven",
+          "level": "disasm-confirmed",
           "evidence": [
+            {"source": "ASM", "ref": "0x6172-0x6211"},
             {"source": "TF", "ref": "§7"},
             {"source": "MT", "ref": "M159", "note": "proof run 1 P11: verdict scale-dependent"}
           ],
@@ -7435,7 +7437,7 @@
         }
       ],
       "data": {"address": "0xE482", "element": "u8", "rows": 4, "cols": 1, "size_bytes": 4, "stock_raw": "60 54 44 42"},
-      "description": "Start-phase hold speed by coolant (RD7, 4 cells, header 0xE47C, x10 rpm): while the engine speed count 188B is not above it the idle integrator and output are held at neutral 8000h.",
+      "description": "Start-phase hold speed by coolant (RD7, 4 cells, header 0xE47C, x10 rpm): while the engine speed count 188B is below it the idle integrator and output are held at neutral 8000h; at a speed equal to the value the controller already runs (0xA200 CMPB R49,188Bh / 0xA205 JNH).",
       "system": "idle",
       "category": "Idle",
       "scaling": "rpm_x10",
@@ -7693,7 +7695,7 @@
         }
       ],
       "data": {"address": "0xE4B4", "element": "u8", "rows": 4, "cols": 1, "size_bytes": 4, "stock_raw": "28 20 18 14"},
-      "description": "Minimum load by coolant (RD7, header 0xE4AE, RD5 counts, x0.05 on the tester load scale, stock 28 20 18 14 = 2.00..1.00): while load RD5 is below the cell the idle valve integral step is skipped. NOT rpm and not a temperature correction.",
+      "description": "Minimum load by coolant (RD7, header 0xE4AE, RD5 counts, x0.05 on the tester load scale, stock 28 20 18 14 = 2.00..1.00): while load RD5 is below the cell at the end of a controller pass, bit 1 of RC1 is set and the next pass leaves out the step down of the idle integrator. The step up is not blocked: a pass with the speed at or below the target clears the bit first (0xA258-0xA25B). NOT rpm and not a temperature correction.",
       "system": "idle",
       "category": "Idle",
       "scaling": "load_ms",
@@ -7832,8 +7834,16 @@
           ]
         },
         "meaning": {
-          "level": "unproven",
+          "level": "disasm-confirmed",
           "evidence": [
+            {
+              "source": "ASM",
+              "ref": "0x69F7",
+              "note": "LD R1A, #0100h ; LCALL S_20D3 (0x69FB); the position R56 is kept in R4E for the curves 129-135 (0x6A04)"
+            },
+            {"source": "SYM", "ref": "maps 0xE4DC", "note": "P09 §3 M179, §4"},
+            {"source": "ASM", "ref": "69F7"},
+            {"source": "SYM", "ref": "maps 0xE4DC", "note": "proof/rom_items/R5.csv"},
             {"source": "MT", "ref": "M179, M180, M181", "note": "system taken from the data-only maps that use this axis"}
           ]
         }
@@ -8153,8 +8163,12 @@
           ]
         },
         "meaning": {
-          "level": "unproven",
+          "level": "disasm-confirmed",
           "evidence": [
+            {"source": "ASM", "ref": "0x6BB4", "note": "LD R1A, #0110h ; LCALL S_20D3 (0x6BB8); the position R56 is kept in R4E (0x6BBE)"},
+            {"source": "SYM", "ref": "maps 0xE52E", "note": "P09 §3 M182-M187"},
+            {"source": "ASM", "ref": "6BB4-6BB8"},
+            {"source": "SYM", "ref": "maps 0xE52E", "note": "proof/rom_items/R5.csv"},
             {"source": "MT", "ref": "M182, M183, M184, M185, M186, M187", "note": "system taken from the data-only maps that use this axis"}
           ]
         }
@@ -8200,8 +8214,16 @@
           ]
         },
         "meaning": {
-          "level": "unproven",
+          "level": "disasm-confirmed",
           "evidence": [
+            {
+              "source": "ASM",
+              "ref": "0x6BC4",
+              "note": "LD R1A, #0112h ; LCALL S_20D3 (0x6BC8); cell = position 136 x count 137 + position 137 (0x6BD0-0x6BD4)"
+            },
+            {"source": "SYM", "ref": "maps 0xE540", "note": "P09 §3 M182-M187"},
+            {"source": "ASM", "ref": "6BC4-6BCB"},
+            {"source": "SYM", "ref": "maps 0xE540", "note": "proof/rom_items/R5.csv"},
             {"source": "MT", "ref": "M182, M183, M184, M185, M186, M187", "note": "system taken from the data-only maps that use this axis"}
           ]
         }
@@ -8838,7 +8860,7 @@
       ],
       "scaling": "maf_kgh_quarter",
       "stock_raw": "00 00 00 00 00 00 00 00 00 00 00 00 01 00 02 00 03 00 05 00 06 00 07 00 09 00 0A 00 0C 00 0D 00 0F 00 10 00 12 00 14 00 15 00 17 00 19 00 1B 00 1D 00 1F 00 21 00 23 00 26 00 28 00 2A 00 2D 00 2F 00 32 00 35 00 38 00 3B 00 3E 00 41 00 44 00 48 00 4B 00 4F 00 53 00 56 00 5B 00 5F 00 63 00 67 00 6C 00 70 00 75 00 79 00 7E 00 83 00 87 00 8C 00 91 00 96 00 9B 00 A0 00 A5 00 AA 00 B0 00 B5 00 BB 00 C1 00 C7 00 CD 00 D3 00 DA 00 E0 00 E7 00 EE 00 F4 00 FB 00 02 01 09 01 10 01 18 01 1F 01 27 01 2F 01 37 01 3F 01 48 01 50 01 59 01 62 01 6B 01 74 01 7D 01 86 01 8F 01 98 01 A1 01 AA 01 B2 01 BB 01 C4 01 CE 01 D7 01 E1 01 EC 01 F7 01 02 02 0D 02 19 02 25 02 31 02 3D 02 4A 02 56 02 63 02 70 02 7D 02 8A 02 98 02 A6 02 B4 02 C2 02 D1 02 E0 02 EF 02 FF 02 0E 03 1E 03 2E 03 3E 03 4E 03 5D 03 6D 03 7C 03 8B 03 9A 03 A9 03 B8 03 C8 03 D7 03 E8 03 F8 03 0A 04 1B 04 2D 04 40 04 52 04 65 04 78 04 8B 04 9E 04 B2 04 C5 04 D9 04 ED 04 01 05 15 05 2A 05 3F 05 55 05 6A 05 80 05 97 05 AD 05 C4 05 DB 05 F2 05 09 06 21 06 39 06 52 06 6B 06 84 06 9E 06 B7 06 D1 06 EB 06 04 07 1E 07 38 07 51 07 6C 07 86 07 A1 07 BC 07 D7 07 F3 07 0F 08 2B 08 48 08 64 08 81 08 9D 08 BA 08 D7 08 F3 08 10 09 2D 09 4A 09 67 09 84 09 A1 09 BF 09 DD 09 FB 09 19 0A 38 0A 57 0A 76 0A 95 0A B5 0A D4 0A F3 0A 12 0B 30 0B 4F 0B 6D 0B 8B 0B A8 0B C6 0B E4 0B 01 0C 1F 0C 3D 0C 5B 0C 7A 0C 99 0C B9 0C D9 0C F9 0C 19 0D 39 0D 59 0D 78 0D 98 0D B7 0D D7 0D F6 0D 15 0E 34 0E 53 0E 72 0E 91 0E B0 0E CF 0E EE 0E 0D 0F 2C 0F 4B 0F 6B 0F 8A 0F AA 0F CA 0F EA 0F 0A 10 2A 10 4B 10",
-      "code_refs": ["0xA52A", "0xA53B"],
+      "code_refs": ["0xA53B"],
       "community_ids": ["M046", "M047", "M048"],
       "proof": {
         "structure": {
@@ -9010,12 +9032,13 @@
       ],
       "scaling": "raw_byte",
       "stock_raw": "02 03 03 04",
-      "code_refs": ["0x9BA3"],
+      "code_refs": ["0x9BA3", "0x988C"],
       "proof": {
         "structure": {
           "level": "disasm-confirmed",
           "evidence": [
             {"source": "ASM", "ref": "0x9BA3", "note": "CMPB R26, 02AEh[R6C]"},
+            {"source": "ASM", "ref": "0x988C", "note": "ADDB R24, R26, 02AEh[R1A] (indexed read)"},
             {"source": "XR", "ref": "scalars.csv D53C", "note": "1 base-register access(es)"}
           ]
         },
@@ -9161,12 +9184,11 @@
       ],
       "scaling": "raw_word",
       "stock_raw": "FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF",
-      "code_refs": ["0x3299", "0x32B2"],
+      "code_refs": ["0x32B2"],
       "proof": {
         "structure": {
           "level": "disasm-confirmed",
           "evidence": [
-            {"source": "ASM", "ref": "0x3299", "note": "ADD R22, R6A, #0094h"},
             {"source": "ASM", "ref": "0x32B2", "note": "CMPB R1E, [R1C]+"}
           ]
         },
@@ -9196,13 +9218,11 @@
       ],
       "scaling": "sym_x_div_655p35_duty_before_clamps",
       "stock_raw": "00 00 C3 35 5C 4F 48 61 A4 70 9A 79 00 80 66 86 CD 8C 33 93 9A 99 00 A0 66 A6 CD AC 7B B4 71 BD 1F C5 A4 D0 71 DD 85 EB 9A F9 FF FF FF FF FF FF FF FF FF FF FF FF FF FF",
-      "code_refs": ["0xA412", "0xA457", "0x35EE", "0x35F3"],
+      "code_refs": ["0x35EE", "0x35F3"],
       "proof": {
         "structure": {
           "level": "disasm-confirmed",
           "evidence": [
-            {"source": "ASM", "ref": "0xA412", "note": "LCALL S_20BB"},
-            {"source": "ASM", "ref": "0xA457", "note": "MULU R1C, R22, #1388h"},
             {"source": "ASM", "ref": "0x35EE", "note": "LD R50, 0202h[R4C]"},
             {"source": "ASM", "ref": "0x35F3", "note": "LD R48, 0202h[R4E]"}
           ]
@@ -9724,7 +9744,7 @@
           ]
         },
         "meaning": {
-          "level": "disasm-confirmed",
+          "level": "unproven",
           "evidence": [
             {"source": "ASM", "ref": "8417-8430"},
             {"source": "SYM", "ref": "calibration 0xD007", "note": "P16 §6"},
@@ -10035,7 +10055,7 @@
     {
       "id": "port2_4_low_pass_limit",
       "name": "PORT2.4-low pass limit",
-      "description": "PORT2.4-low pass limit. Number of passes of S_4F08 with PORT2.4 low before the DME resets the air-flow gain (12EC = 0x0100, 12EE = 0) and parks in a watchdog-kicking loop that ends in RST when PORT2.4 is high again",
+      "description": "PORT2.4-low pass limit. Number of counts of 0x12F0, one per 25 passes of S_4F08 with PORT2.4 low (divider 154D), before the DME resets the air-flow gain (12EC = 0x0100, 12EE = 0) and parks in a watchdog-kicking loop that ends in RST when PORT2.4 is high again. The counter 0x12F0 has one zeroing store, 0x4F1F (on a divider pass with RBA.0 set); a pass with PORT2.4 high does not clear it",
       "category": "Limits",
       "system": "limits",
       "address": "0xD01D",
@@ -10137,10 +10157,11 @@
       "code_refs": ["0xB574"],
       "proof": {
         "structure": {
-          "level": "unproven",
+          "level": "disasm-confirmed",
           "evidence": [
-            {"source": "SYM", "ref": "calibration 0xD022", "note": "size 1"},
-            {"source": "XR", "ref": "scalars.csv D022", "note": "no base-register access of this width found; read as word at 0xB574"}
+            {"source": "ASM", "ref": "0xB574", "note": "LD R3C, 0020h[R68] (word read of 0xD022 / 0xD023; this byte is the low byte R3C)"},
+            {"source": "ASM", "ref": "0xB580", "note": "CMPB R3A, R3C (the low byte is used as a byte)"},
+            {"source": "XR", "ref": "scalars.csv D022", "note": "no base-register access of this width of its own"}
           ]
         },
         "meaning": {
@@ -10164,13 +10185,15 @@
       "scaling": "raw_byte",
       "stock_raw": "2F",
       "stock_value": 47,
-      "code_refs": [],
+      "code_refs": ["0xB574"],
       "proof": {
         "structure": {
-          "level": "unproven",
+          "level": "disasm-confirmed",
           "evidence": [
-            {"source": "SYM", "ref": "calibration 0xD023", "note": "size 1"},
-            {"source": "XR", "ref": "scalars.csv D023", "note": "no base-register access of this width found"}
+            {"source": "ASM", "ref": "0xB574", "note": "LD R3C, 0020h[R68] (word read of 0xD022 / 0xD023; this byte is the high byte R3D)"},
+            {"source": "ASM", "ref": "0xB59B", "note": "CMPB R3A, 003Dh (the high byte R3D is compared as a byte)"},
+            {"source": "ASM", "ref": "0xB5A2", "note": "LDBZE R3A, 003Dh (the high byte R3D is loaded as a byte)"},
+            {"source": "XR", "ref": "scalars.csv D023", "note": "no base-register access of this width of its own"}
           ]
         },
         "meaning": {
@@ -10221,13 +10244,20 @@
       "scaling": "raw_byte",
       "stock_raw": "01",
       "stock_value": 1,
-      "code_refs": [],
+      "code_refs": ["0xB3DA", "0xB3FE"],
       "proof": {
         "structure": {
-          "level": "unproven",
+          "level": "disasm-confirmed",
           "evidence": [
-            {"source": "SYM", "ref": "calibration 0xD02B", "note": "size 1"},
-            {"source": "XR", "ref": "scalars.csv D02B", "note": "no base-register access of this width found"}
+            {
+              "source": "ASM",
+              "ref": "0xB3DA",
+              "note": "LD R38, 20h[R3A] (word read, R3A = R68 + 2 x (RAC and 7) (0xB3CF-0xB3D7): the words at 0xD022 + 2k, k = 0..7; this byte is the high byte R39 of word k = 4)"
+            },
+            {"source": "ASM", "ref": "0xB3E1", "note": "ADDB RAF, R39 (the high byte is used as a byte)"},
+            {"source": "ASM", "ref": "0xB3FE", "note": "LD R38, 20h[R3A] (the same word read on the second path (0xB3F3-0xB3FB))"},
+            {"source": "ASM", "ref": "0xB405", "note": "SUBB RAF, R39 (the high byte is used as a byte)"},
+            {"source": "XR", "ref": "scalars.csv D02B", "note": "no base-register access of this width of its own"}
           ]
         },
         "meaning": {
@@ -10279,13 +10309,20 @@
       "scaling": "raw_byte",
       "stock_raw": "01",
       "stock_value": 1,
-      "code_refs": [],
+      "code_refs": ["0xB3DA", "0xB3FE"],
       "proof": {
         "structure": {
-          "level": "unproven",
+          "level": "disasm-confirmed",
           "evidence": [
-            {"source": "SYM", "ref": "calibration 0xD02D", "note": "size 1"},
-            {"source": "XR", "ref": "scalars.csv D02D", "note": "no base-register access of this width found"}
+            {
+              "source": "ASM",
+              "ref": "0xB3DA",
+              "note": "LD R38, 20h[R3A] (word read, R3A = R68 + 2 x (RAC and 7) (0xB3CF-0xB3D7): the words at 0xD022 + 2k, k = 0..7; this byte is the high byte R39 of word k = 5)"
+            },
+            {"source": "ASM", "ref": "0xB3E1", "note": "ADDB RAF, R39 (the high byte is used as a byte)"},
+            {"source": "ASM", "ref": "0xB3FE", "note": "LD R38, 20h[R3A] (the same word read on the second path (0xB3F3-0xB3FB))"},
+            {"source": "ASM", "ref": "0xB405", "note": "SUBB RAF, R39 (the high byte is used as a byte)"},
+            {"source": "XR", "ref": "scalars.csv D02D", "note": "no base-register access of this width of its own"}
           ]
         },
         "meaning": {
@@ -10337,13 +10374,20 @@
       "scaling": "raw_byte",
       "stock_raw": "13",
       "stock_value": 19,
-      "code_refs": [],
+      "code_refs": ["0xB3DA", "0xB3FE"],
       "proof": {
         "structure": {
-          "level": "unproven",
+          "level": "disasm-confirmed",
           "evidence": [
-            {"source": "SYM", "ref": "calibration 0xD02F", "note": "size 1"},
-            {"source": "XR", "ref": "scalars.csv D02F", "note": "no base-register access of this width found"}
+            {
+              "source": "ASM",
+              "ref": "0xB3DA",
+              "note": "LD R38, 20h[R3A] (word read, R3A = R68 + 2 x (RAC and 7) (0xB3CF-0xB3D7): the words at 0xD022 + 2k, k = 0..7; this byte is the high byte R39 of word k = 6)"
+            },
+            {"source": "ASM", "ref": "0xB3E1", "note": "ADDB RAF, R39 (the high byte is used as a byte)"},
+            {"source": "ASM", "ref": "0xB3FE", "note": "LD R38, 20h[R3A] (the same word read on the second path (0xB3F3-0xB3FB))"},
+            {"source": "ASM", "ref": "0xB405", "note": "SUBB RAF, R39 (the high byte is used as a byte)"},
+            {"source": "XR", "ref": "scalars.csv D02F", "note": "no base-register access of this width of its own"}
           ]
         },
         "meaning": {
@@ -10959,7 +11003,7 @@
     {
       "id": "purge_correction_weight_decay_closed_loop_off_fault",
       "name": "Purge correction weight decay, closed loop off / fault",
-      "description": "Purge correction weight decay, closed loop off / fault. Purge enabled but closed loop not released (1283.3 clear) or a fault present (18A1.5, set at 6EB7-6EF7): weight 1576 -= D056 per pass while the ramp falls by D04E (8D8B-8D95).",
+      "description": "Purge correction weight decay, closed loop off / fault. Purge enabled but closed loop not released (1283.3 clear) or a fault present (18A1.5, set at 6EB7-6EF7): weight 1576 -= D056 per pass while the ramp falls by D04E (8D8B-8D95): the fall step of the purge weight 0x1576, read at 8D8B LD R1C,54h[R68]. The system tag diag is the filing of the entry, not what the word does.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD056",
@@ -11009,7 +11053,7 @@
           ]
         },
         "meaning": {
-          "level": "car-confirmed",
+          "level": "disasm-confirmed",
           "evidence": [
             {"source": "SYM", "ref": "calibration 0xD058", "note": "P06 §5 (notes/proof/P06-start.md)"},
             {"source": "ASM", "ref": "498E-49B0, AFA7-AFB6, 5162-5167"},
@@ -11130,7 +11174,7 @@
           ]
         },
         "meaning": {
-          "level": "sim-confirmed",
+          "level": "disasm-confirmed",
           "evidence": [
             {"source": "SYM", "ref": "calibration 0xD05C", "note": "P06 §5"},
             {"source": "ASM", "ref": "5C73"},
@@ -11161,7 +11205,7 @@
           ]
         },
         "meaning": {
-          "level": "sim-confirmed",
+          "level": "disasm-confirmed",
           "evidence": [
             {"source": "SYM", "ref": "calibration 0xD05D", "note": "P06 §5"},
             {"source": "ASM", "ref": "5CEF"},
@@ -11590,7 +11634,7 @@
     {
       "id": "start_cold_restart_factor",
       "name": "Start cold restart factor",
-      "description": "Cold-restart factor (179, i.e. 179/256 = 0.70): multiplies the cranking fuel before first firing and the co-processor init value when RC0.1 and the restart flag 13E9.0 are set.",
+      "description": "Cold-restart factor (179, i.e. 179/256 = 0.70): multiplies the cranking fuel before first firing when the cold bit RC0.1 and the restart flag 13E9.0 are both set (5DA7, 5DAF), and the co-processor init value when 13E9.0 alone is set (5176; the cold bit is not tested there).",
       "category": "Start",
       "system": "start",
       "address": "0xD06B",
@@ -11610,7 +11654,7 @@
           ]
         },
         "meaning": {
-          "level": "sim-confirmed",
+          "level": "disasm-confirmed",
           "evidence": [
             {"source": "SYM", "ref": "calibration 0xD06B", "note": "P06 §5"},
             {"source": "ASM", "ref": "5DB2-5DBB, 5179"},
@@ -12244,7 +12288,7 @@
           ]
         },
         "meaning": {
-          "level": "sim-confirmed",
+          "level": "disasm-confirmed",
           "evidence": [
             {"source": "P03", "ref": "§3.6, §5"},
             {"source": "ASM", "ref": "B0AF-B0C3"},
@@ -12307,7 +12351,7 @@
           ]
         },
         "meaning": {
-          "level": "sim-confirmed",
+          "level": "disasm-confirmed",
           "evidence": [
             {"source": "P03", "ref": "§3.6, §5"},
             {"source": "ASM", "ref": "B0D8-B0E7"},
@@ -12725,7 +12769,7 @@
     {
       "id": "speed_limit_spark",
       "name": "Spark term of the speed-limiter state (63)",
-      "description": "Spark term of the speed-limiter state (63): target of the 0x18BF ramp and its value in the hard state; the sum gets 60 minus it, i.e. (x - 60) x 0.75 degrees more advance.",
+      "description": "Spark term of the speed-limiter state (63): end value of the 0x18BF ramp and its value in the hard state. The term reaches the byte and stays exactly on it (0x68EC-0x68FB: a step that would pass the byte is taken downwards, and JC at 0x68F9 skips the load of the byte only when the term is at or above it). The spark sum R20 gets 60 minus the term (0x6905-0x6909): the stock 63 takes 3 counts off the sum.",
       "category": "Limits",
       "system": "limits",
       "address": "0xD093",
@@ -13114,7 +13158,7 @@
     {
       "id": "item_1582_throttle_term_decay",
       "name": "1582 throttle term decay",
-      "description": "1582 throttle term decay. decay of the 1582 term (map 119 of RCC): 1582 rises at once to the map value and falls linearly at 8 x D09F word units per 10 ms tick; 1582 high byte added to R21; 1582 = 0 with 101A.0 set",
+      "description": "1582 throttle term decay. decay of the 1582 term (map 119 of RCC): 1582 rises at once to the map value and falls linearly at 8 x D09F word units per R7C tick (milliseconds unproven, car check H03); 1582 high byte added to R21; 1582 = 0 with 101A.0 set",
       "category": "Idle",
       "system": "idle",
       "address": "0xD09F",
@@ -13143,7 +13187,7 @@
     {
       "id": "limit_of_1580_high_byte_no_drive",
       "name": "Limit of 1580 high byte, no drive",
-      "description": "limit of 1580 high byte, no drive. when the overrun-A/C state is not active (RBC.6 clear) the high byte of 1580 is cut down to this value, RBA.2 clear (manual or A/T in P/N)",
+      "description": "limit of 1580 high byte, no drive. with RBC.6 clear and RBA.2 clear: with input bit R9C.4 set the byte (as high byte) is the target the filtered word 1580 moves toward, and the high byte of 1580 is never left above it (62D2-62E9); with R9C.4 clear the high byte of 1580 is cut down to the byte (626B-627F) and the word then moves toward zero",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0A0",
@@ -13173,7 +13217,7 @@
     {
       "id": "limit_of_1580_high_byte_drive",
       "name": "Limit of 1580 high byte, drive",
-      "description": "limit of 1580 high byte, drive. same limit with RBA.2 set (A/T in D or R)",
+      "description": "limit of 1580 high byte, drive. the same byte as D0A0 for RBA.2 set: filter target and upper stop of the high byte of 1580 with R9C.4 set (62DD-62E9), cut with R9C.4 clear (6273-627F)",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0A1",
@@ -13354,7 +13398,7 @@
     {
       "id": "integrator_relax_rate_speed_above_target",
       "name": "Integrator relax rate, speed above target",
-      "description": "integrator relax rate, speed above target. speed above target (RC1.6 set): the integrator 157A moves toward 8000h by D0A7/256 of the difference each 20 ms pass (one S_20D9 step)",
+      "description": "integrator relax rate, speed above target. speed above target (RC1.6 set): the integrator 157A moves toward 8000h by D0A7/256 of the difference each pass of S_A0F6, one per 2 R7C ticks (one S_20D9 step; milliseconds unproven, car check H03)",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0A7",
@@ -13533,7 +13577,7 @@
     {
       "id": "delay_before_the_integrator_relaxes_speed_below_target",
       "name": "Delay before the integrator relaxes, speed below target",
-      "description": "delay before the integrator relaxes, speed below target. counter 188D is loaded with D0AD + 1 when it is 0 and counts down once per 20 ms pass; at 0 the relax step of D0A8 runs every pass; FFh = no relax step",
+      "description": "delay before the integrator relaxes, speed below target. counter 188D is loaded with D0AD + 1 when it is 0 and counts down once per pass of S_A0F6 (2 R7C ticks; milliseconds unproven, car check H03); at 0 the relax step of D0A8 runs every pass; FFh = no relax step",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0AD",
@@ -13640,12 +13684,14 @@
         "structure": {
           "level": "disasm-confirmed",
           "evidence": [
+            {"source": "ASM", "ref": "0xA43B", "note": "CMPB R23, 00ADh[R68] (byte read of the neighbour below, 0xD0AF)"},
+            {"source": "ASM", "ref": "0x63C6", "note": "CMPB RD7, 00AFh[R68] (byte read of the neighbour above, 0xD0B1)"},
             {
               "source": "ASM",
               "ref": "0x3D00",
-              "note": "LDBZE R20, [R1C]+ (byte read, indexed: byte sum of the ROM checksum (0x3C66-0x3D3B); this is the only reader of the byte)"
+              "note": "LDBZE R20, [R1C]+ (byte sum of the ROM checksum (0x3C66-0x3D3B): the only instruction that reads this byte; the sum reads every byte of the area and shows no item boundary)"
             },
-            {"source": "XR", "ref": "scalars.csv D0B0", "note": "no base-register displacement of its own; read through an index"}
+            {"source": "XR", "ref": "scalars.csv D0B0", "note": "no operand addresses this byte; one byte between two byte items"}
           ]
         },
         "meaning": {
@@ -13749,7 +13795,7 @@
     {
       "id": "adaptation_step_limit",
       "name": "Adaptation step limit",
-      "description": "adaptation step limit. the adaptation byte may move by at most D0B4/2 counts per pass relative to its stored copy 11EB / 1891",
+      "description": "adaptation step limit. the adaptation byte may move by at most D0B4/2 counts (whole number) in one unbroken learning period: the limit is taken from the copy 11EB / 1891, which is written only on a pass without learning (63D9 / 63DE)",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0B4",
@@ -13956,7 +14002,7 @@
     {
       "id": "after_run_minimum_time_before_the_final_store",
       "name": "After-run minimum time before the final store",
-      "description": "After-run minimum time before the final store. After-run loop (17B2 = R7A at entry, 814B): when 18C5 > 1 (a count of 150 ms periods without a TIMER2 (crank) change, cleared when TIMER2 changes within 30 ms, 81AC-81DD) and R7A - 17B2 > D0BB (81E7-81F5), the loop ends (81FD, then S_8274 and the wait for power-off with 12EE = 0); before that, ignition on (PORT2.4) gives RST (hot restart). What S_8274 stores was not traced.",
+      "description": "After-run minimum time before the final store. After-run loop (17B2 = R7A at entry, 814B): when 18C5 > 1 (it goes up when TIMER2 (crank) has not changed for 15 loop passes or changed only after 3 or more passes, and is cleared when TIMER2 changes after fewer than 3 passes, 81AC-81DD) and R7A - 17B2 > D0BB (81E7-81F5), the loop ends (81FD, then S_8274 and the wait for power-off with 12EE = 0); before that, ignition on (PORT2.4) gives RST (hot restart). What S_8274 stores was not traced.",
       "category": "Core",
       "system": "core",
       "address": "0xD0BB",
@@ -15385,7 +15431,7 @@
     {
       "id": "gearbox_intervention_timeout",
       "name": "Gearbox intervention timeout",
-      "description": "Gearbox intervention timeout. Enabled by D00B bit 6. When the intervention input R9D.0 (input port 0x0441 bit 0) starts, timer 0x18A0 = D0EA (0x9EC9, 0x9F1F); it drops by 1 per 10 ms call (0x9E48-0x9E50). If it runs out while the input stays active, a fault is stored with descriptor D174 (code 0x39 = 057, 0x9EFB-0x9F0B) and RC6.2 ends the intervention (0x9E13). During the intervention 0x189F (map 91/92) limits the spark advance. The name \"gearbox\" rests on the BMW tester table for code 057 (unproven document).",
+      "description": "Gearbox intervention timeout. Enabled by D00B bit 6. When the intervention input R9D.0 (input port 0x0441 bit 0) starts, timer 0x18A0 = D0EA (0x9EC9, 0x9F1F); it drops by 1 per call of S_9DD5 (0x9E48-0x9E50; one call per R7C tick in the emulator, milliseconds unproven, car check H03). If it runs out while the input stays active, a fault is stored with descriptor D174 (code 0x39 = 057, 0x9EFB-0x9F0B) and RC6.2 ends the intervention (0x9E13). During the intervention 0x189F (map 91/92) limits the spark advance. The name \"gearbox\" rests on the BMW tester table for code 057 (unproven document).",
       "category": "Ignition",
       "system": "ignition",
       "address": "0xD0EA",
@@ -16815,16 +16861,10 @@
               "ref": "0x6D90",
               "note": "CMPB R1E, -02h[R20] (byte read, indexed: code search: R20 = R6A + 2 .. R6A + 72h step 2, low byte (0x6D7D-0x6D8C))"
             },
-            {"source": "ASM", "ref": "0x6D96", "note": "XORB R1F, -01h[R20] (byte read, indexed: code search: high byte of the same word)"},
             {
               "source": "ASM",
               "ref": "0x8298",
               "note": "LDBZE R54, 08h[R26] (byte read, indexed: after-run heal loop: R26 = R6A + 2 x R24, R24 = 0..35h (0x8274-0x82D1))"
-            },
-            {
-              "source": "ASM",
-              "ref": "0x82A1",
-              "note": "LD R20, 08h[R26] (word read, indexed: after-run heal loop: R26 = R6A + 2 x R24, R24 = 0..35h (0x8274-0x82D1))"
             },
             {"source": "XR", "ref": "scalars.csv D130", "note": "no base-register displacement of its own; read through an index"}
           ]
@@ -16858,16 +16898,10 @@
               "ref": "0x6D90",
               "note": "CMPB R1E, -02h[R20] (byte read, indexed: code search: R20 = R6A + 2 .. R6A + 72h step 2, low byte (0x6D7D-0x6D8C))"
             },
-            {"source": "ASM", "ref": "0x6D96", "note": "XORB R1F, -01h[R20] (byte read, indexed: code search: high byte of the same word)"},
             {
               "source": "ASM",
               "ref": "0x8298",
               "note": "LDBZE R54, 08h[R26] (byte read, indexed: after-run heal loop: R26 = R6A + 2 x R24, R24 = 0..35h (0x8274-0x82D1))"
-            },
-            {
-              "source": "ASM",
-              "ref": "0x82A1",
-              "note": "LD R20, 08h[R26] (word read, indexed: after-run heal loop: R26 = R6A + 2 x R24, R24 = 0..35h (0x8274-0x82D1))"
             },
             {"source": "XR", "ref": "scalars.csv D132", "note": "no base-register displacement of its own; read through an index"}
           ]
@@ -17222,16 +17256,10 @@
               "ref": "0x6D90",
               "note": "CMPB R1E, -02h[R20] (byte read, indexed: code search: R20 = R6A + 2 .. R6A + 72h step 2, low byte (0x6D7D-0x6D8C))"
             },
-            {"source": "ASM", "ref": "0x6D96", "note": "XORB R1F, -01h[R20] (byte read, indexed: code search: high byte of the same word)"},
             {
               "source": "ASM",
               "ref": "0x8298",
               "note": "LDBZE R54, 08h[R26] (byte read, indexed: after-run heal loop: R26 = R6A + 2 x R24, R24 = 0..35h (0x8274-0x82D1))"
-            },
-            {
-              "source": "ASM",
-              "ref": "0x82A1",
-              "note": "LD R20, 08h[R26] (word read, indexed: after-run heal loop: R26 = R6A + 2 x R24, R24 = 0..35h (0x8274-0x82D1))"
             },
             {"source": "XR", "ref": "scalars.csv D142", "note": "no base-register displacement of its own; read through an index"}
           ]
@@ -17265,16 +17293,10 @@
               "ref": "0x6D90",
               "note": "CMPB R1E, -02h[R20] (byte read, indexed: code search: R20 = R6A + 2 .. R6A + 72h step 2, low byte (0x6D7D-0x6D8C))"
             },
-            {"source": "ASM", "ref": "0x6D96", "note": "XORB R1F, -01h[R20] (byte read, indexed: code search: high byte of the same word)"},
             {
               "source": "ASM",
               "ref": "0x8298",
               "note": "LDBZE R54, 08h[R26] (byte read, indexed: after-run heal loop: R26 = R6A + 2 x R24, R24 = 0..35h (0x8274-0x82D1))"
-            },
-            {
-              "source": "ASM",
-              "ref": "0x82A1",
-              "note": "LD R20, 08h[R26] (word read, indexed: after-run heal loop: R26 = R6A + 2 x R24, R24 = 0..35h (0x8274-0x82D1))"
             },
             {"source": "XR", "ref": "scalars.csv D144", "note": "no base-register displacement of its own; read through an index"}
           ]
@@ -17789,16 +17811,10 @@
               "ref": "0x6D90",
               "note": "CMPB R1E, -02h[R20] (byte read, indexed: code search: R20 = R6A + 2 .. R6A + 72h step 2, low byte (0x6D7D-0x6D8C))"
             },
-            {"source": "ASM", "ref": "0x6D96", "note": "XORB R1F, -01h[R20] (byte read, indexed: code search: high byte of the same word)"},
             {
               "source": "ASM",
               "ref": "0x8298",
               "note": "LDBZE R54, 08h[R26] (byte read, indexed: after-run heal loop: R26 = R6A + 2 x R24, R24 = 0..35h (0x8274-0x82D1))"
-            },
-            {
-              "source": "ASM",
-              "ref": "0x82A1",
-              "note": "LD R20, 08h[R26] (word read, indexed: after-run heal loop: R26 = R6A + 2 x R24, R24 = 0..35h (0x8274-0x82D1))"
             },
             {"source": "XR", "ref": "scalars.csv D160", "note": "no base-register displacement of its own; read through an index"}
           ]
@@ -18047,16 +18063,10 @@
               "ref": "0x6D90",
               "note": "CMPB R1E, -02h[R20] (byte read, indexed: code search: R20 = R6A + 2 .. R6A + 72h step 2, low byte (0x6D7D-0x6D8C))"
             },
-            {"source": "ASM", "ref": "0x6D96", "note": "XORB R1F, -01h[R20] (byte read, indexed: code search: high byte of the same word)"},
             {
               "source": "ASM",
               "ref": "0x8298",
               "note": "LDBZE R54, 08h[R26] (byte read, indexed: after-run heal loop: R26 = R6A + 2 x R24, R24 = 0..35h (0x8274-0x82D1))"
-            },
-            {
-              "source": "ASM",
-              "ref": "0x82A1",
-              "note": "LD R20, 08h[R26] (word read, indexed: after-run heal loop: R26 = R6A + 2 x R24, R24 = 0..35h (0x8274-0x82D1))"
             },
             {"source": "XR", "ref": "scalars.csv D16E", "note": "no base-register displacement of its own; read through an index"}
           ]
@@ -18090,16 +18100,10 @@
               "ref": "0x6D90",
               "note": "CMPB R1E, -02h[R20] (byte read, indexed: code search: R20 = R6A + 2 .. R6A + 72h step 2, low byte (0x6D7D-0x6D8C))"
             },
-            {"source": "ASM", "ref": "0x6D96", "note": "XORB R1F, -01h[R20] (byte read, indexed: code search: high byte of the same word)"},
             {
               "source": "ASM",
               "ref": "0x8298",
               "note": "LDBZE R54, 08h[R26] (byte read, indexed: after-run heal loop: R26 = R6A + 2 x R24, R24 = 0..35h (0x8274-0x82D1))"
-            },
-            {
-              "source": "ASM",
-              "ref": "0x82A1",
-              "note": "LD R20, 08h[R26] (word read, indexed: after-run heal loop: R26 = R6A + 2 x R24, R24 = 0..35h (0x8274-0x82D1))"
             },
             {"source": "XR", "ref": "scalars.csv D170", "note": "no base-register displacement of its own; read through an index"}
           ]
@@ -18729,10 +18733,11 @@
       "code_refs": ["0x9A67"],
       "proof": {
         "structure": {
-          "level": "unproven",
+          "level": "disasm-confirmed",
           "evidence": [
-            {"source": "SYM", "ref": "calibration 0xD246", "note": "size 1"},
-            {"source": "XR", "ref": "scalars.csv D246", "note": "no base-register access of this width found; read as word at 0x9A67"}
+            {"source": "ASM", "ref": "0x9A67", "note": "LD R48, 0140h[R6A] (word read of 0xD246 / 0xD247; this byte is the low byte R48)"},
+            {"source": "ASM", "ref": "0x9A73", "note": "LDB R49, R48 (the low byte is used as a byte)"},
+            {"source": "XR", "ref": "scalars.csv D246", "note": "no base-register access of this width of its own"}
           ]
         },
         "meaning": {
@@ -18758,13 +18763,14 @@
       "scaling": "load_ms",
       "stock_raw": "3C",
       "stock_value": 60,
-      "code_refs": [],
+      "code_refs": ["0x9A67"],
       "proof": {
         "structure": {
-          "level": "unproven",
+          "level": "disasm-confirmed",
           "evidence": [
-            {"source": "SYM", "ref": "calibration 0xD247", "note": "size 1"},
-            {"source": "XR", "ref": "scalars.csv D247", "note": "no base-register access of this width found"}
+            {"source": "ASM", "ref": "0x9A67", "note": "LD R48, 0140h[R6A] (word read of 0xD246 / 0xD247; this byte is the high byte R49)"},
+            {"source": "ASM", "ref": "0x9A76", "note": "MULUB R1C, R49, #32h (the high byte is used as a byte)"},
+            {"source": "XR", "ref": "scalars.csv D247", "note": "no base-register access of this width of its own"}
           ]
         },
         "meaning": {
@@ -19060,7 +19066,7 @@
     {
       "id": "coolant_fault_substitute",
       "name": "Coolant fault substitute",
-      "description": "Value (stock 217) that replaces the coolant cell RD7 once the coolant fault is latched (R26 bit 7 set); before that RD7 = RD3.",
+      "description": "Value (stock 217) that replaces the coolant cell RD7 on the coolant fault path once bit 7 of 0x1019, a time gate, is set (tested at 0x53B1); before that RD7 = RD3 on that path. The fault latch is bit 0 of 0x1019 (set at 0x53AB), not bit 7.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD259",
@@ -19128,7 +19134,7 @@
     {
       "id": "iat_rd_low_limit",
       "name": "Low limit (stock 18) of the intake-air table output R49",
-      "description": "Low limit (stock 18) of the intake-air table output R49: at or below it a low fault is taken unless R26 bit 5 is clear or the fault is already latched.",
+      "description": "Low limit (stock 18) of the intake-air table output R49: at or below it an already latched fault (R26 bit 1) goes straight to the substitute (0x5321 JBS R26,1); otherwise the low result is used as it is while R26 bit 5 is clear (0x5324) and is stored as a fault once bit 5 is set.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD25B",
@@ -19260,7 +19266,7 @@
     {
       "id": "throttle_adc_high_limit",
       "name": "High limit (stock 246) of the raw throttle A/D byte 1454",
-      "description": "High limit (stock 246) of the raw throttle A/D byte 1454: above it the throttle signal is faulted (fault entry, RCC = D261).",
+      "description": "High limit (stock 246) of the raw throttle A/D byte 1454: above it the throttle signal is faulted (fault entry, RCC = D261). A second routine compares the same byte at 0x9B8C with JC at 0x9B91: there a byte equal to the limit already takes the substitute.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD25F",
@@ -19372,7 +19378,7 @@
     {
       "id": "throttle_fault_idle_air_mass_threshold",
       "name": "Throttle fault, idle air-mass threshold",
-      "description": "Throttle fault, idle air-mass threshold. With the throttle sensor faulted and the air-mass sensor good, the idle flag RB6.1 is set when R8A < D262 (0x978D, 0x97FE-0x9805)",
+      "description": "Throttle fault, idle air-mass threshold. With the throttle sensor faulted and the air-mass sensor good, the idle flag RB6.1 is set when R8A < D262 (0x978D, 0x97FE-0x9805). Bit 3 of 0xD00B and bit 5 of R9C take part (0x97A8-0x97DB): with bit 3 set a flag already set is kept while R8A <= the threshold (0x97B5); with bit 3 clear the flag is set and kept by R9C bit 5 instead (0x97D8-0x97DE, 0x97B0)",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD262",
@@ -19430,7 +19436,7 @@
     {
       "id": "throttle_fault_wot_engine_speed",
       "name": "Throttle fault, WOT engine speed",
-      "description": "Throttle fault, WOT engine speed. In throttle-fault mode the WOT flag RB6.0 needs RD0 > D264 (0x97E6, 0x980A) together with RD5 > D265, R8A >= the idle threshold, [1023] = 0, [127C] = 0 and RD7 > D0BE",
+      "description": "Throttle fault, WOT engine speed. In throttle-fault mode the WOT flag RB6.0 is set when RD0 > D264 (0x980A) together with RD5 > D265, R8A >= the idle threshold, [1023] = 0, [127C] = 0 and RD7 > D0BE; a flag already set is kept while RD0 >= D264, RD5 >= D265 and [1023] = 0 (0x97E6 / 0x97EB JNC, 0x97ED / 0x97F2 JNC: a count equal to the threshold keeps it)",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD264",
@@ -19460,7 +19466,7 @@
     {
       "id": "throttle_fault_wot_load",
       "name": "Throttle fault, WOT load",
-      "description": "Throttle fault, WOT load. RD5 must exceed D265 for the fault-mode WOT flag (0x97ED, 0x9811)",
+      "description": "Throttle fault, WOT load. RD5 must exceed D265 to set the fault-mode WOT flag (0x9811); to keep a flag already set RD5 at or above D265 is enough (0x97ED, 0x97F2 JNC)",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD265",
@@ -19661,7 +19667,7 @@
     {
       "id": "supply_low_flag_threshold",
       "name": "RD8 threshold (stock 139)",
-      "description": "RD8 threshold (stock 139): at or below it 101A bit 6 and RC7 bit 5 are set, otherwise cleared. While 101A bit 6 is set, output-stage check sequences (78AF, 7B4C) are skipped and 7387 resets its timers.",
+      "description": "RD8 threshold (stock 139): at or below it 101A bit 6 and RC7 bit 5 are set, otherwise cleared. The compare at 0x5569 uses the value just stored in RD8 at 0x5566; on the fault path that is the substitute, so the compare sees the substituted value. While 101A bit 6 is set, output-stage check sequences (78AF, 7B4C) are skipped and 7387 resets its timers.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD26B",
@@ -19728,7 +19734,7 @@
     {
       "id": "o2_model_exhaust_term_rate",
       "name": "O2 model, exhaust term rate",
-      "description": "O2 model, exhaust term rate. Rate of the exhaust-term filter: per 10 ms tick (count 1536) the state moves (target - state) x D26D / 65536 (0x3645-0x3678).",
+      "description": "O2 model, exhaust term rate. Rate of the exhaust-term filter: per R7C tick (count 1536; milliseconds unproven, car check H03) the state moves (target - state) x D26D / 65536 (0x3645-0x3678).",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD26D",
@@ -20167,7 +20173,7 @@
     {
       "id": "vss_check_load_min",
       "name": "Speed-signal check, load threshold",
-      "description": "Speed-signal check, load threshold. Fault 042 (D164) is stored when speed count 187B <= D27A, RD5 > D27C, RD0 > D27B, the R7A tick count since the last good reading > D27D and 1022.2 is clear; heals when 187B > D27A. Stock 60 x 0.05 ms = 3.0 ms.",
+      "description": "Speed-signal check, load threshold. Fault 042 (D164) is stored when speed count 187B <= D27A, RD5 > D27C, RD0 > D27B, the R7A count since 0x18AB was last written > D27D and 1022.2 is clear; heals when 187B > D27A. 0x18AB is rewritten, so the wait restarts, on a reading above D27A and also whenever RD5 or RD0 is not above its threshold (92AE / 92B5 JNH to 92EC STB R7A,18ABh). Stock 60 x 0.05 ms = 3.0 ms.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD27C",
@@ -20255,8 +20261,13 @@
           ]
         },
         "meaning": {
-          "level": "car-confirmed",
+          "level": "sim-confirmed",
           "evidence": [
+            {
+              "source": "SYM",
+              "ref": "calibration 0xD27E",
+              "note": "tests/test_speed_pulses_slow.py fault_latches_without_pulses, no_fault_with_pulses"
+            },
             {"source": "P13", "ref": "§3.5"},
             {"source": "ASM", "ref": "0x933C-0x9369"},
             {"source": "MT", "ref": "M043"},
@@ -20264,7 +20275,7 @@
           ]
         }
       },
-      "notes": "Scaling rpm_x40 (car-confirmed): the value counts in RD0 units, code 0x934D CMPB RD0, 027Ch[R68] (P13 §3.5). Proof run 1 on the master rows: M043 (P13): verdict confirmed; attribute levels: address:disasm-confirmed; data_scaling:disasm-confirmed; name:car-confirmed."
+      "notes": "Scaling rpm_x40 (sim-confirmed): the value counts in RD0 units, code 0x934D CMPB RD0, 027Ch[R68] (P13 §3.5). Proof run 1 on the master rows: M043 (P13): verdict confirmed; attribute levels: address:disasm-confirmed; data_scaling:disasm-confirmed; name:car-confirmed."
     },
     {
       "id": "spark_miss_step",
@@ -20718,7 +20729,12 @@
           "level": "unproven",
           "evidence": [
             {"source": "SYM", "ref": "calibration 0xE67E", "note": "size 2"},
-            {"source": "XR", "ref": "scalars.csv E67E", "note": "no base-register access of this width found"}
+            {"source": "XR", "ref": "scalars.csv E67E", "note": "no base-register access of this width found"},
+            {
+              "source": "ASM",
+              "ref": "0x33C2",
+              "note": "ADD R1A, R6E: every lookup adds its offset to R6E, whose value is this address, so the word and its size are where the index starts; what is open is only a reader: no operand has offset 0 from R6E or this absolute address"
+            }
           ]
         },
         "meaning": {
@@ -20741,13 +20757,13 @@
       "scaling": "raw_byte",
       "stock_raw": "FF",
       "stock_value": 255,
-      "code_refs": [],
+      "code_refs": ["0x54D9"],
       "proof": {
         "structure": {
-          "level": "unproven",
+          "level": "disasm-confirmed",
           "evidence": [
-            {"source": "SYM", "ref": "calibration 0xFE89", "note": "size 1"},
-            {"source": "XR", "ref": "scalars.csv FE89", "note": "no base-register access of this width found"}
+            {"source": "ASM", "ref": "0x54D9", "note": "LDB R20, FE89h (byte read by its absolute address)"},
+            {"source": "XR", "ref": "scalars.csv FE89", "note": "no base-register access of this width of its own"}
           ]
         },
         "meaning": {
@@ -20775,10 +20791,13 @@
       "community_ids": ["M001"],
       "proof": {
         "structure": {
-          "level": "unproven",
+          "level": "disasm-confirmed",
           "evidence": [
-            {"source": "MT", "ref": "M001", "note": "mask 0x04 in 11 XDFs"},
-            {"source": "XR", "ref": "scalars.csv D00B", "note": "byte read at 16 code sites; the bit test is not checked yet"}
+            {"source": "ASM", "ref": "0x84C8", "note": "LDB R1C, 0009h[R68] (the byte is loaded)"},
+            {"source": "ASM", "ref": "0x84CD", "note": "JBS R1C, 2, L_850B (bit 2 tested)"},
+            {"source": "ASM", "ref": "0xB2A3", "note": "LDB R38, 0009h[R68] (the byte is loaded)"},
+            {"source": "ASM", "ref": "0xB2A8", "note": "JBC R38, 2, L_B2E4 (bit 2 tested)"},
+            {"source": "MT", "ref": "M001", "note": "mask 0x04 in 11 XDFs"}
           ],
           "conflicts": [
             "M001: one third-party XDF uses mask 0xFF"
@@ -20804,8 +20823,10 @@
       "code_refs": ["0x2332", "0x2D18", "0x2D5C", "0x5A93", "0x84C8", "0x8F82", "0x97A8", "0x97D0", "0x9838", "0x98CF", "0x9DD5", "0x9E0B", "0xA0BF", "0xB20A", "0xB2A3", "0xB47E"],
       "proof": {
         "structure": {
-          "level": "unproven",
+          "level": "disasm-confirmed",
           "evidence": [
+            {"source": "ASM", "ref": "0x8F82", "note": "LDB R1C, 0009h[R68] (the byte is loaded)"},
+            {"source": "ASM", "ref": "0x8F87", "note": "JBC R1C, 6, L_8F90 (bit 6 tested)"},
             {"source": "CF", "ref": "calibration items", "note": "bit 6"},
             {"source": "SYM", "ref": "calibration 0xD00B"}
           ]
@@ -20831,8 +20852,15 @@
       "community_ids": ["M003"],
       "proof": {
         "structure": {
-          "level": "unproven",
+          "level": "disasm-confirmed",
           "evidence": [
+            {"source": "ASM", "ref": "0x5207", "note": "LDB R1C, 000Ah[R68] (the byte is loaded)"},
+            {"source": "ASM", "ref": "0x524B", "note": "JBC R1C, 4, L_5265 (bit 4 tested (0x524E-0x5260 run when it is set))"},
+            {"source": "ASM", "ref": "0x5202", "note": "ORB RBE, 000Ah[R68] (the byte is OR-ed into RBE, on top of the byte 0x101C loaded at 0x51FD)"},
+            {"source": "ASM", "ref": "0x5936", "note": "JBS RBE, 4, L_5950 (bit 4 of RBE tested)"},
+            {"source": "ASM", "ref": "0x596F", "note": "JBS RBE, 4, L_5984 (bit 4 of RBE tested)"},
+            {"source": "ASM", "ref": "0x599D", "note": "JBS RBE, 4, L_59A3 (bit 4 of RBE tested)"},
+            {"source": "ASM", "ref": "0x59BA", "note": "JBS RBE, 4, L_59C0 (bit 4 of RBE tested)"},
             {"source": "MT", "ref": "M003", "note": "mask 0x10"},
             {"source": "SYM", "ref": "calibration 0xD00C"}
           ],

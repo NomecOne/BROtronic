@@ -99,7 +99,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="prog-4000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary and the figures.</div><p class="rev-stamp"><span>Last updated 25 December 2026, revision 3. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="prog-4000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary and the figures.</div><p class="rev-stamp"><span>Last updated 26 December 2026, revision 5. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -281,6 +281,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-4000">
 <h3>4000 eprom_signature</h3>
 <p>5AA5h. The reset code 2080-208F waits until the word at 4000h reads 5AA5h. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One word, 5AA5h. The reset code reads it in a loop and goes on only when it reads 5AA5h (0x2086-0x208F).
+It is the first word above the block 0x2000-0x3FFF. <span class="badge disasm" title="0x4000: A5 5A; 0x2086 LD R1C, 4000h; 0x208B CMP R1C, #5AA5h; 0x208F JNE L_2086">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>one word</td></tr>
 <tr><td>Extent</td><td>4000-4001 (2 bytes)</td></tr>
@@ -312,6 +314,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-4002">
 <h3>4002 eprom_ident_text</h3>
 <p>Recorded, not proven: ASCII '1530000M3 ', identical in all 221 images. No instruction names it; the K-line read-address handler can transmit it (2373). <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Twelve bytes, of which the first ten are readable characters. No instruction of the listing names an
+address in this range. In fast mode the serial read command 03 answers with the bytes from <a class="addr" href="#d-4002">0x4002</a> on, because
+it replaces the requested address by 4002h (0x2BBE-0x2BC9). <span class="badge unproven" title="0x2BBB JBS RCA, 0, L_2BCE; 0x2BBE LDB R1C, #40h; 0x2BC1 STB R1C, 1406h; 0x2BC6 LDB R1C, #02h; 0x2BC9 STB R1C, 1407h">unproven e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>text</td></tr>
 <tr><td>Extent</td><td>4002-400D (12 bytes)</td></tr>
@@ -326,11 +331,18 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Bytes</h4>
 <pre>4002: 31 35 33 30 30 30 30 4D 33 20 20 20</pre>
 <h4>Unknown</h4>
-<ul><li>Which instruction reads it: not found by operand; a read through a pointer is not derived here.</li><li>The type is recorded as unproven.</li></ul>
+<ul><li>Which instruction reads it: not found by operand; a read through a pointer is not derived here.</li><li>The type is recorded as unproven.</li><li>What the text identifies is unknown: the program never reads it, it can only send it. Car check H04.</li></ul>
 </section>
 <section class="entry" id="d-400E">
 <h3>400E cmd_byte_list</h3>
 <p>Command bytes searched by 25EF; position n selects cmd_handler_table word n. 25F7/29F3 read entry 4018h (09h) and 2A0C entry 4019h, 23CF entry 401Fh, 26C8 entry 400Eh directly. That the bytes are KWP service codes is unproven. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> The list of the 18 command bytes of the serial protocol: 00, 01, 02, 03, 0C, 04, 05, 07, 06, 08, 09, 0A,
+0B, 21, 22, 23, 2D, FF. The dispatcher searches the command byte of a received block in it; the position
+found selects the handler from the table <a class="addr" href="prog-3000.html#d-3F6C">0x3F6C</a>. <span class="badge disasm" title="0x2610 LD R1C, #400Eh; 0x2614 CMPB R26, [R1C]+; 0x2617 JE L_2621; 0x2619 CMP R1C, #4020h; 0x261D JNC L_2614; 0x2621 SUB R1C, #400Fh">disasm e1</span></p>
+<p>Four of the bytes are also read on their own: 0x4018 (09h) as the command that continues a reply and as the
+title of the acknowledge, 0x4019 (0Ah) as the title of the negative reply, 0x401F (FFh) as the command byte
+that the session start plants, and <a class="addr" href="#d-400E">0x400E</a> (00h) as the command byte that the start handshake plants.
+<span class="badge disasm" title="0x25F7 CMPB R26, 4018h; 0x29F3 LDB R1C, 4018h; 0x2A0C LDB R1C, 4019h; 0x23CF LDB R1C, 401Fh; 0x26C8 LDB R1C, 400Eh">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of bytes</td></tr>
 <tr><td>Extent</td><td>400E-401F (18 bytes)</td></tr>
@@ -359,6 +371,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-4020">
 <h3>4020 comms_const_bytes</h3>
 <p>Constants of the serial/diagnosis code (meanings unproven). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Fourteen constants of the serial code. The first nine are the title bytes of the replies: FEh (command 01),
+FDh (03), FCh (07), FBh (08), FAh (0B), F9h (0C and 23), F6h (00), EBh (21), E5h (2D). <span class="badge disasm" title="0x2B53 LDB R1D, 4020h; 0x2BB1 LDB R1D, 4021h; 0x289C LDB R1C, 4022h; 0x29C6 LDB R1C, 4023h; 0x278B LDB R1D, 4024h; 0x2CF2 LDB R1C, 4025h; 0x2768 LDB R1D, 4026h; 0x2DA9 LDB R1C, 4027h; 0x2E61 LDB R1C, 4028h; bytes at 0x4020: FE FD FC FB FA F9 F6 EB E5">disasm e1</span></p>
+<p>The last five are counts of calls: 5 and 20, the wait for an echo (20 while RB9 bit 0 is set); 200, the wait
+for a block; 20, the pause before the start handshake; 2, the pause after its first byte. <span class="badge disasm" title="0x24AA LDB R1C, 4029h; 0x24B2 LDB R1C, 402Ah; 0x2496 LDB R1C, 402Bh; 0x257A LDB R1C, 402Bh; 0x23F0 LDB R1C, 402Ch; 0x266E LDB R1C, 402Dh; 0x269B LDB R1C, 402Ah; bytes at 0x4029: 05 14 C8 14 02">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>bytes</td></tr>
 <tr><td>Extent</td><td>4020-402D (14 bytes)</td></tr>
@@ -401,6 +417,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-402E">
 <h3>402E ident_address_map</h3>
 <p>Pseudo-address 2000h+n requested in the receive buffer (1406h/1407h) is replaced by the RAM address in word n (231E LD R1C,[R1C] / 2321 ST R1C,[R22]+ into the list at 1468h). Other request addresses are stored unchanged. The words are RAM addresses (00B6h, 188Bh, ...); what each live value means is unproven. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Fifty-three address words for the fast-mode stream. A requested address from 2000h to 2034h is not read as
+it stands: the stream builder doubles it, adds 002Eh and takes the word it finds, which lands in this table
+(2000h gives the word at <a class="addr" href="#d-402E">0x402E</a>, 2034h the word at 0x4096). The words are addresses of registers and RAM
+cells; eight of them are 0000h. <span class="badge disasm" title="0x230A CMP R1E, #2000h; 0x230E JNC L_2326; 0x2310 CMP R1E, #2034h; 0x2314 JH L_2326; 0x2316 ADD R1C, R1E, R1E; 0x231A ADD R1C, #002Eh; 0x231E LD R1C, [R1C]; 0x2321 ST R1C, [R22]+; 2 x 2000h + 002Eh = 402Eh, 2 x 2034h + 002Eh = 4096h">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of words</td></tr>
 <tr><td>Extent</td><td>402E-4097 (106 bytes)</td></tr>
@@ -422,11 +442,21 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 4080: 8A 00 8B 00 88 12 89 12 AC 12 AD 12 7A 15 7B 15
 4090: 00 00 00 00 00 00 00 00</pre>
 <h4>Unknown</h4>
-<ul><li>Which instruction reads it: not found by operand; a read through a pointer is not derived here.</li></ul>
+<ul><li>Which instruction reads it: not found by operand; a read through a pointer is not derived here.</li><li>What each of the 53 values stands for is unknown in this text; the cells are described where the program
+writes them. There is no test known.</li></ul>
 </section>
 <section class="entry" id="d-4098">
 <h3>4098 comms_config_bytes</h3>
 <p>Values written to SFR 0x0E (BAUD_RATE on write) at 2384/2389/23B5/23BA, to SP_STAT (SP_CON on write) at 238E/23BF/246E/2475/2ECD/2ED4, to HSO_TIME at 2A9D/2AAC, ORed into R21/RA4 and loaded into RDE/R1C/R20. Baud-rate meaning unproven. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Nineteen constants of the serial code, each read by its own instruction. <a class="addr" href="#d-4098">0x4098</a> (02h): the number of
+retries, used plus 1. 0x4099 (10h): the address byte that the wake-up pattern must carry. 0x409A and 0x409B
+(00h, 81h): the second and third byte of the start handshake. 0x409C to 0x409E (00h, 80h, 1Bh): bit-rate
+bytes and control byte of the rest state. 0x409F (13h): control byte for sending in fast mode. 0x40A0 to
+0x40A2 (12h, 80h, 1Bh): bit-rate bytes and control byte of a slow session. 0x40A3 (11h): control byte for
+sending in a slow session. <span class="badge disasm" title="0x23E9 LDB RDE, 4098h; 0x24DA LDB RDE, 4098h; 0x495C STB R1C, 14E8h; 0x265C LDB R1C, 409Ah; 0x2665 LDB R1C, 409Bh; 0x2384 LDB PORT0, 409Ch; 0x2389 LDB PORT0, 409Dh; 0x238E LDB SP_STAT, 409Eh; 0x246E LDB SP_STAT, 409Fh; 0x23B5 LDB PORT0, 40A0h; 0x23BA LDB PORT0, 40A1h; 0x23BF LDB SP_STAT, 40A2h; 0x2475 LDB SP_STAT, 40A3h; 0x2ECD LDB SP_STAT, 409Eh; 0x2ED4 LDB SP_STAT, 40A2h">disasm e1</span></p>
+<p>0x40A4 to 0x40A7 (F2h, DEh, 00h, 00h): bits forced on when the write command 02 writes port 1, port 2 and the
+latches <a class="addr" href="../map/#/v/08FE">0x08FE</a> and <a class="addr" href="../map/#/v/08FF">0x08FF</a>. 0x40A8 and 0x40A9 (20h, 00h): the two timed output commands around a write to the
+latch <a class="addr" href="bits.html#v-0441">0x0441</a>. 0x40AA (00h): the value written there for an index of 6 or more. <span class="badge disasm" title="0x2AE9 ORB R21, 40A4h; 0x2AFE ORB R21, 40A5h; 0x2B13 ORB R21, 40A6h; 0x2B2A ORB R21, 40A7h; 0x2967 ORB RA4, 40A6h; 0x2A9D LDB HSO_TIME, 40A8h; 0x2AAC LDB HSO_TIME, 40A9h; 0x2A8B LDB R20, 40AAh">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>bytes</td></tr>
 <tr><td>Extent</td><td>4098-40AA (19 bytes)</td></tr>
@@ -469,11 +499,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <pre>4098: 02 10 00 81 00 80 1B 13
 40A0: 12 80 1B 11 F2 DE 00 00 20 00 00</pre>
 <h4>Unknown</h4>
-<p>Nothing is recorded as unknown for this entry.</p>
+<ul><li>The bit rates that the two pairs of bit-rate bytes give are unknown as numbers: they follow from the crystal
+frequency, which is document-level. Car check D02.</li></ul>
 </section>
 <section class="entry" id="d-40AB">
 <h3>40AB pad_40ab</h3>
 <p>Recorded, not proven: 00h in all 221 images. <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One byte, 00h, between the constants of the serial code (<a class="addr" href="#d-4098">0x4098</a>) and the layout words (<a class="addr" href="#d-40AC">0x40AC</a>). No instruction
+of the listing names the address. <span class="badge unproven">unproven</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>bytes (unread padding)</td></tr>
 <tr><td>Extent</td><td>40AB (1 bytes)</td></tr>
@@ -487,11 +520,17 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Bytes</h4>
 <pre>40AB: 00</pre>
 <h4>Unknown</h4>
-<ul><li>The type is recorded as unproven.</li></ul>
+<ul><li>The type is recorded as unproven.</li><li>Whether this is filler or data read through a computed pointer is unknown; an operand search of the listing
+found no reader. There is no test known.</li></ul>
 </section>
 <section class="entry" id="d-40AC">
 <h3>40AC eprom_layout_words</h3>
 <p>40AE FFF9h: 2C48 range check; 40B0 D002h: end of the checksum range R24 (3CA4-3D8B); 40B2 05A0h: compared with 14CCh (rpm x 4) at 2345; 40B4 FE33h: descriptor walk start (2EDB). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Five words that describe the layout of the EPROM. <a class="addr" href="#d-40AC">0x40AC</a> (D002h) and 0x40AE (FFF9h): the lowest and the
+highest start address that the programming command 0C accepts. 0x40B0 (D002h): the end of the second
+checksum piece and the start of the third. 0x40B2 (05A0h): the speed threshold of the fast-mode stream.
+0x40B4 (FE33h): the address from which the search for the calibration record works downwards.
+<span class="badge disasm" title="0x2C3F CMP R24, 40ACh; 0x2C48 CMP R24, 40AEh; 0x3CA4 LD R1E, 40B0h; 0x3CCF CMP R1C, 40B0h; 0x3CD6 LD R1C, 40B0h; 0x3CEC CMP R1E, 40B0h; 0x3D8B LD R1C, 40B0h; 0x2345 CMP R1E, 40B2h; 0x2EDB LD R1C, 40B4h">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>words</td></tr>
 <tr><td>Extent</td><td>40AC-40B5 (10 bytes)</td></tr>
@@ -522,6 +561,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-40B6">
 <h3>40B6 descriptor_slot_count</h3>
 <p>0Bh: DJNZ counter of the descriptor walk (2EEC LDB R1F,40B6h ... 2EFF DJNZ R1F / 2F02 RST). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One byte, 0Bh: the pass counter of the search for the calibration record. It is counted down before each
+block is examined, so ten blocks are examined before the counter reaches zero and the CPU is reset.
+<span class="badge disasm" title="0x2EEC LDB R1F, 40B6h; 0x2EFF DJNZ R1F, L_2F03; 0x2F02 RST">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>one byte</td></tr>
 <tr><td>Extent</td><td>40B6 (1 bytes)</td></tr>
@@ -543,6 +585,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-40B7">
 <h3>40B7 pad_40b7</h3>
 <p>Recorded, not proven: 00h in all 221 images. <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One byte, 00h, between the pass counter <a class="addr" href="#d-40B6">0x40B6</a> and the programming constants <a class="addr" href="#d-40B8">0x40B8</a>. No instruction of the
+listing names the address. <span class="badge unproven">unproven</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>bytes (unread padding)</td></tr>
 <tr><td>Extent</td><td>40B7 (1 bytes)</td></tr>
@@ -557,11 +601,15 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Bytes</h4>
 <pre>40B7: 00</pre>
 <h4>Unknown</h4>
-<ul><li>The type is recorded as unproven.</li></ul>
+<ul><li>The type is recorded as unproven.</li><li>Whether this is filler or data read through a computed pointer is unknown; an operand search of the listing
+found no reader. There is no test known.</li></ul>
 </section>
 <section class="entry" id="d-40B8">
 <h3>40B8 program_param_block</h3>
 <p>Copied to the stack frame (SP+8..) inside program_verify (20F1). Values 0043h 0043h 0021h 0002h FE19h; meaning unproven. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Five words that the EPROM programming routine <a class="addr" href="prog-2000.html#r-20F1">0x20F1</a> copies onto its stack: three delay counts (0043h,
+0043h, 0021h), one more count that only the path not taken on this ROM uses (0002h), and FE19h, whose low
+byte 19h is the number of pulses per byte and whose high byte FEh is the mode byte. <span class="badge disasm" title="0x212E LD R1E, #40B8h; 0x2132 ADD R24, SP, #0008h; 0x2137 LDB R1C, #05h; 0x213A LD R26, [R1E]+; 0x213D ST R26, [R24]+; 0x2140 DJNZ R1C, L_213A; 0x2157 LD R1C, 0Ah[SP]; 0x2200 LD R1C, 0Ch[SP]; 0x222A LD R1C, 08h[SP]; 0x21A4 LD R1C, 0Eh[SP]; 0x21DB LDB R20, 10h[SP]; 0x2179 LDB R1C, 11h[SP]">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>words</td></tr>
 <tr><td>Extent</td><td>40B8-40C1 (10 bytes)</td></tr>
@@ -584,6 +632,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h3>40C2 unknown_40c2</h3>
 <p>What these bytes are is unknown: no reader and no meaning was found. <span class="badge unproven">unknown</span></p>
 <p>Recorded, not proven: 28h in all 221 images (V8 images too), so a constant, not calibration. <span class="badge unproven">unknown</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One byte, 28h, between the programming constants <a class="addr" href="#d-40B8">0x40B8</a> and the six bytes at <a class="addr" href="#d-40C3">0x40C3</a>. No instruction of the
+listing names the address. <span class="badge unproven">unproven</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>unknown</td></tr>
 <tr><td>Extent</td><td>40C2 (1 bytes)</td></tr>
@@ -598,11 +648,15 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Bytes</h4>
 <pre>40C2: 28</pre>
 <h4>Unknown</h4>
-<ul><li>Meaning: unknown. What was tried: no operand names it; the instructions that name the neighbours 40C1 and 40C3 are byte or word accesses that do not touch 40C2 (word table 40B8-40C1 read by LD [R1E]+ for 5 words); not read in 28 runs</li></ul>
+<ul><li>Meaning: unknown. What was tried: no operand names it; the instructions that name the neighbours 40C1 and 40C3 are byte or word accesses that do not touch 40C2 (word table 40B8-40C1 read by LD [R1E]+ for 5 words); not read in 28 runs</li><li>What the bytes are is unknown. An operand search of the whole listing found no reader and no table pointer leads
+here; a read through a computed pointer cannot be ruled out. There is no test known.</li></ul>
 </section>
 <section class="entry" id="d-40C3">
 <h3>40C3 coproc_const_bytes</h3>
 <p>Constants of the injection co-processor handshake code 8FD5-9117 (meanings unproven). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Six bytes read one at a time by code outside this address range: <a class="addr" href="#d-40C3">0x40C3</a>, 0x40C4 and 0x40C5 are loaded at
+0x90F3, 0x9105 and 0x9117; 0x40C6, 0x40C7 and 0x40C8 are compared with R1C at 0x8FD5, 0x9020 and 0x904A.
+<span class="badge disasm" title="0x90F3 LDB R1C, 40C3h; 0x9105 LDB R1C, 40C4h; 0x9117 LDB R1C, 40C5h; 0x8FD5 CMPB R1C, 40C6h; 0x9020 CMPB R1C, 40C7h; 0x904A CMPB R1C, 40C8h">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>bytes</td></tr>
 <tr><td>Extent</td><td>40C3-40C8 (6 bytes)</td></tr>
@@ -623,11 +677,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Bytes</h4>
 <pre>40C3: FF 14 02 24 1D 26</pre>
 <h4>Unknown</h4>
-<p>Nothing is recorded as unknown for this entry.</p>
+<ul><li>What the six values mean is unknown in this text; the code that reads them is described at its own
+entries. There is no test known.</li></ul>
 </section>
 <section class="entry" id="d-40C9">
 <h3>40C9 pad_40c9</h3>
 <p>Recorded, not proven: 00h x 4 in all 221 images. <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Four bytes of 00h between the six bytes at <a class="addr" href="#d-40C3">0x40C3</a> and the list <a class="addr" href="#d-40CD">0x40CD</a>. No instruction of the listing names the
+address. <span class="badge unproven">unproven</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>bytes (unread padding)</td></tr>
 <tr><td>Extent</td><td>40C9-40CC (4 bytes)</td></tr>
@@ -641,11 +698,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Bytes</h4>
 <pre>40C9: 00 00 00 00</pre>
 <h4>Unknown</h4>
-<ul><li>The type is recorded as unproven.</li></ul>
+<ul><li>The type is recorded as unproven.</li><li>Whether this is filler or data read through a computed pointer is unknown; an operand search of the listing
+found no reader. There is no test known.</li></ul>
 </section>
 <section class="entry" id="d-40CD">
 <h3>40CD coproc_reply_list</h3>
 <p>List searched for the byte in R1C; the position shifts a 0 into R1E (one bit per entry). Values 03 1F 04 20 05 21. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Six bytes that the code at 0x907F-0x9096 searches for the byte in R1C. The number of bytes searched is the
+byte at <a class="addr" href="#d-40E6">0x40E6</a>, which is 6. <span class="badge disasm" title="0x907F LD R20, #40CDh; 0x9083 LDB R1E, #FEh; 0x9086 LDB R1F, 40E6h; 0x908B CMPB R1C, [R20]+; 0x908E JE L_909B; 0x9090 SHLB R1E, #1; 0x9093 ORB R1E, #01h; 0x9096 DJNZ R1F, L_908B">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of bytes</td></tr>
 <tr><td>Extent</td><td>40CD-40D2 (6 bytes)</td></tr>
@@ -668,6 +728,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-40D3">
 <h3>40D3 coproc_reply_list_tail</h3>
 <p>07h 23h. All 36 V8 images carry 40E6 = 08h and the same 8 bytes 03 1F 04 20 05 21 07 23 with the same reader instructions (LDB R1F,40E6h / CMPB R1C,[R20]+ found at 8CB0, 8DC1, 9182 and 9185), so on those 8 entries are compared. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Two bytes, 07h and 23h, that continue the pattern of the list in front of them. With the count 6 at <a class="addr" href="#d-40E6">0x40E6</a>
+the search at 0x908B ends before them: no instruction of this ROM reads them. <span class="badge disasm" title="0x907F LD R20, #40CDh; 0x9086 LDB R1F, 40E6h; 0x908B CMPB R1C, [R20]+; 0x9096 DJNZ R1F, L_908B; byte at 0x40E6 = 06h; 40CDh + 6 = 40D3h">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of bytes</td></tr>
 <tr><td>Extent</td><td>40D3-40D4 (2 bytes)</td></tr>
@@ -686,6 +748,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-40D5">
 <h3>40D5 adc_test_bounds</h3>
 <p>06h, 08h: 293D/2944 split the requested channel byte 1405h into 0..5 (adc_test_cmd_bytes) and 6..7 (adc_test_records); 295A subtracts 40D5h. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Two bytes, 06h and 08h, the limits of the channel number of serial command 08: numbers below 6 use the list
+<a class="addr" href="#d-40D7">0x40D7</a>, numbers 6 and 7 use the records at <a class="addr" href="#d-40DF">0x40DF</a>, numbers from 8 up get the answer 0. <span class="badge disasm" title="0x293D CMPB R1C, 40D5h; 0x2942 JNC L_298D; 0x2944 CMPB R1C, 40D6h; 0x2949 JNC L_2957; 0x295A SUBB R1C, 40D5h">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>bytes</td></tr>
 <tr><td>Extent</td><td>40D5-40D6 (2 bytes)</td></tr>
@@ -708,6 +772,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-40D7">
 <h3>40D7 adc_test_cmd_bytes</h3>
 <p>A/D command bytes (GO bit 3 + channel) written by 2991 LDB AD_RESULT,[R1C] (SFR 0x02 = AD_COMMAND on write): 08 0A 0B 0D 0E 0C. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Six command bytes for the analog-to-digital converter, one for each of the channel numbers 0 to 5 of serial
+command 08: 08h, 0Ah, 0Bh, 0Dh, 0Eh, 0Ch. The low three bits are the converter input (0, 2, 3, 5, 6, 4); the
+handler compares them with the input number in the result. <span class="badge disasm" title="0x298D ADD R1C, #40D7h; 0x2991 LDB AD_RESULT, [R1C]; 0x299F LDB R1E, [R1C]; 0x29A5 AND R1E, #0707h; 0x29A9 CMPB R1E, R1F">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of bytes</td></tr>
 <tr><td>Extent</td><td>40D7-40DC (6 bytes)</td></tr>
@@ -728,6 +795,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-40DD">
 <h3>40DD pad_40dd</h3>
 <p>Recorded, not proven: 00h 00h in all 221 images. <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Two bytes of 00h between the converter command bytes <a class="addr" href="#d-40D7">0x40D7</a> and the records <a class="addr" href="#d-40DF">0x40DF</a>. No instruction of the
+listing names the address. <span class="badge unproven">unproven</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>bytes (unread padding)</td></tr>
 <tr><td>Extent</td><td>40DD-40DE (2 bytes)</td></tr>
@@ -741,11 +810,15 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Bytes</h4>
 <pre>40DD: 00 00</pre>
 <h4>Unknown</h4>
-<ul><li>The type is recorded as unproven.</li></ul>
+<ul><li>The type is recorded as unproven.</li><li>Whether this is filler or data read through a computed pointer is unknown; an operand search of the listing
+found no reader. There is no test known.</li></ul>
 </section>
 <section class="entry" id="d-40DF">
 <h3>40DF adc_test_records</h3>
 <p>Record = (AND mask, OR mask for RA4 / port 08FEh at 296C/296F, A/D command at 2991): F8 00 09, F8 01 09. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Two records of three bytes for the channel numbers 6 and 7 of serial command 08. Each holds a mask that is
+cleared out of the latch image RA4 (F8h, so the three low bits), a value that is set in it (00h or 01h),
+and the converter command 09h. <span class="badge disasm" title="0x295A SUBB R1C, 40D5h; 0x295F MULUB R1C, #03h; 0x2962 ADD R1C, #40DFh; 0x296C ANDB RA4, [R1C]+; 0x296F ORB RA4, [R1C]+; 0x2972 STB RA4, 08FEh; 0x2991 LDB AD_RESULT, [R1C]">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>array of records</td></tr>
 <tr><td>Extent</td><td>40DF-40E4 (6 bytes)</td></tr>
@@ -767,6 +840,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-40E5">
 <h3>40E5 pad_40e5</h3>
 <p>Recorded, not proven: 00h in all 221 images. <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One byte, 00h, between the records <a class="addr" href="#d-40DF">0x40DF</a> and the count byte <a class="addr" href="#d-40E6">0x40E6</a>. No instruction of the listing names the
+address. <span class="badge unproven">unproven</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>bytes (unread padding)</td></tr>
 <tr><td>Extent</td><td>40E5 (1 bytes)</td></tr>
@@ -780,11 +855,15 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Bytes</h4>
 <pre>40E5: 00</pre>
 <h4>Unknown</h4>
-<ul><li>The type is recorded as unproven.</li></ul>
+<ul><li>The type is recorded as unproven.</li><li>Whether this is filler or data read through a computed pointer is unknown; an operand search of the listing
+found no reader. There is no test known.</li></ul>
 </section>
 <section class="entry" id="d-40E6">
 <h3>40E6 cylinder_count</h3>
 <p>06h: loop count of coproc_reply_list (9086) and index limit at 2A90 (CMPB R1C,40E6h / JC). Also byte 4 of the co-processor init block (pointer 4208h in coproc_init_pointer_table). Six = cylinders of the M50: unproven. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One byte, 06h, used as a count at two places: the write command 02 takes an index below it as valid
+for the latch <a class="addr" href="bits.html#v-0441">0x0441</a> (0x2A90), and the search at 0x9086 uses it as the length of the list <a class="addr" href="#d-40CD">0x40CD</a>.
+<span class="badge disasm" title="0x2A90 CMPB R1C, 40E6h; 0x2A95 JC L_2A9C; 0x9086 LDB R1F, 40E6h; 0x9096 DJNZ R1F, L_908B">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>one byte</td></tr>
 <tr><td>Extent</td><td>40E6 (1 bytes)</td></tr>
@@ -801,11 +880,13 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Bytes</h4>
 <pre>40E6: 06</pre>
 <h4>Unknown</h4>
-<p>Nothing is recorded as unknown for this entry.</p>
+<ul><li>That the 6 is the number of cylinders is unknown from the code: it shows only the two uses. There is no test known.</li></ul>
 </section>
 <section class="entry" id="d-40E7">
 <h3>40E7 bit_mask_table</h3>
 <p>01 02 04 08 10 20 40 80 (1 &lt;&lt; n). Other readers: 6AF6/6B44 (n = 1..4, 6AEF-6AF4), 7EC6/7EF7 (n = 0..1), AB42/B310/B31F (n = R8E = 0..5, AB5E-AB72). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Eight bit masks, 01h to 80h: entry n has bit n set. The ignition event code uses it to test one bit of the
+latch image RA6 (0x3F0E); code outside this address range reads it too. <span class="badge disasm" title="0x3F09 AND R60, R5C, #0007h; 0x3F0E ANDB ZERO_REG, RA6, 40E7h[R60]; 0x6AF6 ANDB R20, R21, 40E7h[R1C]; 0xAB42 ORB RE1, 40E7h[R8E]">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of bit masks</td></tr>
 <tr><td>Extent</td><td>40E7-40EE (8 bytes)</td></tr>
@@ -833,6 +914,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-40EF">
 <h3>40EF bit_clear_mask_table</h3>
 <p>FEh FDh FBh F7h EFh DFh = NOT(1 &lt;&lt; n), n = 0..5; trace reads 40EF-40F4 (A740 reads 40F0, AB49 reads 40EF-40F4). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Six masks with one bit clear each, FEh to DFh: entry n has bit n clear. Read at 0xAB49 with the index R8E;
+the instruction at 0xA740 reads the second entry directly. <span class="badge disasm" title="0xAB49 ANDB RE1, 40EFh[R8E]; 0xA740 ANDB RA1, 40F0h">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of bit masks</td></tr>
 <tr><td>Extent</td><td>40EF-40F4 (6 bytes)</td></tr>
@@ -856,6 +939,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-40F5">
 <h3>40F5 bit_clear_mask_tail</h3>
 <p>BFh 7Fh = NOT(40h), NOT(80h); the bit_mask_table 40E7-40EE, which has indices up to 7 by 3F09 AND R60,R5C,#0007h, is complete. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Two bytes, BFh and 7Fh, that continue the masks in front of them for the bits 6 and 7. No instruction of
+the listing names their addresses. <span class="badge disasm" title="0x40F5: BF 7F; no operand of the listing names 40F5h or 40F6h; 0xAB49 ANDB RE1, 40EFh[R8E]">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of bit masks</td></tr>
 <tr><td>Extent</td><td>40F5-40F6 (2 bytes)</td></tr>
@@ -874,6 +959,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-40F7">
 <h3>40F7 port_line_set_masks</h3>
 <p>Set masks 01 02 04 08 10 20 00 00 09 12 24 09 12 24: single bits 01 02 04 08 10 20 for slots 0-5; the two-bit pairs 09 12 24 09 12 24 for slots 8-0Dh (index = slot | 08h); 00h for slots 6-7 (no cylinder). 2A97 LDB R20,40F7h[R1C] (tester actuator path, index R1C below byte 40E6, 2A90 CMPB R1C,40E6h) also reads this table. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Fourteen masks for switching bits of the latch <a class="addr" href="bits.html#v-0441">0x0441</a> on: 01h, 02h, 04h, 08h, 10h, 20h for the positions 0
+to 5, 00h for 6 and 7, and the pairs 09h, 12h, 24h, 09h, 12h, 24h for the positions 8 to 0Dh. The ignition
+event code sets the mask in the image RA6 (0x3F02); the write command 02 takes one of the first six by an
+index (0x2A97). The same base with an index from 10h up reaches the table <a class="addr" href="#d-4107">0x4107</a>. <span class="badge disasm" title="0x3EFC JBS R5C, 4, L_3F09; 0x3F02 ORB RA6, 40F7h[R5C]; 0x2A97 LDB R20, 40F7h[R1C]; 0x3F19 ANDB RA6, 40F7h[R5C]">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of bit masks</td></tr>
 <tr><td>Extent</td><td>40F7-4104 (14 bytes)</td></tr>
@@ -898,6 +987,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-4105">
 <h3>4105 port_line_set_tail</h3>
 <p>00h 00h. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Two bytes of 00h, the positions 0Eh and 0Fh of the masks in front of them: an event code of that value
+would switch nothing on. <span class="badge disasm" title="0x4105: 00 00; 0x3EF7 LDBZE R5C, 0097h; 0x3EFC JBS R5C, 4, L_3F09; 0x3F02 ORB RA6, 40F7h[R5C]">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of bit masks</td></tr>
 <tr><td>Extent</td><td>4105-4106 (2 bytes)</td></tr>
@@ -916,6 +1007,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-4107">
 <h3>4107 port_line_clear_masks</h3>
 <p>Complement of the set masks where those are non-zero (FFh where the set mask is 00h). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Fourteen masks for switching bits of the latch <a class="addr" href="bits.html#v-0441">0x0441</a> off: each is the complement of the mask at the same
+position of the table <a class="addr" href="#d-40F7">0x40F7</a> (FEh, FDh, FBh, F7h, EFh, DFh, FFh, FFh, F6h, EDh, DBh, F6h, EDh, DBh). There is no
+instruction names 4107h itself: the ignition event code reaches it with the base 40F7h and an event code
+that has bit 4 set (0x3F19). <span class="badge disasm" title="0x3EF7 LDBZE R5C, 0097h; 0x3EFC JBS R5C, 4, L_3F09; 0x3F09 AND R60, R5C, #0007h; 0x3F19 ANDB RA6, 40F7h[R5C]; 40F7h + 10h = 4107h">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of bit masks</td></tr>
 <tr><td>Extent</td><td>4107-4114 (14 bytes)</td></tr>
@@ -935,6 +1030,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-4115">
 <h3>4115 port_line_clear_tail</h3>
 <p>FFh FFh. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Two bytes of FFh, the positions 0Eh and 0Fh of the masks in front of them: an event code of that value
+would switch nothing off. <span class="badge disasm" title="0x4115: FF FF; 0x3EFC JBS R5C, 4, L_3F09; 0x3F19 ANDB RA6, 40F7h[R5C]">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of bit masks</td></tr>
 <tr><td>Extent</td><td>4115-4116 (2 bytes)</td></tr>
@@ -953,6 +1050,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-4117">
 <h3>4117 misc_const_4117</h3>
 <p>4117 3Ch (2409, stored to 13C4h, live override block); 4118 1FFDh (383A/385D); 411A 0400h (35AA), 411C 001Bh (35C3/35CA/35D7), 411E 0Bh (35B7) in the routine at 35A8. Meanings unproven. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Eight bytes holding five constants. <a class="addr" href="#d-4117">0x4117</a> (3Ch): the rest value of the first override byte <a class="addr" href="../map/#/v/13C4">0x13C4</a>. 0x4118
+(the word 1FFDh): the end of the upper RAM range in the RAM self-test. 0x411A (0400h), 0x411C (001Bh) and
+0x411E (0Bh): the first point, the last point number and the shift of the curve lookup <a class="addr" href="prog-3000.html#r-35A8">0x35A8</a>.
+<span class="badge disasm" title="0x2409 LDB R20, 4117h; 0x240E STB R20, [R1C]+; 0x383A LD R1E, 4118h; 0x385D LD R1E, 4118h; 0x35AA SUB R58, R1E, 411Ah; 0x35C3 CMP R5A, 411Ch; 0x35D7 LD R48, 411Ch; 0x35B7 SUBB R48, 411Eh">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>bytes</td></tr>
 <tr><td>Extent</td><td>4117-411E (8 bytes)</td></tr>
@@ -981,6 +1082,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="r-4123">
 <h3>4123 empty_hook_4123</h3>
 <p>A call slot that does nothing. The diagnostic command dispatcher calls it and it returns at once. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One instruction: a return. A call of this address does nothing. <span class="badge disasm" title="0x4123 RET">disasm e1</span></p>
+<p><b>When it runs.</b> Called at one place, <a class="addr" href="prog-2000.html#r-25EF">0x25EF</a>, as the first instruction of the serial command dispatch. <span class="badge disasm" title="0x25EF LCALL S_4123">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>called routine</td></tr>
 <tr><td>Extent</td><td>4123 (1 bytes, 1 instruction)</td></tr>
@@ -999,11 +1102,16 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Data</h4>
 <p>No operand of this routine names a register, a memory cell or a calibration item.</p>
 <h4>Unknown</h4>
-<p>Nothing is recorded as unknown for this entry.</p>
+<ul><li>Why an empty routine is called there is unknown; a place kept free for other program versions would fit,
+which the code cannot show. There is no test known.</li></ul>
 </section>
 <section class="entry" id="r-412C">
 <h3>412C tramp_descriptor_walk</h3>
 <p>Call slot for the start-up search of the active calibration data set (descriptor walk). Used by the reset path and by the main loop. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-2000.html#r-20B5">0x20B5</a>, which is itself a jump slot to <a class="addr" href="prog-2000.html#r-2EDB">0x2EDB</a>, the search for the active
+calibration record. <span class="badge disasm" title="0x412C LJMP L_20B5; 0x20B5 LJMP L_2EDB">disasm e1</span></p>
+<p><b>When it runs.</b> Called at six places: 0x4670 in the cold initialisation, 0x378A, 0x37AF and 0x37D2 in the register test, 0x5072
+in the main loop and <a class="addr" href="prog-2000.html#r-2784">0x2784</a> in the reply to the serial command 0B. <span class="badge disasm" title="0x4670 LCALL S_412C; 0x378A LCALL S_412C; 0x37AF LCALL S_412C; 0x37D2 LCALL S_412C; 0x5072 LCALL S_412C; 0x2784 LCALL S_412C">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>jump slot</td></tr>
 <tr><td>Extent</td><td>412C-412E (3 bytes, 1 instruction)</td></tr>
@@ -1034,6 +1142,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="r-412F">
 <h3>412F tramp_8f91</h3>
 <p>Call slot into <a class="addr" href="prog-8000.html#r-8F91">0x8F91</a>. Called from the 31CF-3332 code. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-8000.html#r-8F91">0x8F91</a>, a routine that clears bit 1 of the output image <a class="addr" href="bits.html#v-1886">0x1886</a>, writes the image
+to the latch 0x0421 and writes 0 to 0x0403. <span class="badge disasm" title="0x412F LJMP L_8F91">disasm e1</span></p>
+<p><b>When it runs.</b> Called at 0x31CF, 0x320B, 0x3231 and 0x3332 by the blink output. <span class="badge disasm" title="0x31CF LCALL S_412F; 0x320B LCALL S_412F; 0x3231 LCALL S_412F; 0x3332 LCALL S_412F; 0x8F91 LDB R1C, #FDh; 0x8F94 ANDB R1C, 1886h; 0x8F99 STB R1C, 1886h; 0x8F9E STB R1C, 0421h; 0x8FA3 STB ZERO_REG, 0403h">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>jump slot</td></tr>
 <tr><td>Extent</td><td>412F-4131 (3 bytes, 1 instruction)</td></tr>
@@ -1062,6 +1173,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-4132">
 <h3>4132 fill_fd_4132</h3>
 <p>FDh filler (the NOP opcode) between the EPROM jump trampolines; not reached. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> 8 bytes of FDh between the slots <a class="addr" href="#r-412F">0x412F</a> and <a class="addr" href="#r-413A">0x413A</a>. FDh is the code of the instruction that does nothing. No
+call, jump or table of the listing leads into the range. <span class="badge disasm" title="0x4132: 8 bytes FDh; no flow of the listing enters the range">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>filler</td></tr>
 <tr><td>Extent</td><td>4132-4139 (8 bytes)</td></tr>
@@ -1080,6 +1193,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="r-413A">
 <h3>413A tramp_8fa9</h3>
 <p>Call slot into <a class="addr" href="prog-8000.html#r-8FA9">0x8FA9</a>. Called next to <a class="addr" href="#r-412F">0x412F</a>. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-8000.html#r-8FA9">0x8FA9</a>, a routine that sets bit 1 of the output image <a class="addr" href="bits.html#v-1886">0x1886</a> and writes the
+image to the latch 0x0421. <span class="badge disasm" title="0x413A LJMP L_8FA9">disasm e1</span></p>
+<p><b>When it runs.</b> Called at 0x3214, 0x324E and 0x334F by the blink output. <span class="badge disasm" title="0x3214 LCALL S_413A; 0x324E LCALL S_413A; 0x334F LCALL S_413A; 0x8FA9 LDB R1C, #02h; 0x8FAC ORB R1C, 1886h; 0x8FB1 STB R1C, 1886h; 0x8FB6 STB R1C, 0421h">disasm e2</span></p>
+<p>It ran in the simulator in the scenario that requests the blink codes. <span class="badge disasm" title="coverage_run2_623.csv row 413A-413C: executed in the scenario cov_blink_request">disasm e3</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>jump slot</td></tr>
 <tr><td>Extent</td><td>413A-413C (3 bytes, 1 instruction)</td></tr>
@@ -1111,6 +1228,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-413D">
 <h3>413D fill_fd_413d</h3>
 <p>FDh filler (the NOP opcode) between the EPROM jump trampolines; not reached. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> 8 bytes of FDh between the slots <a class="addr" href="#r-413A">0x413A</a> and <a class="addr" href="atlas.html#a-4145">0x4145</a>. FDh is the code of the instruction that does nothing. No
+call, jump or table of the listing leads into the range. <span class="badge disasm" title="0x413D: 8 bytes FDh; no flow of the listing enters the range">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>filler</td></tr>
 <tr><td>Extent</td><td>413D-4144 (8 bytes)</td></tr>
@@ -1130,6 +1249,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="r-414E">
 <h3>414E tramp_wait_loop_exit</h3>
 <p>Jump slot: the wait loop leaves through it into the hand-over block 4D60. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="#r-4D60">0x4D60</a>, the hand-over block in front of the main loop. <span class="badge disasm" title="0x414E LJMP L_4D60">disasm e1</span></p>
+<p><b>When it runs.</b> The wait loop leaves through this slot. The jump at 0x3C18, the last instruction of the wait loop, is the only
+jump to it in the listing. <span class="badge disasm" title="0x3C18 LJMP L_414E">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>jump slot</td></tr>
 <tr><td>Extent</td><td>414E-4150 (3 bytes, 1 instruction)</td></tr>
@@ -1150,11 +1272,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Data</h4>
 <p>No operand of this routine names a register, a memory cell or a calibration item.</p>
 <h4>Unknown</h4>
-<p>Nothing is recorded as unknown for this entry.</p>
+<ul><li>Why the jump goes through a slot instead of straight to <a class="addr" href="#r-4D60">0x4D60</a> is unknown; no test known.</li></ul>
 </section>
 <section class="entry" id="r-4151">
 <h3>4151 tramp_diag_wait_loop</h3>
 <p>Jump slot: the wait loop leaves through it into the diagnostic wait loop 4E80 when the request bit RCA.4 is set. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="#r-4E80">0x4E80</a>, the wait loop for a tester at a stopped engine. <span class="badge disasm" title="0x4151 LJMP L_4E80">disasm e1</span></p>
+<p><b>When it runs.</b> The wait loop leaves through this slot when RCA bit 4 is set. The jump at 0x3B72 is the only jump to it in the
+listing. <span class="badge disasm" title="0x3B6F JBC RCA, 4, L_3B75; 0x3B72 LJMP L_4151">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>jump slot</td></tr>
 <tr><td>Extent</td><td>4151-4153 (3 bytes, 1 instruction)</td></tr>
@@ -1180,6 +1305,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="r-4154">
 <h3>4154 tramp_map_lookup_2d</h3>
 <p>Call slot for the 2D map lookup (one input axis) used by the 3Cxx start-up code. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-2000.html#r-20C7">0x20C7</a>, which is itself a jump slot to <a class="addr" href="prog-3000.html#r-33C2">0x33C2</a>, the lookup of a table with one
+input. <span class="badge disasm" title="0x4154 LJMP S_20C7; 0x20C7 LJMP L_33C2">disasm e1</span></p>
+<p><b>When it runs.</b> Called at 0x3C2F and 0x3C3F by the task of the wait loop, for the two raw sensor bytes. <span class="badge disasm" title="0x3C2F LCALL S_4154; 0x3C3F LCALL S_4154">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>jump slot</td></tr>
 <tr><td>Extent</td><td>4154-4156 (3 bytes, 1 instruction)</td></tr>
@@ -1206,6 +1334,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="r-4157">
 <h3>4157 tramp_3046</h3>
 <p>Call slot into the mask-ROM stub 20A6, which leads to <a class="addr" href="prog-3000.html#r-3046">0x3046</a>. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-2000.html#r-20A6">0x20A6</a>, which is itself a jump slot to <a class="addr" href="prog-3000.html#r-3046">0x3046</a>, the blink-code task. <span class="badge disasm" title="0x4157 LJMP L_20A6; 0x20A6 LJMP L_3046">disasm e1</span></p>
+<p><b>When it runs.</b> Called at one place, 0x3C48 in the task of the wait loop. <span class="badge disasm" title="0x3C48 LCALL S_4157">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>jump slot</td></tr>
 <tr><td>Extent</td><td>4157-4159 (3 bytes, 1 instruction)</td></tr>
@@ -1231,6 +1361,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="r-415A">
 <h3>415A tramp_kline_init_decoder</h3>
 <p>Call slot for the routine at <a class="addr" href="prog-2000.html#r-2F62">0x2F62</a>. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-2000.html#r-20A0">0x20A0</a>, which is itself a jump slot to <a class="addr" href="prog-2000.html#r-2F62">0x2F62</a>, the decoder of the wake-up
+pattern. <span class="badge disasm" title="0x415A LJMP S_20A0; 0x20A0 LJMP L_2F62">disasm e1</span></p>
+<p><b>When it runs.</b> Called at one place, 0x3C4B in the task of the wait loop. <span class="badge disasm" title="0x3C4B LCALL S_415A">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>jump slot</td></tr>
 <tr><td>Extent</td><td>415A-415C (3 bytes, 1 instruction)</td></tr>
@@ -1256,6 +1389,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="r-415D">
 <h3>415D tramp_kline_link_service</h3>
 <p>Call slot for the diagnostic-line routine at <a class="addr" href="prog-2000.html#r-2273">0x2273</a>. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-2000.html#r-20A9">0x20A9</a>, which is itself a jump slot to <a class="addr" href="prog-2000.html#r-2273">0x2273</a>, the serial link service.
+<span class="badge disasm" title="0x415D LJMP S_20A9; 0x20A9 LJMP L_2273">disasm e1</span></p>
+<p><b>When it runs.</b> Called at one place, 0x3C4E in the task of the wait loop. <span class="badge disasm" title="0x3C4E LCALL S_415D">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>jump slot</td></tr>
 <tr><td>Extent</td><td>415D-415F (3 bytes, 1 instruction)</td></tr>
@@ -1281,6 +1417,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="r-4160">
 <h3>4160 tramp_8f6e</h3>
 <p>Call slot into <a class="addr" href="prog-8000.html#r-8F6E">0x8F6E</a>. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-8000.html#r-8F6E">0x8F6E</a>, a routine outside this address range, described at its own entry.
+<span class="badge disasm" title="0x4160 LJMP S_8F6E">disasm e1</span></p>
+<p><b>When it runs.</b> Called at one place, 0x3C51 in the task of the wait loop. <span class="badge disasm" title="0x3C51 LCALL S_4160">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>jump slot</td></tr>
 <tr><td>Extent</td><td>4160-4162 (3 bytes, 1 instruction)</td></tr>
@@ -1306,6 +1445,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="r-4163">
 <h3>4163 tramp_8fbc</h3>
 <p>Call slot into <a class="addr" href="prog-8000.html#r-8FBC">0x8FBC</a>. Used by the 3Cxx start-up code and by the wait loop at <a class="addr" href="#r-4E80">0x4E80</a>. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-8000.html#r-8FBC">0x8FBC</a>, a routine outside this address range, described at its own entry.
+<span class="badge disasm" title="0x4163 LJMP S_8FBC">disasm e1</span></p>
+<p><b>When it runs.</b> Called at one place, 0x3C62, as the last job of the task of the wait loop. <span class="badge disasm" title="0x3C62 LCALL S_4163">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>jump slot</td></tr>
 <tr><td>Extent</td><td>4163-4165 (3 bytes, 1 instruction)</td></tr>
@@ -1332,6 +1474,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="r-4166">
 <h3>4166 tramp_maf_trim_step</h3>
 <p>Call slot for the MAF-trim step routine <a class="addr" href="#r-4F08">0x4F08</a>. The wait loop at <a class="addr" href="prog-3000.html#r-3B0D">0x3B0D</a> calls it. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="#r-4F08">0x4F08</a>, the slow step of the air-mass trim. <span class="badge disasm" title="0x4166 LJMP L_4F08">disasm e1</span></p>
+<p><b>When it runs.</b> Called at one place, 0x3B6A in the wait loop, right after the call of its task. <span class="badge disasm" title="0x3B67 LCALL S_41A8; 0x3B6A LCALL S_4166">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>jump slot</td></tr>
 <tr><td>Extent</td><td>4166-4168 (3 bytes, 1 instruction)</td></tr>
@@ -1357,6 +1501,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="r-4169">
 <h3>4169 tramp_throttle_wot_detect</h3>
 <p>Call slot for the throttle / full-throttle evaluation (throttle_wot_detect, <a class="addr" href="prog-9000.html#r-9B87">0x9B87</a>). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-9000.html#r-9B87">0x9B87</a>, the throttle evaluation, a routine outside this address range. <span class="badge disasm" title="0x4169 LJMP L_9B87">disasm e1</span></p>
+<p><b>When it runs.</b> Called at one place, 0x3C45 in the task of the wait loop, after the two sensor bytes are converted. <span class="badge disasm" title="0x3C45 LCALL S_4169">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>jump slot</td></tr>
 <tr><td>Extent</td><td>4169-416B (3 bytes, 1 instruction)</td></tr>
@@ -1382,6 +1528,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="r-416C">
 <h3>416C tramp_84ac</h3>
 <p>Call slot into <a class="addr" href="prog-8000.html#r-84AC">0x84AC</a>. Both RAM-restart paths call it: <a class="addr" href="#r-466C">0x466C</a> and 0x6CAC. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-8000.html#r-84AC">0x84AC</a>, a routine outside this address range, described at its own entry.
+<span class="badge disasm" title="0x416C LJMP S_84AC">disasm e1</span></p>
+<p><b>When it runs.</b> Called at 0x2914 by the serial command 05 and at 0x318C by the blink-code input, both right after the end
+pointer of the fault memory is set back. <span class="badge disasm" title="0x290F ST R1C, 11DCh; 0x2914 LCALL S_416C; 0x3187 ST R1C, 11DCh; 0x318C LCALL S_416C">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>jump slot</td></tr>
 <tr><td>Extent</td><td>416C-416E (3 bytes, 1 instruction)</td></tr>
@@ -1408,6 +1558,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="r-416F">
 <h3>416F tramp_fault_flag_reset</h3>
 <p>Call slot for the routine that resets the fault-status flag bytes (<a class="addr" href="prog-6000.html#r-6FA2">0x6FA2</a>). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-6000.html#r-6FA2">0x6FA2</a>, a routine outside this address range, described at its own entry.
+<span class="badge disasm" title="0x416F LJMP S_6FA2">disasm e1</span></p>
+<p><b>When it runs.</b> Called at 0x2917 and 0x318F after the fault memory is emptied, and at 0x3C5F by the task of the wait loop while
+the fault memory is empty. <span class="badge disasm" title="0x2917 LCALL S_416F; 0x318F LCALL S_416F; 0x3C59 CMP R1C, #1038h; 0x3C5D JNE L_3C62; 0x3C5F LCALL S_416F">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>jump slot</td></tr>
 <tr><td>Extent</td><td>416F-4171 (3 bytes, 1 instruction)</td></tr>
@@ -1435,6 +1589,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="r-4172">
 <h3>4172 tramp_fault_heal</h3>
 <p>Call slot for the routine that marks a stored fault as healed (<a class="addr" href="prog-6000.html#r-6F69">0x6F69</a>). Used at init, by the sensor checks and by the 3xxx code. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-6000.html#r-6F69">0x6F69</a>, the routine that reports a stored fault as healed. <span class="badge disasm" title="0x4172 LJMP S_6F69">disasm e1</span></p>
+<p><b>When it runs.</b> Called at 0x3791 (register test), 0x39D9 (RAM self-test), 0x3C0D (wait loop) and 0x3D76 (checksum), each time on
+the path where a fault noted earlier is found gone. The slot never ran in the simulator. <span class="badge disasm" title="0x3791 LCALL S_4172; 0x39D9 LCALL S_4172; 0x3C0D LCALL S_4172; 0x3D76 LCALL S_4172; coverage_run2_623.csv row 4172-4174: not executed">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>jump slot</td></tr>
 <tr><td>Extent</td><td>4172-4174 (3 bytes, 1 instruction)</td></tr>
@@ -1468,6 +1625,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="r-4175">
 <h3>4175 tramp_fault_store</h3>
 <p>Call slot for the routine that stores a fault in the fault memory (<a class="addr" href="prog-6000.html#r-6EFD">0x6EFD</a>). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-6000.html#r-6EFD">0x6EFD</a>, the routine that stores a fault in the fault memory. <span class="badge disasm" title="0x4175 LJMP S_6EFD">disasm e1</span></p>
+<p><b>When it runs.</b> Called at 0x37BF and 0x37FD (register test), 0x3A00 (RAM self-test), 0x3BF5 (wait loop, fault 066) and 0x3DA3
+(checksum). <span class="badge disasm" title="0x37BF LCALL S_4175; 0x37FD LCALL S_4175; 0x3A00 LCALL S_4175; 0x3BF5 LCALL S_4175; 0x3DA3 LCALL S_4175">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>jump slot</td></tr>
 <tr><td>Extent</td><td>4175-4177 (3 bytes, 1 instruction)</td></tr>
@@ -1498,6 +1658,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="r-4178">
 <h3>4178 int_timer1_overflow</h3>
 <p>Timer-1 overflow interrupt. Counts overflows. Every fifth overflow it takes the vehicle-speed pulse count and starts a new count. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Two instructions: the first saves the flag word, which holds the interrupt mask, on the stack and clears it; the
+second is a long jump to <a class="addr" href="prog-a000.html#r-A479">0xA479</a>. <span class="badge disasm" title="0x4178 PUSHF; 0x4179 LJMP L_A479">disasm e1</span></p>
+<p><b>When it runs.</b> Entered by the CPU through the vector word at <a class="addr" href="prog-2000.html#d-2000">0x2000</a>, the first of the eight words of the table <a class="addr" href="prog-2000.html#d-2000">0x2000</a>.
+<span class="badge disasm" title="0x2000: word 4178h">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>interrupt entry</td></tr>
 <tr><td>Extent</td><td>4178-417B (4 bytes, 2 instructions)</td></tr>
@@ -1519,11 +1683,18 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Data</h4>
 <p>No operand of this routine names a register, a memory cell or a calibration item.</p>
 <h4>Unknown</h4>
-<p>Nothing is recorded as unknown for this entry.</p>
+<ul><li>Which event of the CPU belongs to this vector is unknown from the ROM: the order of the eight vectors is a
+property of the chip, taken from its handbook. There is no test known.</li></ul>
 </section>
 <section class="entry" id="r-417C">
 <h3>417C int_ad_done</h3>
 <p>A/D-conversion-complete interrupt. Unused: the vector leads to a bare return. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Two instructions: one that does nothing, then a long jump to <a class="addr" href="prog-a000.html#r-A4A9">0xA4A9</a>, which is a bare return. An interrupt that
+arrives here is dropped. <span class="badge disasm" title="0x417C NOP; 0x417D LJMP L_A4A9; 0xA4A9 RET">disasm e1</span></p>
+<p><b>When it runs.</b> Entered by the CPU through the vector word at 0x2002, the second of the eight words of the table <a class="addr" href="prog-2000.html#d-2000">0x2000</a>.
+<span class="badge disasm" title="0x2002: word 417Ch">disasm e2</span></p>
+<p>The mask byte ADh that the start-up loads at 0x4874 has bit 1 clear, and the slot never ran in the simulator.
+<span class="badge disasm" title="0x4874 LDB INT_MASK, #ADh; coverage_run2_623.csv row 417C-417F: not executed">disasm e3</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>interrupt entry</td></tr>
 <tr><td>Extent</td><td>417C-417F (4 bytes, 2 instructions)</td></tr>
@@ -1549,11 +1720,16 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>417C-417F</td><td>4</td><td>switched off by a flag that the program sets and never clears</td><td>runs when entered through the interrupt vector INT_AD_DONE (417C); purpose: A/D-done vector; INT_MASK bit 1 is never set</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<p>Nothing is recorded as unknown for this entry.</p>
+<ul><li>Which event of the CPU belongs to this vector is unknown from the ROM: the order of the eight vectors is a
+property of the chip, taken from its handbook. There is no test known.</li></ul>
 </section>
 <section class="entry" id="r-4180">
 <h3>4180 int_hsi_data</h3>
 <p>High-speed-input interrupt. Reads the stored edge times of the crank / cam / spark-detect inputs and works out where the engine is. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Two instructions: the first saves the flag word, which holds the interrupt mask, on the stack and clears it; the
+second is a long jump to <a class="addr" href="prog-a000.html#r-A88E">0xA88E</a>. <span class="badge disasm" title="0x4180 PUSHF; 0x4181 LJMP L_A88E">disasm e1</span></p>
+<p><b>When it runs.</b> Entered by the CPU through the vector word at 0x2004, the third of the eight words of the table <a class="addr" href="prog-2000.html#d-2000">0x2000</a>.
+<span class="badge disasm" title="0x2004: word 4180h">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>interrupt entry</td></tr>
 <tr><td>Extent</td><td>4180-4183 (4 bytes, 2 instructions)</td></tr>
@@ -1575,11 +1751,17 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Data</h4>
 <p>No operand of this routine names a register, a memory cell or a calibration item.</p>
 <h4>Unknown</h4>
-<p>Nothing is recorded as unknown for this entry.</p>
+<ul><li>Which event of the CPU belongs to this vector is unknown from the ROM: the order of the eight vectors is a
+property of the chip, taken from its handbook. There is no test known.</li></ul>
 </section>
 <section class="entry" id="r-4184">
 <h3>4184 int_hso</h3>
 <p>Recorded, not proven: High-speed-output interrupt. Entry of the big crank/injection/spark scheduling code; reads which output pins changed and branches on that. <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Two instructions: the first saves the flag word, which holds the interrupt mask, on the stack and clears it; the
+second is a long jump to <a class="addr" href="prog-a000.html#r-A640">0xA640</a>. <span class="badge unproven" title="0x4184 PUSHF; 0x4185 LJMP L_A640">unproven e1</span></p>
+<p><b>When it runs.</b> Entered by the CPU through the vector word at 0x2006, the fourth of the eight words of the table <a class="addr" href="prog-2000.html#d-2000">0x2000</a>.
+<span class="badge unproven" title="0x2006: word 4184h">unproven e2</span></p>
+<p>The code behind it enters the ignition event code <a class="addr" href="prog-3000.html#r-3E50">0x3E50</a> through the slots <a class="addr" href="atlas.html#a-4145">0x4145</a> and <a class="addr" href="prog-2000.html#r-209D">0x209D</a>. <span class="badge unproven" title="0xA649 JBC RA1, 0, L_A654; 0xA651 LJMP L_4145">unproven e3</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>interrupt entry</td></tr>
 <tr><td>Extent</td><td>4184-4187 (4 bytes, 2 instructions)</td></tr>
@@ -1601,11 +1783,20 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Data</h4>
 <p>No operand of this routine names a register, a memory cell or a calibration item.</p>
 <h4>Unknown</h4>
-<ul><li>The description is recorded as unproven.</li></ul>
+<ul><li>The description is recorded as unproven.</li><li>Which event of the CPU belongs to this vector is unknown from the ROM: the order of the eight vectors is a
+property of the chip, taken from its handbook. There is no test known.</li><li>The level of this entry is unknown in the records: the description of the handler behind the slot is recorded as
+unproven, so the statements here carry that level although the two instructions are quoted. There is
+no test known.</li></ul>
 </section>
 <section class="entry" id="r-4188">
 <h3>4188 int_hsi0</h3>
 <p>HSI.0 interrupt slot. Unused: the vector leads to a bare return. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Two instructions: one that does nothing, then a long jump to <a class="addr" href="prog-a000.html#r-A4A9">0xA4A9</a>, which is a bare return. An interrupt that
+arrives here is dropped. <span class="badge disasm" title="0x4188 NOP; 0x4189 LJMP L_A4A9; 0xA4A9 RET">disasm e1</span></p>
+<p><b>When it runs.</b> Entered by the CPU through the vector word at 0x2008, the fifth of the eight words of the table <a class="addr" href="prog-2000.html#d-2000">0x2000</a>.
+<span class="badge disasm" title="0x2008: word 4188h">disasm e2</span></p>
+<p>The mask byte ADh that the start-up loads at 0x4874 has bit 4 clear, and the slot never ran in the simulator.
+<span class="badge disasm" title="0x4874 LDB INT_MASK, #ADh; coverage_run2_623.csv row 4188-418B: not executed">disasm e3</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>interrupt entry</td></tr>
 <tr><td>Extent</td><td>4188-418B (4 bytes, 2 instructions)</td></tr>
@@ -1631,11 +1822,16 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>4188-418B</td><td>4</td><td>switched off by a flag that the program sets and never clears</td><td>runs when entered through the interrupt vector INT_HSI0 (4188); purpose: HSI.0 vector; INT_MASK bit 4 is never set</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<p>Nothing is recorded as unknown for this entry.</p>
+<ul><li>Which event of the CPU belongs to this vector is unknown from the ROM: the order of the eight vectors is a
+property of the chip, taken from its handbook. There is no test known.</li></ul>
 </section>
 <section class="entry" id="r-418C">
 <h3>418C int_software_timer</h3>
 <p>Software-timer interrupt, every millisecond. Starts the next A/D conversion and books the next software-timer event; the loop behind it adds up the air-flow-meter samples. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Two instructions: the first saves the flag word, which holds the interrupt mask, on the stack and clears it; the
+second is a long jump to <a class="addr" href="prog-a000.html#r-A4AA">0xA4AA</a>. <span class="badge disasm" title="0x418C PUSHF; 0x418D LJMP L_A4AA">disasm e1</span></p>
+<p><b>When it runs.</b> Entered by the CPU through the vector word at 0x200A, the sixth of the eight words of the table <a class="addr" href="prog-2000.html#d-2000">0x2000</a>.
+<span class="badge disasm" title="0x200A: word 418Ch">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>interrupt entry</td></tr>
 <tr><td>Extent</td><td>418C-418F (4 bytes, 2 instructions)</td></tr>
@@ -1657,11 +1853,18 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Data</h4>
 <p>No operand of this routine names a register, a memory cell or a calibration item.</p>
 <h4>Unknown</h4>
-<p>Nothing is recorded as unknown for this entry.</p>
+<ul><li>Which event of the CPU belongs to this vector is unknown from the ROM: the order of the eight vectors is a
+property of the chip, taken from its handbook. There is no test known.</li></ul>
 </section>
 <section class="entry" id="r-4190">
 <h3>4190 int_serial</h3>
 <p>Serial-port interrupt (diagnostic K-line). Sends the next byte of the outgoing message. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Two instructions: the first saves the flag word, which holds the interrupt mask, on the stack and clears it; the
+second is a long jump to <a class="addr" href="prog-2000.html#r-20AF">0x20AF</a>. <span class="badge disasm" title="0x4190 PUSHF; 0x4191 LJMP L_20AF">disasm e1</span></p>
+<p><b>When it runs.</b> Entered by the CPU through the vector word at 0x200C, the seventh of the eight words of the table <a class="addr" href="prog-2000.html#d-2000">0x2000</a>.
+<span class="badge disasm" title="0x200C: word 4190h">disasm e2</span></p>
+<p>The target is a jump slot to the serial interrupt routine <a class="addr" href="prog-2000.html#r-2EAA">0x2EAA</a>. Bit 6 of the interrupt mask, which belongs to
+this slot, is set at 0x2370 and 0x2483 and cleared again by the routine itself. <span class="badge disasm" title="0x20AF LJMP L_2EAA; 0x2370 ORB INT_MASK, #40h; 0x2483 ORB INT_MASK, #40h; 0x2EC4 ANDB INT_MASK, #BFh">disasm e3</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>interrupt entry</td></tr>
 <tr><td>Extent</td><td>4190-4193 (4 bytes, 2 instructions)</td></tr>
@@ -1683,11 +1886,18 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Data</h4>
 <p>No operand of this routine names a register, a memory cell or a calibration item.</p>
 <h4>Unknown</h4>
-<p>Nothing is recorded as unknown for this entry.</p>
+<ul><li>Which event of the CPU belongs to this vector is unknown from the ROM: the order of the eight vectors is a
+property of the chip, taken from its handbook. There is no test known.</li></ul>
 </section>
 <section class="entry" id="r-4194">
 <h3>4194 int_extint</h3>
 <p>External-pin interrupt. Counts pulses (vehicle speed) up to 255. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Two instructions: the first saves the flag word, which holds the interrupt mask, on the stack and clears it; the
+second is a long jump to <a class="addr" href="prog-a000.html#r-A49E">0xA49E</a>. <span class="badge disasm" title="0x4194 PUSHF; 0x4195 LJMP L_A49E">disasm e1</span></p>
+<p><b>When it runs.</b> Entered by the CPU through the vector word at 0x200E, the eighth of the eight words of the table <a class="addr" href="prog-2000.html#d-2000">0x2000</a>.
+<span class="badge disasm" title="0x200E: word 4194h">disasm e2</span></p>
+<p>The code behind it counts the byte RDB up and holds it at FFh. In the second coverage run the slot ran in the
+speed-limit scenario. <span class="badge disasm" title="0xA49E INCB RDB; 0xA4A0 JC L_A4A4; 0xA4A4 LDB RDB, #FFh; coverage_run2_623.csv row 4194-4197: executed in the scenario speed_limit">disasm e3</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>interrupt entry</td></tr>
 <tr><td>Extent</td><td>4194-4197 (4 bytes, 2 instructions)</td></tr>
@@ -1713,11 +1923,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>4194-4197</td><td>4</td><td>needs an input or operating state that no run produced</td><td>runs when entered through the interrupt vector INT_EXTINT (4194); purpose: EXTINT vector (vehicle-speed pulses, not driven in the runs)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<p>Nothing is recorded as unknown for this entry.</p>
+<ul><li>Which event of the CPU belongs to this vector is unknown from the ROM: the order of the eight vectors is a
+property of the chip, taken from its handbook. There is no test known.</li></ul>
 </section>
 <section class="entry" id="d-4198">
 <h3>4198 fill_fd_4198</h3>
 <p>FDh filler (the NOP opcode) between the EPROM jump trampolines; not reached. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> 16 bytes of FDh between the slots <a class="addr" href="#r-4194">0x4194</a> and <a class="addr" href="#r-41A8">0x41A8</a>. FDh is the code of the instruction that does nothing. No
+call, jump or table of the listing leads into the range. <span class="badge disasm" title="0x4198: 16 bytes FDh; no flow of the listing enters the range">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>filler</td></tr>
 <tr><td>Extent</td><td>4198-41A7 (16 bytes)</td></tr>
@@ -1737,6 +1950,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="r-41A8">
 <h3>41A8 tramp_3c1b</h3>
 <p>Call slot into the mask-ROM stub 20EE, which leads to <a class="addr" href="prog-3000.html#r-3C1B">0x3C1B</a>. The wait loop at <a class="addr" href="prog-3000.html#r-3B0D">0x3B0D</a> calls it. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-2000.html#r-20EE">0x20EE</a>, which is itself a jump slot to <a class="addr" href="prog-3000.html#r-3C1B">0x3C1B</a>, the task of the wait loop.
+<span class="badge disasm" title="0x41A8 LJMP L_20EE; 0x20EE LJMP L_3C1B">disasm e1</span></p>
+<p><b>When it runs.</b> Called at one place, 0x3B67 in the wait loop, each time the tick flag RB9 bit 1 is set. <span class="badge disasm" title="0x3B62 JBC RB9, 1, L_3B6F; 0x3B67 LCALL S_41A8">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>jump slot</td></tr>
 <tr><td>Extent</td><td>41A8-41AA (3 bytes, 1 instruction)</td></tr>
@@ -1763,6 +1979,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-41AB">
 <h3>41AB fill_fd_41ab</h3>
 <p>FDh filler (the NOP opcode) between the EPROM jump trampolines; not reached. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> 27 bytes of FDh between the slots <a class="addr" href="#r-41A8">0x41A8</a> and <a class="addr" href="#d-41C6">0x41C6</a>. FDh is the code of the instruction that does nothing. No
+call, jump or table of the listing leads into the range. <span class="badge disasm" title="0x41AB: 27 bytes FDh; no flow of the listing enters the range">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>filler</td></tr>
 <tr><td>Extent</td><td>41AB-41C5 (27 bytes)</td></tr>
@@ -1783,6 +2001,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-41C6">
 <h3>41C6 init_lookup_words</h3>
 <p>41C6 00D0h / 41C8 00D7h: RAM byte addresses dereferenced at 3BEA/3BF2 (LDB R56/R57,[R1C]); 41CA 0006h / 41CC 0006h: map-index offsets R1A for the 20C7 lookups at 3C25/3C35. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Four words used by the wait loop and its task. <a class="addr" href="#d-41C6">0x41C6</a> and 0x41C8 (00D0h, 00D7h) are the addresses of the
+two bytes, RD0 and RD7, that the wait loop stores with fault 066. 0x41CA and 0x41CC (0006h, 0006h) are the
+position in the table index of the curve that converts the two raw sensor bytes in the task <a class="addr" href="prog-3000.html#r-3C1B">0x3C1B</a>.
+<span class="badge disasm" title="0x3BE5 LD R1C, 41C6h; 0x3BEA LDB R56, [R1C]; 0x3BED LD R1C, 41C8h; 0x3BF2 LDB R57, [R1C]; 0x3C25 LD R1A, 41CAh; 0x3C35 LD R1A, 41CCh">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>words</td></tr>
 <tr><td>Extent</td><td>41C6-41CD (8 bytes)</td></tr>
@@ -1806,6 +2028,11 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-41CE">
 <h3>41CE eprom_tail_pointers</h3>
 <p>Addresses in the EPROM tail FE34-FFFC: 41CE-41DC (FE8A FE7A FE7D FEBE FE85 FE89 FE66 FE34) source pointers of the byte copies to [R78] at 27A5-2867; 41DE FE8Ch (CO-adjust list, 2D66/2F3C-2F55); 41E0 FFD0h (3AAE); 41E2 FFCEh (3AD0, pointer to a pointer); 41E4 FFFAh / 41E6 FFFCh: addresses of the stored checksums (3D31/3D3E). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Thirteen words, all addresses in the last part of the EPROM. The first eight (FE8Ah, FE7Ah, FE7Dh, FEBEh,
+FE85h, FE89h, FE66h, FE34h) are used by the reply to serial command 0B. 0x41DE (FE8Ch) is the start of the
+adjustment list. 0x41E0 (FFD0h) and 0x41E2 (FFCEh) point to the list and to the destination word of the
+copy routine <a class="addr" href="prog-3000.html#r-3AAE">0x3AAE</a>. 0x41E4 (FFFAh) and 0x41E6 (FFFCh) are the addresses of the two stored checksum words.
+<span class="badge disasm" title="0x27A5 LD R1E, 41CEh; 0x27F9 LD R1E, 41D0h; 0x2804 LD R1E, 41D2h; 0x281E LD R1E, 41D4h; 0x2846 LD R1E, 41D6h; 0x2851 LD R1E, 41D8h; 0x285C LD R1E, 41DAh; 0x2867 LD R1E, 41DCh; 0x2F3C LD R1E, 41DEh; 0x2D66 CMP R1E, 41DEh; 0x3AAE LD R1E, 41E0h; 0x3AD0 LD R20, 41E2h; 0x3D31 LD R1C, 41E4h; 0x3D3E LD R1C, 41E6h">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>words</td></tr>
 <tr><td>Extent</td><td>41CE-41E7 (26 bytes)</td></tr>
@@ -1844,6 +2071,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-41E8">
 <h3>41E8 ident_field_table</h3>
 <p>Pointers into the EPROM tail FE45 FE4F FE59 FE60 FE63 and byte counts 0A 0A 07 03 03 (what the fields hold is unproven). 283B reads 41F0h again. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> The description of the five identification fields that serial command 00 sends: five address words (FE45h,
+FE4Fh, FE59h, FE60h, FE63h) and, from 0x41F2 on, five length bytes (10, 10, 7, 3, 3). The word at 0x41F0 is
+read once more for the reply to command 0B. <span class="badge disasm" title="0x2702 LD R1E, 41E8h; 0x2707 LDB RDD, 41F2h; 0x2711 LD R1E, 41EAh; 0x2716 LDB RDD, 41F3h; 0x2720 LD R1E, 41ECh; 0x2725 LDB RDD, 41F4h; 0x272F LD R1E, 41EEh; 0x2734 LDB RDD, 41F5h; 0x273E LD R1E, 41F0h; 0x2743 LDB RDD, 41F6h; 0x283B LD R1E, 41F0h">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>bytes</td></tr>
 <tr><td>Extent</td><td>41E8-41F6 (15 bytes)</td></tr>
@@ -1876,6 +2106,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-41F7">
 <h3>41F7 pad_41f7</h3>
 <p>Recorded, not proven: 00h in all 221 images. <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One byte, 00h, between the identification table <a class="addr" href="#d-41E8">0x41E8</a> and the byte <a class="addr" href="#d-41F8">0x41F8</a>. No instruction of the listing names
+the address. <span class="badge unproven">unproven</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>bytes (unread padding)</td></tr>
 <tr><td>Extent</td><td>41F7 (1 bytes)</td></tr>
@@ -1889,11 +2121,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Bytes</h4>
 <pre>41F7: 00</pre>
 <h4>Unknown</h4>
-<ul><li>The type is recorded as unproven.</li></ul>
+<ul><li>The type is recorded as unproven.</li><li>Whether this is filler or data read through a computed pointer is unknown; an operand search of the listing
+found no reader. There is no test known.</li></ul>
 </section>
 <section class="entry" id="d-41F8">
 <h3>41F8 const_41f8</h3>
 <p>64h, stored to 13EAh at 823F/8244. Meaning unproven. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One byte, 64h (100). The code at 0x823F loads it and stores it in <a class="addr" href="../map/#/v/13EA">0x13EA</a>, the byte that the wait loop
+counts down while it holds bit 5 of port 2 low. <span class="badge disasm" title="0x823F LDB R1C, 41F8h; 0x8244 STB R1C, 13EAh; 0x3B40 LDB R1D, 13EAh; 0x3B45 SUBB R1D, R1C; 0x3B5D STB R1D, 13EAh">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>one byte</td></tr>
 <tr><td>Extent</td><td>41F8 (1 bytes)</td></tr>
@@ -1915,6 +2150,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h3>41F9 unknown_41f9</h3>
 <p>What these bytes are is unknown: no reader and no meaning was found. <span class="badge unproven">unknown</span></p>
 <p>Recorded, not proven: 00h C3h A2h in the 187 images that are not SW 715 (V8 images too); SW 715 is laid out differently from 4256 on and has 00 D7 00 here. <span class="badge unproven">unknown</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Three bytes, 00h, C3h and A2h, between the byte <a class="addr" href="#d-41F8">0x41F8</a> and the two bytes at <a class="addr" href="#d-41FC">0x41FC</a>. No instruction of the
+listing names the address. <span class="badge unproven">unproven</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>unknown</td></tr>
 <tr><td>Extent</td><td>41F9-41FB (3 bytes)</td></tr>
@@ -1929,11 +2166,15 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Bytes</h4>
 <pre>41F9: 00 C3 A2</pre>
 <h4>Unknown</h4>
-<ul><li>Meaning: unknown. What was tried: no operand; 823F LDB R1C,41F8h is a byte load; not read in 28 runs</li></ul>
+<ul><li>Meaning: unknown. What was tried: no operand; 823F LDB R1C,41F8h is a byte load; not read in 28 runs</li><li>What the bytes are is unknown. An operand search of the whole listing found no reader and no table pointer leads
+here; a read through a computed pointer cannot be ruled out. There is no test known.</li></ul>
 </section>
 <section class="entry" id="d-41FC">
 <h3>41FC coproc_init_const</h3>
 <p>41FC 00h (init byte 6), 41FD 0Ah (init byte 3), sent by 51C7 LDB R20,[R1E] / 51CA STB R20,0440h. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Two bytes, 00h and 0Ah. No instruction names them; the address table <a class="addr" href="#d-4202">0x4202</a> points to both (its sixth word
+is 41FCh, its third 41FDh), and the code at 0x51C4-0x51CA sends the byte behind each word of that table to
+the port <a class="addr" href="bits.html#v-0440">0x0440</a>. <span class="badge disasm" title="0x4202: words 41FFh 4200h 41FDh 40E6h 0048h 41FCh; 0x51C4 LD R1E, [R1C]+; 0x51C7 LDB R20, [R1E]; 0x51CA STB R20, 0440h">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>bytes</td></tr>
 <tr><td>Extent</td><td>41FC-41FD (2 bytes)</td></tr>
@@ -1952,6 +2193,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-41FF">
 <h3>41FF coproc_init_header</h3>
 <p>55h AAh: init bytes 1-2. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Two bytes, 55h and AAh. No instruction names them; the first two words of the address table <a class="addr" href="#d-4202">0x4202</a> point to
+them, so they are the first two bytes that the code at 0x51C4-0x51CA sends to the port <a class="addr" href="bits.html#v-0440">0x0440</a>.
+<span class="badge disasm" title="0x4202: words 41FFh 4200h; 0x51AC LD R1C, #4202h; 0x51C4 LD R1E, [R1C]+; 0x51C7 LDB R20, [R1E]; 0x51CA STB R20, 0440h">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>bytes</td></tr>
 <tr><td>Extent</td><td>41FF-4200 (2 bytes)</td></tr>
@@ -1971,6 +2215,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-4201">
 <h3>4201 pad_4201</h3>
 <p>Recorded, not proven: 00h in all 221 images. <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One byte, 00h, between the two bytes at <a class="addr" href="#d-41FF">0x41FF</a> and the address table <a class="addr" href="#d-4202">0x4202</a>. No instruction of the listing names
+the address. <span class="badge unproven">unproven</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>bytes (unread padding)</td></tr>
 <tr><td>Extent</td><td>4201 (1 bytes)</td></tr>
@@ -1984,11 +2230,16 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Bytes</h4>
 <pre>4201: 00</pre>
 <h4>Unknown</h4>
-<ul><li>The type is recorded as unproven.</li></ul>
+<ul><li>The type is recorded as unproven.</li><li>Whether this is filler or data read through a computed pointer is unknown; an operand search of the listing
+found no reader. There is no test known.</li></ul>
 </section>
 <section class="entry" id="d-4202">
 <h3>4202 coproc_init_pointer_table</h3>
 <p>Byte addresses of the 30-byte co-processor init block (ROM bytes 41FF/4200/41FD/40E6/41FC, R48/R4A/R4B/R49, RAM 145Ch-1561h). Each target byte is sent at 51C7/51CA. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Thirty address words. The code at 0x51AC-0x51EE walks through them and sends the byte that each word points
+to, one after the other, to the port <a class="addr" href="bits.html#v-0440">0x0440</a>; between two bytes it waits for bit 6 of port 1 to change. The
+first six words point to constants in the ROM and to the register R48, the others to registers and RAM
+cells. The walk ends when the pointer is above 423Ch. <span class="badge disasm" title="0x51AC LD R1C, #4202h; 0x51B0 JBS PORT1, 6, L_51BE; 0x51BE CMP R1C, #423Ch; 0x51C2 JH L_51F0; 0x51C4 LD R1E, [R1C]+; 0x51C7 LDB R20, [R1E]; 0x51CA STB R20, 0440h; 0x51CF JBC PORT1, 6, L_51DD; 0x51DD CMP R1C, #423Ch; 0x51E1 JH L_51F0; 0x51E3 LD R1E, [R1C]+; 0x51E6 LDB R20, [R1E]; 0x51E9 STB R20, 0440h; 0x51EE SJMP L_51B0">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of addresses</td></tr>
 <tr><td>Extent</td><td>4202-423D (60 bytes)</td></tr>
@@ -2009,11 +2260,15 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 4220: 5F 15 60 15 61 15 56 15 4E 15 57 15 4F 15 58 15
 4230: 50 15 59 15 51 15 5A 15 52 15 5B 15 53 15</pre>
 <h4>Unknown</h4>
-<p>Nothing is recorded as unknown for this entry.</p>
+<ul><li>What the receiver at the port <a class="addr" href="bits.html#v-0440">0x0440</a> does with the thirty bytes is unknown from the code. That it is the
+injection co-processor is the reading of the hardware chapter. Car check F06.</li></ul>
 </section>
 <section class="entry" id="d-423E">
 <h3>423E coproc_init_pointer_tail</h3>
 <p>Words 155C 1554 155D 1555. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Four address words (155Ch, 1554h, 155Dh, 1555h) that continue the pattern of the table in front of them. The
+walk at 0x51AC stops when its pointer is above 423Ch, so on this ROM these words are not read.
+<span class="badge disasm" title="0x51BE CMP R1C, #423Ch; 0x51C2 JH L_51F0; 0x51DD CMP R1C, #423Ch; 0x51E1 JH L_51F0">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of words</td></tr>
 <tr><td>Extent</td><td>423E-4245 (8 bytes)</td></tr>
@@ -2033,6 +2288,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-4246">
 <h3>4246 segment_mode_bytes</h3>
 <p>A750 LDB RBF,4246h[R8E]; 4DD2 reads 424Bh at start-up. Values 02 02 0F 02 02 0F; meaning unproven. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Six bytes (02h, 02h, 0Fh, 02h, 02h, 0Fh) read with the index R8E into RBF at 0xA750. The hand-over block
+loads the last of them, 0x424B (0Fh), into RBF directly (0x4DD2). <span class="badge disasm" title="0xA750 LDB RBF, 4246h[R8E]; 0x4DD2 LDB RBF, 424Bh">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of bytes</td></tr>
 <tr><td>Extent</td><td>4246-424B (6 bytes)</td></tr>
@@ -2049,11 +2306,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Bytes</h4>
 <pre>4246: 02 02 0F 02 02 0F</pre>
 <h4>Unknown</h4>
-<p>Nothing is recorded as unknown for this entry.</p>
+<ul><li>What the two values 02h and 0Fh select is unknown in this text; RBF is used by the tooth interrupt code
+outside this address range. There is no test known.</li></ul>
 </section>
 <section class="entry" id="d-424C">
 <h3>424C segment_mode_tail</h3>
 <p>00h 00h. R8E is written only by CLR (A9D8), LD #0003h (A9E5, AEED, AF35), LD #0000h (AA04, AF0C, AF29), the INC at AB5E and the reset value 8000h (4877). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Two bytes of 00h behind the six bytes of the table <a class="addr" href="#d-4246">0x4246</a>. No instruction names their addresses.
+<span class="badge disasm" title="0x424C: 00 00; no operand of the listing names 424Ch or 424Dh; 0xA750 LDB RBF, 4246h[R8E]">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of bytes</td></tr>
 <tr><td>Extent</td><td>424C-424D (2 bytes)</td></tr>
@@ -2072,6 +2332,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-424E">
 <h3>424E segment_angle_bytes</h3>
 <p>70 48 20 70 48 20, used by the crank-segment code (A68B SUBB, A6FA CMPB, B609 LDBZE); meaning unproven. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Six bytes (70h, 48h, 20h, 70h, 48h, 20h) read with an index by the tooth interrupt code: subtracted at
+0xA68B, compared at 0xA6FA, loaded at 0xB609. <span class="badge disasm" title="0xA68B SUBB R5E, R5C, 424Eh[R90]; 0xA6FA CMPB R5E, 424Eh[R90]; 0xB609 LDBZE R38, 424Eh[R8E]">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of bytes</td></tr>
 <tr><td>Extent</td><td>424E-4253 (6 bytes)</td></tr>
@@ -2090,11 +2352,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <pre>424E: 70 48
 4250: 20 70 48 20</pre>
 <h4>Unknown</h4>
-<p>Nothing is recorded as unknown for this entry.</p>
+<ul><li>What the three values 70h, 48h and 20h stand for is unknown in this text; an angle inside the engine cycle
+would fit their use, which is described with that code. There is no test known.</li></ul>
 </section>
 <section class="entry" id="d-4254">
 <h3>4254 segment_angle_tail</h3>
 <p>70h 48h continue the 70 48 20 pattern of the six read slots; V8 images carry 70 52 34 16 70 52 34 16 (8 distinct slots). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Two bytes, 70h and 48h, that continue the pattern of the six bytes in front of them. No instruction names
+their addresses. <span class="badge disasm" title="0x4254: 70 48; no operand of the listing names 4254h or 4255h; 0xB609 LDBZE R38, 424Eh[R8E]">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of bytes</td></tr>
 <tr><td>Extent</td><td>4254-4255 (2 bytes)</td></tr>
@@ -2113,6 +2378,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-4256">
 <h3>4256 port_nibble_table</h3>
 <p>D0DBh = 08h in all 70 images of SW 623 whose calibration starts at D002h (selects 425Eh = 40h, read in the trace); the default-descriptor run reads 425Dh (index 07h from 43C5h = 42ECh + D9h). The index is calibration data and no code bound limits it. The V8 images carry the same 10 bytes. the selected byte is ORed into the high nibble of RA4 and written to port <a class="addr" href="../map/#/v/08FE">0x08FE</a>. Ten entries before the sensor-select table <a class="addr" href="#d-4260">0x4260</a>. Frequencies open (IC datasheet). Scaling: raw port nibble. meaning: disasm-confirmed (port value); physical meaning open; scaling: n/a. Evidence: 69D9 LDB R1C,4256h[R1C]; 69E5 STB RA4,08FEh. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Ten bytes for the high four bits of the latch <a class="addr" href="../map/#/v/08FE">0x08FE</a>. The calibration byte <a class="addr" href="cal-knock.html#c-D0DB">0xD0DB</a> is the index: the byte
+selected is put into the high four bits of the image RA4 and written to the latch, once in the start-up
+block (0x4B6C-0x4B7C) and again at <a class="addr" href="prog-6000.html#r-69D4">0x69D4</a>. The stock index 8 selects 40h. <span class="badge disasm" title="0x4B6C LDBZE R1C, 00D9h[R68]; 0x4B71 LDB R1C, 4256h[R1C]; 0x4B76 ANDB RA4, #0Fh; 0x4B79 ORB RA4, R1C; 0x4B7C STB RA4, 08FEh; 0x69D4 LDBZE R1C, 00D9h[R68]; 0x69D9 LDB R1C, 4256h[R1C]; 0x69DF ANDB RA4, #0Fh; byte at 0xD0DB = 08h; byte at 0x425E = 40h">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of bytes</td></tr>
 <tr><td>Extent</td><td>4256-425F (10 bytes)</td></tr>
@@ -2130,11 +2398,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Bytes</h4>
 <pre>4256: 80 A0 B0 C0 60 00 20 30 40 00</pre>
 <h4>Unknown</h4>
-<p>Nothing is recorded as unknown for this entry.</p>
+<ul><li>What the four bits set in the device behind the latch is unknown from the code; that it is the filter of
+the knock sensor circuit is document-level. Car check K02.</li></ul>
 </section>
 <section class="entry" id="d-4260">
 <h3>4260 adc_cylinder_bytes</h3>
 <p>Pairs per cylinder slot (even byte ORed into RA5 before an A/D start, odd byte ORed into R21 at 6AE8): 08 04 00 02 x 3. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Twelve bytes, the pattern 08h, 04h, 00h, 02h three times. Read with an index at 0xA84B, where the byte is
+set in the latch image RA5, and with the base 4261h at 0x6AE8, where it is set in R21. <span class="badge disasm" title="0xA84B ORB RA5, 4260h[R5C]; 0x6AE8 ORB R21, 4261h[R1C]">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of bytes</td></tr>
 <tr><td>Extent</td><td>4260-426B (12 bytes)</td></tr>
@@ -2157,6 +2428,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-426C">
 <h3>426C adc_cylinder_tail</h3>
 <p>08h 04h 00h 02h repeat the 4-byte pattern of the 12 read bytes. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Four bytes that repeat the pattern 08h, 04h, 00h, 02h once more. No instruction names their addresses.
+<span class="badge disasm" title="0x426C: 08 04 00 02; no operand of the listing names 426Ch to 426Fh; 0xA84B ORB RA5, 4260h[R5C]">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of bytes</td></tr>
 <tr><td>Extent</td><td>426C-426F (4 bytes)</td></tr>
@@ -2175,6 +2448,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-4270">
 <h3>4270 adc_mux_base</h3>
 <p>8Ch ORed into RA5 at 4908 and A835. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One byte, 8Ch, that is set in the latch image RA5 at 0x4908 in the start-up block and at 0xA835.
+<span class="badge disasm" title="0x4905 ANDB RA5, #02h; 0x4908 ORB RA5, 4270h; 0x490D STB RA5, 08FFh; 0xA835 ORB RA5, 4270h">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>one byte</td></tr>
 <tr><td>Extent</td><td>4270 (1 bytes)</td></tr>
@@ -2196,6 +2471,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-4271">
 <h3>4271 adc_mux_table</h3>
 <p>41 00 10 20 40 50 60 70, ORed into RA5. Index 0 is only reached through the direct read. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Eight bytes (41h, 00h, 10h, 20h, 40h, 50h, 60h, 70h) that are set in the latch image RA5: the first one
+directly at 0xA7FE, the others with an index at 0xA855. <span class="badge disasm" title="0xA7FE ORB RA5, 4271h; 0xA855 ORB RA5, 4271h[R5C]">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of bytes</td></tr>
 <tr><td>Extent</td><td>4271-4278 (8 bytes)</td></tr>
@@ -2218,6 +2495,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-4279">
 <h3>4279 pad_4279</h3>
 <p>Recorded, not proven: 00h in the 187 images that are not SW 715 (SW 715 has another layout here); V8 images have the same 9 mux bytes. <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One byte, 00h, between the bytes at <a class="addr" href="#d-4271">0x4271</a> and the converter scan list <a class="addr" href="#d-427A">0x427A</a>. No instruction of the listing
+names the address. <span class="badge unproven">unproven</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>bytes (unread padding)</td></tr>
 <tr><td>Extent</td><td>4279 (1 bytes)</td></tr>
@@ -2231,11 +2510,19 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Bytes</h4>
 <pre>4279: 00</pre>
 <h4>Unknown</h4>
-<ul><li>The type is recorded as unproven.</li></ul>
+<ul><li>The type is recorded as unproven.</li><li>Whether this is filler or data read through a computed pointer is unknown; an operand search of the listing
+found no reader. There is no test known.</li></ul>
 </section>
 <section class="entry" id="d-427A">
 <h3>427A adc_scan_list</h3>
 <p>A/D scan list of the A/D-done ISR: (command word, destination RAM address). Sim-confirmed there for the coolant/intake entries. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> The scan list of the analog-to-digital converter: ten pairs of a command word and a destination address.
+The start-up block points R70 at the list (0x485D); the timer interrupt code takes the next pair on each
+turn, stores the converted byte at the destination and starts again at the first pair when the pointer has
+reached 42A0h. The destinations in the order of the list are <a class="addr" href="../map/#/v/129A">0x129A</a>, <a class="addr" href="../map/#/v/1453">0x1453</a>, <a class="addr" href="../map/#/v/1454">0x1454</a>, <a class="addr" href="../map/#/v/1451">0x1451</a>, 0x1452,
+0x12BE, three times <a class="addr" href="../map/#/v/1454">0x1454</a> again, and <a class="addr" href="../map/#/v/1450">0x1450</a>. <span class="badge disasm" title="0x485D LD R70, #427Ah; 0xA544 LD R44, [R70]+; 0xA547 CMP R70, #42A0h; 0xA54B JNC L_A551; 0xA54D LD R70, #427Ah; 0xA554 JBS AD_RESULT, 3, L_A554; 0xA557 STB R03, [R44]; 0x427A: 000Eh 129Ah, 000Bh 1453h, 000Ah 1454h, 000Dh 1451h, 0009h 1452h, 000Ch 12BEh, 000Ah 1454h, 000Ah 1454h, 000Ah 1454h, 0009h 1450h">disasm e1</span></p>
+<p>The scan leaves the converter alone while RBC bit 7 is set; serial command 08 sets that bit while it uses
+the converter itself. <span class="badge disasm" title="0xA551 JBS RBC, 7, L_A55A; 0x2957 ORB RBC, #80h; 0x29AE ANDB RBC, #7Fh">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>array of records</td></tr>
 <tr><td>Extent</td><td>427A-42A1 (40 bytes)</td></tr>
@@ -2262,6 +2549,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-42A2">
 <h3>42A2 fault_flag_bit_map</h3>
 <p>Byte n = (flag byte offset &lt;&lt; 4) | bit: 8284-8290 test bit (n AND 0Fh) of 1018h + (n &gt;&gt; 4); paired with the calibration word 08h[R6A+2n] (8298/82A1). Meaning of the flags unproven. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Fifty-four bytes that each name one flag bit: the high four bits are the distance of a byte from <a class="addr" href="bits.html#v-1018">0x1018</a>, the
+low four bits the number of a bit in it. The code at 0x827D-0x8290 takes the entry with the index R24 and
+tests that bit. <span class="badge disasm" title="0x827D LDBZE R1E, 42A2h[R24]; 0x8284 SHRL R1C, #4; 0x8287 SHRB R1D, #4; 0x828A LDB R1C, #01h; 0x828D SHLB R1C, R1D; 0x8290 ANDB ZERO_REG, R1C, 1018h[R1E]">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of bytes</td></tr>
 <tr><td>Extent</td><td>42A2-42D7 (54 bytes)</td></tr>
@@ -2286,6 +2576,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h3>42D9 unknown_42d9</h3>
 <p>What these bytes are is unknown: no reader and no meaning was found. <span class="badge unproven">unknown</span></p>
 <p>Recorded, not proven: 05 3C 32 7F FC 2F in the 149 images of SW 609/623/965. The 36 V8 images and the 2 SW 177 images carry FF 05 3C 32 7F FC 2F 00 one byte earlier, directly before their copy of the default map (V8: FF at 42D7), so a constant that travels with the default map, not tied to the cylinder count. <span class="badge unproven">unknown</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Six bytes, 05h, 3Ch, 32h, 7Fh, FCh and 2Fh, directly in front of the default table <a class="addr" href="#d-42DF">0x42DF</a>. No instruction of the
+listing names the address. <span class="badge unproven">unproven</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>unknown</td></tr>
 <tr><td>Extent</td><td>42D9-42DE (6 bytes)</td></tr>
@@ -2300,11 +2592,16 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Bytes</h4>
 <pre>42D9: 05 3C 32 7F FC 2F</pre>
 <h4>Unknown</h4>
-<ul><li>Meaning: unknown. What was tried: no operand; no pointer word; not read in 28 runs or in the run with the default descriptor selected (that run ends in RST 4D6F after 54 ms)</li></ul>
+<ul><li>Meaning: unknown. What was tried: no operand; no pointer word; not read in 28 runs or in the run with the default descriptor selected (that run ends in RST 4D6F after 54 ms)</li><li>What the bytes are is unknown. An operand search of the whole listing found no reader and no table pointer leads
+here; a read through a computed pointer cannot be ruled out. There is no test known.</li></ul>
 </section>
 <section class="entry" id="d-42DF">
 <h3>42DF ram_index_default_map</h3>
 <p>S_4ECC (4ED9-4EE8) stores #42DFh in every word of the RAM map index 1E08h-1F33h; called from 4821 when R6E = 1E08h, i.e. when the walk took the default descriptor FE24h (FE14-FE23 blank). Emulator, blank-descriptor copy of b7ae88a5: the index holds only 42DFh and 42E9h after S_4ECC; reads of 42DF-42E3 in the plain run (reset at 4D6F), 42DF-42E7 with RCA.0 held set. Bytes 00 02 40 40 40 02 40 40 1E 1E: input register 00h (ZERO_REG), N = 2. the one-axis 33C2 layout spans 42DF-42E4. The entry ends at 42E8 because 42E9 is a pointer target of its own (4EF1-4F00). Readers through pointers: the map lookups 33AE / 33C2 / 3431 / 343C / 3563 through the RAM index. <span class="badge sim">sim-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Ten bytes that stand in for every table when no calibration record is programmed: the routine <a class="addr" href="#r-4ECC">0x4ECC</a> writes
+the address 42DFh into every word of the table index in RAM, so each lookup finds this one small table.
+Read as a curve its first byte, 00h, names the register that always reads zero as the input, and its second
+byte gives two points. <span class="badge disasm" title="tests/test_default_block.py ram_setup_routine and descriptor_bytes_and_walk; 0x4ED9 LD R1C, #1E08h; 0x4EDD LD R1E, #42DFh; 0x4EE1 ST R1E, [R1C]+; 0x4EE4 CMP R1C, #1F34h; 0x4EE8 JNC L_4EE1">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table structure (header, axis, data)</td></tr>
 <tr><td>Extent</td><td>42DF-42E8 (10 bytes)</td></tr>
@@ -2327,6 +2624,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-42E9">
 <h3>42E9 ram_index_special_map</h3>
 <p>4EF1-4F00 store #42E9h in RAM map-index slots 1F0Ch and 1F16h (offsets 0104h, 010Eh). 4EEA-4EEE store R1E = 42DFh (not 42E9h) into 1F06h, so slot 1F06h (offset 00FEh) points to ram_index_default_map; the run confirms 42E9h in exactly 1F0C and 1F16. Bytes 0Ch 0Ch 00h. Read as a data-only base: slot 1F0C = map 130 offset 0104h (33AE), slot 1F16 = offset 010Eh (6AC6 ADD R1C,R4E,010Eh[R6E], byte-table base, bound of R4E unproven). 42EB (00h) is the byte before the even self pointer 42EC; the 36 V8 images have no such byte. Readers through pointers: RAM index slots 1F0C and 1F16. <span class="badge sim">sim-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Three bytes (0Ch, 0Ch, 00h) that stand in for two tables without an axis when no calibration record is
+programmed: the routine <a class="addr" href="#r-4ECC">0x4ECC</a> writes the address 42E9h into the two words 0x1F0C and 0x1F16 of the table
+index in RAM. <span class="badge disasm" title="tests/test_default_block.py ram_setup_routine; 0x4EF1 LD R1E, #42E9h; 0x4EF5 LD R1C, #1F0Ch; 0x4EF9 ST R1E, [R1C]; 0x4EFC LD R1C, #1F16h; 0x4F00 ST R1E, [R1C]">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table structure (header, axis, data)</td></tr>
 <tr><td>Extent</td><td>42E9-42EB (3 bytes)</td></tr>
@@ -2348,6 +2648,12 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-42EC">
 <h3>42EC default_cal_r68_block</h3>
 <p>Taken when FE14-FE23 are all FFh: the walk 2EDB-2F33 then loads R68 = 42ECh, R6A = 43F0h, R6C = 1A08h, R6E = 1E08h (sim-confirmed). The run gate 4D60-4D74 resets (4D6F RST) unless RCA.0 is set, which only 302D does (serial code); with RCA.0 set the serial write service 2A27 can write any RAM address (2B3B STB R21,[R1E]), the only static writer found for the RAM tables 1A08-1D13 and index 1E08-1F33. With RCA.0 held set the engine code reads its scalars here and nothing from D002-D28D. 149 of the 260 bytes differ from D002-D105. Purpose (development / calibration-tool mode with RAM maps): unproven. <span class="badge sim">sim-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> A block of 260 bytes with the same layout as the first part of the calibration, the part addressed through
+the base register R68. It is used in place of that part when the search for the calibration record ends at
+the last record, <a class="addr" href="atlas.html#a-FE24">0xFE24</a>, which loads R68 with 42ECh. The first word of the block is its own address.
+<span class="badge sim" title="tests/test_default_block.py descriptor_bytes_and_walk: the search on a copy of the ROM with a blank block 0xFE14 returns 42ECh, 43F0h, 1A08h, 1E08h">sim e1</span></p>
+<p>On this ROM the record at <a class="addr" href="../map/#/c/FE14">0xFE14</a> is programmed, so the search never reaches <a class="addr" href="atlas.html#a-FE24">0xFE24</a> and no instruction reads
+this block. <span class="badge disasm" title="ROM bytes 0xFE14: D0 02 D1 06 D2 8E E6 7E; 0x2F06 CMPB R1E, [R1C]+; 0x2F09 JNE L_2EF1; 0x2F17 LDB R69, -0Fh[R1C]; 0x2F1B LDB R68, -0Eh[R1C]">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>default calibration block</td></tr>
 <tr><td>Extent</td><td>42EC-43EF (260 bytes)</td></tr>
@@ -2378,11 +2684,18 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 43D0: 0A C9 90 4D FF 04 07 35 00 04 00 50 32 80 06 70
 43E0: 71 0D 83 50 80 80 80 80 80 80 80 80 04 5A 4D 0A</pre>
 <h4>Unknown</h4>
-<ul><li>Which instruction reads it: not found by operand; a read through a pointer is not derived here.</li></ul>
+<ul><li>Which instruction reads it: not found by operand; a read through a pointer is not derived here.</li><li>What the default block is for is unknown; a mode for development work with the tables in RAM would fit the
+code, which cannot show its purpose. There is no test known.</li></ul>
 </section>
 <section class="entry" id="d-43F0">
 <h3>43F0 default_cal_r6a_block</h3>
 <p>Word at 43F0h = 43F0h (self pointer, as D106h). Contains a fault-code list at 43F2h (read in the default-mode run, 43F2-4452) and a blink-code list at 4484h like D108h / D19Ah. 74 of the 392 bytes differ from D106-D28D. Each stock M331 program version has its own default block of its own data-set length. Readers: every disp[R6A] operand in default mode (blank-descriptor run: 86 distinct bytes of 43F0-4577 read with RCA.0 held set, highest 4576). <span class="badge sim">sim-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> A block of 392 bytes with the same layout as the second part of the calibration, the part addressed through
+the base register R6A. It is used in place of that part when the search for the calibration record ends at
+the last record, <a class="addr" href="atlas.html#a-FE24">0xFE24</a>, which loads R6A with 43F0h. The first word of the block is its own address.
+<span class="badge sim" title="tests/test_default_block.py descriptor_bytes_and_walk: the search on a copy of the ROM with a blank block 0xFE14 returns 42ECh, 43F0h, 1A08h, 1E08h">sim e1</span></p>
+<p>On this ROM the record at <a class="addr" href="../map/#/c/FE14">0xFE14</a> is programmed, so the search never reaches <a class="addr" href="atlas.html#a-FE24">0xFE24</a> and no instruction reads
+this block. <span class="badge disasm" title="ROM bytes 0xFE14: D0 02 D1 06 D2 8E E6 7E; 0x2F06 CMPB R1E, [R1C]+; 0x2F09 JNE L_2EF1; 0x2F1F LDB R6B, -0Dh[R1C]; 0x2F23 LDB R6A, -0Ch[R1C]">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>default calibration block</td></tr>
 <tr><td>Extent</td><td>43F0-4577 (392 bytes)</td></tr>
@@ -2425,6 +2738,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-4578">
 <h3>4578 sched_step_table_15f6</h3>
 <p>Step table of the output-stage test sequences (step pointer 15F6h); BR 73E7 and 7603. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Thirty-six address words, the steps of a sequence that runs in the code from <a class="addr" href="prog-7000.html#r-7107">0x7107</a> to <a class="addr" href="prog-7000.html#r-7753">0x7753</a>. The
+start-up block points the step pointer <a class="addr" href="../map/#/v/15F6">0x15F6</a> at the first word (0x4BC8); the indirect jumps at 0x73E7 and
+0x7603 go to the word the pointer names. <span class="badge disasm" title="0x4BC8 LD R1C, #4578h; 0x4BCC ST R1C, 15F6h; 0x73E4 LD R1C, [R1C]; 0x73E7 BR [R1C]; listing header: the jumps at 0x73E7 and 0x7603 take their targets from the table 0x4578-0x45BE">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of addresses</td></tr>
 <tr><td>Extent</td><td>4578-45BF (72 bytes)</td></tr>
@@ -2462,11 +2778,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 45A0: 1E 76 31 76 93 75 23 77 C0 75 8F 71 76 75 53 76
 45B0: D9 75 53 77 05 76 8F 71 76 75 A4 76 1E 76 53 77</pre>
 <h4>Unknown</h4>
-<p>Nothing is recorded as unknown for this entry.</p>
+<ul><li>What the sequence tests or switches is unknown in this text; its steps lie outside this address range and
+are described there. Car check D03.</li></ul>
 </section>
 <section class="entry" id="d-45C0">
 <h3>45C0 pad_45c0</h3>
 <p>Recorded, not proven: 0000h at the end constant of the same CMP in all 185 images that have the 15F6h step table (hw 0261200413 and 0261203506; the table is at other addresses in SW 177, 609 and 715). <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One word, 0000h, between the step table <a class="addr" href="#d-4578">0x4578</a> and the records <a class="addr" href="#d-45C2">0x45C2</a>. No instruction of the listing names the
+address. <span class="badge unproven">unproven</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>one word (unread padding)</td></tr>
 <tr><td>Extent</td><td>45C0-45C1 (2 bytes)</td></tr>
@@ -2482,11 +2801,16 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Bytes</h4>
 <pre>45C0: 00 00</pre>
 <h4>Unknown</h4>
-<ul><li>The type is recorded as unproven.</li></ul>
+<ul><li>The type is recorded as unproven.</li><li>Whether this is filler or data read through a computed pointer is unknown; an operand search of the listing
+found no reader. There is no test known.</li></ul>
 </section>
 <section class="entry" id="d-45C2">
 <h3>45C2 sched_records_15f8</h3>
 <p>Record fields (7653-7692, 76A4-76E9, 75CE-762F): +0 word offset into R6A (fault code word, 7675 ADD R20,R6A,[R1C]); +2, +4 words: RAM byte addresses for R56/R57 (freeze bytes, 7667-7672); +6/+8/+A/+C code addresses (BR 75D7/75EA/761C/762F); +E bit mask and +F its complement for flags 101Ch. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Four records of 16 bytes for the same sequence as the table <a class="addr" href="#d-4578">0x4578</a>. Each record holds a position in the
+fault list, two register addresses (00D0h and one of 00D5h, 00D8h, 00D7h), four code addresses and a bit
+mask with its complement (10h, 01h, 04h, 08h). The start-up block points the record pointer <a class="addr" href="../map/#/v/15F8">0x15F8</a> at the
+first record (0x4BBF); the code loads the address of the table again at 0x7648 and 0x7776. <span class="badge disasm" title="0x4BBF LD R1C, #45C2h; 0x4BC3 ST R1C, 15F8h; 0x7648 LD R1E, #45C2h; 0x7776 LD R1E, #45C2h; 0x45C2: 0072h 00D0h 00D5h 72EDh 7307h 7352h 7367h 10h EFh">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>array of records</td></tr>
 <tr><td>Extent</td><td>45C2-4601 (64 bytes)</td></tr>
@@ -2514,6 +2838,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="d-4602">
 <h3>4602 pad_4602</h3>
 <p>Recorded, not proven: 0000h at the end constant of the same CMP in all 185 images that have the 15F8h records. <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One word, 0000h, between the records <a class="addr" href="#d-45C2">0x45C2</a> and the step table <a class="addr" href="#d-4604">0x4604</a>. No instruction of the listing names the
+address. <span class="badge unproven">unproven</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>one word (unread padding)</td></tr>
 <tr><td>Extent</td><td>4602-4603 (2 bytes)</td></tr>
@@ -2530,11 +2856,15 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h4>Bytes</h4>
 <pre>4602: 00 00</pre>
 <h4>Unknown</h4>
-<ul><li>The type is recorded as unproven.</li></ul>
+<ul><li>The type is recorded as unproven.</li><li>Whether this is filler or data read through a computed pointer is unknown; an operand search of the listing
+found no reader. There is no test known.</li></ul>
 </section>
 <section class="entry" id="d-4604">
 <h3>4604 sched_step_table_17c4</h3>
 <p>Step table of the second test-sequence engine (step pointer 17C4h). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Fifty-two address words, the steps of a second sequence that runs in the code from <a class="addr" href="prog-7000.html#r-7B7A">0x7B7A</a> to <a class="addr" href="prog-7000.html#r-7E35">0x7E35</a>. The
+start-up block points the step pointer <a class="addr" href="../map/#/v/17C4">0x17C4</a> at the first word (0x4BED); the code at 0x7B51-0x7B60 jumps
+to the word the pointer names when the pointer lies from 4604h to 466Ah. <span class="badge disasm" title="0x4BED LD R1C, #4604h; 0x4BF1 ST R1C, 17C4h; 0x7B51 CMP R1C, #4604h; 0x7B55 JNC L_7B62; 0x7B57 CMP R1C, #466Ah; 0x7B5B JH L_7B62; 0x7B5D LD R1C, [R1C]; 0x7B60 BR [R1C]">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>table of addresses</td></tr>
 <tr><td>Extent</td><td>4604-466B (104 bytes)</td></tr>
@@ -2580,11 +2910,29 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 4650: F9 7B F3 7D DB 7C E3 7B F9 7B E4 7D 1B 7C E3 7B
 4660: F9 7B 02 7E 0B 7E E3 7B F9 7B 35 7E</pre>
 <h4>Unknown</h4>
-<p>Nothing is recorded as unknown for this entry.</p>
+<ul><li>What the sequence tests or switches is unknown in this text; its steps lie outside this address range and
+are described there. Car check D03.</li></ul>
 </section>
 <section class="entry" id="r-466C">
 <h3>466C ram_cold_init</h3>
 <p>Restart of the working RAM when the RAM check at start fails (power was lost or RAM is damaged). Starts a fresh fault memory with one record, clears or presets the counters and learned values, and writes the check word 0xCCCC. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> The cold initialisation of the RAM: it gives the cells that normally outlive a restart their first values.
+It runs when the check after a reset finds that the RAM was not kept, which is the case for a RAM that
+reads FFh everywhere, the state after the unit was without supply. <span class="badge sim" title="tests/test_coverage_run2.py: a traced run on a blank RAM reaches the cold RAM initialisation 466C; coverage_run2_623.csv rows 466C-476A executed in the scenario cold_start, power-up RAM filled FFh">sim e1</span></p>
+<p>Fault memory: it loads the base registers (<a class="addr" href="#r-412C">0x412C</a>), sets the end pointer <a class="addr" href="../map/#/v/11DC">0x11DC</a> to 103Eh and writes one
+record at <a class="addr" href="../map/#/v/1038">0x1038</a>: a word made of the low byte of the second fault-list word (<a class="addr" href="cal-diagnosis.html#c-D10A">0xD10A</a>) with flag bits in its
+high byte, the old content of the marker word <a class="addr" href="../map/#/v/1014">0x1014</a> as its two extra bytes, and the count 1. Then it calls <a class="addr" href="prog-8000.html#r-84AC">0x84AC</a> and <a class="addr" href="prog-6000.html#r-6FA2">0x6FA2</a>. <span class="badge disasm" title="0x466C LD SP, #0100h; 0x4670 LCALL S_412C; 0x4673 LD R22, #103Eh; 0x4677 ST R22, 11DCh; 0x467C LD R54, 04h[R6A]; 0x4680 ANDB R55, #10h; 0x4683 ORB R55, #04h; 0x4686 ORB R55, #20h; 0x4689 ST R54, 1038h; 0x468E LD R56, 1014h; 0x4693 ST R56, 103Ah; 0x4698 LD R26, #0001h; 0x469C ST R26, 103Ch; 0x46A1 LCALL S_84AC; 0x46A4 LCALL S_6FA2">disasm e2</span></p>
+<p>Counters and learned values: <a class="addr" href="../map/#/v/13D2">0x13D2</a>, <a class="addr" href="../map/#/v/13EA">0x13EA</a> and <a class="addr" href="../map/#/v/13D3">0x13D3</a> get 0; the words 0x1272-0x1278, 0x126C-0x1270 and
+every word from <a class="addr" href="../map/#/v/11EC">0x11EC</a> to 1262h get 0; <a class="addr" href="../map/#/v/127A">0x127A</a> gets FFFFh and <a class="addr" href="../map/#/v/13D4">0x13D4</a> FFh; <a class="addr" href="../map/#/v/11E4">0x11E4</a> and <a class="addr" href="../map/#/v/11E8">0x11E8</a> get 8000h with
+<a class="addr" href="../map/#/v/11E2">0x11E2</a> and <a class="addr" href="../map/#/v/11E6">0x11E6</a> at 0; <a class="addr" href="../map/#/v/12EC">0x12EC</a> gets 0100h and <a class="addr" href="../map/#/v/12EE">0x12EE</a> 0; <a class="addr" href="../map/#/v/11E0">0x11E0</a> gets the calibration byte <a class="addr" href="cal-core.html#c-D07C">0xD07C</a> as its high
+byte and <a class="addr" href="../map/#/v/11DE">0x11DE</a> 0; <a class="addr" href="../map/#/v/13D0">0x13D0</a> and <a class="addr" href="../map/#/v/13D1">0x13D1</a> get 0; <a class="addr" href="bits.html#v-13E9">0x13E9</a> gets FCh. The routine <a class="addr" href="prog-8000.html#r-8C36">0x8C36</a> is called in between.
+<span class="badge disasm" title="0x46A7 STB ZERO_REG, 13D2h; 0x46AC STB ZERO_REG, 13EAh; 0x46B1 ST ZERO_REG, 1272h; 0x46B6 ST ZERO_REG, 1274h; 0x46BB ST ZERO_REG, 1276h; 0x46C0 ST ZERO_REG, 1278h; 0x46CF LD R1C, #FFFFh; 0x46D3 ST R1C, 127Ah; 0x46D8 STB ZERO_REG, 13D3h; 0x46DD STB R1C, 13D4h; 0x46E2 LD R1C, #8000h; 0x46E6 ST R1C, 11E4h; 0x46EB ST ZERO_REG, 11E2h; 0x46F0 ST R1C, 11E8h; 0x46F5 ST ZERO_REG, 11E6h; 0x46FA LCALL S_8C36; 0x46FD LD R1C, #11ECh; 0x4701 ST ZERO_REG, [R1C]+; 0x4704 CMP R1C, #1264h; 0x4708 JNC L_4701; 0x470A ST ZERO_REG, 126Ch; 0x470F ST ZERO_REG, 126Eh; 0x4714 ST ZERO_REG, 1270h; 0x4719 STB ZERO_REG, 13D0h; 0x471E STB ZERO_REG, 13D1h; 0x4723 ST ZERO_REG, 12EEh; 0x4728 LD R1C, #0100h; 0x472C ST R1C, 12ECh; 0x4731 LDB R1D, 007Ah[R68]; 0x4736 CLRB R1C; 0x4738 ST R1C, 11E0h; 0x473D ST ZERO_REG, 11DEh; 0x4742 LDB R1C, #FCh; 0x4745 STB R1C, 13E9h">disasm e3</span></p>
+<p>The status byte <a class="addr" href="bits.html#v-1018">0x1018</a> is set to 80h: bit 7 marks that a cold initialisation ran. At the end the four
+marker words <a class="addr" href="../map/#/v/1014">0x1014</a>, <a class="addr" href="../map/#/v/12E4">0x12E4</a>, <a class="addr" href="../map/#/v/13C2">0x13C2</a> and <a class="addr" href="../map/#/v/13F6">0x13F6</a> get CCCCh, the watchdog is written and the code jumps through
+the slot <a class="addr" href="prog-2000.html#r-2094">0x2094</a> to the register test <a class="addr" href="prog-3000.html#r-3712">0x3712</a>. <span class="badge disasm" title="0x46C5 CLRB R1C; 0x46C7 ORB R1C, #80h; 0x46CA STB R1C, 1018h; 0x474A LD R1C, #CCCCh; 0x474E ST R1C, 1014h; 0x4753 ST R1C, 12E4h; 0x4758 ST R1C, 13C2h; 0x475D ST R1C, 13F6h; 0x4762 LDB WATCHDOG, #1Eh; 0x4765 LDB WATCHDOG, #E1h; 0x4768 LJMP L_2094">disasm e4</span></p>
+<p><b>When it runs.</b> Entered through the slot <a class="addr" href="atlas.html#a-4126">0x4126</a> by one of the four jumps at 0x368D, 0x3697, 0x36A1 and 0x36AB in the RAM
+check after a reset: the marker words do not all read CCCCh and the four cells 400h above them are not all
+0. <span class="badge disasm" title="0x3686 CMP R1C, 1414h; 0x368B JE L_3690; 0x368D LJMP L_4126; 0x3695 JE L_369A; 0x3697 LJMP L_4126; 0x369F JE L_36A4; 0x36A1 LJMP L_4126; 0x36A9 JE L_36AE; 0x36AB LJMP L_4126; 0x4126 LJMP L_466C">disasm e5</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>block entered by a jump</td></tr>
 <tr><td>Extent</td><td>466C-476A (255 bytes, 60 instructions)</td></tr>
@@ -2661,11 +3009,24 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>4701-476A</td><td>106</td><td>runs only when the control unit fails one of its own checks</td><td>runs when (R1C != [1414] (3686)); or (R1C != [16E4] (3690)); or (R1C != [17C2] (369A)); or (R1C != [17F6] (36A4))</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>Cells reached through a pointer register (1 operands): not derived.</li></ul>
+<ul><li>Cells reached through a pointer register (1 operands): not derived.</li><li>What each of the learned values stands for is unknown in this text; the cells are described with the code
+that uses them. There is no test known.</li></ul>
 </section>
 <section class="entry" id="r-476B">
 <h3>476B hardware_init</h3>
 <p>First code after power-on. Sets up the CPU's timers, ports and the external output latches, and writes the start values of the output shadow copies. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> The first routine after the reset code: it sets up the CPU's own input and output units and the latches on
+the board. It sets the stack pointer to 0100h, writes 74h and 84h to the two I/O control registers and 08h
+to register 03h, sets port 1 and port 2 and their images RA2 and RA3 to FFh, and writes four timed output
+commands (21h, 04h, 20h, 00h), each a few counts of timer 1 ahead. <span class="badge disasm" title="0x476B LD SP, #0100h; 0x476F LDB IOS1, #74h; 0x4772 LDB IOS0, #84h; 0x4775 LDB R03, #08h; 0x4778 LDB HSO_TIME, #21h; 0x477B ADD HSI_TIME, WATCHDOG, #0003h; 0x4780 LDB HSO_TIME, #04h; 0x4783 ADD HSI_TIME, WATCHDOG, #0004h; 0x4788 LDB PORT2, #FFh; 0x478B LDB PORT1, #FFh; 0x478E LDB RA3, #FFh; 0x4791 LDB RA2, #FFh; 0x47EA LDB HSO_TIME, #20h; 0x47ED ADD HSI_TIME, WATCHDOG, #0004h; 0x47FA LDB HSO_TIME, #00h; 0x47FD ADD HSI_TIME, WATCHDOG, #0004h">disasm e1</span></p>
+<p>Latches, in this order: 0x0481 = 04h, 0x0410 = 18h, 0x0411 = 14h, <a class="addr" href="bits.html#v-0441">0x0441</a> = 00h, 0x0402 = 00h, 0x0408 =
+17h, 0x0421 = CEh, 0x0420 = FFh, 0x0421 = CEh again, with CEh also in the image <a class="addr" href="bits.html#v-1886">0x1886</a>; later <a class="addr" href="bits.html#v-0441">0x0441</a> = 00h
+with the image RA6, <a class="addr" href="../map/#/v/08FE">0x08FE</a> = FBh with the image RA4, <a class="addr" href="../map/#/v/08FF">0x08FF</a> = FFh with the image RA5. <span class="badge disasm" title="0x4794 LDB R1C, #04h; 0x4797 STB R1C, 0481h; 0x479C LDB R1C, #18h; 0x479F STB R1C, 0410h; 0x47A4 LDB R1C, #14h; 0x47A7 STB R1C, 0411h; 0x47AC LDB R1C, #00h; 0x47AF STB R1C, 0441h; 0x47B4 STB ZERO_REG, 0402h; 0x47B9 LDB R1C, #17h; 0x47BC STB R1C, 0408h; 0x47C1 LDB R1C, #CEh; 0x47C4 STB R1C, 0421h; 0x47C9 LDB R1C, #FFh; 0x47CC STB R1C, 0420h; 0x47D1 LDB R1C, #CEh; 0x47D4 STB R1C, 0421h; 0x47D9 STB R1C, 1886h; 0x47F2 LDB RA6, #00h; 0x47F5 STB RA6, 0441h; 0x4802 LDB RA4, #FBh; 0x4805 STB RA4, 08FEh; 0x480A LDB RA5, #FFh; 0x480D STB RA5, 08FFh">disasm e2</span></p>
+<p>In between it counts the byte <a class="addr" href="../map/#/v/13D3">0x13D3</a> up by one. The cold initialisation, which runs after this routine when
+the RAM was not kept, sets that byte back to 0. The routine ends with a jump through the slot <a class="addr" href="prog-2000.html#r-2097">0x2097</a> to the
+RAM check <a class="addr" href="prog-3000.html#r-3679">0x3679</a>. <span class="badge disasm" title="0x47DE LDB R1C, 13D3h; 0x47E3 INCB R1C; 0x47E5 STB R1C, 13D3h; 0x46D8 STB ZERO_REG, 13D3h; 0x4812 LJMP L_2097; 0x2097 LJMP L_3679">disasm e3</span></p>
+<p><b>When it runs.</b> Once per reset: the reset code jumps here through the slot <a class="addr" href="atlas.html#a-4120">0x4120</a> when the word at <a class="addr" href="#d-4000">0x4000</a> reads 5AA5h.
+<span class="badge disasm" title="0x208B CMP R1C, #5AA5h; 0x208F JNE L_2086; 0x2091 LJMP L_4120; 0x4120 LJMP L_476B">disasm e4</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>block entered by a jump</td></tr>
 <tr><td>Extent</td><td>476B-4814 (170 bytes, 44 instructions)</td></tr>
@@ -2716,11 +3077,46 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="../map/#/v/00A6">00A6</a></td><td>register</td><td></td><td>read and written, byte</td><td>47F2 47F5</td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<p>Nothing is recorded as unknown for this entry.</p>
+<ul><li>What each latch bit switches on the board is unknown from the code: it shows the addresses and the bytes
+only. There is no test known.</li></ul>
 </section>
 <section class="entry" id="r-4815">
 <h3>4815 startup_stage2_init</h3>
 <p>Second stage of start-up, after the RAM check. Switches the interrupts on, starts the timer events, and presets the working variables of nearly every engine task (fuel, spark, knock, lambda, idle, VANOS, fault bits) before the wait loop runs. At every reset it also sets the start flag, so the engine always begins in start mode. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> The second stage of the start-up, after the RAM check and the register test: it switches the interrupts on
+and gives the working cells of nearly every engine function their first values. The register test before
+it has cleared the registers from 1Ch to FFh and loaded the four base registers again. <span class="badge disasm" title="0x4815 LDB WATCHDOG, #1Eh; 0x4818 LDB WATCHDOG, #E1h; 0x380C LJMP L_4129; 0x4129 LJMP L_4815; registers cleared: 0x376D SUB R1A, #0202h; 0x3776 ST ZERO_REG, [SP]+; 0x377C JNE L_376D; base registers: 0x37D2 LCALL S_412C">disasm e1</span></p>
+<p>Outputs first: ports 1 and 2 and the latches <a class="addr" href="../map/#/v/08FE">0x08FE</a> and <a class="addr" href="../map/#/v/08FF">0x08FF</a> get the same values as in the hardware
+set-up. If the count-down byte <a class="addr" href="../map/#/v/13EA">0x13EA</a> is not 0, the tick count R7C is noted in <a class="addr" href="../map/#/v/14E6">0x14E6</a> and bit 5 of port 2 is
+driven low. Then <a class="addr" href="prog-5000.html#r-51FD">0x51FD</a> is called, R70 is pointed at the converter scan list <a class="addr" href="#d-427A">0x427A</a>, and the edge times
+waiting in the input capture unit are read away. <span class="badge disasm" title="0x4824 LDB RA3, #FFh; 0x4827 LDB RA2, #FFh; 0x482A LDB PORT2, RA3; 0x482D LDB PORT1, RA2; 0x4830 LDB RA4, #FBh; 0x4833 STB RA4, 08FEh; 0x4838 LDB RA5, #FFh; 0x483B STB RA5, 08FFh; 0x4840 LDB RA6, #00h; 0x4843 CMPB ZERO_REG, 13EAh; 0x4848 JE L_4855; 0x484A ST R7C, 14E6h; 0x484F ANDB RA3, #DFh; 0x4852 STB RA3, PORT2; 0x4855 LCALL S_51FD; 0x4858 STB ZERO_REG, 187Ch; 0x485D LD R70, #427Ah; 0x4861 LD R84, #09C4h; 0x4865 LD R28, HSI_TIME; 0x4868 ST R7A, 14C2h; 0x486D JBS IOS1, 7, L_4865">disasm e2</span></p>
+<p>Interrupts: the mask register gets ADh, the pending register is cleared, four timed output commands are
+written from 200 counts of timer 1 ahead, and at 0x491F the interrupts are enabled. RB6 bit 2 and RB7 bit 5
+are set. <span class="badge disasm" title="0x4870 LD R2A, #FFFFh; 0x4874 LDB INT_MASK, #ADh; 0x4877 LD R8E, #8000h; 0x487B LDB RA8, #18h; 0x487E CLRB INT_PENDING; 0x4880 LD R28, HSI_TIME; 0x4883 ORB RB6, #04h; 0x4886 ORB RB7, #20h; 0x48B6 ADD R82, WATCHDOG, #00C8h; 0x48BB LDB HSO_TIME, #13h; 0x48BE LD HSI_TIME, R82; 0x48C6 LDB HSO_TIME, #22h; 0x48C9 LD HSI_TIME, R82; 0x48D1 LDB HSO_TIME, #1Ah; 0x48D4 ADD HSI_TIME, R82, #0032h; 0x48D9 ADD R86, R82, #00FAh; 0x48DE LDB HSO_TIME, #18h; 0x48E1 LD HSI_TIME, R86; 0x491F EI">disasm e3</span></p>
+<p>Values taken over from the kept RAM: the low byte of <a class="addr" href="../map/#/v/12EC">0x12EC</a> goes into RCF, and when the word is not 0100h
+RB9 bit 4 is set and the curve at position 5Ah of the table index gives <a class="addr" href="../map/#/v/1549">0x1549</a>. Bits 0 and 1 of <a class="addr" href="bits.html#v-101E">0x101E</a> are
+kept, the others cleared. Status bits are cleared in <a class="addr" href="bits.html#v-1019">0x1019</a> (bits 4 to 7), <a class="addr" href="bits.html#v-101A">0x101A</a> (bits 1, 5, 7), <a class="addr" href="bits.html#v-1020">0x1020</a>
+(all but bits 0, 1 and 5) and <a class="addr" href="bits.html#v-1022">0x1022</a> (bits 6 and 7). For each of the bits 1, 0, 5 and 6 of <a class="addr" href="bits.html#v-1021">0x1021</a> that is
+set, a fault is reported as healed (the code bytes at <a class="addr" href="cal-diagnosis-2.html#c-D15A">0xD15A</a>, <a class="addr" href="cal-diagnosis-3.html#c-D15C">0xD15C</a>, <a class="addr" href="cal-diagnosis-3.html#c-D15E">0xD15E</a> and <a class="addr" href="cal-diagnosis-2.html#c-D158">0xD158</a>), and then those
+four bits are cleared. <span class="badge disasm" title="0x4889 LD R1C, 12ECh; 0x488E STB R1C, RCF; 0x4891 CMP R1C, #0100h; 0x4895 JNE L_489C; 0x4897 ANDB RB9, #EFh; 0x489C ORB RB9, #10h; 0x489F LD R1A, #005Ah; 0x48A3 LCALL S_20C7; 0x48A6 STB R49, 1549h; 0x48AE LDB R1C, 101Eh; 0x48B3 ANDB R1C, #03h; 0x48CC STB R1C, 101Eh; 0x49D9 LDB R1D, 1019h; 0x49DE ANDB R1D, #EFh; 0x49E1 ANDB R1D, #DFh; 0x49E4 ANDB R1D, #BFh; 0x49E7 ANDB R1D, #7Fh; 0x49EA STB R1D, 1019h; 0x49EF LDB R1E, 101Ah; 0x49F4 ANDB R1E, #FDh; 0x49F7 STB R1E, 101Ah; 0x49FC LDB R1C, 1020h; 0x4A01 ANDB R1C, #23h; 0x4A04 STB R1C, 1020h; 0x4A09 LDB R1D, 1022h; 0x4A0E ANDB R1D, #7Fh; 0x4A11 STB R1D, 1022h; 0x4BB2 LDB R1C, 1022h; 0x4BB7 ANDB R1C, #BFh; 0x4BBA STB R1C, 1022h; 0x4C03 LDB R27, 1021h; 0x4C08 JBC R27, 1, L_4C12; 0x4C0B LDBZE R54, 54h[R6A]; 0x4C0F LCALL S_6F69; 0x4C12 JBC R27, 0, L_4C1C; 0x4C15 LDBZE R54, 56h[R6A]; 0x4C1C JBC R27, 5, L_4C26; 0x4C1F LDBZE R54, 58h[R6A]; 0x4C26 JBC R27, 6, L_4C30; 0x4C29 LDBZE R54, 52h[R6A]; 0x4C30 ANDB R27, #9Ch; 0x4C33 STB R27, 1021h; R6A = D106h: 54h, 56h, 58h, 52h give D15Ah, D15Ch, D15Eh, D158h">disasm e4</span></p>
+<p>First values from the calibration, among others: the word <a class="addr" href="cal-fuel.html#c-D010">0xD010</a> into <a class="addr" href="../map/#/v/153A">0x153A</a>, <a class="addr" href="../map/#/v/153C">0x153C</a> and the six words from
+<a class="addr" href="../map/#/v/17CE">0x17CE</a>; the byte <a class="addr" href="cal-start.html#c-D058">0xD058</a> into RD5, RD6, <a class="addr" href="../map/#/v/1898">0x1898</a>, <a class="addr" href="../map/#/v/158A">0x158A</a> and <a class="addr" href="../map/#/v/158B">0x158B</a>, and times 50 into <a class="addr" href="../map/#/v/153E">0x153E</a> and <a class="addr" href="../map/#/v/1540">0x1540</a>; the
+byte selected by <a class="addr" href="cal-knock.html#c-D0DB">0xD0DB</a> from the table <a class="addr" href="#d-4256">0x4256</a> into the high four bits of the latch <a class="addr" href="../map/#/v/08FE">0x08FE</a>. The address byte
+for the wake-up pattern, 10h from 0x4099, goes into <a class="addr" href="../map/#/v/14E8">0x14E8</a>, and the byte at <a class="addr" href="../map/#/c/FFCA">0xFFCA</a> into <a class="addr" href="../map/#/v/14E9">0x14E9</a>.
+<span class="badge disasm" title="0x4961 LD R8A, 000Eh[R68]; 0x4966 ST R8A, 153Ah; 0x496B ST R8A, 153Ch; 0x4970 LD R1C, #000Ah; 0x4974 ST R8A, 17CEh[R1C]; 0x4988 SUB R1C, #0002h; 0x498C JC L_4974; 0x498E LDBZE R1C, 0056h[R68]; 0x4993 STB R1C, RD5; 0x4996 STB R1C, RD6; 0x4999 STB R1C, 1898h; 0x499E STB R1C, 158Ah; 0x49A3 STB R1C, 158Bh; 0x49A8 MULUB R1C, #32h; 0x49AB ST R1C, 153Eh; 0x49B0 ST R1C, 1540h; 0x4B6C LDBZE R1C, 00D9h[R68]; 0x4B71 LDB R1C, 4256h[R1C]; 0x4B76 ANDB RA4, #0Fh; 0x4B79 ORB RA4, R1C; 0x4B7C STB RA4, 08FEh; 0x4957 LDB R1C, 4099h; 0x495C STB R1C, 14E8h; 0x4D0E LDB R1C, FFCAh; 0x4D13 STB R1C, 14E9h">disasm e5</span></p>
+<p>RE2 bit 6 is set at 0x4A16, so the branch at 0x4C9F always goes to 0x4CB4; the block 0x4CA2-0x4CB3 never
+ran in the simulator. RE2 bit 7 is set at 0x4C76. <span class="badge disasm" title="0x4A16 ORB RE2, #40h; 0x4C76 ORB RE2, #80h; 0x4C9F JBS RE2, 6, L_4CB4; 0x4CA2 LDB R1C, 101Bh; 0x4CB4 LD R26, #0024h; coverage_run2_623.csv row 4CA2-4CB3: not executed">disasm e6</span></p>
+<p>Last the serial side is put to rest: RCA bits 6, 4 and 3 are cleared, the output-test code <a class="addr" href="../map/#/v/1446">0x1446</a> is
+cleared, the serial link reset and the reset of the wake-up decoder are called, the three bytes of the
+blink-code task (<a class="addr" href="../map/#/v/144A">0x144A</a>, <a class="addr" href="bits.html#v-1449">0x1449</a>, <a class="addr" href="../map/#/v/144D">0x144D</a>) are cleared, bit 2 of port 1 is cleared, RBA bit 0 is set, <a class="addr" href="../map/#/v/154D">0x154D</a>
+gets 25 and <a class="addr" href="../map/#/v/1546">0x1546</a> gets 0. Then the code jumps through the slots <a class="addr" href="atlas.html#a-414B">0x414B</a> and <a class="addr" href="prog-2000.html#r-209A">0x209A</a> into the wait loop
+<a class="addr" href="prog-3000.html#r-3B0D">0x3B0D</a>. <span class="badge disasm" title="0x4D24 ANDB RCA, #BFh; 0x4D27 STB ZERO_REG, 1446h; 0x4D2C LCALL S_20AC; 0x4D2F LCALL S_20A3; 0x4D32 STB ZERO_REG, 144Ah; 0x4D37 STB ZERO_REG, 1449h; 0x4D3C STB ZERO_REG, 144Dh; 0x4D41 ANDB RCA, #EFh; 0x4D44 ANDB RCA, #F7h; 0x4D47 ANDB RA2, #FBh; 0x4D4A STB RA2, PORT1; 0x4D4D ORB RBA, #01h; 0x4D50 LDB R24, #19h; 0x4D53 STB R24, 154Dh; 0x4D58 ST ZERO_REG, 1546h; 0x4D5D LJMP L_414B; 0x414B LJMP L_209A; 0x209A LJMP L_3B0D">disasm e7</span></p>
+<p><b>When it runs.</b> Once per reset: the register test jumps here through the slot <a class="addr" href="atlas.html#a-4129">0x4129</a> (0x380C). The call of <a class="addr" href="#r-4ECC">0x4ECC</a> at 0x4821
+is made only when the base register R6E is 1E08h, which it is not with the calibration record of this ROM;
+that call never ran in the simulator. <span class="badge disasm" title="0x481B CMP R6E, #1E08h; 0x481F JNE L_4824; 0x4821 LCALL S_4ECC; coverage_run2_623.csv row 4821-4823: dead on this ROM, the calibration record is programmed">disasm e8</span></p>
+<p>The block 0x484A-0x4854 (port bit driven low) ran in the simulator only in the scenario that switches the
+ignition off and on again, which rests on an assumed model of the supply. The four heal calls
+0x4C0B-0x4C2F and the block 0x4ABB-0x4ABD never ran. <span class="badge disasm" title="coverage_run2_623.csv: row 484A-4854 executed in ignition_off_restart, assumed hardware: power model (assumed 1 ms hold-up); rows 4ABB-4ABD, 4C0B-4C2F not executed">disasm e9</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>block entered by a jump</td></tr>
 <tr><td>Extent</td><td>414B-414D, 4815-4D5F (1358 bytes, 331 instructions)</td></tr>
@@ -2983,11 +3379,31 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>4CA2-4CB3</td><td>18</td><td>switched off by a flag that the program sets and never clears</td><td>runs when RE2 bit 6 = 0 (4C9F); purpose: second O2-sensor path; RE2.6 is set at 4A16 and 4F04 and no direct write clears it</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>Cells reached through a pointer register (16 operands): not derived.</li></ul>
+<ul><li>Cells reached through a pointer register (16 operands): not derived.</li><li>What the two flags RB6 bit 2 and RB7 bit 5 start is unknown in this text; they are read by code outside
+this address range. That the engine always begins in its start phase after a reset is the reading of the
+recorded summary. Car check E01.</li></ul>
 </section>
 <section class="entry" id="r-4D60">
 <h3>4D60 main_loop_handover</h3>
 <p>Hand-over from the wait loop to the main loop. Resets the control unit when the two calibration pointers do not fit together, and also when they point to the RAM default set while the tester-session bit RCA.0 is clear; reads the two input ports, presets several working cells, then jumps into the main loop. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> The hand-over from the wait loop to the main loop. It runs once, between the wait loop <a class="addr" href="prog-3000.html#r-3B0D">0x3B0D</a> and the first
+pass of the main loop, not on every pass: the main loop is entered at <a class="addr" href="prog-5000.html#r-5081">0x5081</a> by the last instruction of
+this block and no jump of the listing leads back here. <span class="badge disasm" title="0x3C18 LJMP L_414E; 0x414E LJMP L_4D60; 0x4E7D LJMP L_5081; the only jump to 0x414E is 0x3C18, the only jump to 0x4D60 is the slot 0x414E">disasm e1</span></p>
+<p>First a check of the base registers. With a calibration record (R6C not 1A08h) it goes on only when R6E is
+not 1E08h either. With the default set in RAM (R6C = 1A08h) it goes on only when R6E is 1E08h and a slow
+session is open (RCA bit 0 set). In every other case it resets the CPU (0x4D6F). On this ROM the default
+branch 0x4D66-0x4D6F never runs. <span class="badge disasm" title="0x4D60 CMP R6C, #1A08h; 0x4D64 JNE L_4D70; 0x4D66 CMP R6E, #1E08h; 0x4D6A JNE L_4D6F; 0x4D6C JBS RCA, 0, L_4D76; 0x4D6F RST; 0x4D70 CMP R6E, #1E08h; 0x4D74 JE L_4D6F; coverage_run2_623.csv rows 4D66-4D6F: dead on this ROM, the calibration record is programmed">disasm e2</span></p>
+<p>Then it reads the two input ports <a class="addr" href="bits.html#v-0440">0x0440</a> and <a class="addr" href="bits.html#v-0441">0x0441</a> three times, each time through the polarity bytes
+<a class="addr" href="cal-idle.html#c-D00D">0xD00D</a> and <a class="addr" href="cal-core.html#c-D00E">0xD00E</a>, and stores in R9C, bit by bit, the level that at least two of the three samples show. The
+first two samples are kept in <a class="addr" href="bits.html#v-1514">0x1514</a> and <a class="addr" href="bits.html#v-1516">0x1516</a>. <span class="badge disasm" title="0x4D76 LDB R1C, 0440h; 0x4D7B LDB R1D, 0441h; 0x4D80 XORB R1C, 000Bh[R68]; 0x4D85 XORB R1D, 000Ch[R68]; 0x4D8A ST R1C, 1514h; 0x4DB9 LDB R1C, 0440h; 0x4DBE LDB R1D, 0441h; 0x4DC3 XORB R1C, 000Bh[R68]; 0x4DC8 XORB R1D, 000Ch[R68]; 0x4DCD ST R1C, 1516h; 0x4E0C LDB R1C, 0440h; 0x4E11 LDB R1D, 0441h; 0x4E16 XORB R1C, 000Bh[R68]; 0x4E1B XORB R1D, 000Ch[R68]; 0x4E20 AND R1E, R1C, 1516h; 0x4E26 OR R1C, 1516h; 0x4E2B OR R1E, 1514h; 0x4E30 AND R1C, R1E; 0x4E33 ST R1C, R9C">disasm e3</span></p>
+<p>Between the samples it gives working cells their first values: the tick counter R7C is cleared, bit 5 of
+port 2 is driven low, the speed word <a class="addr" href="../map/#/v/14CC">0x14CC</a> gets 2,000,000 divided by the tooth period R92 (FFFFh if the
+result does not fit), RBA bit 4 and RB8 bit 7 are set, RA6 is cleared, RB4 and RAC get 1, RBF gets the byte
+at 0x424B (0Fh), RC7 gets 04h, R74 gets 1463h, and bit 3 of the latch <a class="addr" href="../map/#/v/08FE">0x08FE</a> is set and, because RBF has
+bit 2 or 3 set, cleared again. The marker words <a class="addr" href="../map/#/v/12E6">0x12E6</a> and <a class="addr" href="../map/#/v/12EA">0x12EA</a> of the serial command 22 are cleared, and
+the time cells 0x152A-0x1539 get the present counter values or 0. <span class="badge disasm" title="0x4D8F CLR R7C; 0x4D91 ANDB RA3, #DFh; 0x4D94 STB RA3, PORT2; 0x4D97 LD R1C, #8480h; 0x4D9B LD R1E, #001Eh; 0x4D9F DIVU R1C, R92; 0x4DA2 JNV L_4DA8; 0x4DA4 LD R1C, #FFFFh; 0x4DA8 ST R1C, 14CCh; 0x4DAD ORB RBA, #10h; 0x4DB0 LDB RA6, #00h; 0x4DB3 LDB RB4, #01h; 0x4DB6 LDB RAC, #01h; 0x4DD2 LDB RBF, 424Bh; 0x4DE6 LDB RC7, #04h; 0x4DE9 ORB RA4, #08h; 0x4DEC STB RA4, 08FEh; 0x4DF1 ORB RB8, #80h; 0x4DF4 LD R74, #1463h; 0x4DF8 ANDB R1C, RBF, #0Ch; 0x4DFC JE L_4E06; 0x4DFE ANDB RA4, #F7h; 0x4E01 STB RA4, 08FEh; 0x4E36 ST ZERO_REG, 12E6h; 0x4E3B ST ZERO_REG, 12EAh; 0x4E4B ST R20, 152Ah; 0x4E50 ST R7C, 152Ch; 0x4E5F ST R7A, 1532h; 0x4E64 ST ZERO_REG, 1534h; 0x4E78 STB ZERO_REG, 1539h; byte at 0x424B = 0Fh">disasm e4</span></p>
+<p><b>When it runs.</b> Jumped to through the slot <a class="addr" href="#r-414E">0x414E</a> by the last instruction of the wait loop (0x3C18), when the tests of the
+wait loop are met. <span class="badge disasm" title="0x3C06 JBC R27, 4, L_3C18; 0x3C18 LJMP L_414E; 0x414E LJMP L_4D60">disasm e5</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>block entered by a jump</td></tr>
 <tr><td>Extent</td><td>4D60-4E7F (288 bytes, 71 instructions)</td></tr>
@@ -3065,11 +3481,22 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>4DA4-4DA7</td><td>4</td><td>needs an input or operating state that no run produced</td><td>runs when quotient overflow (V set) by `DIVU R1C, R92` at 4D9F</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<p>Nothing is recorded as unknown for this entry.</p>
+<ul><li>The unit of the speed word <a class="addr" href="../map/#/v/14CC">0x14CC</a> is unknown as revolutions per minute in this text: it is 2,000,000
+divided by the tooth period in timer counts. Car check H03.</li></ul>
 </section>
 <section class="entry" id="r-4E80">
 <h3>4E80 diag_wait_loop</h3>
 <p>Wait loop with the interrupts switched off, entered from the wait loop when the request bit RCA.4 is set. Keeps the watchdog fed and serves the serial link until TIMER2 has moved on by 4 counts or the tester-session bit RCA.0 is clear, then resets the control unit. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> A second wait loop, for a tester that woke the unit while the engine stood still. It runs with all
+interrupts masked. On every pass it writes the watchdog and calls the gate <a class="addr" href="prog-2000.html#r-2269">0x2269</a>, which serves the serial
+link when a serial event is waiting. Each time timer 1 has moved on by 5000 counts or more it calls the
+wake-up decoder <a class="addr" href="prog-2000.html#r-2F62">0x2F62</a>, the serial link service <a class="addr" href="prog-2000.html#r-2273">0x2273</a>, the routine <a class="addr" href="prog-6000.html#r-6FA2">0x6FA2</a> (only while the fault memory is
+empty, <a class="addr" href="../map/#/v/11DC">0x11DC</a> = 1038h) and <a class="addr" href="prog-8000.html#r-8FBC">0x8FBC</a>. <span class="badge disasm" title="0x4E80 CLRB INT_MASK; 0x4E82 LD R1C, WATCHDOG; 0x4E85 ADD R24, TIMER2, #0004h; 0x4E8A LDB WATCHDOG, #1Eh; 0x4E8D LDB WATCHDOG, #E1h; 0x4E94 LCALL S_20B2; 0x4E9B SUB R1E, WATCHDOG, R1C; 0x4E9F CMP R1E, #1388h; 0x4EA3 JNC L_4EC3; 0x4EA7 LCALL S_20A0; 0x4EAA LCALL S_20A9; 0x4EAD LD R1C, 11DCh; 0x4EB2 CMP R1C, #1038h; 0x4EB6 JNE L_4EBB; 0x4EB8 LCALL S_6FA2; 0x4EBB LCALL S_8FBC; 0x4EC0 LD R1C, WATCHDOG; 0x20B2 LJMP L_2269">disasm e1</span></p>
+<p>The loop ends in a reset of the CPU, in two cases: the slow session is over (RCA bit 0 clear), or timer 2
+has reached its value at the entry plus 4. There is no other way out. <span class="badge disasm" title="0x4EC3 JBC RCA, 0, L_4ECB; 0x4EC6 CMP R24, TIMER2; 0x4EC9 JH L_4E8A; 0x4ECB RST">disasm e2</span></p>
+<p><b>When it runs.</b> Jumped to through the slot <a class="addr" href="#r-4151">0x4151</a> from the wait loop (0x3B72) when RCA bit 4 is set. The wake-up decoder
+sets that bit when a tester's address matched, the engine-speed byte RD0 was zero and the second input line
+read 1 in at least 8 bit times (0x301B-0x302A). <span class="badge disasm" title="0x3B6F JBC RCA, 4, L_3B75; 0x3B72 LJMP L_4151; 0x4151 LJMP L_4E80; 0x301B LDB R1E, 1444h; 0x3020 CMPB R1E, #08h; 0x3023 JNC L_302D; 0x3025 CMPB RD0, ZERO_REG; 0x3028 JNE L_302D; 0x302A ORB RCA, #10h">disasm e3</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>block entered by a jump</td></tr>
 <tr><td>Extent</td><td>4E80-4ECB (76 bytes, 27 instructions)</td></tr>
@@ -3104,11 +3531,19 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-00CA">00CA</a></td><td>register</td><td>link_flags_rca</td><td>read, byte</td><td>4EC3</td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<p>Nothing is recorded as unknown for this entry.</p>
+<ul><li>Why the unit resets as soon as timer 2 moves is unknown from the code; if timer 2 counts crank teeth, as
+the hardware chapter reads it, a turning engine ends this loop. There is no test known.</li></ul>
 </section>
 <section class="entry" id="r-4ECC">
 <h3>4ECC default_ram_map_index_fill</h3>
 <p>When no calibration data set is programmed, builds the map index in RAM that points every map at the default block at <a class="addr" href="#d-42DF">0x42DF</a> / <a class="addr" href="#d-42E9">0x42E9</a>. Called only in that case. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Builds the default table set in RAM for a unit without a calibration record. It clears every word from
+0x1A08 to 0x1D12, writes the address 42DFh into every word of the table index from 0x1E08 to 1F32h, and
+writes the address 42E9h into the two index words 0x1F0C and 0x1F16. After that every table lookup finds
+one of the two small default tables in the code area. <span class="badge disasm" title="0x4ECC LD R1C, #1A08h; 0x4ED0 ST ZERO_REG, [R1C]+; 0x4ED3 CMP R1C, #1D12h; 0x4ED7 JNH L_4ED0; 0x4ED9 LD R1C, #1E08h; 0x4EDD LD R1E, #42DFh; 0x4EE1 ST R1E, [R1C]+; 0x4EE4 CMP R1C, #1F34h; 0x4EE8 JNC L_4EE1; 0x4EEA LD R1C, #1F06h; 0x4EEE ST R1E, [R1C]; 0x4EF1 LD R1E, #42E9h; 0x4EF5 LD R1C, #1F0Ch; 0x4EF9 ST R1E, [R1C]; 0x4EFC LD R1C, #1F16h; 0x4F00 ST R1E, [R1C]; 0x4F03 RET">disasm e1</span></p>
+<p><b>When it runs.</b> Called at one place, 0x4821 in the start-up block, and only when the base register R6E is 1E08h. On this
+ROM the calibration record at <a class="addr" href="../map/#/c/FE14">0xFE14</a> loads R6E with E67Eh, so the routine never runs; it never ran in the
+simulator with the unchanged ROM. <span class="badge disasm" title="0x481B CMP R6E, #1E08h; 0x481F JNE L_4824; 0x4821 LCALL S_4ECC; ROM bytes 0xFE1A: E6 7E; coverage_run2_623.csv rows 4ECC-4F03: dead on this ROM">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>called routine</td></tr>
 <tr><td>Extent</td><td>4ECC-4F03 (56 bytes, 17 instructions)</td></tr>
@@ -3144,6 +3579,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="r-4F04">
 <h3>4F04 set_single_lambda_bank_flag</h3>
 <p>Recorded, not proven: Sets one status bit, RE2.6. The lambda code runs its second (bank-2) pass only while this bit is clear. <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> Two instructions: RE2 bit 6 is set, then the routine returns. <span class="badge unproven" title="0x4F04 ORB RE2, #40h; 0x4F07 RET">unproven e1</span></p>
+<p><b>When it runs.</b> Called at one place, 0x96C8, in the main loop. The start-up block sets the same bit at 0x4A16, and the
+listing has no instruction that clears it, so on this ROM the call changes nothing. <span class="badge unproven" title="0x96C8 LCALL S_4F04; 0x4A16 ORB RE2, #40h">unproven e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>called routine</td></tr>
 <tr><td>Extent</td><td>4F04-4F07 (4 bytes, 2 instructions)</td></tr>
@@ -3165,11 +3603,27 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-00E2">00E2</a></td><td>register</td><td>flags_e2</td><td>read and written, byte</td><td>4F04</td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>The description is recorded as unproven.</li></ul>
+<ul><li>The description is recorded as unproven.</li><li>What RE2 bit 6 stands for is unknown: the description is recorded as unproven. Its readers lie in the
+mixture control code outside this address range. There is no test known.</li></ul>
 </section>
 <section class="entry" id="r-4F08">
 <h3>4F08 maf_trim_step_task</h3>
 <p>Slowly moves a correction factor for the air-mass reading toward a coolant-dependent target. Runs once per 25 calls; resets the CPU if its enable input stays low too long. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> The slow step of an air-mass trim, run from the wait loop. Every call counts the word <a class="addr" href="../map/#/v/1546">0x1546</a> up and the
+byte <a class="addr" href="../map/#/v/154D">0x154D</a> down; only when <a class="addr" href="../map/#/v/154D">0x154D</a> reaches zero, on every 25th call, does it go on. <span class="badge disasm" title="0x4F08 LD R24, 1546h; 0x4F0D INC R24; 0x4F0F ST R24, 1546h; 0x4F14 LDB R24, 154Dh; 0x4F19 DJNZ R24, L_4F61; 0x4F61 STB R24, 154Dh; 0x4F66 SJMP L_4FEA; 0x4FEA RET; reload: 0x4D50 LDB R24, #19h; 0x4D53 STB R24, 154Dh; 0x4FE5 LDB R24, #19h; 0x4FE8 SJMP L_4F61">disasm e1</span></p>
+<p>The first time after a reset (RBA bit 0 set) it fetches the target and the speed of the trim: the target
+<a class="addr" href="../map/#/v/1544">0x1544</a> is 256 times the value of the curve at position 56h of the table index; the speed <a class="addr" href="../map/#/v/1548">0x1548</a> is one of
+the four bytes at <a class="addr" href="cal-fuel.html#c-D538">0xD538</a>, chosen by the coolant count RD7: the first up to count 73, the second from 74, the
+third from 138, the fourth from 202. Then RBA bit 0 is cleared. <span class="badge disasm" title="0x4F1C JBC RBA, 0, L_4F68; 0x4F1F STB ZERO_REG, 12F0h; 0x4F24 LD R1A, #0056h; 0x4F28 LCALL S_20C7; 0x4F2B CLRB R24; 0x4F2D LDB R25, 0049h; 0x4F32 ST R24, 1544h; 0x4F37 LDBZE R1A, RD7; 0x4F3A SUBB R1A, #0Ah; 0x4F3D JH L_4F44; 0x4F3F LD R1A, R6C; 0x4F44 SHRB R1A, #6; 0x4F47 CMPB R1A, #03h; 0x4F4A JNH L_4F4F; 0x4F4C LDB R1A, #03h; 0x4F4F ADD R1A, R6C; 0x4F52 LDBZE R24, 02AAh[R1A]; 0x4F57 ST R24, 1548h; 0x4F5C ANDB RBA, #FEh; R6C + 02AAh = D538h; bytes at 0xD538: 05 05 07 07; (RD7 - 10) / 64 is 1 from 74, 2 from 138, 3 from 202">disasm e2</span></p>
+<p>Then it clears bit 2 of port 1 and looks at bit 4 of port 2. Bit high: the filter step <a class="addr" href="#r-4FA2">0x4FA2</a> runs. Bit
+low: the byte <a class="addr" href="../map/#/v/12F0">0x12F0</a> counts these calls; while it is at or below the calibration byte <a class="addr" href="cal-limits.html#c-D01D">0xD01D</a> (24) the
+filter step still runs. Above that, the trim is set back to neutral (<a class="addr" href="../map/#/v/12EE">0x12EE</a> = 0, <a class="addr" href="../map/#/v/12EC">0x12EC</a> = 0100h), bits 1, 2
+and 4 to 7 of port 1 are set, and the routine waits in a loop, writing the watchdog, until bit 4 of port 2
+is high again; then it resets the CPU. <span class="badge disasm" title="0x4F68 ANDB RA2, #FBh; 0x4F6B STB RA2, PORT1; 0x4F6E JBS PORT2, 4, S_4FA2; 0x4F71 LDB R24, 12F0h; 0x4F76 INCB R24; 0x4F78 STB R24, 12F0h; 0x4F7D CMPB R24, 001Bh[R68]; 0x4F82 JNH S_4FA2; 0x4F84 ST ZERO_REG, 12EEh; 0x4F89 LD R1C, #0100h; 0x4F8D ST R1C, 12ECh; 0x4F92 ORB RA2, #F6h; 0x4F95 STB RA2, PORT1; 0x4F98 LDB WATCHDOG, #1Eh; 0x4F9B LDB WATCHDOG, #E1h; 0x4F9E JBC PORT2, 4, L_4F92; 0x4FA1 RST; byte at 0xD01D = 18h">disasm e3</span></p>
+<p><b>When it runs.</b> Called at 0x3B6A through the slot <a class="addr" href="#r-4166">0x4166</a>, by the wait loop on every tick, right after the task <a class="addr" href="prog-3000.html#r-3C1B">0x3C1B</a>. In
+the simulator the neutral-and-reset block 0x4F71-0x4FA1 ran in the scenario that switches the ignition off
+with the engine stopped, which rests on an assumed model of the supply; the two blocks 0x4F3F-0x4F43 and
+0x4F4C-0x4F4E never ran. <span class="badge disasm" title="0x3B67 LCALL S_41A8; 0x3B6A LCALL S_4166; 0x4166 LJMP L_4F08; coverage_run2_623.csv: rows 4F71-4FA1 executed in cov_ignition_off_stopped, assumed hardware: power model (assumed 1 ms hold-up); rows 4F3F-4F43, 4F4C-4F4E not executed">disasm e4</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>routine called through a jump slot</td></tr>
 <tr><td>Extent</td><td>4F08-4FA1 (154 bytes, 45 instructions)</td></tr>
@@ -3227,11 +3681,22 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>4F92-4FA1</td><td>16</td><td>needs an input or operating state that no run produced</td><td>runs when PORT2 bit 4 = 0 (4F6E) and R24 &gt; [D01D] (stock 18h) (4F7D)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>Cells reached through a pointer register (1 operands): not derived.</li></ul>
+<ul><li>Cells reached through a pointer register (1 operands): not derived.</li><li>What bit 4 of port 2 senses is unknown from the code; that it tells the unit the ignition is off while the
+supply is still held would fit the path that waits and resets. Car check H06.</li><li>What the trim corrects physically is unknown in this text: the word <a class="addr" href="../map/#/v/12EC">0x12EC</a> is used as a multiplier by the
+air-mass code outside this address range. Car check L04.</li></ul>
 </section>
 <section class="entry" id="r-4FA2">
 <h3>4FA2 maf_trim_filter_step</h3>
 <p>One filter step of the air-mass correction factor, then rebuilds the multiplier that the air-flow reading is scaled with. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p><b>What it does.</b> One step of the air-mass trim. The word <a class="addr" href="../map/#/v/12EE">0x12EE</a> is moved towards the target <a class="addr" href="../map/#/v/1544">0x1544</a> by the gap times the
+speed byte <a class="addr" href="../map/#/v/1548">0x1548</a> / 256, with the filter <a class="addr" href="prog-3000.html#r-3603">0x3603</a>; its high byte is copied into RCF. <span class="badge disasm" title="0x4FA2 LD R54, 1544h; 0x4FA7 LDB R56, 1548h; 0x4FAC LD R50, 12EEh; 0x4FB1 LCALL S_20DF; 0x4FB4 ST R50, 12EEh; 0x4FB9 STB R51, RCF; 0x20DF LJMP L_3603; 0x3603 LDB R54, #80h">disasm e1</span></p>
+<p>Then the multiplier word <a class="addr" href="../map/#/v/12EC">0x12EC</a> is built: 0100h plus the high byte of <a class="addr" href="../map/#/v/12EE">0x12EE</a>. While the call counter <a class="addr" href="../map/#/v/1546">0x1546</a>
+is at or below the calibration word <a class="addr" href="cal-start.html#c-D014">0xD014</a> (10), the byte is taken as 0, so the multiplier stays at 0100h.
+Last the curve at position 5Ah of the table index gives the byte <a class="addr" href="../map/#/v/1549">0x1549</a>, and the divider <a class="addr" href="../map/#/v/154D">0x154D</a> is loaded
+with 25 again. <span class="badge disasm" title="0x4FBC LD R24, 1546h; 0x4FC1 CMP R24, 0012h[R68]; 0x4FC6 JH L_4FCB; 0x4FC8 LD R50, ZERO_REG; 0x4FCB LDBZE R50, 0051h; 0x4FD0 ADD R50, #0100h; 0x4FD4 ST R50, 12ECh; 0x4FD9 LD R1A, #005Ah; 0x4FDD LCALL S_20C7; 0x4FE0 STB R49, 1549h; 0x4FE5 LDB R24, #19h; 0x4FE8 SJMP L_4F61; 0x4F61 STB R24, 154Dh; word at 0xD014 = 000Ah">disasm e2</span></p>
+<p><b>When it runs.</b> Reached from the slow trim step <a class="addr" href="#r-4F08">0x4F08</a> by the two branches at 0x4F6E and 0x4F82, and called at 0x81A0 in the
+main loop. The block 0x4FC8-0x4FCA (counter at or below the word <a class="addr" href="cal-start.html#c-D014">0xD014</a>) never ran in the simulator.
+<span class="badge disasm" title="0x4F6E JBS PORT2, 4, S_4FA2; 0x4F82 JNH S_4FA2; 0x81A0 LCALL S_4FA2; coverage_run2_623.csv row 4FC8-4FCA: not executed">disasm e3</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>called routine</td></tr>
 <tr><td>Extent</td><td>4FA2-4FEA (73 bytes, 19 instructions)</td></tr>
@@ -3280,7 +3745,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>4FC8-4FCA</td><td>3</td><td>needs an input or operating state that no run produced</td><td>runs when R24 &lt;= [D014] (stock 000Ah) (4FC1)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<p>Nothing is recorded as unknown for this entry.</p>
+<ul><li>What the multiplier <a class="addr" href="../map/#/v/12EC">0x12EC</a> corrects physically is unknown in this text; it is used by the air-mass code
+outside this address range. Car check L04.</li></ul>
 </section>
 <h2 id="filler-4000">Filler</h2>
 <p>Bytes of this range that belong to no entry: FFh filler, checked byte by byte against the ROM by the atlas.</p>
