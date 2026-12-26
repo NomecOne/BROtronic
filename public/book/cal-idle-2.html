@@ -99,7 +99,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="cal-idle-2" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary and the figures.</div><p class="rev-stamp"><span>Last updated 25 December 2026, revision 4. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="cal-idle-2" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary and the figures.</div><p class="rev-stamp"><span>Last updated 26 December 2026, revision 5. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -178,7 +178,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>A second routine at <a class="addr" href="prog-9000.html#r-9B87">0x9B87</a> uses the first cell only: throttle counts above closed that are not higher than the cell give the fixed value 17h for the byte stored inverted to 0x0408. <span class="badge disasm" title="0x9B87-0x9BDE; disasm/413_623_466.29.asm">disasm e2</span></p>
 <p>As the definition file records it: R6C table D53C. idle throttle threshold added to R26 by rpm band <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> The cell is read at 0x988C with the index built at 0x9871-0x9889 and added to <a class="addr" href="../map/#/v/11E1">0x11E1</a> in R24; R24 is kept in <a class="addr" href="../map/#/v/187A">0x187A</a>. The compares with the throttle byte R20 are at 0x9912 (leave idle when higher) and 0x994E (enter idle when lower). The first cell is compared at 0x9BA3. <span class="badge disasm" title="0x9858-0x9958, 0x99E1; disasm/413_623_466.29.asm">disasm e1</span></p>
-<p><b>Readers.</b> Read at 9BA3 in routine <a href="prog-9000.html#r-9B87">9B87</a> throttle_wot_detect.</p>
+<p><b>Readers.</b> Read at 988C in routine <a href="prog-9000.html#r-96F5">96F5</a> throttle_position_and_alpha_n; 9BA3 in routine <a href="prog-9000.html#r-9B87">9B87</a> throttle_wot_detect.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Base register</td><td>R6C + 02AEh</td></tr>
 <tr><td>Name in the definition file</td><td><code>throttle_closed_offset</code></td></tr>
@@ -194,7 +194,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D53C</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: disasm-confirmed; address, size, reader: disasm-confirmed; meaning: idle threshold above the learned closed position R26 by rpm band (disasm-confirmed); unit: throttle A/D counts; car check P02; lookup: sim-confirmed (test_proof_p01.py, emulator checks)</td></tr>
 <tr><td>symbols entry at D53C</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x9BA3: CMPB R26, 02AEh[R6C]</li><li>address, size and reader: cross reference scalars.csv D53C: 1 base-register access(es)</li><li>meaning: forum threads (a lead, not proof)</li><li>meaning: P13-limits.md §4.2</li><li>meaning: listing 0x9858-0x988C</li><li>meaning: symbols file calibration <a class="addr" href="#c-D53C">0xD53C</a>: R6C.csv</li></ul>
+<ul><li>address, size and reader: listing 0x9BA3: CMPB R26, 02AEh[R6C]</li><li>address, size and reader: listing 0x988C: ADDB R24, R26, 02AEh[R1A] (indexed read)</li><li>address, size and reader: cross reference scalars.csv D53C: 1 base-register access(es)</li><li>meaning: forum threads (a lead, not proof)</li><li>meaning: P13-limits.md §4.2</li><li>meaning: listing 0x9858-0x988C</li><li>meaning: symbols file calibration <a class="addr" href="#c-D53C">0xD53C</a>: R6C.csv</li></ul>
 <p><b>Stock values</b> in raw counts, read from the ROM at D53C:</p>
 <table><thead><tr><th>Index</th><th>+0</th><th>+1</th><th>+2</th><th>+3</th></tr></thead><tbody>
 <tr><td>0</td><td>2</td><td>3</td><td>3</td><td>4</td></tr>
@@ -794,10 +794,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-E3A8">E3A8</a>.</p>
 </section>
 <section class="entry" id="c-E3BC">
-<h2>E3BC: Idle valve base position by rpm x coolant (0 closed, 255 open) (working name, not proven)</h2>
-<p>Map 111 of the table index, 6 x 6 values of one byte. Bytes E3BC-E3EF (52). Lowest level of the data files: <span class="badge unproven" title="lowest of the definition file, the ROM item record and the symbols file">unproven</span>.</p>
+<h2>E3BC: Target of the filtered word 0x157C by engine speed and coolant count</h2>
+<p>Map 111 of the table index, 6 x 6 values of one byte. Bytes E3BC-E3EF (52). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> unknown: the records hold the meaning of this table as not proven, so no meaning is stated here as fact. Working reading from the code below: the base of the idle air feed-forward outside the start phase and outside the state of bit 1 of RC7, by engine speed count and coolant count. <span class="badge unproven">unproven</span></p>
-<p>unknown: no meaning is proven. Working description of the definition file, not proven: Idle valve base position by rpm x coolant (0 closed, 255 open). <span class="badge unproven" title="meaning: lowest of the definition file, the ROM item record and the symbols file">unproven</span></p>
+<p>As the definition file records it: Target of the filtered word 0x157C by engine speed and coolant count: map 111 (header 0xE3BC, 6 rows RD0 x 6 columns RD7), looked up at 0x6172-0x6185 while bit 1 of RC7 is clear. The result (adjusted at 0x618E-0x61AB while bit 2 of RBC is clear) is the target the word 0x157C is filtered toward (0x61FC-0x620C); the high byte of 0x157C is taken into R21 (0x6211). What a count stands for on the car is unproven. <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> Looked up with two inputs at 0x6185 (offset DEh) when bit 2 of RB6 is clear (test at 0x614B) and bit 1 of RC7 is clear (test at 0x6176). The result is the target R20 toward which the base word <a class="addr" href="../map/#/v/157C">0x157C</a> is moved at 0x6209 with the rates of <a class="addr" href="cal-idle.html#c-D09E">0xD09E</a>, <a class="addr" href="#c-D931">0xD931</a> and <a class="addr" href="#c-D925">0xD925</a>; while bit 2 of RBC is clear the offset of <a class="addr" href="#c-E416">0xE416</a> is added to the target first. The high byte of <a class="addr" href="../map/#/v/157C">0x157C</a> is the first part of the sum stored to <a class="addr" href="../map/#/v/1887">0x1887</a> at 0x658F. <span class="badge disasm" title="0x614B-0x6211, 0x658F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Looked up at 6185 in routine <a href="prog-6000.html#r-612B">612B</a> filter_157c_target_and_rate. Lookup routine: <a class="addr" href="prog-3000.html#r-343C">343C</a>.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -816,23 +816,23 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </tbody></table>
 <table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
-<tr><td>meaning</td><td><span class="badge unproven">unproven</span></td><td>definition file, meaning</td></tr>
+<tr><td>meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
 <tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
 <tr><td>axis input RD0</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, axis inputs</td></tr>
 <tr><td>axis scaling <code>rpm_x40</code></td><td><span class="badge car">car-confirmed</span></td><td>definition file, scalings</td></tr>
 <tr><td>axis input RD7</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, axis inputs</td></tr>
 <tr><td>axis scaling <code>temperature_c</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
 <tr><td>master row M159, per aspect</td><td>address disasm-confirmed; y_axis disasm-confirmed; x_axis disasm-confirmed; data_scaling unproven; pass2 C2  axis unproven; unit disasm-confirmed</td><td>proof run 1, package P11, verdict scale-dependent</td></tr>
-<tr><td>symbols entry at E3BC</td><td><span class="badge unproven">unproven</span></td><td>symbols file, status</td></tr>
+<tr><td>symbols entry at E3BC</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 <tr><td>symbols entry at E3CC</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x6185: R1A = 00DEh ; LCALL S_20CD (-&gt; 0x343C)</li><li>address, size and reader: listing 0x343C-0x34D2: two headers; cell = i_first * count_second + i_second (MULUB R4E,R52 at 0x34CC)</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-E3CC">0xE3CC</a>: 6 x 6 bytes, read with LDB (u8)</li><li>meaning: forum threads (a lead, not proof)</li><li>meaning: master row M159: proof run 1 P11: verdict scale-dependent</li></ul>
+<ul><li>address, size and reader: listing 0x6185: R1A = 00DEh ; LCALL S_20CD (-&gt; 0x343C)</li><li>address, size and reader: listing 0x343C-0x34D2: two headers; cell = i_first * count_second + i_second (MULUB R4E,R52 at 0x34CC)</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-E3CC">0xE3CC</a>: 6 x 6 bytes, read with LDB (u8)</li><li>meaning: listing 0x6172-0x6211</li><li>meaning: forum threads (a lead, not proof)</li><li>meaning: master row M159: proof run 1 P11: verdict scale-dependent</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD0 Engine speed /40</td><td>E3BC</td><td><code>03 1B 14 1B 32 74</code></td><td>13 16 43 63 90 140</td><td>520 640 1720 2520 3600 5600 rpm</td></tr>
 <tr><td>2</td><td>RD7 Coolant temperature</td><td>E3C4</td><td><code>1B 1A 1B 28 28 48</code></td><td>24 51 77 104 144 184</td><td>raw counts only</td></tr>
 </tbody></table>
-<figure id="fig-cal-e3bc" class="fig fig-column fig-chart" data-level="unproven">
+<figure id="fig-cal-e3bc" class="fig fig-column fig-chart" data-level="disasm">
 <svg role="img" aria-labelledby="svg-cal-e3bc-t svg-cal-e3bc-d" width="502" height="226" viewBox="0 0 502 226" font-family="sans-serif" class="fig-svg">
 <title id="svg-cal-e3bc-t">Map 111 at E3BC: stock values</title>
 <desc id="svg-cal-e3bc-d">Every stock value of map 111, read from the ROM image; darker cells are higher values.</desc>
@@ -941,9 +941,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </g>
 </g>
 </svg>
-<figcaption><b>Map 111 at E3BC: stock values.</b> Every stock value of map 111, read from the ROM image; darker cells are higher values. Drawn in raw counts: scaling raw_byte unproven. Level of the drawing: the lowest of the levels of the table, of its meaning and of every scale printed in a unit. <span class="badge unproven" title="ROM image and the definition file">unproven</span></figcaption>
+<figcaption><b>Map 111 at E3BC: stock values.</b> Every stock value of map 111, read from the ROM image; darker cells are higher values. Drawn in raw counts: scaling raw_byte unproven. Level of the drawing: the lowest of the levels of the table, of its meaning and of every scale printed in a unit. <span class="badge disasm" title="ROM image and the definition file">disasm-confirmed</span></figcaption>
 </figure>
-<figure id="fig-cal-e3bc-lines" class="fig fig-column fig-chart" data-level="unproven">
+<figure id="fig-cal-e3bc-lines" class="fig fig-column fig-chart" data-level="disasm">
 <svg role="img" aria-labelledby="svg-cal-e3bc-lines-t svg-cal-e3bc-lines-d" width="520" height="340" viewBox="0 0 520 340" font-family="sans-serif" class="fig-svg">
 <title id="svg-cal-e3bc-lines-t">Map 111 at E3BC: one line per row</title>
 <desc id="svg-cal-e3bc-lines-d">The rows of map 111 as lines against the column axis, breakpoints at their decoded positions.</desc>
@@ -1049,7 +1049,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <text x="478.9" y="72" font-size="11">5600</text>
 </g>
 </svg>
-<figcaption><b>Map 111 at E3BC: one line per row.</b> The rows of map 111 as lines against the column axis, breakpoints at their decoded positions. Drawn in raw counts: scaling raw_byte unproven. Level of the drawing: the lowest of the levels of the table, of its meaning and of every scale printed in a unit. <span class="badge unproven" title="ROM image and the definition file">unproven</span></figcaption>
+<figcaption><b>Map 111 at E3BC: one line per row.</b> The rows of map 111 as lines against the column axis, breakpoints at their decoded positions. Drawn in raw counts: scaling raw_byte unproven. Level of the drawing: the lowest of the levels of the table, of its meaning and of every scale printed in a unit. <span class="badge disasm" title="ROM image and the definition file">disasm-confirmed</span></figcaption>
 </figure>
 <p><b>Stock bytes</b> in hex as they stand in the ROM, one line per breakpoint of axis 1, one byte per breakpoint of axis 2:</p>
 <pre>E3CC: 8B 52 36 2B 21 1F
@@ -1059,7 +1059,7 @@ E3DE: 7A 45 38 32 2E 2D
 E3E4: 7B 46 39 33 2F 2E
 E3EA: 9E 9E 9E 9E 9E 9E</pre>
 <p><b>Tuning.</b> By the code read above, a larger cell gives a larger target for <a class="addr" href="../map/#/v/157C">0x157C</a> and so a larger feed-forward at that speed and coolant count; this stays a working reading while the record of the table is unproven. <span class="badge unproven">unproven</span></p>
-<ul><li>unknown: what this item does. The definition file records its meaning as unproven. Car checks that name it: T01.</li><li>unknown: what one count of the table is at the device (readings such as a position between closed and open are not proven); the unit of the air demand count is open. Car check I01.</li><li>unknown: the coolant temperature in degrees of the breakpoints. Car check T01.</li></ul>
+<ul><li>unknown: what one count of the table is at the device (readings such as a position between closed and open are not proven); the unit of the air demand count is open. Car check I01.</li><li>unknown: the coolant temperature in degrees of the breakpoints. Car check T01.</li></ul>
 </section>
 <section class="entry" id="c-E3F0">
 <h2>E3F0: Idle valve map used in overrun (RC7.1 set)</h2>
