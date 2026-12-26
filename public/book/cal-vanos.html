@@ -99,7 +99,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="cal-vanos" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary and the figures.</div><p class="rev-stamp"><span>Last updated 26 December 2026, revision 5. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="cal-vanos" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary.</div><p class="rev-stamp"><span>Last updated 26 December 2026, revision 6. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -212,7 +212,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h2>D0E7: VANOS, speed bypass</h2>
 <p>Single value, one byte. Bytes D0E7 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> A threshold on the speed count <a class="addr" href="../map/#/v/187B">0x187B</a>. At or above it the decision skips every load and throttle table and takes path 0x5933 (output bit 3 cleared), provided the earlier checks passed: flags RB6.2, RC7.1 and RB6.1 clear, warm enough by <a class="addr" href="#c-D0E8">0xD0E8</a> or <a class="addr" href="#c-D0E9">0xD0E9</a>, hold timer <a class="addr" href="../map/#/v/17B4">0x17B4</a> at zero. <span class="badge sim" title="tests/test_proof_p12.py decision_preconditions; model run of the decision routine">sim e2</span></p>
-<p>As the definition file records it: VANOS, speed bypass. Speed count 187B &gt;= D0E7 sends the decision straight to path 5933 (table-free), after the cranking, idle, temperature and hold-timer checks (section 5). <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
+<p>As the definition file records it: VANOS, speed bypass. Speed count 187B &gt;= D0E7 sends the decision straight to path 5933 (table-free), after the cranking, idle, temperature and hold-timer checks. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> The count is loaded at 0x58C4 and compared at 0x58C9; below the byte the code goes on to the tables at 0x58D2, at or above it jumps to 0x5933. <span class="badge disasm" title="0x58A2-0x58D0; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 58C9 in routine <a href="prog-5000.html#r-5885">5885</a> vanos_decision.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -220,9 +220,11 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>vanos_speed_bypass</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>C9</code> = 201 raw</td></tr>
+<tr><td>Time (stock)</td><td>201 pulses / 0.65536 s = 306.7 pulses per second <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>road-speed window of 5 TIMER1 overflows, at A492 <code>STB RDB, 187Bh</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>S01 (<a href="appendix-e.html">appendix E</a>)</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D0E7">D0E7</a></td></tr>
-<tr><td>Explained in</td><td>10. VANOS: <a href="10-vanos.html#evidence">Evidence</a>, <a href="10-vanos.html#not-settled">Not settled</a>, <a href="10-vanos.html#the-order-of-the-checks">The order of the checks</a>, <a href="10-vanos.html#what-you-can-change">What you can change</a></td></tr>
+<tr><td>Explained in</td><td>10. VANOS: <a href="10-vanos.html#evidence">Evidence</a>, <a href="10-vanos.html#not-settled">Not settled</a>, <a href="10-vanos.html#the-order-of-the-checks">The order of the checks</a>, <a href="10-vanos.html#what-you-can-change">What you can change</a>; 16. How the proofs were made: <a href="16-how-the-proofs-were-made.html#drill-down">Drill-down</a>, <a href="16-how-the-proofs-were-made.html#what-was-wrong-with-the-recorded-car">What was wrong with the recorded car</a></td></tr>
 </tbody></table>
 <table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
@@ -231,7 +233,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0E7</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: sim-confirmed; sim-confirmed (p12_vanos.enable_cases); C2 unit: 201 counts; about 201 km/h most probable; unproven; test S01</td></tr>
 <tr><td>symbols entry at D0E7</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x58C9: CMPB R1C, 00E5h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0E7: 1 code access(es) of this width</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: P12-vanos.md §5</li><li>meaning: listing 0x58C4-0x58C9</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0E7">0xD0E7</a>: R8.csv</li></ul>
+<ul><li>address, size and reader: listing 0x58C9: CMPB R1C, 00E5h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0E7: 1 code access(es) of this width</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: P12-vanos.md §5</li><li>meaning: listing 0x58C4-0x58C9</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0E7">0xD0E7</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte moves the bypass to a higher speed count; at 255 only a count of 255 still takes it. <span class="badge disasm" title="0x58A2-0x58D0; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: the road speed that one count of <a class="addr" href="../map/#/v/187B">0x187B</a> stands for, so the stock 201 is not given in km/h. Car check S01.</li></ul>
 </section>
@@ -258,7 +260,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0E8</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status</td></tr>
 <tr><td>symbols entry at D0E8</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x58AB: CMPB RD7, 00E6h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0E8: 1 code access(es) of this width</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: P12-vanos.md §5</li><li>meaning: listing 0x58AB-0x58B9</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0E8">0xD0E8</a>: R8.csv</li></ul>
+<ul><li>address, size and reader: listing 0x58AB: CMPB RD7, 00E6h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0E8: 1 code access(es) of this width</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: P12-vanos.md §5</li><li>meaning: listing 0x58AB-0x58B9</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0E8">0xD0E8</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte asks for a higher count of that sensor before the tables decide; because either sensor opens the gate, both bytes must go up to hold path 0x596F longer. <span class="badge disasm" title="0x58A2-0x58C2; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: the temperatures in degrees of the stock counts 144 (coolant) and 77 (intake air); the temperature formula is unproven. Car check T01.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0E9">D0E9</a>.</p>
@@ -286,16 +288,16 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0E9</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status</td></tr>
 <tr><td>symbols entry at D0E9</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x58B2: CMPB RD3, 00E7h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0E9: 1 code access(es) of this width</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: P12-vanos.md §5</li><li>meaning: listing 0x58B2-0x58B9</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0E9">0xD0E9</a>: R8.csv</li></ul>
+<ul><li>address, size and reader: listing 0x58B2: CMPB RD3, 00E7h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0E9: 1 code access(es) of this width</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: P12-vanos.md §5</li><li>meaning: listing 0x58B2-0x58B9</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0E9">0xD0E9</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte asks for a higher count of that sensor before the tables decide; because either sensor opens the gate, both bytes must go up to hold path 0x596F longer. <span class="badge disasm" title="0x58A2-0x58C2; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: the temperatures in degrees of the stock counts 144 (coolant) and 77 (intake air); the temperature formula is unproven. Car check T01.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0E8">D0E8</a>.</p>
 </section>
 <section class="entry" id="c-D6E6">
-<h2>D6E6: Load threshold (RD5 units, x*0.05 ms on the P00 load scale) by rpm</h2>
+<h2>D6E6: Load threshold (RD5 units, 0.05 ms per count) by rpm</h2>
 <p>Map 12 of the table index, 8 x 1 values of one byte. Bytes D6E6-D6F7 (18). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The load count RD5 that is needed to ENTER the state of path 0x5933, by engine speed. The value of the coolant table <a class="addr" href="#c-D70A">0xD70A</a> is added first (the sum stops at 255). With RD5 at or above the sum and the throttle count RCC at or below the entry limit <a class="addr" href="#c-D72A">0xD72A</a> the code jumps to 0x5933; otherwise the hold test with <a class="addr" href="#c-D6F8">0xD6F8</a> and <a class="addr" href="#c-D718">0xD718</a> follows. <span class="badge disasm" title="0x58D2-0x5902; disasm/413_623_466.29.asm">disasm e1</span></p>
-<p>As the definition file records it: Load threshold (RD5 units, x*0.05 ms on the load scale) by rpm: block 1 of the VANOS decision goes on to the throttle test only when RD5 &gt;= this + D712 (saturating at FF); below it the state goes to block 2. Stock last cells F0 = 12.0 ms, above the 10.0 ms load clamp, so path 596F holds at high rpm. Map 12: header 0xD6E6 (D0 08), axis RD0 at D6E8 (gap-encoded), data D6F0. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
+<p>As the definition file records it: Load threshold (RD5 units, 0.05 ms per count) by rpm: block 1 of the VANOS decision goes on to the throttle test only when RD5 &gt;= this + D712 (saturating at FF); below it the state goes to block 2. Stock last cells F0 = 12.0 ms, above the 10.0 ms load clamp, so path 596F holds at high rpm. Map 12: header 0xD6E6 (D0 08), axis RD0 at D6E8 (gap-encoded), data D6F0. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> Looked up at 0x58D6, summed with the lookup of 0x58E2 at 0x58E5 and compared with RD5 at 0x58EF; RD5 below the sum jumps to 0x5902. <span class="badge disasm" title="0x58D2-0x5902; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Looked up at 58D6 in routine <a href="prog-5000.html#r-5885">5885</a> vanos_decision. Lookup routine: <a class="addr" href="prog-3000.html#r-33C2">33C2</a>.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -316,11 +318,11 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>scaling <code>load_ms</code></td><td><span class="badge car">car-confirmed</span></td><td>definition file, scalings</td></tr>
 <tr><td>axis input RD0</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, axis inputs</td></tr>
 <tr><td>axis scaling <code>rpm_x40</code></td><td><span class="badge car">car-confirmed</span></td><td>definition file, scalings</td></tr>
-<tr><td>master row M070, per aspect</td><td>address disasm-confirmed; size disasm-confirmed; dims disasm-confirmed; axis disasm-confirmed; data_scaling disasm-confirmed; name disasm-confirmed</td><td>proof run 1, package P12, verdict confirmed</td></tr>
-<tr><td>master row M071, per aspect</td><td>address disasm-confirmed; size disasm-confirmed; dims disasm-confirmed; axis disasm-confirmed; data_scaling disasm-confirmed; name sim-confirmed</td><td>proof run 1, package P12, verdict confirmed</td></tr>
+<tr><td>master row M070, per aspect</td><td>address, size, dimensions, axis, scaling and name shown by the code</td><td>verdict confirmed</td></tr>
+<tr><td>master row M071, per aspect</td><td>address, size, dimensions, axis and scaling shown by the code; name shown in the simulator</td><td>verdict confirmed</td></tr>
 <tr><td>symbols entry at D6F0</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x58D6: R1A = 0018h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-D6F0">0xD6F0</a>: 8 x 1 bytes, read with LDB (u8)</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: P12-vanos.md §6 M070/M071</li><li>meaning: listing 0x58D2-0x58F2</li><li>meaning: master row M070: proof run 1 P12: verdict confirmed</li><li>meaning: master row M071: proof run 1 P12: verdict confirmed</li></ul>
+<ul><li>address, size and reader: listing 0x58D6: R1A = 0018h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-D6F0">0xD6F0</a>: 8 x 1 bytes, read with LDB (u8)</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: P12-vanos.md §6 M070/M071</li><li>meaning: listing 0x58D2-0x58F2</li><li>meaning: master row M070: verdict confirmed</li><li>meaning: master row M071: verdict confirmed</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD0 Engine speed /40</td><td>D6E6</td><td><code>0B 01 0B 08 18 26 01 8E</code></td><td>20 31 32 43 51 75 113 114</td><td>800 1240 1280 1720 2040 3000 4520 4560 rpm</td></tr>
@@ -473,11 +475,11 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>scaling <code>load_ms</code></td><td><span class="badge car">car-confirmed</span></td><td>definition file, scalings</td></tr>
 <tr><td>axis input RD0</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, axis inputs</td></tr>
 <tr><td>axis scaling <code>rpm_x40</code></td><td><span class="badge car">car-confirmed</span></td><td>definition file, scalings</td></tr>
-<tr><td>master row M072, per aspect</td><td>address disasm-confirmed; size disasm-confirmed; dims disasm-confirmed; axis disasm-confirmed; data_scaling disasm-confirmed; name disasm-confirmed</td><td>proof run 1, package P12, verdict confirmed</td></tr>
-<tr><td>master row M073, per aspect</td><td>address disasm-confirmed; size disasm-confirmed; dims disasm-confirmed; axis disasm-confirmed; data_scaling disasm-confirmed; name sim-confirmed</td><td>proof run 1, package P12, verdict confirmed</td></tr>
+<tr><td>master row M072, per aspect</td><td>address, size, dimensions, axis, scaling and name shown by the code</td><td>verdict confirmed</td></tr>
+<tr><td>master row M073, per aspect</td><td>address, size, dimensions, axis and scaling shown by the code; name shown in the simulator</td><td>verdict confirmed</td></tr>
 <tr><td>symbols entry at D702</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x5912: R1A = 001Ah ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-D702">0xD702</a>: 8 x 1 bytes, read with LDB (u8)</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: P12-vanos.md §6 M072/M073</li><li>meaning: listing 0x5902-0x5922</li><li>meaning: master row M072: proof run 1 P12: verdict confirmed</li><li>meaning: master row M073: proof run 1 P12: verdict confirmed</li></ul>
+<ul><li>address, size and reader: listing 0x5912: R1A = 001Ah ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-D702">0xD702</a>: 8 x 1 bytes, read with LDB (u8)</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: P12-vanos.md §6 M072/M073</li><li>meaning: listing 0x5902-0x5922</li><li>meaning: master row M072: verdict confirmed</li><li>meaning: master row M073: verdict confirmed</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD0 Engine speed /40</td><td>D6F8</td><td><code>0B 01 0B 09 1A 29 01 8B</code></td><td>17 28 29 40 49 75 116 117</td><td>680 1120 1160 1600 1960 3000 4640 4680 rpm</td></tr>
@@ -630,10 +632,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>scaling <code>load_ms</code></td><td><span class="badge car">car-confirmed</span></td><td>definition file, scalings</td></tr>
 <tr><td>axis input RD7</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, axis inputs</td></tr>
 <tr><td>axis scaling <code>temperature_c</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
-<tr><td>master row M074, per aspect</td><td>address disasm-confirmed; size disasm-confirmed; dims disasm-confirmed; axis unproven; data_scaling disasm-confirmed; name disasm-confirmed</td><td>proof run 1, package P12, verdict identified</td></tr>
+<tr><td>master row M074, per aspect</td><td>address, size and dimensions shown by the code; axis unproven; scaling and name shown by the code</td><td>verdict identified</td></tr>
 <tr><td>symbols entry at D712</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x58E2: R1A = 001Ch ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: listing 0x5906: R1A = 001Ch ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-D712">0xD712</a>: 6 x 1 bytes, read with LDB (u8)</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: P12-vanos.md §6 M074</li><li>meaning: listing 0x58D2-0x58EF, 0x5902-0x591C</li><li>meaning: master row M074: proof run 1 P12: verdict identified</li></ul>
+<ul><li>address, size and reader: listing 0x58E2: R1A = 001Ch ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: listing 0x5906: R1A = 001Ch ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-D712">0xD712</a>: 6 x 1 bytes, read with LDB (u8)</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: P12-vanos.md §6 M074</li><li>meaning: listing 0x58D2-0x58EF, 0x5902-0x591C</li><li>meaning: master row M074: verdict identified</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD7 Coolant temperature</td><td>D70A</td><td><code>15 11 10 28 0D 63</code></td><td>50 71 88 104 144 157</td><td>raw counts only</td></tr>
@@ -745,7 +747,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h2>D718: VANOS advanced-state exit throttle limit by rpm</h2>
 <p>Map 15 of the table index, 8 x 1 values of one byte. Bytes D718-D729 (18). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The throttle count RCC up to which the state of path 0x5933 is KEPT, by engine speed. It only counts while that state is already entered (flag RE2.2 set) and the load is at or above the hold threshold <a class="addr" href="#c-D6F8">0xD6F8</a>: a throttle count above the cell, or RE2.2 clear, sends the code to path 0x596F. <span class="badge disasm" title="0x5924-0x5933; disasm/413_623_466.29.asm">disasm e1</span></p>
-<p>As the definition file records it: Throttle limit by rpm (compared raw with RCC): the EXIT threshold of the advanced state. At 0x5924-0x592E the table value is loaded and compared on every pass, but it decides the outcome only while the state is already advanced: RCC above it sends the code to path 596F; at or below it the code stays on path 5933 only when RE2.2 is set (0x5930 JBC RE2,2,L_596F jumps to 596F when RE2.2 is clear). So a throttle at or below this value keeps the cam advanced; this agrees with row M075. The name advanced for RE2.2 and the mechanical cam direction are document-level, not measured. Map 15: header 0xD718 (D0 08), axis RD0 at D71A (breakpoints 25 28 40 49 76 77 116 117), data D722. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
+<p>As the definition file records it: Throttle limit by rpm (compared raw with RCC): the EXIT threshold of the advanced state. At 0x5924-0x592E the table value is loaded and compared on every pass, but it decides the outcome only while the state is already advanced: RCC above it sends the code to path 596F; at or below it the code stays on path 5933 only when RE2.2 is set (0x5930 JBC RE2,2,L_596F jumps to 596F when RE2.2 is clear). So a throttle at or below this value keeps the cam advanced; this agrees with row M075. The name advanced for RE2.2 and the mechanical cam direction are known only from documents, not measured. Map 15: header 0xD718 (D0 08), axis RD0 at D71A (breakpoints 25 28 40 49 76 77 116 117), data D722. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> Looked up at 0x5928 and compared at 0x592B; a cell below RCC jumps to 0x596F, and the test of RE2.2 at 0x5930 follows. <span class="badge disasm" title="0x5924-0x5933; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Looked up at 5928 in routine <a href="prog-5000.html#r-5885">5885</a> vanos_decision. Lookup routine: <a class="addr" href="prog-3000.html#r-33C2">33C2</a>.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -766,10 +768,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>scaling <code>throttle_adc_counts</code></td><td><span class="badge car">car-confirmed</span></td><td>definition file, scalings</td></tr>
 <tr><td>axis input RD0</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, axis inputs</td></tr>
 <tr><td>axis scaling <code>rpm_x40</code></td><td><span class="badge car">car-confirmed</span></td><td>definition file, scalings</td></tr>
-<tr><td>master row M075, per aspect</td><td>address disasm-confirmed; size disasm-confirmed; dims disasm-confirmed; axis unproven; data_scaling unproven; name disasm-confirmed (titles right, hysteresis reading); description wrong</td><td>proof run 1, package P12, verdict error</td></tr>
+<tr><td>master row M075, per aspect</td><td>address, size and dimensions shown by the code; axis and scaling unproven; name shown by the code (titles right, hysteresis reading); description wrong</td><td>verdict error</td></tr>
 <tr><td>symbols entry at D722</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x5928: R1A = 001Eh ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-D722">0xD722</a>: 8 x 1 bytes, read with LDB (u8)</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: P12-vanos.md §1</li><li>meaning: P12-vanos.md §6 M075</li><li>meaning: listing 0x5924-0x592E</li><li>meaning: master row M075: proof run 1 P12: verdict error</li></ul>
+<ul><li>address, size and reader: listing 0x5928: R1A = 001Eh ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-D722">0xD722</a>: 8 x 1 bytes, read with LDB (u8)</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: P12-vanos.md §1</li><li>meaning: P12-vanos.md §6 M075</li><li>meaning: listing 0x5924-0x592E</li><li>meaning: master row M075: verdict error</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD0 Engine speed /40</td><td>D718</td><td><code>03 0C 09 1B 01 27 01 8B</code></td><td>25 28 40 49 76 77 116 117</td><td>1000 1120 1600 1960 3040 3080 4640 4680 rpm</td></tr>
@@ -899,7 +901,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h2>D72A: VANOS entry throttle limit by rpm</h2>
 <p>Map 16 of the table index, 8 x 1 values of one byte. Bytes D72A-D73B (18). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The throttle count RCC up to which the state of path 0x5933 may be ENTERED, by engine speed. With the load at or above the entry threshold <a class="addr" href="#c-D6E6">0xD6E6</a> and RCC at or below the cell the code jumps to 0x5933; a throttle count above the cell leaves the decision to the hold test (<a class="addr" href="#c-D6F8">0xD6F8</a>, <a class="addr" href="#c-D718">0xD718</a>). <span class="badge disasm" title="0x58EF-0x5902; disasm/413_623_466.29.asm">disasm e1</span></p>
-<p>As the definition file records it: Throttle limit by rpm (compared raw with RCC): the ENTRY threshold. At 0x58F4-0x5900 RCC at or above it (R49 below RCC) skips the entry path; RCC at or below it with the load condition ok takes path 5933, the only table path into path 5933 besides the speed bypass. So throttle above it keeps the cam retarded; this agrees with row M076. The names advanced and retarded for path 5933 / RE2.2 are document-level, the cam direction is not measured. Map 16: header 0xD72A (D0 08), axis RD0 at D72C (breakpoints 30 32 42 51 78 79 118 119), data D734. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
+<p>As the definition file records it: Throttle limit by rpm (compared raw with RCC): the ENTRY threshold. At 0x58F4-0x5900 RCC above it (R49 below RCC) skips the entry path; RCC at or below it with the load condition ok takes path 5933, the only table path into path 5933 besides the speed bypass. So throttle above it keeps the cam retarded; this agrees with row M076. The names advanced and retarded for path 5933 / RE2.2 are known only from documents, the cam direction is not measured. Map 16: header 0xD72A (D0 08), axis RD0 at D72C (breakpoints 30 32 42 51 78 79 118 119), data D734. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> Looked up at 0x58F8 and compared at 0x58FB; a cell below RCC jumps to 0x5902. <span class="badge disasm" title="0x58EF-0x5902; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Looked up at 58F8 in routine <a href="prog-5000.html#r-5885">5885</a> vanos_decision. Lookup routine: <a class="addr" href="prog-3000.html#r-33C2">33C2</a>.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -920,10 +922,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>scaling <code>throttle_adc_counts</code></td><td><span class="badge car">car-confirmed</span></td><td>definition file, scalings</td></tr>
 <tr><td>axis input RD0</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, axis inputs</td></tr>
 <tr><td>axis scaling <code>rpm_x40</code></td><td><span class="badge car">car-confirmed</span></td><td>definition file, scalings</td></tr>
-<tr><td>master row M076, per aspect</td><td>address disasm-confirmed; size disasm-confirmed; dims disasm-confirmed; axis unproven; data_scaling unproven; name disasm-confirmed (titles right, hysteresis reading); description wrong</td><td>proof run 1, package P12, verdict error</td></tr>
+<tr><td>master row M076, per aspect</td><td>address, size and dimensions shown by the code; axis and scaling unproven; name shown by the code (titles right, hysteresis reading); description wrong</td><td>verdict error</td></tr>
 <tr><td>symbols entry at D734</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x58F8: R1A = 0020h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-D734">0xD734</a>: 8 x 1 bytes, read with LDB (u8)</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: P12-vanos.md §1</li><li>meaning: P12-vanos.md §6 M076</li><li>meaning: listing 0x58F4-0x5900</li><li>meaning: master row M076: proof run 1 P12: verdict error</li></ul>
+<ul><li>address, size and reader: listing 0x58F8: R1A = 0020h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-D734">0xD734</a>: 8 x 1 bytes, read with LDB (u8)</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: P12-vanos.md §1</li><li>meaning: P12-vanos.md §6 M076</li><li>meaning: listing 0x58F4-0x5900</li><li>meaning: master row M076: verdict error</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD0 Engine speed /40</td><td>D72A</td><td><code>02 0A 09 1B 01 27 01 89</code></td><td>30 32 42 51 78 79 118 119</td><td>1200 1280 1680 2040 3120 3160 4720 4760 rpm</td></tr>
@@ -1052,7 +1054,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>Map 17 of the table index, 6 x 1 values of one byte. Bytes D73C-D749 (14). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> A delay, by coolant count, that starts each time the state changes in either direction. While it runs flag RE2.3 stays as the switch left it; when it has run out RE2.3 is set. The fuel table pair (0x5F69), the spark table pair (0x66EC) and the pair at 0x835A each take their second table when RE2.2 and RE2.3 are equal, so those tables follow a switch, in either direction, only after the delay. <span class="badge disasm" title="0x5950-0x59C0, 0x5F69-0x5F80, 0x66EC-0x6703, 0x835A-0x8371; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>In the model run of the routine the lookup at coolant count 160 gives 50, flag RE2.3 is still clear 50 steps after a switch and set one step later, for both directions. <span class="badge sim" title="tests/test_proof_p12.py dwell_timer; model run of the decision routine">sim e2</span></p>
-<p>As the definition file records it: Delay after a VANOS state change, by coolant (loaded into 0x18BE on a switch in either direction): the time before the fuel, spark and injection-timing maps follow the new state. Unit: one count per 0x1536 tick (x10 ms only with TIMER1 = 2 us). Stock C8 64 23 2D 32 32 = 2.00 1.00 0.35 0.45 0.50 0.50 s under that assumption. Map 17: header 0xD73C (D7 06), axis RD7 at D73E (breakpoints 23 50 77 104 144 177), data D744. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
+<p>As the definition file records it: Delay after a VANOS state change, by coolant (loaded into 0x18BE on a switch in either direction): the time before the fuel, spark and injection-timing maps follow the new state. Unit: one count per 0x1536 tick (x10 ms with TIMER1 at 2 us). Stock C8 64 23 2D 32 32 = 2.01 1.01 0.36 0.46 0.51 0.51 s, one tick more than the value. Map 17: header 0xD73C (D7 06), axis RD7 at D73E (breakpoints 23 50 77 104 144 177), data D744. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> Looked up at 0x5965 and stored to the down counter <a class="addr" href="../map/#/v/18BE">0x18BE</a>. At 0x598C the counter is reduced by the byte <a class="addr" href="../map/#/v/1536">0x1536</a> on each pass without a switch; at zero, or when the subtraction passes zero, RE2.3 is set unless RBE.4 is set. <span class="badge disasm" title="0x5950-0x59C0, 0x5F69-0x5F80, 0x66EC-0x6703, 0x835A-0x8371; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Looked up at 5965 in routine <a href="prog-5000.html#r-5885">5885</a> vanos_decision. Lookup routine: <a class="addr" href="prog-3000.html#r-33C2">33C2</a>.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -1062,6 +1064,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Data</td><td>D744-D749 (6 bytes)</td></tr>
 <tr><td>Name in the definition file</td><td><code>vanos_dwell</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Time (stock)</td><td>(value + 1) x 10 ms = 2.01 s (200), 1.01 s (100), 0.36 s (35), 0.46 s (45), 0.51 s (50) <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>10 ms tick (R7C), at 5994 <code>SUBB R1E, 1536h</code>; the count has to be passed. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Master rows</td><td>M077</td></tr>
 <tr><td>Car checks that name it</td><td>T01 (<a href="appendix-e.html">appendix E</a>)</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D73C">D73C</a>, <a href="atlas.html#a-D73E">D73E</a>, <a href="atlas.html#a-D744">D744</a></td></tr>
@@ -1073,10 +1077,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
 <tr><td>axis input RD7</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, axis inputs</td></tr>
 <tr><td>axis scaling <code>temperature_c</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
-<tr><td>master row M077, per aspect</td><td>address disasm-confirmed; size disasm-confirmed; dims disasm-confirmed; axis unproven; data_scaling sim-confirmed; name sim-confirmed</td><td>proof run 1, package P12, verdict identified</td></tr>
+<tr><td>master row M077, per aspect</td><td>address, size and dimensions shown by the code; axis unproven; scaling and name shown in the simulator</td><td>verdict identified</td></tr>
 <tr><td>symbols entry at D744</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x5965: R1A = 0022h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-D744">0xD744</a>: 6 x 1 bytes, read with LDB (u8)</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: P12-vanos.md §4</li><li>meaning: P12-vanos.md §6 M077</li><li>meaning: listing 0x5961-0x5968</li><li>meaning: master row M077: proof run 1 P12: verdict identified</li></ul>
+<ul><li>address, size and reader: listing 0x5965: R1A = 0022h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-D744">0xD744</a>: 6 x 1 bytes, read with LDB (u8)</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: P12-vanos.md §4</li><li>meaning: P12-vanos.md §6 M077</li><li>meaning: listing 0x5961-0x5968</li><li>meaning: master row M077: verdict identified</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD7 Coolant temperature</td><td>D73C</td><td><code>1B 1B 1B 28 21 4F</code></td><td>23 50 77 104 144 177</td><td>raw counts only</td></tr>
@@ -1180,7 +1184,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Stock bytes</b> in hex as they stand in the ROM, in axis order:</p>
 <pre>D744: C8 64 23 2D 32 32</pre>
 <p><b>Tuning.</b> A larger cell holds the old table pair longer after a switch at that coolant count; a cell of 0 lets the tables follow on the next pass. <span class="badge disasm" title="0x5950-0x59C0, 0x5F69-0x5F80, 0x66EC-0x6703, 0x835A-0x8371; disasm/413_623_466.29.asm">disasm e1</span></p>
-<ul><li>unknown: the length of one count in milliseconds; the counter is reduced by the tick count <a class="addr" href="../map/#/v/1536">0x1536</a>, whose time base is not measured. Car check H03.</li><li>unknown: the temperatures in degrees of the coolant breakpoints. Car check T01.</li></ul>
+<ul><li>unknown: the temperatures in degrees of the coolant breakpoints. Car check T01.</li></ul>
 </section>
 
 <div class="pn"><span><a rel="prev" href="cal-idle-3.html">&larr; Calibration reference: idle (part 3 of 3)</a></span><span><a rel="next" href="cal-limits.html">Calibration reference: limits &rarr;</a></span></div></main></div><script>/* Book reader: shows <main id="content"> as fixed-size pages, two at a time on a wide screen
@@ -1332,7 +1336,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
   var D = document, root = D.documentElement, main = D.getElementById('content');
   if (!main || !root.classList || !window.getComputedStyle || !D.createRange) return;
   var SIZES = [14, 16, 19], S = {sizeIx: 1, spread: 0, list: [], pages: [], items: [], nodes: [],
-    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}};
+    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}, anchor: null};
   var el = function (tag, cls, text) {
     var e = D.createElement(tag);
     if (cls) e.className = cls;
@@ -1941,7 +1945,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
     S.shown = [];
     S.ms = Math.round(performance.now() - t0);
     S.ready = true;
-    if (keep) showPage(pageOfKey(S.pages, keep), false);
+    /* the entry a link opened stays in view when the pages change; else the first block shown before */
+    if (S.anchor) goHash('#' + encodeURIComponent(S.anchor), false);
+    else if (keep) showPage(pageOfKey(S.pages, keep), false);
     else goHash(location.hash, false);
   }
 
@@ -2039,17 +2045,20 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
     var s = S.spread + d;
     if (s < 0) { if (relHref('prev')) location.href = relHref('prev') + '#rd-end'; return; }
     if (s >= S.list.length) { if (relHref('next')) location.href = relHref('next'); return; }
+    S.anchor = null;
     show(s);
     setUrl();
   }
 
   function goHash(h, focus) {
     var q = parseHash(h);
+    S.anchor = null;
     if (q.first) return show(0, focus);
     if (q.last) return show(S.list.length - 1, focus);
     if (q.key) return showPage(pageOfKey(S.pages, q.key), focus);
     var p = S.idPage[q.id];
     if (p === undefined || p < 0) return show(0, focus);
+    S.anchor = q.id;
     showPage(p, false);
     var t = D.getElementById(q.id);
     if (t && focus !== false) {
@@ -2140,6 +2149,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
       d = e.shiftKey ? -1 : 1;
     } else if (k === 'Home' || k === 'End') {
       e.preventDefault();
+      S.anchor = null;
       show(k === 'Home' ? 0 : S.list.length - 1);
       return setUrl();
     }
@@ -2176,9 +2186,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
             shown: S.shown.slice(), nums: S.shown.map(function (k) { return S.pages[k].num; }), label: count.textContent, ms: S.ms, parts: S.parts, fixes: S.fixes, passes: S.passes, geometry: S.g, pages: S.pages.length};
   };
   api.turn = turn;
-  api.show = show;
+  api.show = function (s, focus) { S.anchor = null; show(s, focus); };
   api.goHash = goHash;
-  api.layout = function () { S.breaks = {}; layout([0, 0]); };
+  api.layout = function () { S.breaks = {}; S.anchor = null; layout([0, 0]); };
   window.bookReader = api;
 })();
 </script></body></html>

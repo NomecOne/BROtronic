@@ -99,7 +99,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="cal-lambda" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary and the figures.</div><p class="rev-stamp"><span>Last updated 26 December 2026, revision 5. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="cal-lambda" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary.</div><p class="rev-stamp"><span>Last updated 26 December 2026, revision 6. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -172,7 +172,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h1>Calibration reference: lambda control, adaptation, purge (part 1 of 2)</h1>
 <p>46 entries in address order, D00B to D278. How to read an entry: <a href="cal-index.html">Calibration reference</a>. Other parts of this subsystem: <a href="cal-lambda-2.html">part 2</a>.</p>
 <section class="entry" id="c-D00B">
-<h2>D00B: Switch byte: Closed-loop lambda (O2 sensor) on (working name, not proven); Automatic gearbox fitted (working name, not proven)</h2>
+<h2>D00B: Switch byte: Closed-loop lambda (O2 sensor) on (working name, not proven); Bit 6 of 0xD00B (document-level name: automatic gearbox fitted) (working name, not proven)</h2>
 <p>Switch byte with 2 named switch(es); every bit is in the table below. Bytes D00B (1). Lowest level of the data files: <span class="badge unproven" title="lowest of the definition file, the ROM item record and the symbols file">unproven</span>.</p>
 <p><b>What it does.</b> bit 2 (o2_closed_loop): the listing shows that with the bit clear the lambda routine writes the neutral value of <a class="addr" href="#c-D038">0xD038</a> into the integrator words <a class="addr" href="../map/#/v/1288">0x1288</a> and <a class="addr" href="../map/#/v/12AC">0x12AC</a> and into <a class="addr" href="../map/#/v/155E">0x155E</a>, and that the injection routine multiplies the injection word by the lambda factor <a class="addr" href="../map/#/v/1564">0x1564</a> only with the bit set. The record of this switch is still at the lowest level, so this line is printed at that level. Stock: set. <span class="badge unproven" title="0x84C3-0x84DF, 0xB2A3-0xB2B6; disasm/413_623_466.29.asm">unproven e1</span></p>
 <p>bit 6 (automatic_gearbox): the listing shows that with the bit set and the input bit 0 of R9C set, the code sets bit 2 of RBA; with the bit clear that input is ignored there. What the input is on the car is not proven, and the record of this switch is at the lowest level. Stock: set. <span class="badge unproven" title="0x8F82-0x8F8D, 0x9E0B-0x9E13, 0xA0C7; disasm/413_623_466.29.asm">unproven e2</span></p>
@@ -191,7 +191,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Master rows</td><td>M001</td></tr>
 <tr><td>Car checks that name it</td><td>G01 (<a href="appendix-e.html">appendix E</a>)</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D00B">D00B</a></td></tr>
-<tr><td>Explained in</td><td>1. Hardware and CPU: <a href="01-hardware-cpu.html#drill-down">Drill-down</a>; 6. Ignition and dwell: <a href="06-ignition-dwell.html#evidence">Evidence</a>, <a href="06-ignition-dwell.html#which-base-table-is-used">Which base table is used</a>; 8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#routines-and-cells">Routines and cells</a>, <a href="08-lambda-adaptation.html#the-purge-valve">The purge valve</a>, <a href="08-lambda-adaptation.html#what-is-learned-where-when">What is learned, where, when</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a>, <a href="08-lambda-adaptation.html#when-the-regulator-runs">When the regulator runs</a>; 9. Idle: <a href="09-idle.html#which-target">Which target</a>; 13. Serial protocol: <a href="13-serial-protocol.html#accounting-the-items-of-this-chapter">Accounting: the items of this chapter</a>, <a href="13-serial-protocol.html#the-fast-session">The fast session</a>, <a href="13-serial-protocol.html#the-services-slow-session">The services (slow session)</a>; and 4 more sections</td></tr>
+<tr><td>Explained in</td><td>1. Hardware and CPU: <a href="01-hardware-cpu.html#drill-down">Drill-down</a>; 5. Fuel: <a href="05-fuel.html#5-1-the-calculation-and-its-order">5.1 The calculation and its order</a>; 6. Ignition and dwell: <a href="06-ignition-dwell.html#evidence">Evidence</a>, <a href="06-ignition-dwell.html#which-base-table-is-used">Which base table is used</a>; 8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#routines-and-cells">Routines and cells</a>, <a href="08-lambda-adaptation.html#the-purge-valve">The purge valve</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a>, <a href="08-lambda-adaptation.html#when-the-regulator-runs">When the regulator runs</a>; 9. Idle: <a href="09-idle.html#which-target">Which target</a>; 13. Serial protocol: <a href="13-serial-protocol.html#accounting-the-items-of-this-chapter">Accounting: the items of this chapter</a>, <a href="13-serial-protocol.html#the-fast-session">The fast session</a>, <a href="13-serial-protocol.html#the-services-slow-session">The services (slow session)</a>; and 4 more sections</td></tr>
 </tbody></table>
 <table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
 <tr><td>switch o2_closed_loop (mask 04h): address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
@@ -237,7 +237,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D038</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D038</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x4CB8: LD R1C, 0036h[R68] (word read)</li><li>address, size and reader: listing 0x84D0: LD R1C, 0036h[R68] (word read)</li><li>address, size and reader: listing 0x8650: LD R1C, 0036h[R68] (word read)</li><li>address, size and reader: listing 0x8AEB: SUB R1C, 0036h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D038: 4 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §1.2</li><li>meaning: listing 84D0</li><li>meaning: symbols file calibration <a class="addr" href="#c-D038">0xD038</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x4CB8: LD R1C, 0036h[R68] (word read)</li><li>address, size and reader: listing 0x84D0: LD R1C, 0036h[R68] (word read)</li><li>address, size and reader: listing 0x8650: LD R1C, 0036h[R68] (word read)</li><li>address, size and reader: listing 0x8AEB: SUB R1C, 0036h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D038: 4 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §1.2</li><li>meaning: listing 84D0</li><li>meaning: symbols file calibration <a class="addr" href="#c-D038">0xD038</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> Another word shifts the resting point of the integrator and with it the fuel while the control is not running, by word / 32768. The integrator limits at <a class="addr" href="#c-D24E">0xD24E</a> and <a class="addr" href="#c-D250">0xD250</a> are absolute words and do not move with it. <span class="badge disasm" title="0x4CB8, 0x84C3-0x84DF, 0x864D-0x8655, 0x8AE6-0x8AF5, 0x8594-0x85A7, 0xB2A3-0xB2B6; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: no car recording with the lambda control running was compared with these words. No test known.</li></ul>
 </section>
@@ -245,7 +245,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h2>D03A: After-start timer 127C (reload)</h2>
 <p>Single value, two bytes, low byte first. Bytes D03A-D03B (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The start value of a timer that runs from power-up (RAM word <a class="addr" href="../map/#/v/127C">0x127C</a>, one count per pass of the lambda routine). While it runs and the road-speed byte <a class="addr" href="../map/#/v/187B">0x187B</a> is below the byte at <a class="addr" href="#c-D0BC">0xD0BC</a>, the full-load test of the closed-loop release is skipped, so full load does not switch closed loop off. <span class="badge disasm" title="0x4C79-0x4C7E, 0x89D4-0x89FD; disasm/413_623_466.29.asm">disasm e1</span></p>
-<p>As the definition file records it: After-start timer 127C (reload). 127C = D03A in the init block 4C60-4CCC (runs at boot: 127C = 23954 after 500 ms in the board model); S_89D4 decrements it once per lambda pass (89DB-89E2). While it runs, the closed-loop full-load gate (RB6.0 with RD0 &gt;= D0BD) is skipped when vehicle speed 187B &lt; D0BC. RB6.0 (full load) is also set while running only when 127C = 0 (981F, 993B: /, cited). <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
+<p>As the definition file records it: After-start timer 127C (reload). 127C = D03A in the init block 4C60-4CCC (runs at boot: 127C = 23954 after 500 ms in the board model); S_89D4 decrements it once per lambda pass (89DB-89E2). While it runs, the closed-loop full-load gate (RB6.0 with RD0 &gt;= D0BD) is skipped when vehicle speed 187B &lt; D0BC. RB6.0 (full load) is also set while running only when 127C = 0 (981F, 993B). <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> Loaded at 0x4C79-0x4C7E; counted down at 0x89D4-0x89E2; the speed test follows at 0x89E7-0x89F1. <span class="badge disasm" title="0x4C79-0x4C7E, 0x89D4-0x89FD; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 4C79 in routine <a href="prog-4000.html#r-4815">4815</a> startup_stage2_init.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -253,6 +253,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>after_start_timer_127c_reload</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>C0 5D</code> = 24000 raw</td></tr>
+<tr><td>Time (stock)</td><td>(24000 + 1) x 10 ms = 240.01 s (4 min) <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 89E0 <code>DEC R1C</code>; the counter is empty after 24000 passes; its readers look at it before it is counted, so they see that one pass later. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D03A">D03A</a></td></tr>
 <tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
@@ -264,15 +266,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D03A</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D03A</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x4C79: LD R1C, 0038h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D03A: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D03A">0xD03A</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x4C79: LD R1C, 0038h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D03A: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D03A">0xD03A</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger word keeps that exception for more passes after power-up; zero removes it. <span class="badge disasm" title="0x4C79-0x4C7E, 0x89D4-0x89FD; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test sees the timer fall from 100 to 99 in one pass and the full-load test skipped at road-speed byte 73. <span class="badge sim" title="tests/test_proof_r7.py, check &#x27;release: 127C running, speed 73&#x27;">sim e2</span></p>
-<ul><li>unknown: the real time of the stock value 24000. Car check H03.</li></ul>
 </section>
 <section class="entry" id="c-D03C">
 <h2>D03C: Closed-loop load-ceiling delay</h2>
 <p>Single value, two bytes, low byte first. Bytes D03C-D03D (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> A delay before a load above the ceiling of [the table at <a class="addr" href="cal-lambda-2.html#c-E35C">0xE35C</a>](#c-E35C) stops the fast lambda control. When the load first exceeds the ceiling a counter (<a class="addr" href="../map/#/v/127E">0x127E</a>) is loaded with this word; bit 2 of the release byte is cleared only when the counter has run down. A word of zero clears the bit at once. A load back at or below the ceiling sets the bit again at once. <span class="badge disasm" title="0x8A48-0x8A86; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> A delay before a load above the ceiling of <a href="cal-lambda-2.html#c-E35C">the table at 0xE35C</a> stops the fast lambda control. When the load first exceeds the ceiling a counter (<a class="addr" href="../map/#/v/127E">0x127E</a>) is loaded with this word; bit 2 of the release byte is cleared only when the counter has run down. A word of zero clears the bit at once. A load back at or below the ceiling sets the bit again at once. <span class="badge disasm" title="0x8A48-0x8A86; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>As the definition file records it: Closed-loop load-ceiling delay. When RD5 &gt; 1280 (map E364, M155) the release bit 1283.2 is cleared only after D03C passes, counted in 127E (8A57-8A7D); D03C = 0 clears it at once (8A63 JE). <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> Loaded at 0x8A5D, zero tested at 0x8A63, counter stored at 0x8A65 and counted down at 0x8A6F-0x8A7B. <span class="badge disasm" title="0x8A48-0x8A86; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 8A5D in routine <a href="prog-8000.html#r-89D4">89D4</a> lambda_closed_loop_release.</p>
@@ -281,6 +282,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>closed_loop_load_ceiling_delay</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>00 00</code> = 0 raw</td></tr>
+<tr><td>Time (stock)</td><td>0 x 10 ms = 0 s (at once) <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 8A74 <code>DEC R1C</code>; a value above 0 lasts one pass more, because the first pass only loads the counter. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D03C">D03C</a></td></tr>
 <tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a>, <a href="08-lambda-adaptation.html#when-the-regulator-runs">When the regulator runs</a></td></tr>
@@ -292,15 +295,15 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D03C</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D03C</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8A5D: ADD R1C, ZERO_REG, 003Ah[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D03C: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D03C">0xD03C</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8A5D: ADD R1C, ZERO_REG, 003Ah[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D03C: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D03C">0xD03C</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger word keeps closed-loop control running for more passes after the load has passed the ceiling. Stock 0: no delay. <span class="badge disasm" title="0x8A48-0x8A86; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds the bit cleared at once with stock data and held with the counter at 5 when the word is patched to 5. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;release: RD5 &gt; 1280&#x27; and &#x27;release: D03C patched 5&#x27;">sim e2</span></p>
-<ul><li>unknown: the real time of one pass. Car check H03.</li></ul>
 </section>
 <section class="entry" id="c-D03E">
 <h2>D03E: Lambda adaptation upper limit (128A, 1290)</h2>
 <p>Single value, two bytes, low byte first. Bytes D03E-D03F (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The upper and the lower limit of the learned lambda adaptation (the part-load word <a class="addr" href="../map/#/v/128A">0x128A</a> and the idle word <a class="addr" href="../map/#/v/1290">0x1290</a>, signed). A learning step of +100h is made only while the word is below the upper limit at <a class="addr" href="#c-D03E">0xD03E</a>, a step of -100h only while it is above the lower limit at <a class="addr" href="#c-D040">0xD040</a>. At the first pass after power-up all adaptations are cleared if a part-load word is found outside the two limits. On the factor scale of [<a class="addr" href="#c-D038">0xD038</a>](#c-D038) one step is 0.78 percent and the stock limits 2000h and D000h are +25 and -37.5 percent. <span class="badge disasm" title="0x8AFD-0x8B1C, 0x8C09-0x8C3D; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> The upper and the lower limit of the learned lambda adaptation (the part-load word <a class="addr" href="../map/#/v/128A">0x128A</a> and the idle word <a class="addr" href="../map/#/v/1290">0x1290</a>, signed). A learning step of +100h is made only while the word is below the upper limit at <a class="addr" href="#c-D03E">0xD03E</a>, a step of -100h only while it is above the lower limit at <a class="addr" href="#c-D040">0xD040</a>. At the first pass after power-up all adaptations are cleared if a part-load word is found outside the two limits. On the factor scale of <a href="#c-D038">0xD038</a> one step is 0.78 percent and the stock limits 2000h and D000h are +25 and -37.5 percent. <span class="badge disasm" title="0x8AFD-0x8B1C, 0x8C09-0x8C3D; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p>The program itself keeps the learned words over ignition off. Its memory test before the end of the supply overwrites the cells <a class="addr" href="../map/#/v/1400">0x1400</a> to 0x17FF, but saves 0x1000 up to 13FFh, where these words lie, and puts them back. <span class="badge sim" title="0x3836-0x3898; tests/test_open_questions_slow.py run purge_restart">sim e3</span></p>
 <p>As the definition file records it: Lambda adaptation upper limit (128A, 1290). The adaptation word (part-load 128A or idle 1290) steps +100h only while it is &lt; D03E (8B06 CMP / 8B0B JGE, signed); S_8C09 clears all adaptations when 128A of either bank is &gt; D03E (8C10, 8C27). <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> Step up 0x8B04-0x8B0D, step down 0x8B11-0x8B1A (signed compares); plausibility at power-up 0x8C09-0x8C3D. <span class="badge disasm" title="0x8AFD-0x8B1C, 0x8C09-0x8C3D; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 8B06 in routine <a href="prog-8000.html#r-8ABD">8ABD</a> lambda_adapt_learn_step; 8C10, 8C27 in routine <a href="prog-8000.html#r-8C09">8C09</a> lambda_adapt_limit_check.</p>
@@ -320,16 +323,17 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D03E</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D03E</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8B06: CMP R24, 003Ch[R68] (word read)</li><li>address, size and reader: listing 0x8C10: CMP R1C, 003Ch[R68] (word read)</li><li>address, size and reader: listing 0x8C27: CMP R1C, 003Ch[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D03E: 3 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §1.3, §6</li><li>meaning: listing 8B06,8B13</li><li>meaning: symbols file calibration <a class="addr" href="#c-D03E">0xD03E</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8B06: CMP R24, 003Ch[R68] (word read)</li><li>address, size and reader: listing 0x8C10: CMP R1C, 003Ch[R68] (word read)</li><li>address, size and reader: listing 0x8C27: CMP R1C, 003Ch[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D03E: 3 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §1.3, §6</li><li>meaning: listing 8B06,8B13</li><li>meaning: symbols file calibration <a class="addr" href="#c-D03E">0xD03E</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> Limits closer to zero let the control learn less of a lasting mixture error; the rest stays with the integrator and its own limits. <span class="badge disasm" title="0x8AFD-0x8B1C, 0x8C09-0x8C3D; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test steps the part-load word to 2000h and to D000h and sees no further step at either. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;adapt: 128A at D03E&#x27; to &#x27;adapt: 128A at D040&#x27;">sim e2</span></p>
-<ul><li>unknown: whether the adaptation words keep their content with the ignition off on the car. No test known.</li></ul>
+<ul><li>unknown: whether the car keeps the supply of this memory with the ignition off. Car check E01.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D040">D040</a>.</p>
 </section>
 <section class="entry" id="c-D040">
 <h2>D040: Lambda adaptation lower limit (128A, 1290)</h2>
 <p>Single value, two bytes, low byte first. Bytes D040-D041 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The upper and the lower limit of the learned lambda adaptation (the part-load word <a class="addr" href="../map/#/v/128A">0x128A</a> and the idle word <a class="addr" href="../map/#/v/1290">0x1290</a>, signed). A learning step of +100h is made only while the word is below the upper limit at <a class="addr" href="#c-D03E">0xD03E</a>, a step of -100h only while it is above the lower limit at <a class="addr" href="#c-D040">0xD040</a>. At the first pass after power-up all adaptations are cleared if a part-load word is found outside the two limits. On the factor scale of [<a class="addr" href="#c-D038">0xD038</a>](#c-D038) one step is 0.78 percent and the stock limits 2000h and D000h are +25 and -37.5 percent. <span class="badge disasm" title="0x8AFD-0x8B1C, 0x8C09-0x8C3D; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> The upper and the lower limit of the learned lambda adaptation (the part-load word <a class="addr" href="../map/#/v/128A">0x128A</a> and the idle word <a class="addr" href="../map/#/v/1290">0x1290</a>, signed). A learning step of +100h is made only while the word is below the upper limit at <a class="addr" href="#c-D03E">0xD03E</a>, a step of -100h only while it is above the lower limit at <a class="addr" href="#c-D040">0xD040</a>. At the first pass after power-up all adaptations are cleared if a part-load word is found outside the two limits. On the factor scale of <a href="#c-D038">0xD038</a> one step is 0.78 percent and the stock limits 2000h and D000h are +25 and -37.5 percent. <span class="badge disasm" title="0x8AFD-0x8B1C, 0x8C09-0x8C3D; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p>The program itself keeps the learned words over ignition off. Its memory test before the end of the supply overwrites the cells <a class="addr" href="../map/#/v/1400">0x1400</a> to 0x17FF, but saves 0x1000 up to 13FFh, where these words lie, and puts them back. <span class="badge sim" title="0x3836-0x3898; tests/test_open_questions_slow.py run purge_restart">sim e3</span></p>
 <p>As the definition file records it: Lambda adaptation lower limit (128A, 1290). The adaptation word steps -100h only while it is &gt; D040 (8B13 CMP / 8B18 JLE, signed); S_8C09 clears all adaptations when 128A &lt; D040 (8C17, 8C2E). <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> Step up 0x8B04-0x8B0D, step down 0x8B11-0x8B1A (signed compares); plausibility at power-up 0x8C09-0x8C3D. <span class="badge disasm" title="0x8AFD-0x8B1C, 0x8C09-0x8C3D; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 8B13 in routine <a href="prog-8000.html#r-8ABD">8ABD</a> lambda_adapt_learn_step; 8C17, 8C2E in routine <a href="prog-8000.html#r-8C09">8C09</a> lambda_adapt_limit_check.</p>
@@ -349,10 +353,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D040</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D040</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8B13: CMP R24, 003Eh[R68] (word read)</li><li>address, size and reader: listing 0x8C17: CMP R1C, 003Eh[R68] (word read)</li><li>address, size and reader: listing 0x8C2E: CMP R1C, 003Eh[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D040: 3 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D040">0xD040</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8B13: CMP R24, 003Eh[R68] (word read)</li><li>address, size and reader: listing 0x8C17: CMP R1C, 003Eh[R68] (word read)</li><li>address, size and reader: listing 0x8C2E: CMP R1C, 003Eh[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D040: 3 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D040">0xD040</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> Limits closer to zero let the control learn less of a lasting mixture error; the rest stays with the integrator and its own limits. <span class="badge disasm" title="0x8AFD-0x8B1C, 0x8C09-0x8C3D; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test steps the part-load word to 2000h and to D000h and sees no further step at either. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;adapt: 128A at D03E&#x27; to &#x27;adapt: 128A at D040&#x27;">sim e2</span></p>
-<ul><li>unknown: whether the adaptation words keep their content with the ignition off on the car. No test known.</li></ul>
+<ul><li>unknown: whether the car keeps the supply of this memory with the ignition off. Car check E01.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D03E">D03E</a>.</p>
 </section>
 <section class="entry" id="c-D042">
@@ -378,7 +382,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D042</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D042</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8BCC: CMP R8A, 0040h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D042: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §1.3</li><li>meaning: listing 8BCC</li><li>meaning: symbols file calibration <a class="addr" href="#c-D042">0xD042</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8BCC: CMP R8A, 0040h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D042: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §1.3</li><li>meaning: listing 8BCC</li><li>meaning: symbols file calibration <a class="addr" href="#c-D042">0xD042</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> Larger values widen the idle learning range upwards. Stock 22 is 880 rpm on the scale of 40 rpm per count. <span class="badge disasm" title="0x8BC5-0x8BDC; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds the range at speed count 21 and air-mass word 111 and not at 22 or 112. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;ranges: RD0 21&#x27; to &#x27;ranges: R8A 112&#x27;">sim e2</span></p>
 <ul><li>unknown: the air mass in kg/h of one count of R8A over the whole range. Car check F05.</li></ul>
@@ -407,7 +411,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D044</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D044</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8BB2: CMP R8A, 0042h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D044: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §1.3</li><li>meaning: listing 8BB2</li><li>meaning: symbols file calibration <a class="addr" href="#c-D044">0xD044</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8BB2: CMP R8A, 0042h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D044: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §1.3</li><li>meaning: listing 8BB2</li><li>meaning: symbols file calibration <a class="addr" href="#c-D044">0xD044</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> Larger values move the start of part-load learning to more air and more load. If neither this range nor the idle range applies, nothing is learned (bit 3 of RC4). <span class="badge disasm" title="0x8BB0-0x8BDC; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds the range at air-mass word 120 and load 32 and not at 119 or 31. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;ranges: R8A 120&#x27; to &#x27;ranges: RD5 31&#x27;">sim e2</span></p>
 <ul><li>unknown: the air mass in kg/h of one count of R8A over the whole range. Car check F05.</li></ul>
@@ -425,6 +429,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>purge_on_phase_extendable_tail</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>E4 0C</code> = 3300 raw</td></tr>
+<tr><td>Time (stock)</td><td>3300 x 10 ms = 33 s <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 8CBA <code>DEC R1C</code>; the last part of the on-phase, 0xD048 + 0xD046 + 1 = 14001 passes = 140.01 s in all; in it the phase may end early. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D046">D046</a></td></tr>
 <tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#the-purge-valve">The purge valve</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
@@ -436,10 +442,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D046</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D046</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8CD3: CMP R1C, 44h[R68] (word read)</li><li>address, size and reader: listing 0x8CE7: ADD R1C, 44h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D046: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D046">0xD046</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8CD3: CMP R1C, 44h[R68] (word read)</li><li>address, size and reader: listing 0x8CE7: ADD R1C, 44h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D046: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D046">0xD046</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> Longer on-phases purge more of the time and leave less time for the adaptation to learn; a longer off-phase does the opposite. <span class="badge disasm" title="0x8C79-0x8D1E; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds the timer loaded with 14000 at the start of the on-phase and with 2000 at the start of the off-phase, and the early end only with the timer below 3300. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;purge: off phase ends&#x27; to &#x27;purge: same with timer &gt;= D046&#x27;">sim e2</span></p>
-<ul><li>unknown: the real time of one pass. Car check H03.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D048">D048</a>, <a href="#c-D04A">D04A</a>.</p>
 </section>
 <section class="entry" id="c-D048">
@@ -454,6 +459,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>purge_on_phase_base_length</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>CC 29</code> = 10700 raw</td></tr>
+<tr><td>Time (stock)</td><td>(10700 + 1) x 10 ms = 107.01 s <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 8CBA <code>DEC R1C</code>; the shortest on-phase; the pass that finds the counter below 0xD046 may end it. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D048">D048</a></td></tr>
 <tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#the-purge-valve">The purge valve</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
@@ -465,10 +472,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D048</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D048</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8CE3: LD R1C, 46h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D048: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D048">0xD048</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8CE3: LD R1C, 46h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D048: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D048">0xD048</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> Longer on-phases purge more of the time and leave less time for the adaptation to learn; a longer off-phase does the opposite. <span class="badge disasm" title="0x8C79-0x8D1E; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds the timer loaded with 14000 at the start of the on-phase and with 2000 at the start of the off-phase, and the early end only with the timer below 3300. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;purge: off phase ends&#x27; to &#x27;purge: same with timer &gt;= D046&#x27;">sim e2</span></p>
-<ul><li>unknown: the real time of one pass. Car check H03.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D046">D046</a>, <a href="#c-D04A">D04A</a>.</p>
 </section>
 <section class="entry" id="c-D04A">
@@ -483,6 +489,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>purge_off_phase_length</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>D0 07</code> = 2000 raw</td></tr>
+<tr><td>Time (stock)</td><td>(2000 + 1) x 10 ms = 20.01 s <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 8CBA <code>DEC R1C</code>; the off-phase; it ends at the next count after the counter has reached 0. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D04A">D04A</a></td></tr>
 <tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#the-purge-valve">The purge valve</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
@@ -494,10 +502,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D04A</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D04A</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8CDC: LD R1C, 48h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D04A: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D04A">0xD04A</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8CDC: LD R1C, 48h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D04A: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D04A">0xD04A</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> Longer on-phases purge more of the time and leave less time for the adaptation to learn; a longer off-phase does the opposite. <span class="badge disasm" title="0x8C79-0x8D1E; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds the timer loaded with 14000 at the start of the on-phase and with 2000 at the start of the off-phase, and the early end only with the timer below 3300. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;purge: off phase ends&#x27; to &#x27;purge: same with timer &gt;= D046&#x27;">sim e2</span></p>
-<ul><li>unknown: the real time of one pass. Car check H03.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D046">D046</a>, <a href="#c-D048">D048</a>.</p>
 </section>
 <section class="entry" id="c-D04C">
@@ -512,9 +519,11 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>purge_valve_ramp_rise_per_pass</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>2B 00</code> = 43 raw</td></tr>
+<tr><td>Time (stock)</td><td>43 per 10 ms = 4300 per second; the whole way of 65535: 65535 / 43 = 1524.1, so 1525 passes x 10 ms = 15.25 s <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at <a class="addr" href="prog-8000.html#r-8F19">8F19</a> <code>ADD R1C, 1578h</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D04C">D04C</a></td></tr>
-<tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#the-purge-valve">The purge valve</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
+<tr><td>Explained in</td><td>3. The axis and table lookup rule: <a href="03-axis-and-lookup-rule.html#four-ways-a-time-can-be-stored">Four ways a time can be stored</a>; 8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#the-purge-valve">The purge valve</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
 </tbody></table>
 <table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
@@ -523,7 +532,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D04C</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D04C</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8DA7: LD R1C, 4Ah[R68] (word read)</li><li>address, size and reader: listing 0x8DBB: LD R1C, 4Ah[R68] (word read)</li><li>address, size and reader: listing 0x8E2E: LD R1C, 4Ah[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D04C: 3 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D04C">0xD04C</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8DA7: LD R1C, 4Ah[R68] (word read)</li><li>address, size and reader: listing 0x8DBB: LD R1C, 4Ah[R68] (word read)</li><li>address, size and reader: listing 0x8E2E: LD R1C, 4Ah[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D04C: 3 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D04C">0xD04C</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger rise opens the valve faster once purging starts; a larger fall closes it faster when the mixture goes rich or purging ends. <span class="badge disasm" title="0x8D23-0x8DBF, 0x8E22-0x8E3A, 0x8F19-0x8F3A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds the ramp rising by 43 at integrator high byte 115, falling by 504 at 114, and ramp and weight falling by 85 in the off-phase. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;purge: integrator high byte 115&#x27;, &#x27;purge: integrator high byte 114&#x27;, &#x27;purge: off phase&#x27;">sim e2</span></p>
 <ul><li>unknown: the valve duty of one count of the command. Car check L03.</li></ul>
@@ -541,6 +550,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>purge_valve_ramp_fall_per_pass_rich</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>F8 01</code> = 504 raw</td></tr>
+<tr><td>Time (stock)</td><td>504 per 10 ms = 50400 per second; the whole way of 65535: 65535 / 504 = 130.03, so 131 passes x 10 ms = 1.31 s <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 8F2C <code>ADD R1C, 1578h</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D04E">D04E</a></td></tr>
 <tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#the-purge-valve">The purge valve</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
@@ -552,7 +563,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D04E</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D04E</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8D91: LD R1C, 4Ch[R68] (word read)</li><li>address, size and reader: listing 0x8E36: LD R1C, 4Ch[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D04E: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D04E">0xD04E</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8D91: LD R1C, 4Ch[R68] (word read)</li><li>address, size and reader: listing 0x8E36: LD R1C, 4Ch[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D04E: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D04E">0xD04E</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger rise opens the valve faster once purging starts; a larger fall closes it faster when the mixture goes rich or purging ends. <span class="badge disasm" title="0x8D23-0x8DBF, 0x8E22-0x8E3A, 0x8F19-0x8F3A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds the ramp rising by 43 at integrator high byte 115, falling by 504 at 114, and ramp and weight falling by 85 in the off-phase. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;purge: integrator high byte 115&#x27;, &#x27;purge: integrator high byte 114&#x27;, &#x27;purge: off phase&#x27;">sim e2</span></p>
 <ul><li>unknown: the valve duty of one count of the command. Car check L03.</li></ul>
@@ -561,7 +572,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="c-D050">
 <h2>D050: Purge correction weight, decay at high load</h2>
 <p>Single value, two bytes, low byte first. Bytes D050-D051 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The steps per pass by which the weight of the learned purge correction (RAM word <a class="addr" href="../map/#/v/1576">0x1576</a>) falls when the correction cannot be learned. The applied correction <a class="addr" href="../map/#/v/1572">0x1572</a> is the high byte of the weight times the learned word <a class="addr" href="../map/#/v/17CC">0x17CC</a> / 256, so a falling weight fades the correction out. The word at <a class="addr" href="#c-D050">0xD050</a> is used on the high-load path (load above [the table at <a class="addr" href="cal-lambda-2.html#c-E1CE">0xE1CE</a>](#c-E1CE)). The word at <a class="addr" href="#c-D052">0xD052</a> is used while the fuel is cut (bit 3 of RB6, which the injection routine sets when any of bits 0, 1, 2 and 6 of RC7 is set), at full load, and at idle when the command is below its minimum. <span class="badge disasm" title="0x8D23-0x8DE7, 0x8F08-0x8F18, 0xB13B-0xB147; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> The steps per pass by which the weight of the learned purge correction (RAM word <a class="addr" href="../map/#/v/1576">0x1576</a>) falls when the correction cannot be learned. The applied correction <a class="addr" href="../map/#/v/1572">0x1572</a> is the high byte of the weight times the learned word <a class="addr" href="../map/#/v/17CC">0x17CC</a> / 256, so a falling weight fades the correction out. The word at <a class="addr" href="#c-D050">0xD050</a> is used on the high-load path (load above <a href="cal-lambda-2.html#c-E1CE">the table at 0xE1CE</a>). The word at <a class="addr" href="#c-D052">0xD052</a> is used while the fuel is cut (bit 3 of RB6, which the injection routine sets when any of bits 0, 1, 2 and 6 of RC7 is set), at full load, and at idle when the command is below its minimum. <span class="badge disasm" title="0x8D23-0x8DE7, 0x8F08-0x8F18, 0xB13B-0xB147; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>As the definition file records it: Purge correction weight, decay at high load. High-load path (RD5 &gt; map 94, 18A1.4 clear, 8DAF): weight 1576 -= D050 per pass while the ramp rises by D04C; the applied correction is 1572 = 1577 x 17CC / 256 (8DD1-8DE2). Not reached on stock (map 94 = 255). <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> High load 0x8DB5-0x8DB9; fuel cut 0x8D44-0x8D4A, the bit set at 0xB13B-0xB147; full load 0x8D58; idle 0x8D9C; the helper at <a class="addr" href="prog-8000.html#r-8F08">0x8F08</a> subtracts and stops at zero; the applied correction is formed at 0x8DD1-0x8DE2. <span class="badge disasm" title="0x8D23-0x8DE7, 0x8F08-0x8F18, 0xB13B-0xB147; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 8DB5 in routine <a href="prog-8000.html#r-8C79">8C79</a> purge_valve_control.</p>
@@ -570,6 +581,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>purge_correction_weight_decay_at_high_load</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>1D 00</code> = 29 raw</td></tr>
+<tr><td>Time (stock)</td><td>29 per 10 ms = 2900 per second; the whole way of 65535: 65535 / 29 = 2259.8, so 2260 passes x 10 ms = 22.6 s <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 8F0A <code>ADD R1C, 1576h</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D050">D050</a></td></tr>
 <tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
@@ -581,15 +594,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D050</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=disasm scaling=disasm unit=disasm</td></tr>
 <tr><td>symbols entry at D050</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8DB5: LD R1C, 4Eh[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D050: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D050">0xD050</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8DB5: LD R1C, 4Eh[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D050: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D050">0xD050</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger word fades the purge correction out in fewer passes. With the stock table at <a class="addr" href="cal-lambda-2.html#c-E1CE">0xE1CE</a> (all 255) the high-load path is not taken, so the word at <a class="addr" href="#c-D050">0xD050</a> has no effect on stock. <span class="badge disasm" title="0x8D23-0x8DE7, 0x8F08-0x8F18, 0xB13B-0xB147; disasm/413_623_466.29.asm">disasm e1</span></p>
-<ul><li>unknown: the real time of one pass. Car check H03.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D052">D052</a>.</p>
 </section>
 <section class="entry" id="c-D052">
 <h2>D052: Purge correction weight, decay in overrun / full load</h2>
 <p>Single value, two bytes, low byte first. Bytes D052-D053 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The steps per pass by which the weight of the learned purge correction (RAM word <a class="addr" href="../map/#/v/1576">0x1576</a>) falls when the correction cannot be learned. The applied correction <a class="addr" href="../map/#/v/1572">0x1572</a> is the high byte of the weight times the learned word <a class="addr" href="../map/#/v/17CC">0x17CC</a> / 256, so a falling weight fades the correction out. The word at <a class="addr" href="#c-D050">0xD050</a> is used on the high-load path (load above [the table at <a class="addr" href="cal-lambda-2.html#c-E1CE">0xE1CE</a>](#c-E1CE)). The word at <a class="addr" href="#c-D052">0xD052</a> is used while the fuel is cut (bit 3 of RB6, which the injection routine sets when any of bits 0, 1, 2 and 6 of RC7 is set), at full load, and at idle when the command is below its minimum. <span class="badge disasm" title="0x8D23-0x8DE7, 0x8F08-0x8F18, 0xB13B-0xB147; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> The steps per pass by which the weight of the learned purge correction (RAM word <a class="addr" href="../map/#/v/1576">0x1576</a>) falls when the correction cannot be learned. The applied correction <a class="addr" href="../map/#/v/1572">0x1572</a> is the high byte of the weight times the learned word <a class="addr" href="../map/#/v/17CC">0x17CC</a> / 256, so a falling weight fades the correction out. The word at <a class="addr" href="#c-D050">0xD050</a> is used on the high-load path (load above <a href="cal-lambda-2.html#c-E1CE">the table at 0xE1CE</a>). The word at <a class="addr" href="#c-D052">0xD052</a> is used while the fuel is cut (bit 3 of RB6, which the injection routine sets when any of bits 0, 1, 2 and 6 of RC7 is set), at full load, and at idle when the command is below its minimum. <span class="badge disasm" title="0x8D23-0x8DE7, 0x8F08-0x8F18, 0xB13B-0xB147; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>As the definition file records it: Purge correction weight, decay in overrun / full load. Weight 1576 -= D052 per pass in overrun cut-off RB6.3 (8D4A), at full load RB6.0 (8D58, also 1572 = 0) and when the command is below D105 at idle (8D9C). <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> High load 0x8DB5-0x8DB9; fuel cut 0x8D44-0x8D4A, the bit set at 0xB13B-0xB147; full load 0x8D58; idle 0x8D9C; the helper at <a class="addr" href="prog-8000.html#r-8F08">0x8F08</a> subtracts and stops at zero; the applied correction is formed at 0x8DD1-0x8DE2. <span class="badge disasm" title="0x8D23-0x8DE7, 0x8F08-0x8F18, 0xB13B-0xB147; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 8D4A, 8D58, 8D9C in routine <a href="prog-8000.html#r-8C79">8C79</a> purge_valve_control.</p>
@@ -598,6 +610,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>purge_correction_weight_decay_in_overrun_full_load</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>35 00</code> = 53 raw</td></tr>
+<tr><td>Time (stock)</td><td>53 per 10 ms = 5300 per second; the whole way of 65535: 65535 / 53 = 1236.5, so 1237 passes x 10 ms = 12.37 s <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 8F0A <code>ADD R1C, 1576h</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D052">D052</a></td></tr>
 <tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
@@ -609,9 +623,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D052</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=disasm scaling=disasm unit=disasm</td></tr>
 <tr><td>symbols entry at D052</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8D4A: LD R1C, 50h[R68] (word read)</li><li>address, size and reader: listing 0x8D58: LD R1C, 50h[R68] (word read)</li><li>address, size and reader: listing 0x8D9C: LD R1C, 50h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D052: 3 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D052">0xD052</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8D4A: LD R1C, 50h[R68] (word read)</li><li>address, size and reader: listing 0x8D58: LD R1C, 50h[R68] (word read)</li><li>address, size and reader: listing 0x8D9C: LD R1C, 50h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D052: 3 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D052">0xD052</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger word fades the purge correction out in fewer passes. With the stock table at <a class="addr" href="cal-lambda-2.html#c-E1CE">0xE1CE</a> (all 255) the high-load path is not taken, so the word at <a class="addr" href="#c-D050">0xD050</a> has no effect on stock. <span class="badge disasm" title="0x8D23-0x8DE7, 0x8F08-0x8F18, 0xB13B-0xB147; disasm/413_623_466.29.asm">disasm e1</span></p>
-<ul><li>unknown: the real time of one pass. Car check H03.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D050">D050</a>.</p>
 </section>
 <section class="entry" id="c-D054">
@@ -626,6 +639,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>purge_ramp_and_weight_fall_purge_disabled</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>55 00</code> = 85 raw</td></tr>
+<tr><td>Time (stock)</td><td>85 per 10 ms = 8500 per second; the whole way of 65535: 65535 / 85 = 771 passes x 10 ms = 7.71 s <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 8F0A <code>ADD R1C, 1576h</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D054">D054</a></td></tr>
 <tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
@@ -637,7 +652,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D054</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D054</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8D7D: LD R1C, 52h[R68] (word read)</li><li>address, size and reader: listing 0x8D83: LD R1C, 52h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D054: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D054">0xD054</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8D7D: LD R1C, 52h[R68] (word read)</li><li>address, size and reader: listing 0x8D83: LD R1C, 52h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D054: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D054">0xD054</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger rise opens the valve faster once purging starts; a larger fall closes it faster when the mixture goes rich or purging ends. <span class="badge disasm" title="0x8D23-0x8DBF, 0x8E22-0x8E3A, 0x8F19-0x8F3A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds the ramp rising by 43 at integrator high byte 115, falling by 504 at 114, and ramp and weight falling by 85 in the off-phase. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;purge: integrator high byte 115&#x27;, &#x27;purge: integrator high byte 114&#x27;, &#x27;purge: off phase&#x27;">sim e2</span></p>
 <ul><li>unknown: the valve duty of one count of the command. Car check L03.</li></ul>
@@ -646,7 +661,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="c-D0BC">
 <h2>D0BC: Closed loop full load gate speed threshold during 127c</h2>
 <p>Single value, one byte. Bytes D0BC (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The two bytes decide when full load switches closed-loop control off. With the full-load bit (bit 0 of RB6) set and the speed count RD0 at or above the byte at <a class="addr" href="#c-D0BD">0xD0BD</a>, the release bit is cleared. While the timer of [<a class="addr" href="#c-D03A">0xD03A</a>](#c-D03A) is running, that test is made only when the road-speed byte <a class="addr" href="../map/#/v/187B">0x187B</a> is at or above the byte at <a class="addr" href="#c-D0BC">0xD0BC</a>. <span class="badge disasm" title="0x89D4-0x89FD; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> The two bytes decide when full load switches closed-loop control off. With the full-load bit (bit 0 of RB6) set and the speed count RD0 at or above the byte at <a class="addr" href="#c-D0BD">0xD0BD</a>, the release bit is cleared. While the timer of <a href="#c-D03A">0xD03A</a> is running, that test is made only when the road-speed byte <a class="addr" href="../map/#/v/187B">0x187B</a> is at or above the byte at <a class="addr" href="#c-D0BC">0xD0BC</a>. <span class="badge disasm" title="0x89D4-0x89FD; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>As the definition file records it: Closed-loop full-load gate, speed threshold during 127C. While 127C (D03A) runs, vehicle speed 187B &lt; D0BC skips the full-load gate of the closed-loop release (89E7-89F1); at or above it (or after 127C) the gate applies. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> Road speed compared at 0x89EC, engine speed at 0x89F3, full-load bit tested at 0x89FA. <span class="badge disasm" title="0x89D4-0x89FD; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 89EC in routine <a href="prog-8000.html#r-89D4">89D4</a> lambda_closed_loop_release.</p>
@@ -655,6 +670,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>closed_loop_full_load_gate_speed_threshold_during_127c</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>4A</code> = 74 raw</td></tr>
+<tr><td>Time (stock)</td><td>74 pulses / 0.65536 s = 112.9 pulses per second <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>road-speed window of 5 TIMER1 overflows, at A492 <code>STB RDB, 187Bh</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>S01 (<a href="appendix-e.html">appendix E</a>)</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D0BC">D0BC</a></td></tr>
 <tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
@@ -666,7 +683,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0BC</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: sim-confirmed; addr/size/reader: disasm-confirmed; meaning, scaling: sim-confirmed; unit of 0x187B: unproven (car check S01); C2 unit: 74 counts; about 74 km/h most probable; unproven; test S01</td></tr>
 <tr><td>symbols entry at D0BC</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x89EC: CMPB R1C, 00BAh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0BC: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0BC">0xD0BC</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x89EC: CMPB R1C, 00BAh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0BC: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0BC">0xD0BC</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte at <a class="addr" href="#c-D0BD">0xD0BD</a> keeps closed loop at full load up to a higher engine speed (stock 16 is 640 rpm on the scale of 40 rpm per count); 255 keeps it up to count 254. <span class="badge disasm" title="0x89D4-0x89FD; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds the release off at full load with speed count 16 and on with 15, and the test skipped at road-speed byte 73 but not at 74. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;release: WOT&#x27; and &#x27;release: 127C running&#x27;">sim e2</span></p>
 <ul><li>unknown: the road speed of one count of <a class="addr" href="../map/#/v/187B">0x187B</a>. Car check S01.</li></ul>
@@ -675,7 +692,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="c-D0BD">
 <h2>D0BD: Closed-loop full-load gate, rpm threshold</h2>
 <p>Single value, one byte. Bytes D0BD (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The two bytes decide when full load switches closed-loop control off. With the full-load bit (bit 0 of RB6) set and the speed count RD0 at or above the byte at <a class="addr" href="#c-D0BD">0xD0BD</a>, the release bit is cleared. While the timer of [<a class="addr" href="#c-D03A">0xD03A</a>](#c-D03A) is running, that test is made only when the road-speed byte <a class="addr" href="../map/#/v/187B">0x187B</a> is at or above the byte at <a class="addr" href="#c-D0BC">0xD0BC</a>. <span class="badge disasm" title="0x89D4-0x89FD; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> The two bytes decide when full load switches closed-loop control off. With the full-load bit (bit 0 of RB6) set and the speed count RD0 at or above the byte at <a class="addr" href="#c-D0BD">0xD0BD</a>, the release bit is cleared. While the timer of <a href="#c-D03A">0xD03A</a> is running, that test is made only when the road-speed byte <a class="addr" href="../map/#/v/187B">0x187B</a> is at or above the byte at <a class="addr" href="#c-D0BC">0xD0BC</a>. <span class="badge disasm" title="0x89D4-0x89FD; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>As the definition file records it: Closed-loop full-load gate, rpm threshold. Full load RB6.0 with RD0 &gt;= D0BD blocks the closed-loop release 1283.3 (89F3-89FA); below D0BD full load does not block. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> Road speed compared at 0x89EC, engine speed at 0x89F3, full-load bit tested at 0x89FA. <span class="badge disasm" title="0x89D4-0x89FD; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 89F3 in routine <a href="prog-8000.html#r-89D4">89D4</a> lambda_closed_loop_release.</p>
@@ -695,7 +712,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0BD</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D0BD</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x89F3: CMPB RD0, 00BBh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0BD: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0BD">0xD0BD</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x89F3: CMPB RD0, 00BBh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0BD: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0BD">0xD0BD</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte at <a class="addr" href="#c-D0BD">0xD0BD</a> keeps closed loop at full load up to a higher engine speed (stock 16 is 640 rpm on the scale of 40 rpm per count); 255 keeps it up to count 254. <span class="badge disasm" title="0x89D4-0x89FD; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds the release off at full load with speed count 16 and on with 15, and the test skipped at road-speed byte 73 but not at 74. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;release: WOT&#x27; and &#x27;release: 127C running&#x27;">sim e2</span></p>
 <ul><li>unknown: the road speed of one count of <a class="addr" href="../map/#/v/187B">0x187B</a>. Car check S01.</li></ul>
@@ -724,7 +741,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0BF</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D0BF</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8A17: LDB R1C, 00BDh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0BF: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0BF">0xD0BF</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8A17: LDB R1C, 00BDh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0BF: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0BF">0xD0BF</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> Smaller thresholds start closed-loop control at a colder engine. A threshold plus hysteresis above 255 blocks the release (0x8A2C). <span class="badge disasm" title="0x89FD-0x8A3F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds the release switching on above count 142 and off at 134, at idle off at 131, and on above 134 with the hysteresis patched to zero. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;release: not released&#x27; to &#x27;release: D0C1 patched 0&#x27;">sim e2</span></p>
 <ul><li>unknown: the coolant temperatures of the stock counts 134, 131 and 8; the temperature formula is unproven. Car check T01.</li></ul>
@@ -753,7 +770,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0C0</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D0C0</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8A1F: LDB R1C, 00BEh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0C0: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0C0">0xD0C0</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8A1F: LDB R1C, 00BEh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0C0: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0C0">0xD0C0</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> Smaller thresholds start closed-loop control at a colder engine. A threshold plus hysteresis above 255 blocks the release (0x8A2C). <span class="badge disasm" title="0x89FD-0x8A3F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds the release switching on above count 142 and off at 134, at idle off at 131, and on above 134 with the hysteresis patched to zero. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;release: not released&#x27; to &#x27;release: D0C1 patched 0&#x27;">sim e2</span></p>
 <ul><li>unknown: the coolant temperatures of the stock counts 134, 131 and 8; the temperature formula is unproven. Car check T01.</li></ul>
@@ -782,7 +799,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0C1</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D0C1</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8A27: ADDB R1C, 00BFh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0C1: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0C1">0xD0C1</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8A27: ADDB R1C, 00BFh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0C1: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0C1">0xD0C1</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> Smaller thresholds start closed-loop control at a colder engine. A threshold plus hysteresis above 255 blocks the release (0x8A2C). <span class="badge disasm" title="0x89FD-0x8A3F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds the release switching on above count 142 and off at 134, at idle off at 131, and on above 134 with the hysteresis patched to zero. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;release: not released&#x27; to &#x27;release: D0C1 patched 0&#x27;">sim e2</span></p>
 <ul><li>unknown: the coolant temperatures of the stock counts 134, 131 and 8; the temperature formula is unproven. Car check T01.</li></ul>
@@ -791,7 +808,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="c-D0C2">
 <h2>D0C2: O2 rich/lean switching threshold</h2>
 <p>Single value, one byte. Bytes D0C2 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The level of the corrected sensor byte that separates rich from lean. A byte at or above it sets the rich bit for this pass (the integrator then steps down), a byte below it clears the bit (the integrator steps up). A change of the bit against the pass before is a switch, which triggers the jump of [the table at <a class="addr" href="cal-lambda-2.html#c-E254">0xE254</a>](#c-E254). The corrected byte is the raw byte <a class="addr" href="../map/#/v/129A">0x129A</a> times a factor byte of the identification area / 256, plus half the raw byte. <span class="badge disasm" title="0x867E-0x86A5, 0x8790-0x87AB; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> The level of the corrected sensor byte that separates rich from lean. A byte at or above it sets the rich bit for this pass (the integrator then steps down), a byte below it clears the bit (the integrator steps up). A change of the bit against the pass before is a switch, which triggers the jump of <a href="cal-lambda-2.html#c-E254">the table at 0xE254</a>. The corrected byte is the raw byte <a class="addr" href="../map/#/v/129A">0x129A</a> times a factor byte of the identification area / 256, plus half the raw byte. <span class="badge disasm" title="0x867E-0x86A5, 0x8790-0x87AB; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>As the definition file records it: O2 rich/lean switching threshold. Corrected O2 byte ((b x k) &gt;&gt; 8 + (b &gt;&gt; 1), b = 129A, k = FE85 with FF read as 80h, 867E-86A1; so 2 x floor(b / 2) on this chip) &gt;= D0C2 sets the rich bit R25.4 (8790-879A); the integrator then steps down. A change of R25.4 against 129B.5 is a switch event R25.5 (879D-87AB). <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> Correction 0x867E-0x86A5; compare 0x8793; switch detection 0x879D-0x87AB. <span class="badge disasm" title="0x867E-0x86A5, 0x8790-0x87AB; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 8793 in routine <a href="prog-8000.html#r-866F">866F</a> lambda_o2_signal_state.</p>
@@ -811,7 +828,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0C2</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: sim-confirmed; addr/size/reader: disasm-confirmed; meaning, scaling: sim-confirmed; volts per count: unproven (car check L01); C2 unit: 126 counts; about 0.44 V on the single dump point (0.0035 V per count); unproven; test L01</td></tr>
 <tr><td>symbols entry at D0C2</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8793: CMPB R1C, 00C0h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0C2: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §1.1, §6</li><li>meaning: listing 8793</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0C2">0xD0C2</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8793: CMPB R1C, 00C0h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0C2: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §1.1, §6</li><li>meaning: listing 8793</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0C2">0xD0C2</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte makes the control call more readings lean, which moves the mean mixture towards rich; a smaller byte does the opposite. <span class="badge disasm" title="0x867E-0x86A5, 0x8790-0x87AB; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds byte 7Eh rich and 7Dh lean with stock data, and 8Fh lean with the byte patched to 90h. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;o2: byte 7Eh&#x27;, &#x27;o2: byte 7Dh&#x27;, &#x27;o2: D0C2 patched&#x27;">sim e2</span></p>
 <ul><li>unknown: the sensor voltage of the stock count 126. Car check L01.</li></ul>
@@ -828,6 +845,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>o2_readiness_time_in_the_band_to_not_ready</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>B4</code> = 180 raw</td></tr>
+<tr><td>Time (stock)</td><td>(180 + 1) x 10 ms = 1.81 s <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 8860 <code>DECB R1C</code>; the first pass only loads the counter. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D0C5">D0C5</a></td></tr>
 <tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
@@ -839,10 +858,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0C5</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D0C5</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8865: LDB R1C, 00C3h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0C5: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0C5">0xD0C5</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8865: LDB R1C, 00C3h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0C5: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0C5">0xD0C5</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte at <a class="addr" href="#c-D0C5">0xD0C5</a> tolerates a longer stay in the band before closed loop is given up; a larger byte at <a class="addr" href="#c-D0C6">0xD0C6</a> asks for a longer time out of the band before closed loop may start. <span class="badge disasm" title="0x87B7-0x87C5, 0x8855-0x88B1, 0x8583-0x8586, 0x8636; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test loads the counter with 180 and 30 and sees the ready bit cleared and set when each has run out. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;o2: ready, enters band&#x27; to &#x27;o2: out-of-band timer expires&#x27;">sim e2</span></p>
-<ul><li>unknown: the real time of one pass of the lambda routine on the car. Car check H03.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0C6">D0C6</a>.</p>
 </section>
 <section class="entry" id="c-D0C6">
@@ -857,6 +875,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>o2_readiness_time_out_of_the_band_to_ready</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>1E</code> = 30 raw</td></tr>
+<tr><td>Time (stock)</td><td>(30 + 1) x 10 ms = 0.31 s <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 8894 <code>DECB R1C</code>; the first pass only loads the counter. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D0C6">D0C6</a></td></tr>
 <tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
@@ -868,16 +888,15 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0C6</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D0C6</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8899: LDB R1C, 00C4h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0C6: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0C6">0xD0C6</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8899: LDB R1C, 00C4h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0C6: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0C6">0xD0C6</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte at <a class="addr" href="#c-D0C5">0xD0C5</a> tolerates a longer stay in the band before closed loop is given up; a larger byte at <a class="addr" href="#c-D0C6">0xD0C6</a> asks for a longer time out of the band before closed loop may start. <span class="badge disasm" title="0x87B7-0x87C5, 0x8855-0x88B1, 0x8583-0x8586, 0x8636; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test loads the counter with 180 and 30 and sees the ready bit cleared and set when each has run out. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;o2: ready, enters band&#x27; to &#x27;o2: out-of-band timer expires&#x27;">sim e2</span></p>
-<ul><li>unknown: the real time of one pass of the lambda routine on the car. Car check H03.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0C5">D0C5</a>.</p>
 </section>
 <section class="entry" id="c-D0C7">
 <h2>D0C7: O2 heater load threshold hysteresis</h2>
 <p>Single value, one byte. Bytes D0C7 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> A load threshold by engine speed for bit 1 of the output byte RA4, with its hysteresis. Once the heat model of [the table at <a class="addr" href="cal-lambda-2.html#c-E2A4">0xE2A4</a>](#c-E2A4) has reached its target, the bit is set when the load count RD5 is above the table value, and cleared when RD5 is at or below the table value minus the byte at <a class="addr" href="#c-D0C7">0xD0C7</a>. Between the two the bit keeps its state. The lambda controller does not read this table. <span class="badge disasm" title="0x5653-0x568C; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> A load threshold by engine speed for bit 1 of the output byte RA4, with its hysteresis. Once the heat model of <a href="cal-lambda-2.html#c-E2A4">the table at 0xE2A4</a> has reached its target, the bit is set when the load count RD5 is above the table value, and cleared when RD5 is at or below the table value minus the byte at <a class="addr" href="#c-D0C7">0xD0C7</a>. Between the two the bit keeps its state. The lambda controller does not read this table. <span class="badge disasm" title="0x5653-0x568C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>As the definition file records it: O2 heater load threshold hysteresis. Once the exhaust model is warm, RA4.1 (heater off) is set when RD5 &gt; map E388 (M158) and cleared when RD5 &lt;= map - D0C7 (566B-5677). <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> Lookup 0x565F-0x5663; set at 0x5666-0x5669 and 0x5684; hysteresis subtracted at 0x566B; cleared at 0x5672-0x567A. A table value smaller than the hysteresis byte leaves the bit as it is (0x5670). <span class="badge disasm" title="0x5653-0x568C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 566B in routine <a href="prog-5000.html#r-528B">528B</a> sensor_and_timer_task.</p>
@@ -897,7 +916,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0C7</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D0C7</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x566B: SUBB R49, 00C5h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0C7: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §5 M158</li><li>meaning: listing 566B-5677</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0C7">0xD0C7</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x566B: SUBB R49, 00C5h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0C7: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §5 M158</li><li>meaning: listing 566B-5677</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0C7">0xD0C7</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> Larger cells set the bit only at a higher load; a larger hysteresis byte widens the gap between setting and clearing. <span class="badge disasm" title="0x5653-0x568C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: that bit 1 of the byte RA4 is the heater of the lambda sensor, and whether a set bit means heater off. Car check L02.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="cal-lambda-2.html#c-E382">E382</a>.</p>
@@ -914,6 +933,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>idle_lambda_adaptation_step_gain</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>6D</code> = 109 raw</td></tr>
+<tr><td>Time (stock)</td><td>applied every 10 ms, 100 times per second <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 8AFD <code>ADD R22, R1C</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D0C8">D0C8</a></td></tr>
 <tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
@@ -925,10 +946,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0C8</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D0C8</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8ACA: LDB R21, 00C6h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0C8: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0C8">0xD0C8</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8ACA: LDB R21, 00C6h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0C8: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0C8">0xD0C8</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte reaches each step in fewer passes for the same deviation; the size of a step stays 100h. <span class="badge disasm" title="0x8ABD-0x8B47; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds the accumulator rising by 16 x 54 for a deviation of 1000h with the stock byte 109, and by 16 x 10 with the byte patched to 20. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;adapt: part-load, integrator +1000h&#x27;, &#x27;adapt: D0C9 patched 20&#x27;, &#x27;adapt: idle range&#x27;">sim e2</span></p>
-<ul><li>unknown: the real time of one pass, and so the learning time on the car. Car check H03.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0C9">D0C9</a>.</p>
 </section>
 <section class="entry" id="c-D0C9">
@@ -943,6 +963,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>part_load_lambda_adaptation_step_gain</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>6D</code> = 109 raw</td></tr>
+<tr><td>Time (stock)</td><td>applied every 10 ms, 100 times per second <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 8AFD <code>ADD R22, R1C</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D0C9">D0C9</a></td></tr>
 <tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
@@ -954,16 +976,16 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0C9</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D0C9</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8ADE: LDB R21, 00C7h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0C9: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0C9">0xD0C9</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8ADE: LDB R21, 00C7h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0C9: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0C9">0xD0C9</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte reaches each step in fewer passes for the same deviation; the size of a step stays 100h. <span class="badge disasm" title="0x8ABD-0x8B47; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds the accumulator rising by 16 x 54 for a deviation of 1000h with the stock byte 109, and by 16 x 10 with the byte patched to 20. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;adapt: part-load, integrator +1000h&#x27;, &#x27;adapt: D0C9 patched 20&#x27;, &#x27;adapt: idle range&#x27;">sim e2</span></p>
-<ul><li>unknown: the real time of one pass, and so the learning time on the car. Car check H03.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0C8">D0C8</a>.</p>
 </section>
 <section class="entry" id="c-D0CA">
 <h2>D0CA: Idle additive adaptation, update interval</h2>
 <p>Single value, one byte. Bytes D0CA (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The number of passes between two updates of the additive idle adaptation. In the idle range a counter falls by one per pass; when it reaches zero it is loaded with this byte and the word <a class="addr" href="../map/#/v/1296">0x1296</a> changes by the signed high byte of (idle word <a class="addr" href="../map/#/v/1290">0x1290</a> minus part-load word <a class="addr" href="../map/#/v/128A">0x128A</a>). From <a class="addr" href="../map/#/v/1296">0x1296</a> the code makes the additive term <a class="addr" href="../map/#/v/128C">0x128C</a> = <a class="addr" href="../map/#/v/1296">0x1296</a> x 1000 / (speed word / 4). <span class="badge disasm" title="0x8B47-0x8BAF; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p>The term does not go into the injection time of the main program. The high byte of <a class="addr" href="../map/#/v/128C">0x128C</a> goes to the injection co-processor with every ignition, next to the injection time. Because it is the learned word divided by engine speed, it weighs much at idle and hardly at high speed: an amount per time, not a percentage. The sum at 0xB2BD-0xB2DF serves only the fuel-consumption total. <span class="badge disasm" title="0x860B-0x8622, 0xB15A, 0xB2BD-0xB2DF; disasm/413_623_466.29.asm">disasm e3</span></p>
 <p>As the definition file records it: Idle additive adaptation, update interval. In the idle range 129C counts down each pass; at 0 it is reloaded with D0CA and 1296 += signed high byte of (1290 - 128A) (8B4A-8B7E). 1296 becomes 128C = 1296 x 1000 / rpm (8B83-8BAA), an additive injection term. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> Counter 0x8B4A-0x8B56, reload 0x8B58-0x8B5D, update 0x8B62-0x8B7E, the term at 0x8B83-0x8BAA. <span class="badge disasm" title="0x8B47-0x8BAF; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 8B58 in routine <a href="prog-8000.html#r-8ABD">8ABD</a> lambda_adapt_learn_step.</p>
@@ -972,6 +994,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>idle_additive_adaptation_update_interval</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>06</code> = 6 raw</td></tr>
+<tr><td>Time (stock)</td><td>6 x 10 ms = 60 ms <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 8B4F <code>DECB R1C</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D0CA">D0CA</a></td></tr>
 <tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#what-is-learned-where-when">What is learned, where, when</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
@@ -983,10 +1007,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0CA</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D0CA</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8B58: LDB R1C, 00C8h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0CA: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0CA">0xD0CA</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8B58: LDB R1C, 00C8h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0CA: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0CA">0xD0CA</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A smaller byte updates the additive idle term more often, so it follows the idle word faster. <span class="badge disasm" title="0x8B47-0x8BAF; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test sees the counter loaded with 6 and the word <a class="addr" href="../map/#/v/1296">0x1296</a> changed by 5 when it runs out. <span class="badge sim" title="tests/test_proof_r7.py, check &#x27;adapt: idle, 129C expired&#x27;">sim e2</span></p>
-<ul><li>unknown: where the term <a class="addr" href="../map/#/v/128C">0x128C</a> enters the injection time; that was not followed for this text. No test known.</li></ul>
+<ul><li>unknown: how the injection co-processor applies the byte it gets. Car check F06.</li></ul>
 </section>
 <section class="entry" id="c-D0CB">
 <h2>D0CB: Part-load adaptation range, load floor</h2>
@@ -1011,7 +1035,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0CB</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D0CB</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8BB9: CMPB RD5, 00C9h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0CB: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §1.3</li><li>meaning: listing 8BB9</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0CB">0xD0CB</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8BB9: CMPB RD5, 00C9h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0CB: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §1.3</li><li>meaning: listing 8BB9</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0CB">0xD0CB</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> Larger values move the start of part-load learning to more air and more load. If neither this range nor the idle range applies, nothing is learned (bit 3 of RC4). <span class="badge disasm" title="0x8BB0-0x8BDC; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds the range at air-mass word 120 and load 32 and not at 119 or 31. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;ranges: R8A 120&#x27; to &#x27;ranges: RD5 31&#x27;">sim e2</span></p>
 <ul><li>unknown: the air mass in kg/h of one count of R8A over the whole range. Car check F05.</li></ul>
@@ -1040,7 +1064,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0CC</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D0CC</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8BC5: CMPB RD0, 00CAh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0CC: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §1.3</li><li>meaning: listing 8BC5</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0CC">0xD0CC</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8BC5: CMPB RD0, 00CAh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0CC: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §1.3</li><li>meaning: listing 8BC5</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0CC">0xD0CC</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> Larger values widen the idle learning range upwards. Stock 22 is 880 rpm on the scale of 40 rpm per count. <span class="badge disasm" title="0x8BC5-0x8BDC; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds the range at speed count 21 and air-mass word 111 and not at 22 or 112. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;ranges: RD0 21&#x27; to &#x27;ranges: R8A 112&#x27;">sim e2</span></p>
 <ul><li>unknown: the air mass in kg/h of one count of R8A over the whole range. Car check F05.</li></ul>
@@ -1069,7 +1093,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0CD</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D0CD</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8BDF: CMPB RD7, 00CBh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0CD: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §1.3</li><li>meaning: listing 8BDF</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0CD">0xD0CD</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8BDF: CMPB RD7, 00CBh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0CD: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §1.3</li><li>meaning: listing 8BDF</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0CD">0xD0CD</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A smaller byte at <a class="addr" href="#c-D0CD">0xD0CD</a> lets learning start at a colder engine; a larger byte at <a class="addr" href="#c-D0CE">0xD0CE</a> allows it with hotter intake air. <span class="badge disasm" title="0x8BDF-0x8BF0, 0x8A99-0x8AAE; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds learning blocked at coolant count 168 and intake-air count 165 and allowed at 169 and 164. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;ranges: RD7 168&#x27; to &#x27;ranges: RD3 164&#x27;">sim e2</span></p>
 <ul><li>unknown: the temperatures of the stock counts 168 and 164; the temperature formula is unproven. Car check T01.</li></ul>
@@ -1098,7 +1122,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0CE</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D0CE</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8BE9: CMPB RD3, 00CCh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0CE: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §1.3</li><li>meaning: listing 8BE9</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0CE">0xD0CE</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8BE9: CMPB RD3, 00CCh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0CE: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §1.3</li><li>meaning: listing 8BE9</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0CE">0xD0CE</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A smaller byte at <a class="addr" href="#c-D0CD">0xD0CD</a> lets learning start at a colder engine; a larger byte at <a class="addr" href="#c-D0CE">0xD0CE</a> allows it with hotter intake air. <span class="badge disasm" title="0x8BDF-0x8BF0, 0x8A99-0x8AAE; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds learning blocked at coolant count 168 and intake-air count 165 and allowed at 169 and 164. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;ranges: RD7 168&#x27; to &#x27;ranges: RD3 164&#x27;">sim e2</span></p>
 <ul><li>unknown: the temperatures of the stock counts 168 and 164; the temperature formula is unproven. Car check T01.</li></ul>
@@ -1107,7 +1131,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="c-D0CF">
 <h2>D0CF: Purge correction upper limit</h2>
 <p>Single value, one byte. Bytes D0CF (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The upper and the lower limit of the learned purge correction, written as high byte plus 80h (80h is no correction). A correction at or above the byte at <a class="addr" href="#c-D0CF">0xD0CF</a> is set to that limit, one below the byte at <a class="addr" href="#c-D0D0">0xD0D0</a> to that limit. The byte at <a class="addr" href="#c-D0CF">0xD0CF</a> also ends the on-phase early, see [<a class="addr" href="#c-D046">0xD046</a>](#c-D046). On the factor scale of [<a class="addr" href="#c-D038">0xD038</a>](#c-D038) the stock bytes 144 and 109 are +12.5 and -14.8 percent. <span class="badge disasm" title="0x8CC4-0x8CD1, 0x8E5B-0x8E90; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> The upper and the lower limit of the learned purge correction, written as high byte plus 80h (80h is no correction). A correction at or above the byte at <a class="addr" href="#c-D0CF">0xD0CF</a> is set to that limit, one below the byte at <a class="addr" href="#c-D0D0">0xD0D0</a> to that limit. The byte at <a class="addr" href="#c-D0CF">0xD0CF</a> also ends the on-phase early, see <a href="#c-D046">0xD046</a>. On the factor scale of <a href="#c-D038">0xD038</a> the stock bytes 144 and 109 are +12.5 and -14.8 percent. <span class="badge disasm" title="0x8CC4-0x8CD1, 0x8E5B-0x8E90; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>As the definition file records it: Purge correction upper limit. Upper window limit of the learned purge correction 17CC / 1572 in offset form (high byte + 80h, 8E66-8E72: above it 17CC = (D0CF - 80h) x 256); also the early end of the on-phase (8CCC). <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> Upper limit 0x8E66-0x8E72 and 0x8CCC; lower limit 0x8E74-0x8E80. <span class="badge disasm" title="0x8CC4-0x8CD1, 0x8E5B-0x8E90; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 8CCC, 8E66, 8E6D in routine <a href="prog-8000.html#r-8C79">8C79</a> purge_valve_control.</p>
@@ -1127,7 +1151,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0CF</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D0CF</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8CCC: CMPB R1E, 00CDh[R68] (byte read)</li><li>address, size and reader: listing 0x8E66: CMPB R51, 00CDh[R68] (byte read)</li><li>address, size and reader: listing 0x8E6D: LDB R51, 00CDh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0CF: 3 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0CF">0xD0CF</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8CCC: CMPB R1E, 00CDh[R68] (byte read)</li><li>address, size and reader: listing 0x8E66: CMPB R51, 00CDh[R68] (byte read)</li><li>address, size and reader: listing 0x8E6D: LDB R51, 00CDh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0CF: 3 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0CF">0xD0CF</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> Bytes further from 80h let the purge correction take more fuel away (lower limit) or add more (upper limit) before it stops. <span class="badge disasm" title="0x8CC4-0x8CD1, 0x8E5B-0x8E90; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds a correction of 1200h set to 1000h and one of EB00h set to ED00h. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;purge: correction 17CC 1200h&#x27; and &#x27;purge: correction EB00h&#x27;">sim e2</span></p>
 <ul><li>unknown: the behaviour on a car with a loaded canister. Car check L03.</li></ul>
@@ -1136,7 +1160,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="c-D0D0">
 <h2>D0D0: Purge correction lower limit</h2>
 <p>Single value, one byte. Bytes D0D0 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The upper and the lower limit of the learned purge correction, written as high byte plus 80h (80h is no correction). A correction at or above the byte at <a class="addr" href="#c-D0CF">0xD0CF</a> is set to that limit, one below the byte at <a class="addr" href="#c-D0D0">0xD0D0</a> to that limit. The byte at <a class="addr" href="#c-D0CF">0xD0CF</a> also ends the on-phase early, see [<a class="addr" href="#c-D046">0xD046</a>](#c-D046). On the factor scale of [<a class="addr" href="#c-D038">0xD038</a>](#c-D038) the stock bytes 144 and 109 are +12.5 and -14.8 percent. <span class="badge disasm" title="0x8CC4-0x8CD1, 0x8E5B-0x8E90; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> The upper and the lower limit of the learned purge correction, written as high byte plus 80h (80h is no correction). A correction at or above the byte at <a class="addr" href="#c-D0CF">0xD0CF</a> is set to that limit, one below the byte at <a class="addr" href="#c-D0D0">0xD0D0</a> to that limit. The byte at <a class="addr" href="#c-D0CF">0xD0CF</a> also ends the on-phase early, see <a href="#c-D046">0xD046</a>. On the factor scale of <a href="#c-D038">0xD038</a> the stock bytes 144 and 109 are +12.5 and -14.8 percent. <span class="badge disasm" title="0x8CC4-0x8CD1, 0x8E5B-0x8E90; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>As the definition file records it: Purge correction lower limit. Lower window limit of 17CC / 1572 (8E74-8E80): below it 17CC = (D0D0 - 80h) x 256. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> Upper limit 0x8E66-0x8E72 and 0x8CCC; lower limit 0x8E74-0x8E80. <span class="badge disasm" title="0x8CC4-0x8CD1, 0x8E5B-0x8E90; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 8E74, 8E7B in routine <a href="prog-8000.html#r-8C79">8C79</a> purge_valve_control.</p>
@@ -1156,7 +1180,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0D0</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D0D0</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8E74: CMPB R51, 00CEh[R68] (byte read)</li><li>address, size and reader: listing 0x8E7B: LDB R51, 00CEh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0D0: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0D0">0xD0D0</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8E74: CMPB R51, 00CEh[R68] (byte read)</li><li>address, size and reader: listing 0x8E7B: LDB R51, 00CEh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0D0: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0D0">0xD0D0</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> Bytes further from 80h let the purge correction take more fuel away (lower limit) or add more (upper limit) before it stops. <span class="badge disasm" title="0x8CC4-0x8CD1, 0x8E5B-0x8E90; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds a correction of 1200h set to 1000h and one of EB00h set to ED00h. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;purge: correction 17CC 1200h&#x27; and &#x27;purge: correction EB00h&#x27;">sim e2</span></p>
 <ul><li>unknown: the behaviour on a car with a loaded canister. Car check L03.</li></ul>
@@ -1185,7 +1209,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0D1</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D0D1</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8E27: CMPB R1C, 00CFh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0D1: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0D1">0xD0D1</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8E27: CMPB R1C, 00CFh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0D1: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0D1">0xD0D1</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte closes the valve at a smaller lean correction. Stock 115 is an integrator of 7300h, a factor of 0.898. <span class="badge disasm" title="0x8E22-0x8E3A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds the ramp rising at high byte 115 and falling at 114. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;purge: integrator high byte 115&#x27; and &#x27;purge: integrator high byte 114&#x27;">sim e2</span></p>
 <ul><li>unknown: the behaviour on a car with a loaded canister. Car check L03.</li></ul>
@@ -1193,7 +1217,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="c-D0D2">
 <h2>D0D2: Purge map value at idle</h2>
 <p>Single value, one byte. Bytes D0D2 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The purge command value at idle. While the idle bit (bit 1 of RB6) is set this byte is used in place of the value of [the table at <a class="addr" href="cal-lambda-2.html#c-E17A">0xE17A</a>](#c-E17A). Stock 0: the command at idle is zero. <span class="badge disasm" title="0x8F3B-0x8F4C; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> The purge command value at idle. While the idle bit (bit 1 of RB6) is set this byte is used in place of the value of <a href="cal-lambda-2.html#c-E17A">the table at 0xE17A</a>. Stock 0: the command at idle is zero. <span class="badge disasm" title="0x8F3B-0x8F4C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>As the definition file records it: Purge map value at idle. S_8F3B: with idle RB6.1 the purge map value 18A2 is D0D2 instead of map 93 (E18E, M154) (8F3B-8F4C). Stock 0: no purge at idle. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> Idle bit tested at <a class="addr" href="prog-8000.html#r-8F3B">0x8F3B</a>, byte loaded at 0x8F47 and stored to <a class="addr" href="../map/#/v/18A2">0x18A2</a> at 0x8F4C. <span class="badge disasm" title="0x8F3B-0x8F4C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 8F47 in routine <a href="prog-8000.html#r-8F3B">8F3B</a> purge_duty_target.</p>
@@ -1213,7 +1237,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0D2</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D0D2</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8F47: LDB R49, 00D0h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0D2: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0D2">0xD0D2</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8F47: LDB R49, 00D0h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0D2: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0D2">0xD0D2</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A byte above zero purges at idle too, with the command ramp x byte / 256. <span class="badge disasm" title="0x8F3B-0x8F4C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds 0 at idle with stock data and 40h with the byte patched to 40h. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;S_8F3B&#x27;">sim e2</span></p>
 <ul><li>unknown: the valve duty of one count of the command. Car check L03.</li></ul>
@@ -1241,7 +1265,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0D3</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D0D3</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8CF9: CMPB RD7, 00D1h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0D3: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0D3">0xD0D3</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8CF9: CMPB RD7, 00D1h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0D3: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0D3">0xD0D3</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A smaller byte starts purging at a colder engine. <span class="badge disasm" title="0x8CF6-0x8D03; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds purge enabled at count 155 and not at 154. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;purge: on phase, RD7 155&#x27; and &#x27;purge: RD7 154&#x27;">sim e2</span></p>
 <ul><li>unknown: the coolant temperature of the stock count 154; the temperature formula is unproven. Car check T01.</li></ul>
@@ -1258,6 +1282,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>purge_correction_learning_rate</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>01</code> = 1 raw</td></tr>
+<tr><td>Time (stock)</td><td>1 / 256 of the gap per 10 ms; about two thirds of the way in 256 / 1 x 10 ms = 2.56 s <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 8E63 <code>LCALL S_20D9</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D0D4">D0D4</a></td></tr>
 <tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
@@ -1269,10 +1295,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0D4</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D0D4</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8E3C: LDB R56, 00D2h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0D4: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0D4">0xD0D4</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8E3C: LDB R56, 00D2h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0D4: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0D4">0xD0D4</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte lets the purge correction take over from the integrator faster. <span class="badge disasm" title="0x8E3C-0x8E9D; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds the correction stepping by 10h for an integrator 1000h above neutral with the stock byte 1. <span class="badge sim" title="tests/test_proof_r7.py, check &#x27;purge: integrator +1000h&#x27;">sim e2</span></p>
-<ul><li>unknown: the real time of one pass. Car check H03.</li></ul>
 </section>
 <section class="entry" id="c-D105">
 <h2>D105: Minimum purge valve command</h2>
@@ -1297,7 +1322,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D105</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: sim-confirmed; addr/size/reader: disasm-confirmed; meaning, scaling: sim-confirmed; output: register 0x0402 with line 0421 bit 0 (disasm-confirmed); duty per count: unproven (car check L03); C2 unit: 10 counts; 3.9 % of duty most probable; unproven; test L03</td></tr>
 <tr><td>symbols entry at D105</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8ECB: CMPB R1D, 0103h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D105: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §5 M154</li><li>meaning: listing 8ECB-8EDC</li><li>meaning: symbols file calibration <a class="addr" href="#c-D105">0xD105</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8ECB: CMPB R1D, 0103h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D105: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §5 M154</li><li>meaning: listing 8ECB-8EDC</li><li>meaning: symbols file calibration <a class="addr" href="#c-D105">0xD105</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte suppresses more of the small commands. A byte below 5 has no further effect because of the fixed test. <span class="badge disasm" title="0x8EBB-0x8EEB, 0x8D3C-0x8DAD; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test finds command 9 sent as 0 and 10 sent as 10 with the stock byte 10. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;purge: command 9&#x27; and &#x27;purge: command 10&#x27;">sim e2</span></p>
 <ul><li>unknown: the valve duty of one count of the command. Car check L03.</li></ul>
@@ -1316,7 +1341,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Stock value</td><td><code>33 B3</code> = 45875 raw</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D24C">D24C</a></td></tr>
-<tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#the-regulator-step">The regulator step</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a>; 12. Diagnosis and fault memory: <a href="12-diagnosis-fault-memory.html#accounting-the-items-of-this-chapter">Accounting: the items of this chapter</a>, <a href="12-diagnosis-fault-memory.html#what-you-can-change">What you can change</a></td></tr>
+<tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#a-dead-or-a-stuck-sensor">A dead or a stuck sensor</a>, <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#the-regulator-step">The regulator step</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a>; 12. Diagnosis and fault memory: <a href="12-diagnosis-fault-memory.html#accounting-the-items-of-this-chapter">Accounting: the items of this chapter</a>, <a href="12-diagnosis-fault-memory.html#what-you-can-change">What you can change</a></td></tr>
 </tbody></table>
 <table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
@@ -1325,14 +1350,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D24C</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D24C</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8726: LD R20, 0146h[R6A] (word read)</li><li>address, size and reader: cross reference scalars.csv D24C: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §6</li><li>meaning: listing 8726,890E,866F</li><li>meaning: symbols file calibration <a class="addr" href="#c-D24C">0xD24C</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8726: LD R20, 0146h[R6A] (word read)</li><li>address, size and reader: cross reference scalars.csv D24C: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §6</li><li>meaning: listing 8726,890E,866F</li><li>meaning: symbols file calibration <a class="addr" href="#c-D24C">0xD24C</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger word lets the integrator add more fuel in that state before the fault counter starts. <span class="badge disasm" title="0x86DE-0x877F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: the sensor voltage of one count of the sensor byte. Car check L01.</li></ul>
 </section>
 <section class="entry" id="c-D24E">
 <h2>D24E: Lambda integrator floor</h2>
 <p>Single value, two bytes, low byte first. Bytes D24E-D24F (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The lowest and the highest value the lambda integrator may take. The word at <a class="addr" href="#c-D250">0xD250</a> is copied to the ceiling cell <a class="addr" href="../map/#/v/12A0">0x12A0</a> at the start of every pass and the integrator is held at that cell when it steps up; the word at <a class="addr" href="#c-D24E">0xD24E</a> is the floor when it steps down. While the integrator sits on a limit a counter (<a class="addr" href="../map/#/v/128E">0x128E</a>) runs down, and at zero a fault is stored; inside the limits the counter is loaded again. On the factor scale of [<a class="addr" href="#c-D038">0xD038</a>](#c-D038) the stock words 6000h and A000h are 0.75 and 1.25. <span class="badge disasm" title="0x866F-0x8674, 0x88FB-0x899B; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> The lowest and the highest value the lambda integrator may take. The word at <a class="addr" href="#c-D250">0xD250</a> is copied to the ceiling cell <a class="addr" href="../map/#/v/12A0">0x12A0</a> at the start of every pass and the integrator is held at that cell when it steps up; the word at <a class="addr" href="#c-D24E">0xD24E</a> is the floor when it steps down. While the integrator sits on a limit a counter (<a class="addr" href="../map/#/v/128E">0x128E</a>) runs down, and at zero a fault is stored; inside the limits the counter is loaded again. On the factor scale of <a href="#c-D038">0xD038</a> the stock words 6000h and A000h are 0.75 and 1.25. <span class="badge disasm" title="0x866F-0x8674, 0x88FB-0x899B; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>As the definition file records it: Lambda integrator floor. The integrator is clamped at D24E when stepping down (8902-8913); while clamped the limit counter 128E (D252) runs. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> Ceiling copied at 0x866F-0x8674; clamp at the ceiling 0x892C-0x8938; clamp at the floor 0x8902-0x890E; counter 0x8918-0x8954 and 0x896B. <span class="badge disasm" title="0x866F-0x8674, 0x88FB-0x899B; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 8907, 890E in routine <a href="prog-8000.html#r-88B7">88B7</a> lambda_integrator_step.</p>
@@ -1352,7 +1377,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D24E</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D24E</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8907: CMP R22, 0148h[R6A] (word read)</li><li>address, size and reader: listing 0x890E: LD R22, 0148h[R6A] (word read)</li><li>address, size and reader: cross reference scalars.csv D24E: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D24E">0xD24E</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8907: CMP R22, 0148h[R6A] (word read)</li><li>address, size and reader: listing 0x890E: LD R22, 0148h[R6A] (word read)</li><li>address, size and reader: cross reference scalars.csv D24E: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D24E">0xD24E</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> Words further from 8000h let the fast correction add or remove more fuel before it stops and before the limit fault can mature. <span class="badge disasm" title="0x866F-0x8674, 0x88FB-0x899B; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test steps the integrator against both limits and finds it held at 6000h and A000h. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;integ: ceiling&#x27; and &#x27;integ: floor&#x27;">sim e2</span></p>
 <ul><li>unknown: which fault number the stored entry shows on a tester. Car check D03.</li></ul>
@@ -1361,7 +1386,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="c-D250">
 <h2>D250: Lambda integrator ceiling</h2>
 <p>Single value, two bytes, low byte first. Bytes D250-D251 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The lowest and the highest value the lambda integrator may take. The word at <a class="addr" href="#c-D250">0xD250</a> is copied to the ceiling cell <a class="addr" href="../map/#/v/12A0">0x12A0</a> at the start of every pass and the integrator is held at that cell when it steps up; the word at <a class="addr" href="#c-D24E">0xD24E</a> is the floor when it steps down. While the integrator sits on a limit a counter (<a class="addr" href="../map/#/v/128E">0x128E</a>) runs down, and at zero a fault is stored; inside the limits the counter is loaded again. On the factor scale of [<a class="addr" href="#c-D038">0xD038</a>](#c-D038) the stock words 6000h and A000h are 0.75 and 1.25. <span class="badge disasm" title="0x866F-0x8674, 0x88FB-0x899B; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> The lowest and the highest value the lambda integrator may take. The word at <a class="addr" href="#c-D250">0xD250</a> is copied to the ceiling cell <a class="addr" href="../map/#/v/12A0">0x12A0</a> at the start of every pass and the integrator is held at that cell when it steps up; the word at <a class="addr" href="#c-D24E">0xD24E</a> is the floor when it steps down. While the integrator sits on a limit a counter (<a class="addr" href="../map/#/v/128E">0x128E</a>) runs down, and at zero a fault is stored; inside the limits the counter is loaded again. On the factor scale of <a href="#c-D038">0xD038</a> the stock words 6000h and A000h are 0.75 and 1.25. <span class="badge disasm" title="0x866F-0x8674, 0x88FB-0x899B; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>As the definition file records it: Lambda integrator ceiling. 12A0 = D250 at the start of every O2 pass (866F-8674); the integrator is clamped at 12A0 when stepping up (892C-8938). <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> Ceiling copied at 0x866F-0x8674; clamp at the ceiling 0x892C-0x8938; clamp at the floor 0x8902-0x890E; counter 0x8918-0x8954 and 0x896B. <span class="badge disasm" title="0x866F-0x8674, 0x88FB-0x899B; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at <a class="addr" href="prog-8000.html#r-866F">866F</a> in routine <a href="prog-8000.html#r-866F">866F</a> lambda_o2_signal_state.</p>
@@ -1372,7 +1397,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Stock value</td><td><code>00 A0</code> = 40960 raw</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D250">D250</a></td></tr>
-<tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#the-regulator-step">The regulator step</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
+<tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#a-dead-or-a-stuck-sensor">A dead or a stuck sensor</a>, <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#the-regulator-step">The regulator step</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
 </tbody></table>
 <table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
@@ -1381,7 +1406,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D250</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D250</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing <a class="addr" href="prog-8000.html#r-866F">0x866F</a>: LD R1E, 014Ah[R6A] (word read)</li><li>address, size and reader: cross reference scalars.csv D250: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D250">0xD250</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing <a class="addr" href="prog-8000.html#r-866F">0x866F</a>: LD R1E, 014Ah[R6A] (word read)</li><li>address, size and reader: cross reference scalars.csv D250: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D250">0xD250</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> Words further from 8000h let the fast correction add or remove more fuel before it stops and before the limit fault can mature. <span class="badge disasm" title="0x866F-0x8674, 0x88FB-0x899B; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A test steps the integrator against both limits and finds it held at 6000h and A000h. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;integ: ceiling&#x27; and &#x27;integ: floor&#x27;">sim e2</span></p>
 <ul><li>unknown: which fault number the stored entry shows on a tester. Car check D03.</li></ul>
@@ -1408,10 +1433,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
 <tr><td>meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
 <tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
-<tr><td>master row M037, per aspect</td><td>address disasm-confirmed; name disasm-confirmed</td><td>proof run 1, package P11, verdict error</td></tr>
+<tr><td>master row M037, per aspect</td><td>address and name shown by the code</td><td>verdict error</td></tr>
 <tr><td>symbols entry at D270</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x55F0: LDB R52, 016Ah[R6A] (byte read)</li><li>address, size and reader: cross reference scalars.csv D270: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §5 M037</li><li>meaning: listing 55F0-560B</li><li>meaning: master row M037</li><li>meaning: master row M037: proof run 1 P11: verdict error</li></ul>
+<ul><li>address, size and reader: listing 0x55F0: LDB R52, 016Ah[R6A] (byte read)</li><li>address, size and reader: cross reference scalars.csv D270: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §5 M037</li><li>meaning: listing 55F0-560B</li><li>meaning: master row M037</li><li>meaning: master row M037: verdict error</li></ul>
 <p><b>Tuning.</b> A larger byte keeps the full term up to a higher speed. Stock 50 is 2000 rpm on the scale of 40 rpm per count. <span class="badge disasm" title="0x55CA-0x560B; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: what the two terms of the model stand for physically; the model byte is only compared with the byte at <a class="addr" href="#c-D278">0xD278</a>. Car check L02.</li></ul>
 </section>
@@ -1436,10 +1461,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
 <tr><td>meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
 <tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
-<tr><td>master row M038, per aspect</td><td>address disasm-confirmed; name disasm-confirmed</td><td>proof run 1, package P11, verdict identified</td></tr>
+<tr><td>master row M038, per aspect</td><td>address and name shown by the code</td><td>verdict identified</td></tr>
 <tr><td>symbols entry at D271</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x86A9: CMPB R1C, 016Bh[R6A] (byte read)</li><li>address, size and reader: cross reference scalars.csv D271: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §5 M038</li><li>meaning: listing 86A9-8724</li><li>meaning: master row M038</li><li>meaning: master row M038: proof run 1 P11: verdict identified</li></ul>
+<ul><li>address, size and reader: listing 0x86A9: CMPB R1C, 016Bh[R6A] (byte read)</li><li>address, size and reader: cross reference scalars.csv D271: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §5 M038</li><li>meaning: listing 86A9-8724</li><li>meaning: master row M038</li><li>meaning: master row M038: verdict identified</li></ul>
 <p><b>Tuning.</b> A byte of 255 at <a class="addr" href="#c-D271">0xD271</a> means no reading is above the high limit; a byte of 0 at <a class="addr" href="#c-D272">0xD272</a> means no reading is below the low limit, so that path never runs. <span class="badge disasm" title="0x86A9-0x877F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: the sensor voltages of the stock counts 237 and 65. Car check L01.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D272">D272</a>.</p>
@@ -1459,16 +1484,16 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Master rows</td><td>M039</td></tr>
 <tr><td>Car checks that name it</td><td>L01 (<a href="appendix-e.html">appendix E</a>)</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D272">D272</a></td></tr>
-<tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#the-regulator-step">The regulator step</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a>; 15. How to tune: <a href="15-how-to-tune.html#15-8-traps-in-definition-files">15.8 Traps in definition files</a></td></tr>
+<tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#a-dead-or-a-stuck-sensor">A dead or a stuck sensor</a>, <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#the-regulator-step">The regulator step</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a>; 15. How to tune: <a href="15-how-to-tune.html#15-8-traps-in-definition-files">15.8 Traps in definition files</a></td></tr>
 </tbody></table>
 <table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
 <tr><td>meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
 <tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
-<tr><td>master row M039, per aspect</td><td>address disasm-confirmed; name sim-confirmed</td><td>proof run 1, package P11, verdict error</td></tr>
+<tr><td>master row M039, per aspect</td><td>address shown by the code; name shown in the simulator</td><td>verdict error</td></tr>
 <tr><td>symbols entry at D272</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x86BC: CMPB R1C, 016Ch[R6A] (byte read)</li><li>address, size and reader: cross reference scalars.csv D272: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §5 M039</li><li>meaning: listing 86BC-875E</li><li>meaning: master row M039</li><li>meaning: master row M039: proof run 1 P11: verdict error</li></ul>
+<ul><li>address, size and reader: listing 0x86BC: CMPB R1C, 016Ch[R6A] (byte read)</li><li>address, size and reader: cross reference scalars.csv D272: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §5 M039</li><li>meaning: listing 86BC-875E</li><li>meaning: master row M039</li><li>meaning: master row M039: verdict error</li></ul>
 <p><b>Tuning.</b> A byte of 255 at <a class="addr" href="#c-D271">0xD271</a> means no reading is above the high limit; a byte of 0 at <a class="addr" href="#c-D272">0xD272</a> means no reading is below the low limit, so that path never runs. <span class="badge disasm" title="0x86A9-0x877F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: the sensor voltages of the stock counts 237 and 65. Car check L01.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D271">D271</a>.</p>
@@ -1487,7 +1512,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Stock value</td><td><code>64</code> = 100 raw</td></tr>
 <tr><td>Car checks that name it</td><td>L02 (<a href="appendix-e.html">appendix E</a>)</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D278">D278</a></td></tr>
-<tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a>; 12. Diagnosis and fault memory: <a href="12-diagnosis-fault-memory.html#accounting-the-items-of-this-chapter">Accounting: the items of this chapter</a></td></tr>
+<tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#a-dead-or-a-stuck-sensor">A dead or a stuck sensor</a>, <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a>; 12. Diagnosis and fault memory: <a href="12-diagnosis-fault-memory.html#accounting-the-items-of-this-chapter">Accounting: the items of this chapter</a></td></tr>
 </tbody></table>
 <table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
@@ -1496,7 +1521,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D278</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: sim-confirmed; addr/size/reader: disasm-confirmed; meaning, scaling: sim-confirmed; temperature per count: unproven (car check L02)</td></tr>
 <tr><td>symbols entry at D278</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x87FA: CMPB R1E, 0172h[R6A] (byte read)</li><li>address, size and reader: cross reference scalars.csv D278: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §6</li><li>meaning: listing 87F5-8812</li><li>meaning: symbols file calibration <a class="addr" href="#c-D278">0xD278</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x87FA: CMPB R1E, 0172h[R6A] (byte read)</li><li>address, size and reader: cross reference scalars.csv D278: 1 code access(es) of this width</li><li>meaning: P11-lambda-adaptation.md §6</li><li>meaning: listing 87F5-8812</li><li>meaning: symbols file calibration <a class="addr" href="#c-D278">0xD278</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte asks for a higher model value before a silent sensor can be reported. <span class="badge disasm" title="0x87EF-0x8810, 0x884B-0x8850; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: the temperature, if any, that a count of the model byte stands for. Car check L02.</li></ul>
 </section>
@@ -1650,7 +1675,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
   var D = document, root = D.documentElement, main = D.getElementById('content');
   if (!main || !root.classList || !window.getComputedStyle || !D.createRange) return;
   var SIZES = [14, 16, 19], S = {sizeIx: 1, spread: 0, list: [], pages: [], items: [], nodes: [],
-    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}};
+    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}, anchor: null};
   var el = function (tag, cls, text) {
     var e = D.createElement(tag);
     if (cls) e.className = cls;
@@ -2259,7 +2284,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
     S.shown = [];
     S.ms = Math.round(performance.now() - t0);
     S.ready = true;
-    if (keep) showPage(pageOfKey(S.pages, keep), false);
+    /* the entry a link opened stays in view when the pages change; else the first block shown before */
+    if (S.anchor) goHash('#' + encodeURIComponent(S.anchor), false);
+    else if (keep) showPage(pageOfKey(S.pages, keep), false);
     else goHash(location.hash, false);
   }
 
@@ -2357,17 +2384,20 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
     var s = S.spread + d;
     if (s < 0) { if (relHref('prev')) location.href = relHref('prev') + '#rd-end'; return; }
     if (s >= S.list.length) { if (relHref('next')) location.href = relHref('next'); return; }
+    S.anchor = null;
     show(s);
     setUrl();
   }
 
   function goHash(h, focus) {
     var q = parseHash(h);
+    S.anchor = null;
     if (q.first) return show(0, focus);
     if (q.last) return show(S.list.length - 1, focus);
     if (q.key) return showPage(pageOfKey(S.pages, q.key), focus);
     var p = S.idPage[q.id];
     if (p === undefined || p < 0) return show(0, focus);
+    S.anchor = q.id;
     showPage(p, false);
     var t = D.getElementById(q.id);
     if (t && focus !== false) {
@@ -2458,6 +2488,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
       d = e.shiftKey ? -1 : 1;
     } else if (k === 'Home' || k === 'End') {
       e.preventDefault();
+      S.anchor = null;
       show(k === 'Home' ? 0 : S.list.length - 1);
       return setUrl();
     }
@@ -2494,9 +2525,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
             shown: S.shown.slice(), nums: S.shown.map(function (k) { return S.pages[k].num; }), label: count.textContent, ms: S.ms, parts: S.parts, fixes: S.fixes, passes: S.passes, geometry: S.g, pages: S.pages.length};
   };
   api.turn = turn;
-  api.show = show;
+  api.show = function (s, focus) { S.anchor = null; show(s, focus); };
   api.goHash = goHash;
-  api.layout = function () { S.breaks = {}; layout([0, 0]); };
+  api.layout = function () { S.breaks = {}; S.anchor = null; layout([0, 0]); };
   window.bookReader = api;
 })();
 </script></body></html>

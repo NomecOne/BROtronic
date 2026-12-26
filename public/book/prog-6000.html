@@ -99,7 +99,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="prog-6000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary and the figures.</div><p class="rev-stamp"><span>Last updated 26 December 2026, revision 5. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="prog-6000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary.</div><p class="rev-stamp"><span>Last updated 26 December 2026, revision 6. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -202,6 +202,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h3>60B4 fuel_factor_mul_half</h3>
 <p>Entry point of the fuel-factor multiply that first halves the factor and adds a quarter-step to its top byte (used for the idle warm-up factor). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> It halves the word R48 and adds 40h to its high byte R49 (so the word becomes 4000h plus half of the old one when the old high byte allowed it). It then runs on into <a class="addr" href="#r-60BA">0x60BA</a>. <span class="badge disasm" title="0x60B4 SHR R48, #1; 0x60B7 ADDB R49, #40h">disasm e1</span></p>
+<p>4000h stands for a factor of 1, so the factor is 1 + old word / 32768. <span class="badge disasm" title="0x60B4 SHR R48, #1; 0x60B7 ADDB R49, #40h; 0x60BA SUBB R20, #06h">disasm e3</span></p>
 <p><b>When it runs.</b> It is called once, from the base-correction block of the fuel task at 0x5EE4. <span class="badge disasm" title="0x5EE4 SCALL S_60B4">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>called routine</td></tr>
@@ -227,12 +228,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-0049">0049</a></td><td>register</td><td>map_result</td><td>read and written, byte</td><td>60B7</td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>The scale of the word is unknown; no test known.</li></ul>
+<p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-60BA">
 <h3>60BA fuel_factor_mul_exp6</h3>
 <p>Entry point of the fuel-factor multiply that lowers the exponent by 6 and then multiplies (used for the warm-up result that is already at 4000h = 1.0 scale). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> It lowers the exponent byte R20 by 6 and jumps to the multiplier at <a class="addr" href="#r-60D4">0x60D4</a>. <span class="badge disasm" title="0x60BA SUBB R20, #06h; 0x60BD SJMP S_60D4">disasm e1</span></p>
+<p>The step 6 makes the word 4000h mean a factor of 1. Each helper has its own fixed step, and the step only says
+which stored number is a factor of 1. <span class="badge disasm" title="0x60BA SUBB R20, #06h; 0x60DE ADDB R20, #08h">disasm e3</span></p>
 <p><b>When it runs.</b> It is called from 0x5EED, in the warm-up correction block. It is also the part that <a class="addr" href="#r-60B4">0x60B4</a> runs into. <span class="badge disasm" title="0x5EED SCALL S_60BA; 0x60B7 ADDB R49, #40h">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>called routine</td></tr>
@@ -258,12 +261,13 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-0020">0020</a></td><td>register</td><td>spark_accu</td><td>read and written, byte</td><td>60BA</td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>Why the fixed exponent step is 6 is unknown; no test known.</li></ul>
+<p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-60BF">
 <h3>60BF fuel_factor_mul_offset80</h3>
 <p>Fuel-factor multiply for a factor stored as a signed correction around 1.0: adds the neutral offset (0x80 in the top byte) first, and skips a zero factor. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> If the word R48 is zero it returns without doing anything. Otherwise it adds 80h to the high byte R49. If that addition carries, the word R48 is halved, bit 7 of R49 is set and the exponent R20 is raised by 1. It then lowers R20 by 7 and runs on into the multiplier at <a class="addr" href="#r-60D4">0x60D4</a>. <span class="badge disasm" title="0x60BF CMP R48, ZERO_REG; 0x60C2 JE L_60E1; 0x60C4 ADDB R49, #80h; 0x60C7 JNC L_60D1; 0x60C9 SHR R48, #1; 0x60CC ORB R49, #80h; 0x60CF INCB R20; 0x60D1 SUBB R20, #07h">disasm e1</span></p>
+<p>The factor is 1 + word / 32768. <span class="badge disasm" title="0x60C4 ADDB R49, #80h; 0x60D1 SUBB R20, #07h">disasm e3</span></p>
 <p><b>When it runs.</b> It is called twice: from 0x5F23 in the last block of the warm-up corrections and from 0x6081 in the threshold term of the base-map routine. <span class="badge disasm" title="0x5F23 SCALL S_60BF; 0x6081 SCALL S_60BF">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>called routine</td></tr>
@@ -297,12 +301,15 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>60BF-60D3</td><td>21</td><td>needs an input or operating state that no run produced</td><td>runs when (R48 &gt; R26 (before the subtraction at 6038) and [18B7] = 0 (606B) and entered by call at 6081); or (ZERO_REG != [1521] (5EF4) and RC0 bit 0 = 0 (5EFE) and entered by call at 5F23); purpose: fuel-factor multiply helper</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>The scale of the word is unknown; no test known.</li></ul>
+<p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-60D4">
 <h3>60D4 ti_multiply</h3>
 <p>Multiplies the running injection-time product by one more factor. The product is kept as a mantissa (R1E) and a signed exponent (R20), so every correction is one call of this routine. <span class="badge car">car-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> It is the multiplier of the fuel factor. It multiplies the word R1E by the word R48 into the 32-bit value R1C:R1E, shifts that value left until its top bit is set (R27 is the shift count), lowers the exponent byte R20 by the shift count and raises it by 8. The mantissa of the running product is then the word R1E again, ready for the next call. <span class="badge disasm" title="0x60D4 MULU R1C, R1E, R48; 0x60D8 NORML R1C, R27; 0x60DB SUBB R20, R27; 0x60DE ADDB R20, #08h; 0x60E1 RET">disasm e1</span></p>
+<p>The exponent keeps the product as a floating-point number, so that small and large factors lose no accuracy. It
+has no meaning of its own on the engine: the injection time is load x mantissa, shifted right by the negated
+exponent. <span class="badge disasm" title="0xB177 LD R38, 1562h; 0xB17C MULU R38, R42; 0xB186 SHRL R38, R3C">disasm e3</span></p>
 <p><b>When it runs.</b> It is called from the fuel task, the warm-up corrections and the base-map routine, 13 call sites in all, and is also reached by a jump from <a class="addr" href="#r-60BA">0x60BA</a>. <span class="badge disasm" title="0x5D6E SCALL S_60D4; 0x5EA3 SCALL S_60D4; 0x5F42 SCALL S_60D4; 0x5FA4 SCALL S_60D4; 0x609C SCALL S_60D4; 0x60BD SJMP S_60D4">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>called routine</td></tr>
@@ -344,12 +351,15 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="../map/#/v/0048">0048</a></td><td>register</td><td></td><td>read, word</td><td>60D4</td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>What the exponent means in physical terms is unknown; car check F05.</li></ul>
+<p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-60E2">
 <h3>60E2 lambda_controller_params</h3>
 <p>Looks up six lambda-control settings for the current speed, load and coolant temperature and puts them where the closed-loop routines read them. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> It fills six bytes with controller parameters from map lookups: <a class="addr" href="../map/#/v/1285">0x1285</a> from map word 00C2h, <a class="addr" href="../map/#/v/1286">0x1286</a> from 00C4h, <a class="addr" href="../map/#/v/1287">0x1287</a> from 00CAh, <a class="addr" href="../map/#/v/1284">0x1284</a> from 00CCh (these four through <a class="addr" href="prog-2000.html#r-20CD">0x20CD</a>), and <a class="addr" href="../map/#/v/1280">0x1280</a> from 00CEh and <a class="addr" href="../map/#/v/1281">0x1281</a> from 00D2h (through <a class="addr" href="prog-2000.html#r-20C7">0x20C7</a>). <span class="badge disasm" title="0x60E2 LD R1A, #00C2h; 0x60E9 STB R49, 1285h; 0x60EE LD R1A, #00C4h; 0x60F5 STB R49, 1286h; 0x60FA LD R1A, #00CAh; 0x6101 STB R49, 1287h; 0x6106 LD R1A, #00CEh; 0x610D STB R49, 1280h; 0x6112 LD R1A, #00D2h; 0x6119 STB R49, 1281h; 0x611E LD R1A, #00CCh; 0x6125 STB R49, 1284h">disasm e1</span></p>
+<p><a class="addr" href="../map/#/v/1284">0x1284</a> is the wait after a jump, <a class="addr" href="../map/#/v/1285">0x1285</a> the step per pass, <a class="addr" href="../map/#/v/1286">0x1286</a> the jump when the sensor changes side, <a class="addr" href="../map/#/v/1287">0x1287</a>
+what is taken off a late jump. <a class="addr" href="../map/#/v/1280">0x1280</a> and <a class="addr" href="../map/#/v/1281">0x1281</a> are load limits: above the first the control stops, from the
+second on the learning. <span class="badge disasm" title="0x88D3 LDB R1C, 1284h; 0x88F6 LDB R1E, 1285h; 0x88E0 LDB R1E, 1286h; 0x88EA SUBB R1E, 1287h; 0x8A48 CMPB RD5, 1280h; 0x8BFE CMPB RD5, 1281h">disasm e3</span></p>
 <p><b>When it runs.</b> The main loop calls it once per pass, at 0x50AB. <span class="badge disasm" title="0x50AB LCALL S_60E2">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>called routine</td></tr>
@@ -375,10 +385,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-lambda-2.html#c-E204">E204</a></td><td>table lookup</td><td>table 97 of the index</td><td>looked up</td><td>60E6</td></tr>
+<tr><td><a class="addr" href="cal-lambda-2.html#c-E204">E204</a></td><td>table lookup</td><td>table 97 of the index; time: applied every 10 ms, 100 times per second</td><td>looked up</td><td>60E6</td></tr>
 <tr><td><a class="addr" href="cal-lambda-2.html#c-E254">E254</a></td><td>table lookup</td><td>table 98 of the index</td><td>looked up</td><td>60F2</td></tr>
 <tr><td><a class="addr" href="cal-lambda-2.html#c-E2BC">E2BC</a></td><td>table lookup</td><td>table 101 of the index</td><td>looked up</td><td>60FE</td></tr>
-<tr><td><a class="addr" href="cal-lambda-2.html#c-E30C">E30C</a></td><td>table lookup</td><td>table 102 of the index</td><td>looked up</td><td>6122</td></tr>
+<tr><td><a class="addr" href="cal-lambda-2.html#c-E30C">E30C</a></td><td>table lookup</td><td>table 102 of the index; time: value x 10 ms = 50 ms (5), 40 ms (4), 30 ms (3), 20 ms (2), 10 ms (1)</td><td>looked up</td><td>6122</td></tr>
 <tr><td><a class="addr" href="cal-lambda-2.html#c-E35C">E35C</a></td><td>table lookup</td><td>table 103 of the index</td><td>looked up</td><td>610A</td></tr>
 <tr><td><a class="addr" href="cal-lambda-2.html#c-E378">E378</a></td><td>table lookup</td><td>table 105 of the index</td><td>looked up</td><td>6116</td></tr>
 <tr><td><a class="addr" href="../map/#/v/1280">1280</a></td><td>RAM</td><td>lambda_closed_loop_load_ceiling</td><td>written, byte</td><td>610D</td></tr>
@@ -391,7 +401,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-0049">0049</a></td><td>register</td><td>map_result</td><td>read, byte</td><td>60E9 60F5 6101 610D 6119 6125</td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>What each of the six bytes does inside the lambda control is unknown; no test known.</li></ul>
+<p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-612B">
 <h3>612B filter_157c_target_and_rate</h3>
@@ -407,6 +417,17 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>Learned correction (0x6361-0x6556). On the first pass, if the byte <a class="addr" href="../map/#/v/11E5">0x11E5</a> differs from 80h by more than half of the byte <a class="addr" href="cal-idle.html#c-D0B5">0xD0B5</a> (at or above 80h) or <a class="addr" href="cal-idle.html#c-D0B6">0xD0B6</a> (below), or the byte <a class="addr" href="../map/#/v/11E9">0x11E9</a> by more than half of <a class="addr" href="cal-idle.html#c-D0B7">0xD0B7</a> or <a class="addr" href="cal-idle.html#c-D0B8">0xD0B8</a>, both learned states are reset: the words <a class="addr" href="../map/#/v/11E4">0x11E4</a> and <a class="addr" href="../map/#/v/11E8">0x11E8</a> to 8000h, the words <a class="addr" href="../map/#/v/11E2">0x11E2</a> and <a class="addr" href="../map/#/v/11E6">0x11E6</a> to zero. No adapting is done on the first pass. On the other passes the correction adapts only when bit 2 of RB6 is clear, RD7 is above the byte <a class="addr" href="cal-idle.html#c-D0B1">0xD0B1</a>, bit 1 of RB6 is set, bit 1 of RC7 is clear, bit 0 of RBD is clear and bit 3 of RC1 is clear, and only after the delay byte <a class="addr" href="../map/#/v/11EA">0x11EA</a> has counted down to zero by the step <a class="addr" href="../map/#/v/1537">0x1537</a>. On a pass where one of the conditions fails (and on the first pass) <a class="addr" href="../map/#/v/11EA">0x11EA</a> is reloaded from the byte <a class="addr" href="cal-idle.html#c-D0B2">0xD0B2</a> and the bytes <a class="addr" href="../map/#/v/11E5">0x11E5</a> and <a class="addr" href="../map/#/v/11E9">0x11E9</a>, as read at 0x6361 and 0x6366, are copied to <a class="addr" href="../map/#/v/11EB">0x11EB</a> and <a class="addr" href="../map/#/v/1891">0x1891</a>. On the first pass with a reset both <a class="addr" href="../map/#/v/11EB">0x11EB</a> and <a class="addr" href="../map/#/v/1891">0x1891</a> get 80h instead: the reset loads 8000h into the register pair whose high byte held the <a class="addr" href="../map/#/v/11E5">0x11E5</a> byte (0x63A6), and 0x63BE copies that high byte over the <a class="addr" href="../map/#/v/11E9">0x11E9</a> byte. <span class="badge disasm" title="0x636B JBC RB7, 5, L_63C3; 0x636E SUBB R1D, R1F, #80h; 0x6376 LDB R1E, 00B4h[R68]; 0x637D LDB R1E, 00B3h[R68]; 0x63A6 LD R1E, #8000h; 0x63AA ST R1E, 11E4h; 0x63B4 ST R1E, 11E8h; 0x63C3 JBS RB6, 2, L_63D9; 0x63C6 CMPB RD7, 00AFh[R68]; 0x63CD JBC RB6, 1, L_63D9; 0x63D0 JBS RC7, 1, L_63D9; 0x63D3 JBS RBD, 0, L_63D9; 0x63D6 JBC RC1, 3, L_63FA; 0x63D9 STB R1F, 11EBh; 0x63DE STB R24, 1891h; 0x63E3 LDB R48, 00B0h[R68]; 0x6402 SUBB R48, 1537h; 0x641A LDB R25, 00B7h[R68]; 0x6422 LDB R25, 00B8h[R68]; 0x642A ADDB R25, 157Bh; 0x6437 ADDB R1F, R1F, R25; 0x644E JBC RBC, 6, L_647C; 0x645E LDB R56, 00B1h[R68]; 0x6468 LCALL S_20E8; 0x64A5 LDB R24, 00B2h[R68]; 0x64D4 SUBB R24, R53, #80h; 0x64DA LDB R25, 00B3h[R68]; 0x64E2 LDB R25, 00B5h[R68]; 0x64F8 LDB R25, 00B4h[R68]; 0x6500 LDB R25, 00B6h[R68]; 0x6532 SUBB R27, R53; 0x654C STB R27, 157Bh; 0x6551 STB R27, 188Eh; 0x6361 LDB R1F, 11E5h; 0x6366 LDB R24, 11E9h; 0x63BE STB R1F, R24">disasm e8</span></p>
 <p>Adapting (0x640D-0x6556). The state is the pair <a class="addr" href="../map/#/v/11E6">0x11E6</a> with <a class="addr" href="../map/#/v/11E8">0x11E8</a> when bit 6 of RBC is set, else <a class="addr" href="../map/#/v/11E2">0x11E2</a> with <a class="addr" href="../map/#/v/11E4">0x11E4</a>. Its target is the state word with half of the byte <a class="addr" href="cal-idle.html#c-D0B9">0xD0B9</a> (<a class="addr" href="cal-idle.html#c-D0BA">0xD0BA</a> when bit 2 of RBA is set) plus the byte <a class="addr" href="../map/#/v/157B">0x157B</a>, less 80h, added to the high byte (limits 0 and FFh). The filter routine <a class="addr" href="prog-2000.html#r-20E8">0x20E8</a> moves the state toward it with the weight byte <a class="addr" href="cal-idle.html#c-D0B3">0xD0B3</a> and the step <a class="addr" href="../map/#/v/1537">0x1537</a>. The new high byte is held within half of the byte <a class="addr" href="cal-idle.html#c-D0B4">0xD0B4</a> of the copy kept in <a class="addr" href="../map/#/v/1891">0x1891</a> or <a class="addr" href="../map/#/v/11EB">0x11EB</a>, and within half of <a class="addr" href="cal-idle.html#c-D0B7">0xD0B7</a> above and <a class="addr" href="cal-idle.html#c-D0B8">0xD0B8</a> below 80h (<a class="addr" href="cal-idle.html#c-D0B5">0xD0B5</a> and <a class="addr" href="cal-idle.html#c-D0B6">0xD0B6</a> with bit 6 of RBC clear); the state is stored again. The old high byte minus the new one is added to the byte <a class="addr" href="../map/#/v/157B">0x157B</a> (limits 0 and FFh), which is also copied to <a class="addr" href="../map/#/v/188E">0x188E</a>. <span class="badge disasm" title="0x636B JBC RB7, 5, L_63C3; 0x636E SUBB R1D, R1F, #80h; 0x6376 LDB R1E, 00B4h[R68]; 0x637D LDB R1E, 00B3h[R68]; 0x63A6 LD R1E, #8000h; 0x63AA ST R1E, 11E4h; 0x63B4 ST R1E, 11E8h; 0x63C3 JBS RB6, 2, L_63D9; 0x63C6 CMPB RD7, 00AFh[R68]; 0x63CD JBC RB6, 1, L_63D9; 0x63D0 JBS RC7, 1, L_63D9; 0x63D3 JBS RBD, 0, L_63D9; 0x63D6 JBC RC1, 3, L_63FA; 0x63D9 STB R1F, 11EBh; 0x63DE STB R24, 1891h; 0x63E3 LDB R48, 00B0h[R68]; 0x6402 SUBB R48, 1537h; 0x641A LDB R25, 00B7h[R68]; 0x6422 LDB R25, 00B8h[R68]; 0x642A ADDB R25, 157Bh; 0x6437 ADDB R1F, R1F, R25; 0x644E JBC RBC, 6, L_647C; 0x645E LDB R56, 00B1h[R68]; 0x6468 LCALL S_20E8; 0x64A5 LDB R24, 00B2h[R68]; 0x64D4 SUBB R24, R53, #80h; 0x64DA LDB R25, 00B3h[R68]; 0x64E2 LDB R25, 00B5h[R68]; 0x64F8 LDB R25, 00B4h[R68]; 0x6500 LDB R25, 00B6h[R68]; 0x6532 SUBB R27, R53; 0x654C STB R27, 157Bh; 0x6551 STB R27, 188Eh; 0x6361 LDB R1F, 11E5h; 0x6366 LDB R24, 11E9h; 0x63BE STB R1F, R24">disasm e8</span></p>
 <p>End (0x6556-0x659F). The correction byte R53 is the high byte of the state that bit 6 of RBC selects (<a class="addr" href="../map/#/v/11E9">0x11E9</a> when set, <a class="addr" href="../map/#/v/11E5">0x11E5</a> when clear), as read at the start of the block; on the first pass with a reset it is 80h whichever way bit 6 of RBC stands (0x63A6, 0x63BE). When bit 6 of RBC is set, <a class="addr" href="../map/#/v/11E5">0x11E5</a> less 80h is added to it (limits 0 and FFh). It is stored in <a class="addr" href="../map/#/v/1890">0x1890</a>. Twice its distance from 80h is then added to R21 when the byte is 80h or more (limit FFh), or taken from R21 when it is below 80h (limit 0). R21 goes to <a class="addr" href="../map/#/v/1887">0x1887</a>, bit 7 of RC1 is set, and on the first pass R21 also goes to <a class="addr" href="../map/#/v/188C">0x188C</a>. <span class="badge disasm" title="0x63F0 LDB R53, R24; 0x63F5 LDB R53, R1F; 0x6556 JBC RBC, 6, L_6572; 0x6559 ADDB R53, R53, 11E5h; 0x6561 SUBB R53, #80h; 0x6572 STB R53, 1890h; 0x6577 SHLB R53, #1; 0x657A JC L_6587; 0x657C NEGB R53; 0x6587 ADDB R21, R53; 0x657E SUBB R21, R53; 0x658F STB R21, 1887h; 0x6594 ORB RC1, #80h; 0x659A STB R21, 188Ch; 0x63A6 LD R1E, #8000h; 0x63BE STB R1F, R24; 0x63ED JBC RBC, 6, L_63F5">disasm e9</span></p>
+<p>The routine <a class="addr" href="prog-2000.html#r-20DC">0x20DC</a> moves a word toward its target by weight / 256 of the gap in each step, and makes as many
+steps as the count it is given. <a class="addr" href="prog-2000.html#r-20E8">0x20E8</a> does the same with weight / 65536, for the slow learned values. <span class="badge disasm" title="0x360B LDB R54, #80h; 0x3629 MULU R58, R5A; 0x362C SUB R50, R5A; 0x3645 LDB R54, #80h; 0x365F MULU R58, R5A; 0x3665 SUBC R52, R5A; 0x67BC ORB RBC, #04h">disasm e11</span></p>
+<p>Bit 2 of RBC is set once the spark retard after a start is over; until then the air of map word 00E2h is added.
+<span class="badge disasm" title="0x360B LDB R54, #80h; 0x3629 MULU R58, R5A; 0x362C SUB R50, R5A; 0x3645 LDB R54, #80h; 0x365F MULU R58, R5A; 0x3665 SUBC R52, R5A; 0x67BC ORB RBC, #04h">disasm e11</span></p>
+<p>Bit 6 of RBC is set while the request on input R9C bit 3 is accepted. It comes 48 x 10 ms = 0.48 s (<a class="addr" href="cal-core.html#c-D0F2">0xD0F2</a>)
+before output bit 2 of 0x0421 goes to 0 and is cleared 38 x 10 ms = 0.38 s (<a class="addr" href="cal-core.html#c-D0F1">0xD0F1</a>) before that output
+returns to 1. When input R9C.4 is active too, the extra air comes at once with the bit. <span class="badge sim" title="tests/test_open_questions_slow.py (run compressor_request); 0x5715 ORB RBC, #40h; 0x5733 ANDB RBC, #BFh; 0x7822 ORB RBC, #40h; 0x6242 JBS R9C, 4, L_6288; 0x62A3 JBC RBC, 6, L_62D2; 0x62B8 ST R50, 1580h">sim e12</span></p>
+<p>When R9C.4 is not active the extra air does not come at once. The output line test sets bit 6 of RBC too, without a
+request. <span class="badge disasm" title="tests/test_open_questions_slow.py (run compressor_request); 0x5715 ORB RBC, #40h; 0x5733 ANDB RBC, #BFh; 0x7822 ORB RBC, #40h; 0x6242 JBS R9C, 4, L_6288; 0x62A3 JBC RBC, 6, L_62D2; 0x62B8 ST R50, 1580h">disasm e12</span></p>
+<p>The likely reason for this order: the air is there before the load comes. Which device the output switches is car
+check G02. <span class="badge unproven">unproven</span></p>
 <p><b>When it runs.</b> The main loop calls it once per pass, at <a class="addr" href="prog-5000.html#r-5081">0x5081</a>. A pass that starts at <a class="addr" href="atlas.html#a-4FEB">0x4FEB</a> calls <a class="addr" href="prog-4000.html#r-412C">0x412C</a> at 0x5072 before it; the first pass enters the loop at <a class="addr" href="prog-5000.html#r-5081">0x5081</a> by the jump at 0x4E7D, so there this call is the first. <span class="badge disasm" title="0x5081 LCALL S_612B; 0x5072 LCALL S_412C; 0x4E7D LJMP L_5081; 0x50F6 LJMP L_4FEB">disasm e10</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>called routine</td></tr>
@@ -444,26 +465,26 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-idle.html#c-D09C">D09C</a></td><td>calibration</td><td>Valve term 1580 filter rate (constant)</td><td>read, byte</td><td>62EE</td></tr>
-<tr><td><a class="addr" href="cal-idle.html#c-D09D">D09D</a></td><td>calibration</td><td>Valve term 157E filter rate (constant)</td><td>read, byte</td><td>6228</td></tr>
-<tr><td><a class="addr" href="cal-idle.html#c-D09E">D09E</a></td><td>calibration</td><td>Base position 157C opening filter rate (constant)</td><td>read, byte</td><td>61E6</td></tr>
-<tr><td><a class="addr" href="cal-idle.html#c-D09F">D09F</a></td><td>calibration</td><td>1582 throttle term decay (constant)</td><td>read, byte</td><td>632A</td></tr>
-<tr><td><a class="addr" href="cal-idle.html#c-D0A0">D0A0</a></td><td>calibration</td><td>Limit of 1580 high byte, no drive (constant)</td><td>read, byte</td><td>626B 62D5</td></tr>
-<tr><td><a class="addr" href="cal-idle.html#c-D0A1">D0A1</a></td><td>calibration</td><td>Limit of 1580 high byte, drive (constant)</td><td>read, byte</td><td>6273 62DD</td></tr>
-<tr><td><a class="addr" href="cal-idle.html#c-D0A2">D0A2</a></td><td>calibration</td><td>A/C engage kick in overrun (constant)</td><td>read, byte</td><td>62B3</td></tr>
-<tr><td><a class="addr" href="cal-idle.html#c-D0A3">D0A3</a></td><td>calibration</td><td>A/C kick window reload (constant)</td><td>read, byte</td><td>6245</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D09C">D09C</a></td><td>calibration</td><td>Valve term 1580 filter rate (constant); time: 81 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 81 x 20 ms = 63.21 ms</td><td>read, byte</td><td>62EE</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D09D">D09D</a></td><td>calibration</td><td>Valve term 157E filter rate (constant); time: 32 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 32 x 20 ms = 0.16 s</td><td>read, byte</td><td>6228</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D09E">D09E</a></td><td>calibration</td><td>Base position 157C opening filter rate (constant); time: 28 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 28 x 20 ms = 0.1829 s</td><td>read, byte</td><td>61E6</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D09F">D09F</a></td><td>calibration</td><td>1582 throttle term decay (constant); time: 5 x 8 per 10 ms = 4000 per second; the whole way of 256 takes 256 / (5 x 8) x 10 ms = 64 ms</td><td>read, byte</td><td>632A</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D0A0">D0A0</a></td><td>calibration</td><td>Limit of 1580 high byte, RBA.2 clear (constant)</td><td>read, byte</td><td>626B 62D5</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D0A1">D0A1</a></td><td>calibration</td><td>Limit of 1580 high byte, RBA.2 set (constant)</td><td>read, byte</td><td>6273 62DD</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D0A2">D0A2</a></td><td>calibration</td><td>Kick in overrun when input R9C.4 comes on (constant)</td><td>read, byte</td><td>62B3</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D0A3">D0A3</a></td><td>calibration</td><td>Kick window reload while input R9C.4 is off (constant); time: 255 stops the timer; a smaller value n would last n x 20 ms</td><td>read, byte</td><td>6245</td></tr>
 <tr><td><a class="addr" href="cal-idle.html#c-D0B1">D0B1</a></td><td>calibration</td><td>Coolant threshold for idle air adaptation (constant)</td><td>read, byte</td><td>63C6</td></tr>
-<tr><td><a class="addr" href="cal-idle.html#c-D0B2">D0B2</a></td><td>calibration</td><td>Adaptation delay (constant)</td><td>read, byte</td><td>63E3</td></tr>
-<tr><td><a class="addr" href="cal-idle.html#c-D0B3">D0B3</a></td><td>calibration</td><td>Adaptation filter rate (constant)</td><td>read, byte</td><td>645E 6489</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D0B2">D0B2</a></td><td>calibration</td><td>Adaptation delay (constant); time: 175 x 20 ms = 3.5 s</td><td>read, byte</td><td>63E3</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D0B3">D0B3</a></td><td>calibration</td><td>Adaptation filter rate (constant); time: 62 / 65536 of the gap per 20 ms; about two thirds of the way in 65536 / 62 x 20 ms = 21.14 s</td><td>read, byte</td><td>645E 6489</td></tr>
 <tr><td><a class="addr" href="cal-idle.html#c-D0B4">D0B4</a></td><td>calibration</td><td>Adaptation step limit (constant)</td><td>read, byte</td><td>64A5</td></tr>
 <tr><td><a class="addr" href="cal-idle.html#c-D0B5">D0B5</a></td><td>calibration</td><td>Adaptation limit, idle state, positive (constant)</td><td>read, byte</td><td>637D 64DA</td></tr>
 <tr><td><a class="addr" href="cal-idle.html#c-D0B6">D0B6</a></td><td>calibration</td><td>Adaptation limit, idle state, negative (constant)</td><td>read, byte</td><td>6376 64F8</td></tr>
 <tr><td><a class="addr" href="cal-idle.html#c-D0B7">D0B7</a></td><td>calibration</td><td>Adaptation limit, overrun state, positive (constant)</td><td>read, byte</td><td>6399 64E2</td></tr>
 <tr><td><a class="addr" href="cal-idle.html#c-D0B8">D0B8</a></td><td>calibration</td><td>Adaptation limit, overrun state, negative (constant)</td><td>read, byte</td><td>6392 6500</td></tr>
-<tr><td><a class="addr" href="cal-idle.html#c-D0B9">D0B9</a></td><td>calibration</td><td>Integrator bias for learning, no drive (constant)</td><td>read, byte</td><td>641A</td></tr>
-<tr><td><a class="addr" href="cal-idle.html#c-D0BA">D0BA</a></td><td>calibration</td><td>Integrator bias for learning, drive (constant)</td><td>read, byte</td><td>6422</td></tr>
-<tr><td><a class="addr" href="cal-idle-2.html#c-D925">D925</a></td><td>table lookup</td><td>table 40 of the index</td><td>looked up</td><td>61DB</td></tr>
-<tr><td><a class="addr" href="cal-idle-2.html#c-D931">D931</a></td><td>table lookup</td><td>table 41 of the index</td><td>looked up</td><td>61CE 61F6</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D0B9">D0B9</a></td><td>calibration</td><td>Integrator bias for learning, RBA.2 clear (constant)</td><td>read, byte</td><td>641A</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D0BA">D0BA</a></td><td>calibration</td><td>Integrator bias for learning, RBA.2 set (constant)</td><td>read, byte</td><td>6422</td></tr>
+<tr><td><a class="addr" href="cal-idle-2.html#c-D925">D925</a></td><td>table lookup</td><td>table 40 of the index; time: value / 256 of the gap per 20 ms; about two thirds of the way in 256 / value x 20 ms = 5.12 s (1), 1.707 s (3), 0.8533 s (6), 0.4655 s (11), 0.4267 s (12)</td><td>looked up</td><td>61DB</td></tr>
+<tr><td><a class="addr" href="cal-idle-2.html#c-D931">D931</a></td><td>table lookup</td><td>table 41 of the index; time: value / 256 of the gap per 20 ms; about two thirds of the way in 256 / value x 20 ms = 0.1896 s (27), 0.1652 s (31), 0.1552 s (33), 0.1506 s (34), 0.1463 s (35)</td><td>looked up</td><td>61CE 61F6</td></tr>
 <tr><td><a class="addr" href="cal-idle-2.html#c-E3A8">E3A8</a></td><td>table lookup</td><td>table 109 of the index</td><td>looked up</td><td>6260 62CA</td></tr>
 <tr><td><a class="addr" href="cal-idle-2.html#c-E3B2">E3B2</a></td><td>table lookup</td><td>table 110 of the index</td><td>looked up</td><td>6260 62CA</td></tr>
 <tr><td><a class="addr" href="cal-idle-2.html#c-E3BC">E3BC</a></td><td>table lookup</td><td>table 111 of the index</td><td>looked up</td><td>6185</td></tr>
@@ -531,6 +552,19 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="../map/#/v/00D7">00D7</a></td><td>register</td><td>coolant_temp</td><td>read, byte</td><td>63C6</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00E2">00E2</a></td><td>register</td><td>flags_e2</td><td>read and written, byte</td><td>634C 6351</td></tr>
 </tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-idle.html#c-D09C">D09C</a></td><td>calibration item</td><td>81 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 81 x 20 ms = 63.21 ms</td><td>20 ms unit (0x1537)</td><td>62FD</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D09D">D09D</a></td><td>calibration item</td><td>32 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 32 x 20 ms = 0.16 s</td><td>20 ms unit (0x1537)</td><td>6232</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D09E">D09E</a></td><td>calibration item</td><td>28 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 28 x 20 ms = 0.1829 s</td><td>20 ms unit (0x1537)</td><td>6209</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D09F">D09F</a></td><td>256 is one count of the valve value</td><td>5 x 8 per 10 ms = 4000 per second; the whole way of 256 takes 256 / (5 x 8) x 10 ms = 64 ms</td><td>10 ms tick (R7C)</td><td>6332</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D0A3">D0A3</a></td><td>calibration item</td><td>255 stops the timer; a smaller value n would last n x 20 ms</td><td>20 ms unit (0x1537)</td><td>6295</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D0B2">D0B2</a></td><td>calibration item</td><td>175 x 20 ms = 3.5 s</td><td>20 ms unit (0x1537)</td><td>6402</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D0B3">D0B3</a></td><td>calibration item</td><td>62 / 65536 of the gap per 20 ms; about two thirds of the way in 65536 / 62 x 20 ms = 21.14 s</td><td>20 ms unit (0x1537)</td><td>6468</td></tr>
+<tr><td><a class="addr" href="cal-idle-2.html#c-D925">D925</a></td><td>calibration item</td><td>value / 256 of the gap per 20 ms; about two thirds of the way in 256 / value x 20 ms = 5.12 s (1), 1.707 s (3), 0.8533 s (6), 0.4655 s (11), 0.4267 s (12)</td><td>20 ms unit (0x1537)</td><td>6209</td></tr>
+<tr><td><a class="addr" href="cal-idle-2.html#c-D931">D931</a></td><td>calibration item</td><td>value / 256 of the gap per 20 ms; about two thirds of the way in 256 / value x 20 ms = 0.1896 s (27), 0.1652 s (31), 0.1552 s (33), 0.1506 s (34), 0.1463 s (35)</td><td>20 ms unit (0x1537)</td><td>6209</td></tr>
+</tbody></table>
 <h4>Never run in the simulator</h4>
 <table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
 <tr><td>619B-61A5</td><td>11</td><td>needs an input or operating state that no run produced</td><td>runs when R48 &lt; #8000h (before the subtraction at 6195)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
@@ -572,7 +606,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>658C-658E</td><td>3</td><td>needs an input or operating state that no run produced</td><td>runs when carry out of `ADDB R21, R53` at 6587 (result above FFh)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>What <a class="addr" href="../map/#/v/1887">0x1887</a> and <a class="addr" href="../map/#/v/188C">0x188C</a> drive and their unit is unknown; car check I01. What the routines <a class="addr" href="prog-2000.html#r-20DC">0x20DC</a> and <a class="addr" href="prog-2000.html#r-20E8">0x20E8</a> compute is not read here, so the exact filter law is unknown; no test known. Which engine states bit 2 of RBC and bit 6 of RBC stand for is unknown; no test known.</li></ul>
+<ul><li>What one count of <a class="addr" href="../map/#/v/1887">0x1887</a> and <a class="addr" href="../map/#/v/188C">0x188C</a> is in air or in valve opening is unknown; car check I01.</li></ul>
 </section>
 <section class="entry" id="r-65A0">
 <h3>65A0 overrun_cutoff_thresholds</h3>
@@ -581,6 +615,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>First the word <a class="addr" href="../map/#/v/1524">0x1524</a> is lowered. Its low byte <a class="addr" href="../map/#/v/1524">0x1524</a> (R20) is a count and its high byte <a class="addr" href="../map/#/v/1525">0x1525</a> (R21) a remainder; both are loaded at <a class="addr" href="#r-65A0">0x65A0</a>. If bit 2 of RB6 is set, the word is left as it is. Otherwise, if the count is zero or the byte <a class="addr" href="cal-limits.html#c-D076">0xD076</a> is zero, the whole word is set to zero. If not, the remainder loses the byte <a class="addr" href="../map/#/v/1538">0x1538</a>; when that borrows, <a class="addr" href="cal-limits.html#c-D076">0xD076</a> is added back and the count goes down by one, again and again until the remainder is no longer below zero. If the count reaches zero on the way, the whole word is set to zero. The word is stored back in <a class="addr" href="../map/#/v/1524">0x1524</a>. <span class="badge disasm" title="0x65A0 LD R20, 1524h; 0x65A5 JBS RB6, 2, L_65C9; 0x65A8 CMPB R20, ZERO_REG; 0x65AB JE L_65C1; 0x65AD ADDB R22, ZERO_REG, 74h[R68]; 0x65B2 JE L_65C1; 0x65B4 SUBB R21, 1538h; 0x65B9 JC L_65C4; 0x65BB ADDB R21, R22; 0x65BE DJNZ R20, L_65B9; 0x65C1 LD R20, ZERO_REG; 0x65C4 ST R20, 1524h">disasm e2</span></p>
 <p>The base value R1C is the sum of the lookups of map words 007Eh and 0080h (limit FFh), plus the byte <a class="addr" href="cal-limits.html#c-D08B">0xD08B</a> (limit FFh) when bit 4 or bit 3 of R9C is set. If bit 2 of <a class="addr" href="bits.html#v-1020">0x1020</a> is set, R1C is at most the byte <a class="addr" href="cal-limits.html#c-D289">0xD289</a>. The second value R1D starts as R1C and gets the byte <a class="addr" href="cal-limits.html#c-D08A">0xD08A</a> added when bit 7 of RB9 is set; otherwise it gets the byte <a class="addr" href="cal-limits.html#c-D089">0xD089</a> added, or the count byte <a class="addr" href="../map/#/v/1524">0x1524</a> when that is above <a class="addr" href="cal-limits.html#c-D089">0xD089</a> (limit FFh each time). If bit 2 of <a class="addr" href="bits.html#v-1020">0x1020</a> is set, R1D is also at most R1C plus the byte <a class="addr" href="cal-limits.html#c-D28A">0xD28A</a>; that sum is a byte sum with no limit at FFh. <span class="badge disasm" title="0x65C9 LD R1A, #007Eh; 0x65D3 LD R1A, #0080h; 0x65E2 JBS R9C, 4, L_65E8; 0x65E5 JBC R9C, 3, L_65F2; 0x65E8 ADDB R1C, 0089h[R68]; 0x65F2 LDB R27, 1020h; 0x65FA CMPB R1C, 0183h[R6A]; 0x65FF JNH L_6606; 0x6601 LDB R1C, 0183h[R6A]; 0x6609 JBC RB9, 7, L_6618; 0x660C ADDB R1D, 0088h[R68]; 0x6618 CMPB R20, 0087h[R68]; 0x661D JH L_662B; 0x661F ADDB R1D, 0087h[R68]; 0x662B ADDB R1D, 1524h; 0x6638 ADDB R21, R1C, 0184h[R6A]; 0x663E CMPB R1D, R21; 0x6641 JNH L_6646; 0x6643 LDB R1D, R21">disasm e3</span></p>
 <p>The results are stored: R1C in <a class="addr" href="../map/#/v/18BD">0x18BD</a>, R1D in <a class="addr" href="../map/#/v/18BA">0x18BA</a>, the lookup of map word 0082h in <a class="addr" href="../map/#/v/18BB">0x18BB</a>, map word 0084h in <a class="addr" href="../map/#/v/18BC">0x18BC</a>, map word 0086h in <a class="addr" href="../map/#/v/18B8">0x18B8</a> and map word 0088h in <a class="addr" href="../map/#/v/18B9">0x18B9</a>. <span class="badge disasm" title="0x6646 LD R1A, #0082h; 0x6650 STB R1C, 18BDh; 0x6655 STB R1D, 18BAh; 0x665A STB R1E, 18BBh; 0x6666 STB R49, 18BCh; 0x6672 STB R49, 18B8h; 0x667E STB R49, 18B9h">disasm e4</span></p>
+<p>All six feed the overrun fuel cut in <a class="addr" href="prog-9000.html#r-9BDF">0x9BDF</a>: <a class="addr" href="../map/#/v/18BA">0x18BA</a> is the entry speed, <a class="addr" href="../map/#/v/18BB">0x18BB</a> the load limit (to start the cut
+and, raised by <a class="addr" href="cal-limits.html#c-D08C">0xD08C</a>, to end it), <a class="addr" href="../map/#/v/18BC">0x18BC</a> the delay, <a class="addr" href="../map/#/v/18BD">0x18BD</a> the resume speed, <a class="addr" href="../map/#/v/18B8">0x18B8</a> and <a class="addr" href="../map/#/v/18B9">0x18B9</a> the spark steps
+on a gentle and on a fast resume. <span class="badge disasm" title="0x9BEA CMPB RD0, 18BAh; 0x9BFA CMPB RD5, 18BBh; 0x9C4C ADDB R20, 18BBh; 0x9C1E LDB RDA, 18BCh; 0x9C5B CMPB RD0, 18BDh; 0x9C92 ADDB R1D, ZERO_REG, 18B8h; 0x9CAF ADDB R1D, ZERO_REG, 18B9h">disasm e6</span></p>
 <p><b>When it runs.</b> The main loop calls it once per pass, at 0x50B1. <span class="badge disasm" title="0x50B1 LCALL S_65A0">disasm e5</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>called routine</td></tr>
@@ -607,16 +644,16 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-limits.html#c-D076">D076</a></td><td>calibration</td><td>Overrun entry offset, decay interval (constant)</td><td>read, byte</td><td>65AD</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-D076">D076</a></td><td>calibration</td><td>Overrun entry offset, decay interval (constant); time: 200 x 40 ms = 8 s</td><td>read, byte</td><td>65AD</td></tr>
 <tr><td><a class="addr" href="cal-limits.html#c-D089">D089</a></td><td>calibration</td><td>Overrun entry offset, minimum (constant)</td><td>read, byte</td><td>6618 661F</td></tr>
 <tr><td><a class="addr" href="cal-limits.html#c-D08A">D08A</a></td><td>calibration</td><td>Overrun entry offset after a closed-throttle resume (constant)</td><td>read, byte</td><td>660C</td></tr>
 <tr><td><a class="addr" href="cal-limits.html#c-D08B">D08B</a></td><td>calibration</td><td>Overrun resume speed, switch-input adder (constant)</td><td>read, byte</td><td>65E8</td></tr>
 <tr><td><a class="addr" href="cal-limits.html#c-D289">D289</a></td><td>calibration</td><td>Overrun resume speed cap in fault state (constant)</td><td>read, byte</td><td>65FA 6601</td></tr>
 <tr><td><a class="addr" href="cal-limits.html#c-D28A">D28A</a></td><td>calibration</td><td>Overrun entry gap cap in fault state (constant)</td><td>read, byte</td><td>6638</td></tr>
 <tr><td><a class="addr" href="cal-limits.html#c-DC73">DC73</a></td><td>table lookup</td><td>table 63 of the index</td><td>looked up</td><td>65CD</td></tr>
-<tr><td><a class="addr" href="cal-limits.html#c-DC7D">DC7D</a></td><td>table lookup</td><td>table 64 of the index</td><td>looked up</td><td>65D7</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-DC7D">DC7D</a></td><td>table lookup</td><td>table 64 of the index; time: compared with the change over 10 x 10 ms = 0.1 s</td><td>looked up</td><td>65D7</td></tr>
 <tr><td><a class="addr" href="cal-limits.html#c-DC87">DC87</a></td><td>table lookup</td><td>table 65 of the index</td><td>looked up</td><td>664A</td></tr>
-<tr><td><a class="addr" href="cal-limits.html#c-DC91">DC91</a></td><td>table lookup</td><td>table 66 of the index</td><td>looked up</td><td>6663</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-DC91">DC91</a></td><td>table lookup</td><td>table 66 of the index; time: (value + 1) x 10 ms = 0.96 s (95), 10 ms (0)</td><td>looked up</td><td>6663</td></tr>
 <tr><td><a class="addr" href="cal-ignition-2.html#c-DC9B">DC9B</a></td><td>table lookup</td><td>table 67 of the index</td><td>looked up</td><td>666F</td></tr>
 <tr><td><a class="addr" href="cal-ignition-2.html#c-DCA5">DCA5</a></td><td>table lookup</td><td>table 68 of the index</td><td>looked up</td><td>667B</td></tr>
 <tr><td><a class="addr" href="bits.html#v-1020">1020</a></td><td>RAM</td><td>outchk_state_1020</td><td>read, byte</td><td>65F2</td></tr>
@@ -642,6 +679,11 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-00B6">00B6</a></td><td>register</td><td>mode_flags_b6</td><td>read, byte</td><td>65A5</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00B9">00B9</a></td><td>register</td><td>flags_b9</td><td>read, byte</td><td>6609</td></tr>
 </tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-limits.html#c-D076">D076</a></td><td>one step of 40 rpm; the first step after a new start value comes one count later</td><td>200 x 40 ms = 8 s</td><td>40 ms unit (0x1538)</td><td>65B4</td></tr>
+</tbody></table>
 <h4>Never run in the simulator</h4>
 <table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
 <tr><td>65C1-65C3</td><td>3</td><td>needs an input or operating state that no run produced</td><td>runs when (R20 = ZERO_REG (65A8)); or ([D076] = 0 (stock C8h) (65AD)); or (R20 counted down to 0)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
@@ -653,7 +695,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>6632-6634</td><td>3</td><td>needs an input or operating state that no run produced</td><td>runs when carry out of `ADDB R1D, 1524h` at 662B (result above FFh)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>Which fuel-cut or other decision each of the six bytes feeds is unknown; no test known.</li></ul>
+<p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-6684">
 <h3>6684 ignition_task</h3>
@@ -701,6 +743,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>What it does.</b> It picks the spark map for the state and subtracts its value from the spark word R20 (the lookups <a class="addr" href="#r-6979">0x6979</a> and <a class="addr" href="#r-6987">0x6987</a> add 3Ch and take away the map byte). <span class="badge disasm" title="0x66AC SCALL S_6979; 0x6979 LCALL S_20C7; 0x697F ADD R20, #003Ch; 0x6983 SUB R20, R1C; 0x6987 LCALL S_20CD">disasm e1</span></p>
 <p>In the start state (bit 2 of RB6 set) two maps are applied, map words 008Ch and 008Eh (0x66A5-0x66B4). If not, and the low two bits of RBB are clear and one of bit 1 of RB6, bit 1 of RC7 or bit 3 of RB7 is set, one map is applied: map word 0096h (0098h when bit 2 of RBA is set), or, when bit 2 of <a class="addr" href="bits.html#v-1020">0x1020</a> is set, map word 0128h in their place, with the byte <a class="addr" href="../map/#/v/188B">0x188B</a> loaded into R1C before the call (0x66B6-0x66E7). After each of these two cases the code jumps to 0x6739, past the first block of <a class="addr" href="#r-6725">0x6725</a>. <span class="badge disasm" title="0x66A5 JBC RB6, 2, L_66B6; 0x66A8 LD R1A, #008Ch; 0x66AE LD R1A, #008Eh; 0x66B6 ANDB ZERO_REG, RBB, #03h; 0x66BC JBS RB6, 1, L_66C5; 0x66BF JBS RC7, 1, L_66C5; 0x66C2 JBC RB7, 3, L_66E9; 0x66C5 LD R1A, #0096h; 0x66CC LD R1A, #0098h; 0x66D5 JBC R1C, 2, L_66E5; 0x66B4 SJMP L_6739; 0x66BA JNE L_66E9; 0x66D8 LD R1A, #0128h; 0x66DC LDB R1C, 188Bh; 0x66E3 SJMP L_6739; 0x66E7 SJMP L_6739">disasm e2</span></p>
 <p>In every other case (not the start state, and the low two bits of RBB not both clear or all three of those bits clear) bit 1 of R27 is set and one map is applied through <a class="addr" href="#r-6987">0x6987</a>. With bit 0 of RB6 set it is map word 009Ch when bits 2 and 3 of RE2 are equal and 009Ah when they differ; with bit 0 of RB6 clear it is 00AAh when they are equal and 00A8h when they differ (0x66E9-0x6724). The code then runs on into <a class="addr" href="#r-6725">0x6725</a>. <span class="badge disasm" title="0x66E9 ORB R27, #02h; 0x66EC LD R1A, #009Ah; 0x66F0 JBC RE2, 2, L_66FC; 0x66F3 JBC RE2, 3, L_6703; 0x66FC JBS RE2, 3, L_6703; 0x66F6 LD R1A, #009Ch; 0x6703 JBS RB6, 0, L_6723; 0x6706 LD R1A, #00A8h; 0x6710 LD R1A, #00AAh; 0x6723 SCALL S_6987">disasm e3</span></p>
+<p>Bit 3 of RB7 says that the entry conditions of the overrun fuel cut hold. Bits 0 and 1 of RBB are set by the
+codes 40h and C0h on lines 5 to 7 of port <a class="addr" href="bits.html#v-0440">0x0440</a>; while one of them is set the load maps are used even at idle.
+<span class="badge disasm" title="0x9C04 ORB RB7, #08h; 0x9664 CMP R1C, #0040h; 0x966F CMP R1C, #00C0h; 0x96A4 XORB RBB, R1E">disasm e5</span></p>
 <p><b>When it runs.</b> It runs on from <a class="addr" href="#r-6684">0x6684</a> once per call of that task, that is twice per pass. <span class="badge disasm" title="0x66A0 ST R1C, 1508h; 0x66A5 JBC RB6, 2, L_66B6">disasm e4</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>block entered by a jump</td></tr>
@@ -748,7 +793,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-00B6">00B6</a></td><td>register</td><td>mode_flags_b6</td><td>read, byte</td><td>66A5 66BC 6703</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00B7">00B7</a></td><td>register</td><td>flags_b7</td><td>read, byte</td><td>66C2</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00BA">00BA</a></td><td>register</td><td>flags_ba</td><td>read, byte</td><td>66C9</td></tr>
-<tr><td><a class="addr" href="bits.html#v-00BB">00BB</a></td><td>register</td><td></td><td>read, byte</td><td>66B6</td></tr>
+<tr><td><a class="addr" href="bits.html#v-00BB">00BB</a></td><td>register</td><td>input_code_modes</td><td>read, byte</td><td>66B6</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00C7">00C7</a></td><td>register</td><td>flags_c7</td><td>read, byte</td><td>66BF</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00E2">00E2</a></td><td>register</td><td>flags_e2</td><td>read, byte</td><td>66F0 66F3 66FC 670A 670D 6716</td></tr>
 </tbody></table>
@@ -760,7 +805,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>6719-671E</td><td>6</td><td>needs an input or operating state that no run produced</td><td>runs when RE2 bit 3 = 0 (6716)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>What the two RE2 bits mean for the cam position is document-level only; car check V01. What bit 3 of RB7 and the low bits of RBB are is unknown; no test known.</li></ul>
+<ul><li>What the two RE2 bits mean for the cam position is unknown from the code (document-level only); car check V01.</li></ul>
 </section>
 <section class="entry" id="d-671F">
 <h3>671F dead_code_671f</h3>
@@ -830,10 +875,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="cal-ignition.html#c-D064">D064</a></td><td>calibration</td><td>Ign., load threshold for map 79 and the D066 term (constant)</td><td>read, byte</td><td>672B 687B</td></tr>
 <tr><td><a class="addr" href="cal-ignition.html#c-D065">D065</a></td><td>calibration</td><td>Ign., rpm threshold for the D066 term (constant)</td><td>read, byte</td><td>6882</td></tr>
 <tr><td><a class="addr" href="cal-ignition.html#c-D066">D066</a></td><td>calibration</td><td>Ign., constant spark term in the load region (60 = neutral) (constant)</td><td>read, byte</td><td>6889</td></tr>
-<tr><td><a class="addr" href="cal-ignition.html#c-D069">D069</a></td><td>calibration</td><td>Ign., post-start term, decay rate (constant)</td><td>read, byte</td><td>67A5</td></tr>
-<tr><td><a class="addr" href="cal-limits.html#c-D092">D092</a></td><td>calibration</td><td>Ign., speed-limiter spark ramp divisor (constant)</td><td>read, byte</td><td>68CD</td></tr>
+<tr><td><a class="addr" href="cal-ignition.html#c-D069">D069</a></td><td>calibration</td><td>Ign., post-start term, decay rate (constant); time: 5 x 2 per 10 ms = 1000 per second; the whole way of 65535: 65535 / (5 x 2) = 6553.5, so 6554 ticks x 10 ms = 65.54 s</td><td>read, byte</td><td>67A5</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-D092">D092</a></td><td>calibration</td><td>Ign., speed-limiter spark ramp divisor (constant); time: 60 x 0.5 x 20 ms = 0.6 s</td><td>read, byte</td><td>68CD</td></tr>
 <tr><td><a class="addr" href="cal-limits.html#c-D093">D093</a></td><td>calibration</td><td>Spark term of the speed-limiter state (63) (constant)</td><td>read, byte</td><td>68DF</td></tr>
-<tr><td><a class="addr" href="cal-limits.html#c-D094">D094</a></td><td>calibration</td><td>Speed-limiter threshold (175 on the speed count R24 = 0x187B) (constant)</td><td>read, byte</td><td>68B9</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-D094">D094</a></td><td>calibration</td><td>Speed-limiter threshold (175 on the speed count R24 = 0x187B) (constant); time: 175 pulses / 0.65536 s = 267 pulses per second</td><td>read, byte</td><td>68B9</td></tr>
 <tr><td><a class="addr" href="cal-ignition-2.html#c-DCC9">DCC9</a></td><td>table lookup</td><td>table 72 of the index</td><td>looked up</td><td>685F</td></tr>
 <tr><td><a class="addr" href="cal-ignition-2.html#c-DCD3">DCD3</a></td><td>table lookup</td><td>table 73 of the index</td><td>looked up</td><td>6868</td></tr>
 <tr><td><a class="addr" href="cal-ignition-2.html#c-DCDD">DCDD</a></td><td>table lookup</td><td>table 74 of the index</td><td>looked up</td><td>6801</td></tr>
@@ -841,7 +886,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="cal-ignition-2.html#c-DE0B">DE0B</a></td><td>table lookup</td><td>table 80 of the index</td><td>looked up</td><td>6853</td></tr>
 <tr><td><a class="addr" href="cal-ignition-2.html#c-DE19">DE19</a></td><td>table lookup</td><td>table 81 of the index</td><td>looked up</td><td>67F4</td></tr>
 <tr><td><a class="addr" href="cal-ignition-3.html#c-DE25">DE25</a></td><td>table lookup</td><td>table 82 of the index</td><td>looked up</td><td>67EA</td></tr>
-<tr><td><a class="addr" href="cal-ignition-3.html#c-DE59">DE59</a></td><td>table lookup</td><td>table 83 of the index</td><td>looked up</td><td>6754</td></tr>
+<tr><td><a class="addr" href="cal-ignition-3.html#c-DE59">DE59</a></td><td>table lookup</td><td>table 83 of the index; time: value x 256 x 10 ms = 0 s (0), 15.36 s (6), 220.2 s (3.7 min) (86), 30.72 s (12), 89.6 s (35)</td><td>looked up</td><td>6754</td></tr>
 <tr><td><a class="addr" href="bits.html#v-1019">1019</a></td><td>RAM</td><td>flags_1019</td><td>read, byte</td><td>67CC 6827</td></tr>
 <tr><td><a class="addr" href="bits.html#v-1022">1022</a></td><td>RAM</td><td>flags_1022</td><td>read, byte</td><td>68AC</td></tr>
 <tr><td><a class="addr" href="../map/#/v/13C4">13C4</a></td><td>RAM</td><td>live_spark_offset</td><td>read, byte</td><td>6898</td></tr>
@@ -879,6 +924,13 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="../map/#/v/00D5">00D5</a></td><td>register</td><td>load</td><td>read, byte</td><td>672B 6848 687B</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00E2">00E2</a></td><td>register</td><td>flags_e2</td><td>read, byte</td><td>68A4</td></tr>
 </tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td><a class="addr" href="cal-ignition.html#c-D069">D069</a></td><td>the routine runs twice in every main-loop pass</td><td>5 x 2 per 10 ms = 1000 per second; the whole way of 65535: 65535 / (5 x 2) = 6553.5, so 6554 ticks x 10 ms = 65.54 s</td><td>10 ms tick (R7C)</td><td>67AF</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-D092">D092</a></td><td>two calls per main-loop pass, each adding the 20 ms units since the last pass, so half; the time is for one count of 0.75 degree</td><td>60 x 0.5 x 20 ms = 0.6 s</td><td>20 ms unit (0x1537)</td><td>68D7</td></tr>
+<tr><td><a class="addr" href="cal-ignition-3.html#c-DE59">DE59</a></td><td>the value is the high byte of the waiting time</td><td>value x 256 x 10 ms = 0 s (0), 15.36 s (6), 220.2 s (3.7 min) (86), 30.72 s (12), 89.6 s (35)</td><td>10 ms tick (R7C)</td><td>678C</td></tr>
+</tbody></table>
 <h4>Never run in the simulator</h4>
 <table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
 <tr><td>677B-677D</td><td>3</td><td>needs an input or operating state that no run produced</td><td>runs when RBC bit 2 = 1 (6778)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
@@ -901,6 +953,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>Looks up how long to charge the ignition coil from engine speed and battery voltage, caps it, and hands the spark byte over to the output code. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> It makes the words <a class="addr" href="../map/#/v/1502">0x1502</a> and <a class="addr" href="../map/#/v/14FE">0x14FE</a> and publishes the spark byte. The byte <a class="addr" href="../map/#/v/1880">0x1880</a> is made first: the byte <a class="addr" href="../map/#/v/14CD">0x14CD</a> shifted right by 3, plus 2. The lookup of map word 00B4h (through <a class="addr" href="prog-2000.html#r-20CD">0x20CD</a>) is raised to at least <a class="addr" href="../map/#/v/1880">0x1880</a> (a floor) and goes to <a class="addr" href="../map/#/v/1502">0x1502</a> as a word. From <a class="addr" href="../map/#/v/1880">0x1880</a> a second count is made (shifted right by 2, bit 0 cleared, plus 2); the word with that count as high byte and four times the count as low byte goes to <a class="addr" href="../map/#/v/14FE">0x14FE</a>. The word <a class="addr" href="../map/#/v/1502">0x1502</a> is taken from the spark count at 0xB5B3; the code does not show a time. Unless bit 2 of RB8 is set, the low byte of the spark word R20 is also stored in RAF and RAE, and bit 2 of RB7 and of RB8 are set. <span class="badge disasm" title="0x692A LD R1A, #00B4h; 0x692E LCALL S_20CD; 0x6931 LDB R24, 14CDh; 0x6936 SHRB R24, #3; 0x6939 ADDB R24, #02h; 0x693C STB R24, 1880h; 0x6941 SHRB R24, #2; 0x6944 ANDB R24, #FEh; 0x6947 ADDB R24, #02h; 0x694A LDB R25, R24; 0x694D SHLB R24, #2; 0x6950 ST R24, 14FEh; 0x6955 CMPB R49, 1880h; 0x695A JC L_6961; 0x695C LDB R49, 1880h; 0x6964 ST R48, 1502h; 0xB5B3 SUB R3A, R3E, 1502h; 0x6969 JBS RB8, 2, L_6978; 0x696C STB R20, RAF; 0x696F STB R20, RAE; 0x6972 ORB RB7, #04h; 0x6975 ORB RB8, #04h">disasm e1</span></p>
+<p><a class="addr" href="../map/#/v/1502">0x1502</a> is the coil charging angle in the counts of the spark, 0.75 degrees each: the coil is switched on this far
+before the spark. <a class="addr" href="../map/#/v/14FE">0x14FE</a> carries the split of an event between whole timer counts and the part of a tooth: a
+small rest is made larger by its low byte while the event itself is moved earlier by its high byte, which keeps
+the same instant. <span class="badge disasm" title="0xB5B3 SUB R3A, R3E, 1502h; 0xB5D3 ADDB R3C, 14FEh; 0xB5F0 ADDB R40, 14FEh">disasm e3</span></p>
 <p><b>When it runs.</b> It is not called: the corrections routine <a class="addr" href="#r-6725">0x6725</a> runs into it, or jumps to it at 0x6921 when bit 4 of RB7 is set. It runs once for each call of the ignition task. <span class="badge disasm" title="0x6921 JBS RB7, 4, L_692A; 0x6927 ANDB RB8, #EFh">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>block entered by a jump</td></tr>
@@ -923,7 +979,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-ignition-3.html#c-E0C3">E0C3</a></td><td>table lookup</td><td>table 90 of the index</td><td>looked up</td><td>692E</td></tr>
+<tr><td><a class="addr" href="cal-ignition-3.html#c-E0C3">E0C3</a></td><td>table lookup</td><td>table 90 of the index; time: value x 0.75 degrees; value x 0.125 / rpm s, in the row of 3520 rpm 5.398 ms (value 152, lowest battery reading) to 2.095 ms (value 59, highest)</td><td>looked up</td><td>692E</td></tr>
 <tr><td><a class="addr" href="../map/#/v/14CD">14CD</a></td><td>RAM</td><td></td><td>read, byte</td><td>6931</td></tr>
 <tr><td><a class="addr" href="../map/#/v/14FE">14FE</a></td><td>RAM</td><td></td><td>written, word</td><td>6950</td></tr>
 <tr><td><a class="addr" href="../map/#/v/1502">1502</a></td><td>RAM</td><td>dwell_angle</td><td>written, word</td><td>6964</td></tr>
@@ -944,7 +1000,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>695C-6960</td><td>5</td><td>needs an input or operating state that no run produced</td><td>runs when R49 &lt; [1880] (6955)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>What the words <a class="addr" href="../map/#/v/1502">0x1502</a> and <a class="addr" href="../map/#/v/14FE">0x14FE</a> stand for on the car, and their unit, is unknown; no test known.</li></ul>
+<p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-6979">
 <h3>6979 spark_lookup_2d</h3>
@@ -986,6 +1042,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h3>6987 spark_lookup_3d</h3>
 <p>Looks up a spark grid (rpm x load) and subtracts it from the running spark sum (R20 = R20 + 60 - map value). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> The same as <a class="addr" href="#r-6979">0x6979</a>, but the map lookup goes through <a class="addr" href="prog-2000.html#r-20CD">0x20CD</a>: it adds 3Ch to the spark word R20 and takes the map byte away from it. <span class="badge disasm" title="0x6987 LCALL S_20CD; 0x698A LDBZE R1C, R49; 0x698D ADD R20, #003Ch; 0x6991 SUB R20, R1C">disasm e1</span></p>
+<p><a class="addr" href="prog-2000.html#r-20CD">0x20CD</a> interpolates between two inputs (a map), <a class="addr" href="prog-2000.html#r-20C7">0x20C7</a> along one (a curve). <span class="badge disasm" title="0x20C7 LJMP L_33C2; 0x20CD LJMP L_343C; 0x33C8 LDBZE R50, [R4C]+; 0x3442 LDBZE R50, [R4C]+">disasm e3</span></p>
 <p><b>When it runs.</b> It is called once, from <a class="addr" href="atlas.html#a-6723">0x6723</a> in the map selection. <span class="badge disasm" title="0x6723 SCALL S_6987">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>called routine</td></tr>
@@ -1012,12 +1069,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-0049">0049</a></td><td>register</td><td>map_result</td><td>read, byte</td><td>698A</td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>How the lookup <a class="addr" href="prog-2000.html#r-20CD">0x20CD</a> differs from <a class="addr" href="prog-2000.html#r-20C7">0x20C7</a> is not read here and is unknown; no test known.</li></ul>
+<p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-6995">
 <h3>6995 ignition_reference_levels</h3>
 <p>Works out reference levels from the finished spark sum (spark sum minus a map value, spark sum minus a constant) and two idle-related bytes. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> It makes four reference values from the first spark word of the pass, which <a class="addr" href="#r-6684">0x6684</a> stored in <a class="addr" href="../map/#/v/1508">0x1508</a>. The lookup of map word 00BEh is taken away from it and stored in <a class="addr" href="../map/#/v/150A">0x150A</a>. The byte <a class="addr" href="cal-ignition.html#c-D0ED">0xD0ED</a> is taken away from it and stored in <a class="addr" href="../map/#/v/150C">0x150C</a>. The lookups of map words 00EAh and 00ECh are stored in <a class="addr" href="../map/#/v/1888">0x1888</a> and <a class="addr" href="../map/#/v/1889">0x1889</a>. <span class="badge disasm" title="0x6995 LD R20, 1508h; 0x699A LD R1A, #00BEh; 0x69A4 SUB R1C, R20, R1E; 0x69A8 ST R1C, 150Ah; 0x69AD LDBZE R1E, 00EBh[R68]; 0x69B2 SUB R1C, R20, R1E; 0x69B6 ST R1C, 150Ch; 0x69BB LD R1A, #00EAh; 0x69C2 STB R49, 1888h; 0x69C7 LD R1A, #00ECh; 0x69CE STB R49, 1889h">disasm e1</span></p>
+<p><a class="addr" href="../map/#/v/150A">0x150A</a> and <a class="addr" href="../map/#/v/150C">0x150C</a> are the latest spark for two input codes on port <a class="addr" href="bits.html#v-0440">0x0440</a>: code 60h goes to <a class="addr" href="../map/#/v/150A">0x150A</a> at once, code
+A0h step by step to <a class="addr" href="../map/#/v/150C">0x150C</a>. <a class="addr" href="../map/#/v/1888">0x1888</a> and <a class="addr" href="../map/#/v/1889">0x1889</a> are the fixed idle air for the codes 40h and C0h. <span class="badge disasm" title="0xA067 LD R1C, 150Ah; 0xA099 LD R1C, 150Ch; 0xA223 LDBZE R1E, 1888h; 0xA235 LDBZE R1E, 1889h">disasm e3</span></p>
 <p><b>When it runs.</b> The main loop calls it once per pass, at 0x50C3. <span class="badge disasm" title="0x50C3 LCALL S_6995">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>called routine</td></tr>
@@ -1057,7 +1116,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-0049">0049</a></td><td>register</td><td>map_result</td><td>read, byte</td><td>69A1 69C2 69CE</td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>What the four values are used for is not read here; their unit is unknown; no test known.</li></ul>
+<p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-69D4">
 <h3>69D4 knock_window_and_sensor_check</h3>
@@ -1067,6 +1126,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>Check (0x6A8F-0x6B6A). If <a class="addr" href="../map/#/v/186F">0x186F</a> is FFh, <a class="addr" href="bits.html#v-1024">0x1024</a> is cleared, bit 4 of RC5 is cleared and the routine returns; the second fault below is not looked at. In the start state (bit 2 of RB6 set) TIMER2 is saved in <a class="addr" href="../map/#/v/17AA">0x17AA</a> and the check is left out. Otherwise, if RD0 is not above the byte <a class="addr" href="cal-knock.html#c-D288">0xD288</a>, TIMER2 is saved in <a class="addr" href="../map/#/v/17AA">0x17AA</a> and the check is left out; if no more than E8h counts of TIMER2 have passed since <a class="addr" href="../map/#/v/17AA">0x17AA</a>, the check is left out and <a class="addr" href="../map/#/v/17AA">0x17AA</a> is kept. Then a byte R49 is read from the address R4E plus the word at 0xE78C (the table <a class="addr" href="cal-knock-2.html#c-E524">0xE524</a>). If it is 07h or more, TIMER2 is saved in <a class="addr" href="../map/#/v/17AA">0x17AA</a> and the check is left out; below 07h the check goes on. <span class="badge disasm" title="0x6A94 CMPB R1C, #FFh; 0x6A99 STB ZERO_REG, 1024h; 0x6A9E SJMP L_6BB0; 0x6BB0 ANDB RC5, #EFh; 0x6AA5 JBC RB6, 2, L_6AAF; 0x6AA8 ST TIMER2, 17AAh; 0x6AAF CMPB RD0, 0182h[R6A]; 0x6AB4 JH L_6AB8; 0x6AB6 SJMP L_6B6A; 0x6AB8 SUB R1C, TIMER2, 17AAh; 0x6ABE CMP R1C, #00E8h; 0x6AC2 JH L_6AC6; 0x6AC4 SJMP L_6B6F; 0x6AC6 ADD R1C, R4E, 010Eh[R6E]; 0x6ACC LDB R49, [R1C]; 0x6ACF CMPB R49, #07h; 0x6AD2 JNC L_6AD6; 0x6AD4 SJMP L_6B6A; 0x6B6A ST TIMER2, 17AAh">disasm e3</span></p>
 <p>Counters (0x6AD6-0x6B6A). Six bytes, <a class="addr" href="../map/#/v/178A">0x178A</a> and every second byte after it, are compared with R49; for each one that is above R49 the byte of the table at 0x4261 with the same index is ORed into the mask R21. Then, for the channel numbers 4 down to 1, the mask is tested with the byte of the table at <a class="addr" href="prog-4000.html#d-40E7">0x40E7</a> for that number. If a bit matches, the counter byte at <a class="addr" href="../map/#/v/126B">0x126B</a> plus the channel number counts up while it is below the byte <a class="addr" href="cal-knock.html#c-D287">0xD287</a>. Once it has reached that byte, and the channel's bit is not yet set in the copy of <a class="addr" href="bits.html#v-1024">0x1024</a>, the fault of the descriptor word at <a class="addr" href="cal-diagnosis-3.html#c-D168">0xD168</a> plus twice the channel number is stored through <a class="addr" href="#r-6EFD">0x6EFD</a>, with bit 3 set in the flag byte (only bit 4 of the descriptor's flags is kept) and the snapshot bytes RD0 and RD7, and the bit is set in the copy. If no bit matches, the counter counts down; when it is zero and the channel's bit is set in the copy, the fault is healed through <a class="addr" href="#r-6F69">0x6F69</a> and the bit cleared with the table at <a class="addr" href="prog-4000.html#d-40EF">0x40EF</a>. After the four channels TIMER2 is saved in <a class="addr" href="../map/#/v/17AA">0x17AA</a>. <span class="badge disasm" title="0x6AD6 LDBZE R1C, #0Ch; 0x6ADB SUB R1C, #0002h; 0x6AE1 CMPB R49, 178Ah[R1C]; 0x6AE6 JC L_6ADB; 0x6AE8 ORB R21, 4261h[R1C]; 0x6AEF LDBZE R1C, #05h; 0x6AF2 DECB R1C; 0x6AF4 JE L_6B6A; 0x6AF6 ANDB R20, R21, 40E7h[R1C]; 0x6AFE LDB R1E, 126Bh[R1C]; 0x6B03 CMPB R1E, 0181h[R6A]; 0x6B08 JC L_6B13; 0x6B0A INCB R1E; 0x6B13 ANDB ZERO_REG, R20, R26; 0x6B20 LD R54, 62h[R22]; 0x6B24 ANDB R55, #10h; 0x6B27 ORB R55, #08h; 0x6B34 LCALL S_6EFD; 0x6B37 ORB R26, R20; 0x6B3C ADDB R1E, ZERO_REG, 126Bh[R1C]; 0x6B44 ANDB ZERO_REG, R26, 40E7h[R1C]; 0x6B57 LCALL S_6F69; 0x6B5A ANDB R26, 40EFh[R1C]; 0x6B61 DECB R1E; 0x6B6A ST TIMER2, 17AAh">disasm e6</span></p>
 <p>Second fault (0x6B6F-0x6BB3). With bit 1 of RC5 set, the fault of the descriptor word at <a class="addr" href="cal-diagnosis-3.html#c-D168">0xD168</a> is stored with bit 0 set in the flag byte; with bit 1 clear and bit 0 of RC5 set it is stored with bit 1 set. It is stored only while bit 0 of the copy of <a class="addr" href="bits.html#v-1024">0x1024</a> is clear, and that bit is then set. With both bits of RC5 clear, the fault is healed and bit 0 cleared, but only if bit 0 was set. The copy is then stored in <a class="addr" href="bits.html#v-1024">0x1024</a>. Bit 4 of RC5 is set when any of bits 0 to 4 of <a class="addr" href="bits.html#v-1024">0x1024</a> is set, cleared otherwise. <span class="badge disasm" title="0x6B6F LD R54, 62h[R6A]; 0x6B76 JBC RC5, 1, L_6B7E; 0x6B79 ORB R55, #01h; 0x6B7E JBS RC5, 0, L_6B8C; 0x6B8C ORB R55, #02h; 0x6B81 JBC R26, 0, L_6BA2; 0x6B84 LCALL S_6F69; 0x6B87 ANDB R26, #FEh; 0x6B8F JBS R26, 0, L_6BA2; 0x6B9C LCALL S_6EFD; 0x6B9F ORB R26, #01h; 0x6BA2 STB R26, 1024h; 0x6BA7 ANDB R26, #1Fh; 0x6BAC ORB RC5, #10h; 0x6BB0 ANDB RC5, #EFh">disasm e4</span></p>
+<p><a class="addr" href="../map/#/v/186D">0x186D</a> is the largest retard, <a class="addr" href="../map/#/v/186E">0x186E</a> the number of knock-free ignitions until one count comes back, <a class="addr" href="../map/#/v/186F">0x186F</a> the
+load above which knock control works (FFh switches it off), <a class="addr" href="../map/#/v/1871">0x1871</a> the threshold for a sudden throttle opening
+and <a class="addr" href="../map/#/v/1872">0x1872</a> the retard per knock. <span class="badge disasm" title="0xB849 CMPB R3A, 186Dh; 0xB812 LDB R38, 186Eh; 0x9F25 CMPB RD5, 186Fh; 0xB384 CMPB R3C, 1871h; 0xB7FD ADDB R3A, 1872h">disasm e7</span></p>
 <p><b>When it runs.</b> The main loop calls it once per pass, at 0x50B4. <span class="badge disasm" title="0x50B4 LCALL S_69D4">disasm e5</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>called routine</td></tr>
@@ -1098,14 +1160,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
 <tr><td><a class="addr" href="cal-knock.html#c-D0DB">D0DB</a></td><td>calibration</td><td>Knock IC band-pass filter selection index (constant)</td><td>read, byte</td><td>69D4</td></tr>
 <tr><td><a class="addr" href="cal-diagnosis-3.html#c-D168">D168</a></td><td>calibration</td><td>Fault 206 descriptor (blink 1286) (constant)</td><td>read, word, start of a table indexed through a register that holds the calibration base</td><td>6B20 6B6F</td></tr>
-<tr><td><a class="addr" href="cal-knock.html#c-D287">D287</a></td><td>calibration</td><td>Knock sensor diagnosis debounce (DTC 069/070) (constant)</td><td>read, byte</td><td>6B03</td></tr>
+<tr><td><a class="addr" href="cal-knock.html#c-D287">D287</a></td><td>calibration</td><td>Knock sensor diagnosis debounce (DTC 069/070) (constant); time: 10 + 1 looks; a look comes in the first main-loop pass after two crank turns, so at least 11 x 120 / rpm s = 0.44 s at 3000 rpm; at high speed the pass is longer than two turns: 11 x 109 ms = 1.2 s at 6200 rpm (recording)</td><td>read, byte</td><td>6B03</td></tr>
 <tr><td><a class="addr" href="cal-knock.html#c-D288">D288</a></td><td>calibration</td><td>Knock sensor check minimum engine speed (constant)</td><td>read, byte</td><td>6AAF</td></tr>
-<tr><td><a class="addr" href="cal-knock.html#c-E4B8">E4B8</a></td><td>table lookup</td><td>table 127 of the index</td><td>looked up</td><td>69EF</td></tr>
+<tr><td><a class="addr" href="cal-knock.html#c-E4B8">E4B8</a></td><td>table lookup</td><td>table 127 of the index; time: value x 3 degrees; value x 3 / (6 x rpm) s = 4.833 ms (value 29), 5.167 ms (value 31) at 3000 rpm</td><td>looked up</td><td>69EF</td></tr>
 <tr><td><a class="addr" href="cal-knock-2.html#c-E4DC">E4DC</a></td><td>table lookup</td><td>table 128 of the index</td><td>looked up</td><td>69FB</td></tr>
 <tr><td><a class="addr" href="cal-knock-2.html#c-E4E8">E4E8</a></td><td>table lookup</td><td>table 129 of the index</td><td>looked up</td><td>6A0B</td></tr>
-<tr><td><a class="addr" href="cal-knock-2.html#c-E4F2">E4F2</a></td><td>table lookup</td><td>table 130 of the index</td><td>looked up</td><td>6A17</td></tr>
+<tr><td><a class="addr" href="cal-knock-2.html#c-E4F2">E4F2</a></td><td>table lookup</td><td>table 130 of the index; time: value x 3 degrees; value x 3 / (6 x rpm) s = 2.5 ms (value 15), 3.5 ms (value 21) at 3000 rpm</td><td>looked up</td><td>6A17</td></tr>
 <tr><td><a class="addr" href="cal-knock-2.html#c-E4FC">E4FC</a></td><td>table lookup</td><td>table 131 of the index</td><td>looked up</td><td>6A5D</td></tr>
-<tr><td><a class="addr" href="cal-knock-2.html#c-E506">E506</a></td><td>table lookup</td><td>table 132 of the index</td><td>looked up</td><td>6A65</td></tr>
+<tr><td><a class="addr" href="cal-knock-2.html#c-E506">E506</a></td><td>table lookup</td><td>table 132 of the index; time: value x 120 / rpm s = 0.24 s (6), 0.48 s (12), 0.64 s (16), 0.8 s (20), 0.96 s (24), 1.12 s (28), 1.2 s (30), 1.6 s (40) at 3000 rpm</td><td>looked up</td><td>6A65</td></tr>
 <tr><td><a class="addr" href="cal-knock-2.html#c-E510">E510</a></td><td>table lookup</td><td>table 133 of the index</td><td>looked up</td><td>6A73</td></tr>
 <tr><td><a class="addr" href="cal-knock-2.html#c-E51A">E51A</a></td><td>table lookup</td><td>table 134 of the index</td><td>looked up</td><td>6A81</td></tr>
 <tr><td><a class="addr" href="cal-knock-2.html#c-E524">E524</a></td><td>table lookup</td><td>table 135 of the index</td><td>looked up</td><td>6AC6</td></tr>
@@ -1152,6 +1214,13 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="../map/#/v/00D0">00D0</a></td><td>register</td><td>rpm_div40</td><td>read, byte</td><td>6AAF 6B2A 6B92</td></tr>
 <tr><td><a class="addr" href="../map/#/v/00D7">00D7</a></td><td>register</td><td>coolant_temp</td><td>read, byte</td><td>6B2F 6B97</td></tr>
 </tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td>6ABE</td><td>crank turn between two looks of the knock-sensor diagnosis</td><td>232 counts = 2 turns (116 per turn, the gap has no edges) = 120 / rpm s = 40 ms at 3000 rpm; the count has to be passed, so the next edge, 3 degrees later, allows the look</td><td>TIMER2 count of 3 degrees</td><td>6ABE</td></tr>
+<tr><td><a class="addr" href="cal-knock.html#c-D287">D287</a></td><td>the check is called once per main-loop pass, at 0x50B4</td><td>10 + 1 looks; a look comes in the first main-loop pass after two crank turns, so at least 11 x 120 / rpm s = 0.44 s at 3000 rpm; at high speed the pass is longer than two turns: 11 x 109 ms = 1.2 s at 6200 rpm (recording)</td><td>engine cycle of 720 degrees</td><td>6B0A</td></tr>
+<tr><td><a class="addr" href="cal-knock-2.html#c-E4F2">E4F2</a></td><td>the measuring window is 40 - value counts long; the edges missing in the gap are allowed for at 0xA693 and 0xA6D8</td><td>value x 3 degrees; value x 3 / (6 x rpm) s = 2.5 ms (value 15), 3.5 ms (value 21) at 3000 rpm</td><td>TIMER2 count of 3 degrees</td><td>6A4E</td></tr>
+</tbody></table>
 <p>20 operand(s) go through a pointer register; the cells they reach are not derived here.</p>
 <h4>Never run in the simulator</h4>
 <table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
@@ -1167,7 +1236,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>6B84-6B8B</td><td>8</td><td>needs an input or operating state that no run produced</td><td>runs when R26 bit 0 = 1 (6B81)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>Cells reached through a pointer register (20 operands): not derived.</li><li>What the upper four bits of RA4 select at the port is unknown; car check K02. What the three table bytes at 0x186D-0x186F and 0x1871-0x1872 feed is not read here; no test known. Which cylinder each channel belongs to is not shown by the code.</li></ul>
+<ul><li>Cells reached through a pointer register (20 operands): not derived.</li><li>What the upper four bits of RA4 select at the port is unknown; car check K02. Which cylinder each channel belongs
+to is unknown from the code; car check C01.</li></ul>
 </section>
 <section class="entry" id="r-6BB4">
 <h3>6BB4 knock_threshold_factors</h3>
@@ -1229,6 +1299,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>Computes the two spark limits of the input-requested intervention: <a class="addr" href="../map/#/v/15E7">0x15E7</a> = spark sum <a class="addr" href="../map/#/v/1508">0x1508</a> minus map 91, <a class="addr" href="../map/#/v/15E6">0x15E6</a> = <a class="addr" href="../map/#/v/1508">0x1508</a> minus map 92, each clipped to one byte. During an intervention one of them becomes the earliest-spark limit <a class="addr" href="../map/#/v/189F">0x189F</a> (R5). <span class="badge sim">sim-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> It makes two spark margin bytes. The word <a class="addr" href="../map/#/v/1508">0x1508</a> (the first spark word of the pass) minus the lookup of map word 00B6h (through <a class="addr" href="prog-2000.html#r-20CD">0x20CD</a>) goes to <a class="addr" href="../map/#/v/15E7">0x15E7</a>: its high byte must be 80h for the low byte to be kept, a lower high byte gives zero and a higher one gives FFh. The same is done with map word 00B8h for <a class="addr" href="../map/#/v/15E6">0x15E6</a>. <span class="badge disasm" title="0x6BF5 LD R1C, 1508h; 0x6BFA LD R1A, #00B6h; 0x6C04 SUB R20, R1C, R1E; 0x6C08 CMPB R21, #80h; 0x6C0D JNC L_6C14; 0x6C0F LDB R20, #FFh; 0x6C14 STB ZERO_REG, 15E7h; 0x6C1B STB R20, 15E7h; 0x6C20 LD R1A, #00B8h; 0x6C3A STB ZERO_REG, 15E6h; 0x6C41 STB R20, 15E6h">disasm e1</span></p>
+<p>The two bytes are the earliest spark that is allowed while the input R9D bit 0 asks for a later one: <a class="addr" href="../map/#/v/15E7">0x15E7</a> for a
+steady or falling engine speed, <a class="addr" href="../map/#/v/15E6">0x15E6</a> for a rising one. The routine <a class="addr" href="prog-9000.html#r-9DD5">0x9DD5</a> picks one of them. <span class="badge disasm" title="0x9E52 JBS R9D, 0, L_9EC3; 0x9EDC JBS RC6, 1, L_9EE6; 0x9EDF LDB R1C, 15E6h; 0x9EE6 LDB R1C, 15E7h">disasm e3</span></p>
 <p><b>When it runs.</b> The main loop calls it once per pass, at 0x50C9. <span class="badge disasm" title="0x50C9 LCALL S_6BF5">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>called routine</td></tr>
@@ -1272,12 +1344,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>6C3A-6C40</td><td>7</td><td>needs an input or operating state that no run produced</td><td>runs when R21 != #80h (6C2E) and R21 &lt; #80h (6C2E)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>What the two margins mean on the car is unknown; no test known.</li></ul>
+<p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-6C47">
 <h3>6C47 knock_safety_retard</h3>
 <p>Works out the fixed safety spark retard used when the knock reference is not valid, and a second knock-related byte. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> It makes two bytes, <a class="addr" href="../map/#/v/1874">0x1874</a> and <a class="addr" href="../map/#/v/1873">0x1873</a>. The lookup of map word 00AEh is multiplied by a second lookup (map word 00B2h through <a class="addr" href="prog-2000.html#r-20C7">0x20C7</a> when bit 0 of RB6 is set, else map word 00B0h through <a class="addr" href="prog-2000.html#r-20CD">0x20CD</a>); the high byte of the product goes to <a class="addr" href="../map/#/v/1874">0x1874</a>. The lookup of map word 00C0h goes to <a class="addr" href="../map/#/v/1873">0x1873</a>. <span class="badge disasm" title="0x6C47 LD R1A, #00AEh; 0x6C4E LDB R1E, R49; 0x6C51 JBC RB6, 0, L_6C5D; 0x6C54 LD R1A, #00B2h; 0x6C5D LD R1A, #00B0h; 0x6C64 MULUB R1E, R49; 0x6C67 STB R1F, 1874h; 0x6C6C LD R1A, #00C0h; 0x6C73 STB R49, 1873h">disasm e1</span></p>
+<p><a class="addr" href="../map/#/v/1874">0x1874</a> is the safe retard that every cylinder gets while knock control cannot work. <a class="addr" href="../map/#/v/1873">0x1873</a> is the extra retard of
+a sudden throttle opening. <span class="badge disasm" title="0xA013 LDB R24, 1874h; 0xA018 STB R24, 1878h; 0xB38B ADDB RAF, RAD, 1873h">disasm e3</span></p>
 <p><b>When it runs.</b> The main loop calls it once per pass, at 0x50C6. <span class="badge disasm" title="0x50C6 LCALL S_6C47">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>called routine</td></tr>
@@ -1315,7 +1389,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-00B6">00B6</a></td><td>register</td><td>mode_flags_b6</td><td>read, byte</td><td>6C51</td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>What the two bytes feed on the car is unknown; no test known.</li></ul>
+<p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-6C79">
 <h3>6C79 fault_memory_task</h3>
@@ -1354,8 +1428,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
 <tr><td><a class="addr" href="cal-diagnosis.html#c-D108">D108</a></td><td>calibration</td><td>Fault 200 descriptor (blink 1211) (constant)</td><td>read, byte, start of a table indexed through a register that holds the calibration base</td><td>6D90 6D96</td></tr>
 <tr><td><a class="addr" href="cal-diagnosis.html#c-D10C">D10C</a></td><td>calibration</td><td>Fault 202 descriptor (blink 1282) (constant)</td><td>read, word</td><td>6D30</td></tr>
-<tr><td><a class="addr" href="cal-diagnosis-3.html#c-D230">D230</a></td><td>calibration</td><td>Warning lamp, switch-on delay (constant)</td><td>read, word</td><td>6DFC</td></tr>
-<tr><td><a class="addr" href="cal-diagnosis-3.html#c-D232">D232</a></td><td>calibration</td><td>Warning lamp, switch-off delay (constant)</td><td>read, word</td><td>6DCD 6E06</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-3.html#c-D230">D230</a></td><td>calibration</td><td>Warning lamp, switch-on delay (constant); time: 10 x 10 ms = 0.1 s</td><td>read, word</td><td>6DFC</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-3.html#c-D232">D232</a></td><td>calibration</td><td>Warning lamp, switch-off delay (constant); time: 10 x 10 ms = 0.1 s</td><td>read, word</td><td>6DCD 6E06</td></tr>
 <tr><td><a class="addr" href="bits.html#v-1019">1019</a></td><td>RAM</td><td>flags_1019</td><td>read, byte</td><td>6E27 6E6E</td></tr>
 <tr><td><a class="addr" href="bits.html#v-101A">101A</a></td><td>RAM</td><td>flags_101a</td><td>read, byte</td><td>6E32 6E76 6EBC</td></tr>
 <tr><td><a class="addr" href="bits.html#v-101B">101B</a></td><td>RAM</td><td></td><td>read, byte</td><td>6EDA</td></tr>
@@ -1391,6 +1465,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-00C2">00C2</a></td><td>register</td><td>flags_c2</td><td>read and written, byte</td><td>6EAF 6EB4</td></tr>
 <tr><td><a class="addr" href="../map/#/v/00D3">00D3</a></td><td>register</td><td>intake_air_temp</td><td>read, byte</td><td>6D3A</td></tr>
 <tr><td><a class="addr" href="../map/#/v/00D8">00D8</a></td><td>register</td><td>battery_voltage</td><td>read, byte</td><td>6D3D</td></tr>
+</tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td>6F61</td><td>maturing time of a new fault record</td><td>50 x 10 ms = 0.5 s</td><td>10 ms tick (R7C)</td><td>6CD7</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-3.html#c-D230">D230</a></td><td>calibration item</td><td>10 x 10 ms = 0.1 s</td><td>10 ms tick (R7C)</td><td>6DB5</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-3.html#c-D232">D232</a></td><td>calibration item</td><td>10 x 10 ms = 0.1 s</td><td>10 ms tick (R7C)</td><td>6DB5</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-3.html#c-D234">D234</a></td><td>calibration item</td><td>10 x 10 ms = 0.1 s</td><td>10 ms tick (R7C)</td><td>6DB5</td></tr>
 </tbody></table>
 <p>14 operand(s) go through a pointer register; the cells they reach are not derived here.</p>
 <h4>Never run in the simulator</h4>
@@ -1473,6 +1555,11 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-0058">0058</a></td><td>register</td><td></td><td>read and written, word</td><td>6EFD 6F01 6F07 6F0E 6F4A 6F4E</td></tr>
 <tr><td><a class="addr" href="bits.html#v-005A">005A</a></td><td>register</td><td></td><td>read and written, byte/word</td><td>6F1E 6F22 6F25 6F28 6F5E 6F64</td></tr>
 <tr><td><a class="addr" href="../map/#/v/005B">005B</a></td><td>register</td><td></td><td>read and written, byte</td><td>6F2C 6F30 6F35 6F3A 6F3C 6F41 6F44 6F61</td></tr>
+</tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td>6F61</td><td>maturing time of a new fault record</td><td>50 x 10 ms = 0.5 s</td><td>10 ms tick (R7C)</td><td>6CD7</td></tr>
 </tbody></table>
 <p>9 operand(s) go through a pointer register; the cells they reach are not derived here.</p>
 <h4>Never run in the simulator</h4>
@@ -1562,6 +1649,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>Resets the fault-status flag bytes after a RAM restart. Clears all bits except a few kept per byte, and writes the matching mask byte next to each. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> It resets the status bytes that go with the fault memory. For each of the bytes <a class="addr" href="bits.html#v-1018">0x1018</a> to <a class="addr" href="../map/#/v/1027">0x1027</a> it keeps only a fixed set of bits and clears the others, and writes the complement of the mask byte it loaded into the byte <a class="addr" href="bits.html#v-0010">0x10</a> higher (<a class="addr" href="../map/#/v/1028">0x1028</a> to <a class="addr" href="../map/#/v/1037">0x1037</a>). The kept bits: <a class="addr" href="bits.html#v-1018">0x1018</a> keeps bits 3 and 4, <a class="addr" href="bits.html#v-1019">0x1019</a> keeps bits 2 to 7, <a class="addr" href="bits.html#v-101A">0x101A</a> and <a class="addr" href="bits.html#v-101B">0x101B</a> keep bits 4 to 7, <a class="addr" href="bits.html#v-101E">0x101E</a> keeps bit 7, <a class="addr" href="bits.html#v-1021">0x1021</a> keeps bit 7, <a class="addr" href="bits.html#v-1022">0x1022</a> keeps bits 3 to 7, <a class="addr" href="bits.html#v-1024">0x1024</a> keeps bits 5 to 7, <a class="addr" href="../map/#/v/1025">0x1025</a> keeps all bits, <a class="addr" href="../map/#/v/1027">0x1027</a> keeps bits 4 to 6. The bytes <a class="addr" href="bits.html#v-101C">0x101C</a> to <a class="addr" href="bits.html#v-101D">0x101D</a>, <a class="addr" href="../map/#/v/101F">0x101F</a>, <a class="addr" href="bits.html#v-1020">0x1020</a>, <a class="addr" href="bits.html#v-1023">0x1023</a> and <a class="addr" href="../map/#/v/1026">0x1026</a> are set to zero; for <a class="addr" href="../map/#/v/101F">0x101F</a>, <a class="addr" href="bits.html#v-1023">0x1023</a> and <a class="addr" href="../map/#/v/1026">0x1026</a> the byte <a class="addr" href="bits.html#v-0010">0x10</a> higher gets 3Fh, for <a class="addr" href="bits.html#v-1020">0x1020</a> it gets 03h (the complement of the loaded mask FCh; a second mask 03h leaves nothing of <a class="addr" href="bits.html#v-1020">0x1020</a>), and <a class="addr" href="../map/#/v/102C">0x102C</a> and <a class="addr" href="../map/#/v/102D">0x102D</a> are set to zero. For <a class="addr" href="bits.html#v-101E">0x101E</a> the loaded mask is FCh and a second mask 83h leaves only bit 7; the byte <a class="addr" href="bits.html#v-0010">0x10</a> higher gets 03h. <span class="badge disasm" title="0x6FA2 LDB R59, #18h; 0x6FA5 ANDB R58, R59, 1018h; 0x6FAB STB R58, 1018h; 0x6FB0 NOTB R59; 0x6FB2 STB R59, 1028h; 0x6FB7 LDB R59, #FCh; 0x6FC0 STB R58, 1019h; 0x6FCC LDB R59, #F0h; 0x6FD5 STB R58, 101Ah; 0x6FE4 ANDB R58, R59, 101Bh; 0x6FF1 STB R59, 102Bh; 0x7010 ST ZERO_REG, 101Ch; 0x7022 LDB R59, #FCh; 0x702C ANDB R58, #83h; 0x703C STB ZERO_REG, 101Fh; 0x705F ANDB R58, R59, 1020h; 0x7065 ANDB R58, #03h; 0x7077 ANDB R58, R59, 1021h; 0x7089 LDB R59, #F8h; 0x709E STB ZERO_REG, 1023h; 0x70AB LDB R59, #E0h; 0x70C0 LDB R59, #FFh; 0x70D5 STB ZERO_REG, 1026h; 0x70E2 LDB R59, #70h; 0x70F2 STB R59, 1037h">disasm e1</span></p>
 <p>It also sets bit 1 of <a class="addr" href="bits.html#v-129B">0x129B</a> and of <a class="addr" href="bits.html#v-12BF">0x12BF</a>, and sets the words <a class="addr" href="../map/#/v/127A">0x127A</a> and <a class="addr" href="../map/#/v/17BC">0x17BC</a> to FFFFh and the byte <a class="addr" href="../map/#/v/17BF">0x17BF</a> to zero. The byte <a class="addr" href="bits.html#v-101E">0x101E</a> is changed with interrupts off in effect (PUSHF clears the flags register, POPF restores it). <span class="badge disasm" title="0x6FF6 LDB R59, 129Bh; 0x6FFB ORB R59, #02h; 0x7003 LDB R59, 12BFh; 0x7008 ORB R59, #02h; 0x7025 PUSHF; 0x7034 POPF; 0x7049 LD R58, #FFFFh; 0x704D ST R58, 127Ah; 0x7052 ST R58, 17BCh; 0x7057 STB ZERO_REG, 17BFh">disasm e2</span></p>
+<p>A set bit in <a class="addr" href="bits.html#v-1018">0x1018</a> to <a class="addr" href="bits.html#v-1024">0x1024</a> says that the fault of its code is stored. The table at <a class="addr" href="prog-4000.html#d-42A2">0x42A2</a> names the bit of
+each of 54 codes: the high digit of its byte is the offset from <a class="addr" href="bits.html#v-1018">0x1018</a>, the low digit the bit. <span class="badge disasm" title="0x827D LDBZE R1E, 42A2h[R24]; 0x8290 ANDB ZERO_REG, R1C, 1018h[R1E]">disasm e4</span></p>
 <p><b>When it runs.</b> It is reached by the jump in the slot <a class="addr" href="prog-4000.html#r-416F">0x416F</a> (which is called at 0x2917, 0x318F and 0x3C5F), and it is called at 0x46A4, at 0x4EB8 (only when the end pointer <a class="addr" href="../map/#/v/11DC">0x11DC</a> equals <a class="addr" href="../map/#/v/1038">0x1038</a>) and by the fault task at 0x6CAF when the list check there fails. <span class="badge disasm" title="0x416F LJMP S_6FA2; 0x2917 LCALL S_416F; 0x318F LCALL S_416F; 0x3C5F LCALL S_416F; 0x46A4 LCALL S_6FA2; 0x4EB2 CMP R1C, #1038h; 0x4EB6 JNE L_4EBB; 0x4EB8 LCALL S_6FA2; 0x6CAF LCALL S_6FA2">disasm e3</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>called routine</td></tr>
@@ -1625,7 +1714,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="../map/#/v/0059">0059</a></td><td>register</td><td></td><td>read and written, byte</td><td>6FA2 6FA5 6FB0 6FB2 6FB7 6FBA 6FC5 6FC7 and 51 more</td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>What each status bit means is mostly not read here; the second set at 0x1028-0x1037 and its use is unknown; no test known.</li></ul>
+<ul><li>What the second set at 0x1028-0x1037 is used for is unknown; no test known.</li></ul>
 </section>
 <h2 id="filler-6000">Filler</h2>
 <p>No filler in this range: every byte belongs to an entry.</p>
@@ -1779,7 +1868,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
   var D = document, root = D.documentElement, main = D.getElementById('content');
   if (!main || !root.classList || !window.getComputedStyle || !D.createRange) return;
   var SIZES = [14, 16, 19], S = {sizeIx: 1, spread: 0, list: [], pages: [], items: [], nodes: [],
-    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}};
+    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}, anchor: null};
   var el = function (tag, cls, text) {
     var e = D.createElement(tag);
     if (cls) e.className = cls;
@@ -2388,7 +2477,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
     S.shown = [];
     S.ms = Math.round(performance.now() - t0);
     S.ready = true;
-    if (keep) showPage(pageOfKey(S.pages, keep), false);
+    /* the entry a link opened stays in view when the pages change; else the first block shown before */
+    if (S.anchor) goHash('#' + encodeURIComponent(S.anchor), false);
+    else if (keep) showPage(pageOfKey(S.pages, keep), false);
     else goHash(location.hash, false);
   }
 
@@ -2486,17 +2577,20 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
     var s = S.spread + d;
     if (s < 0) { if (relHref('prev')) location.href = relHref('prev') + '#rd-end'; return; }
     if (s >= S.list.length) { if (relHref('next')) location.href = relHref('next'); return; }
+    S.anchor = null;
     show(s);
     setUrl();
   }
 
   function goHash(h, focus) {
     var q = parseHash(h);
+    S.anchor = null;
     if (q.first) return show(0, focus);
     if (q.last) return show(S.list.length - 1, focus);
     if (q.key) return showPage(pageOfKey(S.pages, q.key), focus);
     var p = S.idPage[q.id];
     if (p === undefined || p < 0) return show(0, focus);
+    S.anchor = q.id;
     showPage(p, false);
     var t = D.getElementById(q.id);
     if (t && focus !== false) {
@@ -2587,6 +2681,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
       d = e.shiftKey ? -1 : 1;
     } else if (k === 'Home' || k === 'End') {
       e.preventDefault();
+      S.anchor = null;
       show(k === 'Home' ? 0 : S.list.length - 1);
       return setUrl();
     }
@@ -2623,9 +2718,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
             shown: S.shown.slice(), nums: S.shown.map(function (k) { return S.pages[k].num; }), label: count.textContent, ms: S.ms, parts: S.parts, fixes: S.fixes, passes: S.passes, geometry: S.g, pages: S.pages.length};
   };
   api.turn = turn;
-  api.show = show;
+  api.show = function (s, focus) { S.anchor = null; show(s, focus); };
   api.goHash = goHash;
-  api.layout = function () { S.breaks = {}; layout([0, 0]); };
+  api.layout = function () { S.breaks = {}; S.anchor = null; layout([0, 0]); };
   window.bookReader = api;
 })();
 </script></body></html>

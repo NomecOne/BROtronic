@@ -99,7 +99,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="prog-2000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary and the figures.</div><p class="rev-stamp"><span>Last updated 26 December 2026, revision 5. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="prog-2000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary.</div><p class="rev-stamp"><span>Last updated 26 December 2026, revision 6. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -266,7 +266,7 @@ of the chip taken from its handbook, not something this ROM shows. <span class="
 <tr><td>Level of the type</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
 <tr><td>Level of the extent</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
 <tr><td>Extent comes from</td><td>8 words: the vector slots <a class="addr" href="#d-2000">0x2000</a>-0x200F; the trap slot <a class="addr" href="atlas.html#a-2010">0x2010</a> and 0x2030-0x203F upper vectors are FFh</td></tr>
-<tr><td>Explained in</td><td><a href="01-hardware-cpu.html#drill-down">1. Hardware and CPU</a>, <a href="02-memory-layout-table-index.html#drill-down">2. Memory layout and the table index</a>, <a href="13-serial-protocol.html#the-fast-session">13. Serial protocol</a>, <a href="14-checksums-eprom.html#accounting-the-items-of-this-chapter">14. Checksums and EPROM handling</a>, <a href="16-how-the-proofs-were-made.html#the-reassembler">16. How the proofs were made</a>, <a href="17-other-versions.html#evidence">17. The other software versions</a></td></tr>
+<tr><td>Explained in</td><td><a href="01-hardware-cpu.html#drill-down">1. Hardware and CPU</a>, <a href="02-memory-layout-table-index.html#drill-down">2. Memory layout and the table index</a>, <a href="03-axis-and-lookup-rule.html#drill-down">3. The axis and table lookup rule</a>, <a href="13-serial-protocol.html#the-fast-session">13. Serial protocol</a>, <a href="14-checksums-eprom.html#accounting-the-items-of-this-chapter">14. Checksums and EPROM handling</a>, <a href="16-how-the-proofs-were-made.html#the-reassembler">16. How the proofs were made</a></td></tr>
 </tbody></table>
 <h4>Instructions that name it</h4>
 <table><thead><tr><th>Routine</th><th>Site</th><th>Instruction</th><th>What it does with the address</th></tr></thead><tbody>
@@ -1597,6 +1597,9 @@ the other seven. In every case RC9 bit 4 is cleared on this path and the protoco
 <span class="badge disasm" title="0x2351 JBS RC9, 4, L_2376; 0x2354 JBS INT_MASK, 6, L_2376; 0x2357 ORB RA0, SP_STAT; 0x235A JBS RA0, 6, L_2376; 0x235D LDB SP_STAT, #07h; 0x2360 LD R78, #1468h; 0x2364 LD R76, [R78]+; 0x2367 ORB RCA, #20h; 0x236A LDB ZERO_REG, SP_STAT; 0x236D ANDB INT_PENDING, #BFh; 0x2370 ORB INT_MASK, #40h; 0x2373 LDB R07, [R76]; 0x2376 ANDB RC9, #EFh">disasm e2</span></p>
 <p>At the entry, bit 7 of the calibration byte <a class="addr" href="cal-lambda.html#c-D00B">0xD00B</a> sets RB9 bit 2. The stock byte is 5Fh, bit 7 is clear, so
 on the stock data this flag is not set here. <span class="badge disasm" title="0x2332 LDB R1C, 0009h[R68]; 0x2337 JBC R1C, 7, L_233D; 0x233A ORB RB9, #04h; byte at 0xD00B = 5Fh">disasm e3</span></p>
+<p>RB9 bit 2 switches on the live overrides of a tester: the bytes from <a class="addr" href="../map/#/v/13C4">0x13C4</a> on then shift the spark, the fuel,
+the injection phase and the idle target. <span class="badge disasm" title="0x6092 JBC RB9, 2, L_60A1; 0x6895 JBC RB9, 2, L_68A4; 0x8396 JBC RB9, 2, L_83A5; 0xA189 JBC RB9, 2, L_A1AB; 0xB428 JBC RB9, 2, L_B458; 0x4D9F DIVU R1C, R92">disasm e5</span></p>
+<p>The word <a class="addr" href="../map/#/v/14CC">0x14CC</a> is four times the engine speed in rpm, so the threshold 1440 is 360 rpm. <span class="badge disasm" title="0x6092 JBC RB9, 2, L_60A1; 0x6895 JBC RB9, 2, L_68A4; 0x8396 JBC RB9, 2, L_83A5; 0xA189 JBC RB9, 2, L_A1AB; 0xB428 JBC RB9, 2, L_B458; 0x4D9F DIVU R1C, R92">disasm e5</span></p>
 <p><b>When it runs.</b> Reached only by the jump at 0x22BE in the serial link service: fast mode, a link open, a command answered
 (RC9 bit 3 set) and no list to build (RC9 bit 2 clear). It ran in the simulator scenario with a tester in
 fast mode and the engine stopped; the two blocks 0x233A-0x233C and 0x234C-0x2350 never ran. <span class="badge disasm" title="0x22B8 JBC RC9, 3, L_2281; 0x22BB JBS RC9, 2, L_22CA; 0x22BE SJMP L_2332; coverage_run2_623.csv: rows 2332-2381 executed in cov_tester_stopped except 233A-233C and 234C-2350">disasm e4</span></p>
@@ -1644,9 +1647,7 @@ fast mode and the engine stopped; the two blocks 0x233A-0x233C and 0x234C-0x2350
 <tr><td>2379-2381</td><td>9</td><td>runs only on a tester request or a protocol error that no run made</td><td>runs when RC9 bit 3 = 1 (22B8) and RC9 bit 2 = 0 (22BB) and inside 2332 (entered from 22BE)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>Cells reached through a pointer register (2 operands): not derived.</li><li>What RB9 bit 2 changes is unknown here: its readers lie outside this address range, and the stock data never
-sets it on this path. There is no test known.</li><li>The scale of the speed word <a class="addr" href="../map/#/v/14CC">0x14CC</a>, and so the engine speed that the threshold 1440 stands for, is unknown
-in this text. The word is 2,000,000 divided by the tooth period (0x4D97-0x4DA8). Car check H03.</li></ul>
+<ul><li>Cells reached through a pointer register (2 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-2382">
 <h3>2382 serial_link_reset</h3>
@@ -1741,7 +1742,7 @@ RDE is 3 (the byte at <a class="addr" href="prog-4000.html#d-4098">0x4098</a> pl
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
 <tr><td><a href="prog-4000.html#d-400E">401F</a></td><td>code-area table</td><td>cmd_byte_list</td><td>read, byte</td><td>23CF</td></tr>
-<tr><td><a href="prog-4000.html#d-4020">402C</a></td><td>code-area table</td><td>comms_const_bytes</td><td>read, byte</td><td>23F0</td></tr>
+<tr><td><a href="prog-4000.html#d-4020">402C</a></td><td>code-area table</td><td>comms_const_bytes; time: 20 x 10 ms = 0.2 s</td><td>read, byte</td><td>23F0</td></tr>
 <tr><td><a href="prog-4000.html#d-4098">4098</a></td><td>code-area table</td><td>comms_config_bytes</td><td>read, byte</td><td>23E9</td></tr>
 <tr><td><a href="prog-4000.html#d-4098">40A0</a></td><td>code-area table</td><td>comms_config_bytes</td><td>read, byte</td><td>23B5</td></tr>
 <tr><td><a href="prog-4000.html#d-4098">40A1</a></td><td>code-area table</td><td>comms_config_bytes</td><td>read, byte</td><td>23BA</td></tr>
@@ -1774,6 +1775,9 @@ second, but the crystal frequency is document-level. Car check D02.</li></ul>
 <p><b>What it does.</b> Puts two small RAM areas back to their rest values. The twelve override bytes: <a class="addr" href="../map/#/v/13C4">0x13C4</a> gets the byte at
 <a class="addr" href="prog-4000.html#d-4117">0x4117</a> (3Ch), <a class="addr" href="../map/#/v/13C5">0x13C5</a> to <a class="addr" href="../map/#/v/13C7">0x13C7</a> get 80h, <a class="addr" href="../map/#/v/13C8">0x13C8</a> to 13CFh get 0. The stream pointer list: the eight words
 <a class="addr" href="../map/#/v/1468">0x1468</a> to 1476h get 0. It also clears RB9 bit 2 and RC9 bits 0 to 4. <span class="badge disasm" title="0x23FB ANDB RB9, #FBh; 0x23FE ANDB RC9, #E0h; 0x2401 LD R1C, #13C4h; 0x2405 LD R1E, #1468h; 0x2409 LDB R20, 4117h; 0x240E STB R20, [R1C]+; 0x2411 LDB R20, #80h; 0x2414 STB R20, [R1C]+; 0x2417 STB R20, [R1C]+; 0x241A STB R20, [R1C]+; 0x241D LDB R20, #08h; 0x2420 STB ZERO_REG, [R1C]+; 0x2423 ST ZERO_REG, [R1E]+; 0x2426 DJNZ R20, L_2420; byte at 0x4117 = 3Ch">disasm e1</span></p>
+<p><a class="addr" href="../map/#/v/13C4">0x13C4</a> shifts the spark, <a class="addr" href="../map/#/v/13C5">0x13C5</a> the fuel, <a class="addr" href="../map/#/v/13C6">0x13C6</a> the injection phase, <a class="addr" href="../map/#/v/13C7">0x13C7</a> the idle target, and the six bytes
+from <a class="addr" href="../map/#/v/13C8">0x13C8</a> on the spark of each ignition slot. They act only while RB9 bit 2 is set, which needs bit 7 of
+<a class="addr" href="cal-lambda.html#c-D00B">0xD00B</a>; the stock data have it clear, so they never act. <span class="badge disasm" title="0x6898 LDBZE R1C, 13C4h; 0x6095 LDB R49, 13C5h; 0x8399 ADDB R1C, 13C6h; 0xA18F ADDB R27, 13C7h; 0xB433 LDBSE R3E, 13C8h[R38]; 0x2337 JBC R1C, 7, L_233D">disasm e3</span></p>
 <p><b>When it runs.</b> Called at 0x227F on every call of the serial link service while a slow session is open, and at <a class="addr" href="#r-2382">0x2382</a> by the
 link reset. So the override bytes are at rest whenever a slow session is open or the link was just dropped;
 they can differ from rest only in fast mode, where the write command 02 fills them (0x2A6D-0x2A7D).
@@ -1807,8 +1811,7 @@ they can differ from rest only in fast mode, where the write command 02 fills th
 </tbody></table>
 <p>6 operand(s) go through a pointer register; the cells they reach are not derived here.</p>
 <h4>Unknown</h4>
-<ul><li>Cells reached through a pointer register (6 operands): not derived.</li><li>Which engine quantity each of the twelve override bytes shifts is unknown in this text: their readers lie
-outside this address range and are described there. There is no test known.</li></ul>
+<ul><li>Cells reached through a pointer register (6 operands): not derived.</li><li>What the last two of the twelve bytes (13CEh and 13CFh) do is unknown: no reader was found; no test known.</li></ul>
 </section>
 <section class="entry" id="r-242A">
 <h3>242A serial_state_dispatch</h3>
@@ -1861,9 +1864,9 @@ if not, the negative reply <a class="addr" href="#r-2A04">0x2A04</a>. <span clas
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a href="prog-4000.html#d-4020">4029</a></td><td>code-area table</td><td>comms_const_bytes</td><td>read, byte</td><td>24AA 259F</td></tr>
-<tr><td><a href="prog-4000.html#d-4020">402A</a></td><td>code-area table</td><td>comms_const_bytes</td><td>read, byte</td><td>24B2 25A7</td></tr>
-<tr><td><a href="prog-4000.html#d-4020">402B</a></td><td>code-area table</td><td>comms_const_bytes</td><td>read, byte</td><td>2496</td></tr>
+<tr><td><a href="prog-4000.html#d-4020">4029</a></td><td>code-area table</td><td>comms_const_bytes; time: 5 x 10 ms = 50 ms</td><td>read, byte</td><td>24AA 259F</td></tr>
+<tr><td><a href="prog-4000.html#d-4020">402A</a></td><td>code-area table</td><td>comms_const_bytes; time: 20 x 10 ms = 0.2 s</td><td>read, byte</td><td>24B2 25A7</td></tr>
+<tr><td><a href="prog-4000.html#d-4020">402B</a></td><td>code-area table</td><td>comms_const_bytes; time: 200 x 10 ms = 2 s</td><td>read, byte</td><td>2496</td></tr>
 <tr><td><a class="addr" href="../map/#/v/1400">1400</a></td><td>RAM</td><td>serial_msg_counter</td><td>read and written, byte</td><td>25CC 25D3</td></tr>
 <tr><td><a class="addr" href="../map/#/v/1401">1401</a></td><td>RAM</td><td>serial_state</td><td>read and written, byte</td><td>242A 24A3 24BF 251F</td></tr>
 <tr><td><a class="addr" href="../map/#/v/1402">1402</a></td><td>RAM</td><td>serial_rx_buffer</td><td>read, byte, base of an indexed access</td><td>25B5 25E2</td></tr>
@@ -1969,8 +1972,8 @@ again), with none left the link is reset (<a class="addr" href="#r-2382">0x2382<
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a href="prog-4000.html#d-4020">4029</a></td><td>code-area table</td><td>comms_const_bytes</td><td>read, byte</td><td>24FC</td></tr>
-<tr><td><a href="prog-4000.html#d-4020">402A</a></td><td>code-area table</td><td>comms_const_bytes</td><td>read, byte</td><td>2504</td></tr>
+<tr><td><a href="prog-4000.html#d-4020">4029</a></td><td>code-area table</td><td>comms_const_bytes; time: 5 x 10 ms = 50 ms</td><td>read, byte</td><td>24FC</td></tr>
+<tr><td><a href="prog-4000.html#d-4020">402A</a></td><td>code-area table</td><td>comms_const_bytes; time: 20 x 10 ms = 0.2 s</td><td>read, byte</td><td>2504</td></tr>
 <tr><td><a href="prog-4000.html#d-4098">4098</a></td><td>code-area table</td><td>comms_config_bytes</td><td>read, byte</td><td>24DA</td></tr>
 <tr><td><a class="addr" href="../map/#/v/1401">1401</a></td><td>RAM</td><td>serial_state</td><td>written, byte</td><td>24F5</td></tr>
 <tr><td><a class="addr" href="../map/#/v/1442">1442</a></td><td>RAM</td><td>serial_timeout</td><td>read and written, byte</td><td>24E3 2509</td></tr>
@@ -1980,6 +1983,12 @@ again), with none left the link is reset (<a class="addr" href="#r-2382">0x2382<
 <tr><td><a class="addr" href="bits.html#v-00A0">00A0</a></td><td>register</td><td></td><td>read and written, byte</td><td>24C9 24CC</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00B9">00B9</a></td><td>register</td><td>flags_b9</td><td>read, byte</td><td>2501</td></tr>
 <tr><td><a class="addr" href="../map/#/v/00DE">00DE</a></td><td>register</td><td></td><td>read and written, byte</td><td>24DA 24DF 24EB</td></tr>
+</tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td>4029</td><td>wait for the complement of a byte</td><td>5 x 10 ms = 50 ms</td><td>pass of the 10 ms task</td><td>24E8</td></tr>
+<tr><td>402A</td><td>the same wait during the wake-up</td><td>20 x 10 ms = 0.2 s</td><td>pass of the 10 ms task</td><td>24E8</td></tr>
 </tbody></table>
 <p>1 operand(s) go through a pointer register; the cells they reach are not derived here.</p>
 <h4>Unknown</h4>
@@ -2057,7 +2066,7 @@ simulator. <span class="badge disasm" title="0x245A CMPB R1C, #05h; 0x245D JNE L
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a href="prog-4000.html#d-4020">402B</a></td><td>code-area table</td><td>comms_const_bytes</td><td>read, byte</td><td>257A</td></tr>
+<tr><td><a href="prog-4000.html#d-4020">402B</a></td><td>code-area table</td><td>comms_const_bytes; time: 200 x 10 ms = 2 s</td><td>read, byte</td><td>257A</td></tr>
 <tr><td><a href="prog-4000.html#d-4098">4098</a></td><td>code-area table</td><td>comms_config_bytes</td><td>read, byte</td><td>2589</td></tr>
 <tr><td><a class="addr" href="../map/#/v/1401">1401</a></td><td>RAM</td><td>serial_state</td><td>written, byte</td><td>2575</td></tr>
 <tr><td><a class="addr" href="../map/#/v/1402">1402</a></td><td>RAM</td><td>serial_rx_buffer</td><td>written, byte, base of an indexed access</td><td>2563 2590</td></tr>
@@ -2068,6 +2077,11 @@ simulator. <span class="badge disasm" title="0x245A CMPB R1C, #05h; 0x245D JNE L
 <tr><td><a class="addr" href="bits.html#v-00A0">00A0</a></td><td>register</td><td></td><td>read and written, byte</td><td>2558 2586</td></tr>
 <tr><td><a class="addr" href="../map/#/v/00DD">00DD</a></td><td>register</td><td></td><td>read, byte</td><td>2568</td></tr>
 <tr><td><a class="addr" href="../map/#/v/00DE">00DE</a></td><td>register</td><td></td><td>read and written, byte</td><td>256D 2589 258E</td></tr>
+</tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td>402B</td><td>wait for the tester's next block</td><td>200 x 10 ms = 2 s</td><td>pass of the 10 ms task</td><td>2560</td></tr>
 </tbody></table>
 <p>2 operand(s) go through a pointer register; the cells they reach are not derived here.</p>
 <h4>Never run in the simulator</h4>
@@ -2166,7 +2180,8 @@ slow session the first pass after the wake-up finds the command byte FFh, put th
 <p><b>What it does.</b> The start handshake of a slow session, run as the handler of the command byte FFh. The send pointer R78
 tells how far it is. At <a class="addr" href="../map/#/v/1422">0x1422</a>: wait until the delay counter <a class="addr" href="../map/#/v/1442">0x1442</a> has run down, then put the three bytes
 55h, 00h and 81h into the reply buffer (the last two are the bytes at 0x409A and 0x409B) and send the first.
-At <a class="addr" href="../map/#/v/1423">0x1423</a>: after 2 more calls send the second. At <a class="addr" href="../map/#/v/1424">0x1424</a>: send the third and set the delay to 20 calls.
+At <a class="addr" href="../map/#/v/1423">0x1423</a>: after 2 more calls (2 x 10 ms = 20 ms) send the second. At <a class="addr" href="../map/#/v/1424">0x1424</a>: send the third and set the
+delay to 20 calls (20 x 10 ms = 0.2 s).
 <span class="badge disasm" title="0x2646 CLRB RDF; 0x2648 CMP R78, #1422h; 0x264C JNE L_267D; 0x264E LDB R1C, 1442h; 0x2653 DJNZ R1C, L_2676; 0x2656 LDB R1C, #55h; 0x2659 STB R1C, [R78]; 0x265C LDB R1C, 409Ah; 0x2661 STB R1C, 01h[R78]; 0x2665 LDB R1C, 409Bh; 0x266A STB R1C, 02h[R78]; 0x266E LDB R1C, 402Dh; 0x2673 ORB RCA, #02h; 0x2676 STB R1C, 1442h; 0x267D CMP R78, #1423h; 0x2681 JNE L_2695; 0x2683 LDB R1C, 1442h; 0x2688 DJNZ R1C, L_268E; 0x268B ORB RCA, #02h; 0x2695 CMP R78, #1424h; 0x2699 JNE L_26AA; 0x269B LDB R1C, 402Ah; 0x26A0 STB R1C, 1442h; 0x26A5 ORB RCA, #02h; bytes: 0x409A = 00h, 0x409B = 81h, 0x402D = 02h, 0x402A = 14h">disasm e1</span></p>
 <p>At <a class="addr" href="../map/#/v/1425">0x1425</a> it waits for the answer. Only the third byte is checked: the far end must send back its
 complement, 7Eh. Then the retry counter is refilled and the command byte <a class="addr" href="../map/#/v/1404">0x1404</a> is set to 00h. The state
@@ -2204,8 +2219,8 @@ command would land here too. <span class="badge disasm" title="0x3F8E: word 2646
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
 <tr><td><a href="prog-4000.html#d-400E">400E</a></td><td>code-area table</td><td>cmd_byte_list</td><td>read, byte</td><td>26C8</td></tr>
-<tr><td><a href="prog-4000.html#d-4020">402A</a></td><td>code-area table</td><td>comms_const_bytes</td><td>read, byte</td><td>269B</td></tr>
-<tr><td><a href="prog-4000.html#d-4020">402D</a></td><td>code-area table</td><td>comms_const_bytes</td><td>read, byte</td><td>266E</td></tr>
+<tr><td><a href="prog-4000.html#d-4020">402A</a></td><td>code-area table</td><td>comms_const_bytes; time: 20 x 10 ms = 0.2 s</td><td>read, byte</td><td>269B</td></tr>
+<tr><td><a href="prog-4000.html#d-4020">402D</a></td><td>code-area table</td><td>comms_const_bytes; time: 2 x 10 ms = 20 ms</td><td>read, byte</td><td>266E</td></tr>
 <tr><td><a href="prog-4000.html#d-4098">4098</a></td><td>code-area table</td><td>comms_config_bytes</td><td>read, byte</td><td>26C1</td></tr>
 <tr><td><a href="prog-4000.html#d-4098">409A</a></td><td>code-area table</td><td>comms_config_bytes</td><td>read, byte</td><td>265C</td></tr>
 <tr><td><a href="prog-4000.html#d-4098">409B</a></td><td>code-area table</td><td>comms_config_bytes</td><td>read, byte</td><td>2665</td></tr>
@@ -2218,6 +2233,12 @@ command would land here too. <span class="badge disasm" title="0x3F8E: word 2646
 <tr><td><a class="addr" href="bits.html#v-00CA">00CA</a></td><td>register</td><td>link_flags_rca</td><td>read and written, byte</td><td>2673 268B 26A5</td></tr>
 <tr><td><a class="addr" href="../map/#/v/00DE">00DE</a></td><td>register</td><td></td><td>read and written, byte</td><td>26C1 26C6 26E2</td></tr>
 <tr><td><a class="addr" href="../map/#/v/00DF">00DF</a></td><td>register</td><td>serial_continue_state</td><td>written, byte</td><td>2646</td></tr>
+</tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td>402C</td><td>pause after the wake-up address</td><td>20 x 10 ms = 0.2 s</td><td>pass of the 10 ms task</td><td>2653</td></tr>
+<tr><td>402D</td><td>pause between the bytes of the greeting</td><td>2 x 10 ms = 20 ms</td><td>pass of the 10 ms task</td><td>2653</td></tr>
 </tbody></table>
 <p>4 operand(s) go through a pointer register; the cells they reach are not derived here.</p>
 <h4>Never run in the simulator</h4>
@@ -3087,6 +3108,9 @@ markers AA55h and 4D65h go to <a class="addr" href="../map/#/v/12E6">0x12E6</a> 
 <span class="badge disasm" title="0x2D28 LDB R1C, 1407h; 0x2D2D CMPB R1C, #FFh; 0x2D30 JNE L_2D34; 0x2D32 DECB R1C; 0x2D34 STB R1C, 12E8h; 0x2D39 STB R1C, 12E9h; 0x2D3E STB R1C, RCB; 0x2D41 LD R1C, #AA55h; 0x2D45 ST R1C, 12E6h; 0x2D4A LD R1C, #4D65h; 0x2D4E ST R1C, 12EAh; 0x2D53 ORB RCA, #08h; 0x2D56 SJMP ENTRY_29D7">disasm e2</span></p>
 <p>The stock switch byte is 5Fh: bit 2 is set. On the stock data the command is always refused, and the block
 0x2D18-0x2D57 never ran in the simulator. <span class="badge disasm" title="byte at 0xD00B = 5Fh; 0x2D18 LDB R1C, 0009h[R68]; 0x2D1D JBS R1C, 2, L_2D58; coverage_run2_623.csv row 2D18-2D57: not executed">disasm e3</span></p>
+<p>The byte is a mixture trim: the curve <a class="addr" href="cal-fuel-2.html#c-D74A">0xD74A</a> turns it into a value around 80h, and the distance of that value
+from 80h, divided by engine speed, is added to or taken from the injection time. RB6 bit 1 is the idle flag, so
+the command asks for a warm engine at idle. <span class="badge disasm" title="0x5AD3 LD R1A, #0024h; 0x5ADA SUBB R49, #80h; 0x5AEB DIVU R48, 14CCh; 0x5AFD ST R48, 1566h; 0xB212 LD R38, 1566h">disasm e5</span></p>
 <p><b>When it runs.</b> Through the handler table for the command byte 22. <span class="badge disasm" title="0x3F88: word 2D02h, entry 15 of the handler table; 0x401C = 22h">disasm e4</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>target of an indirect jump</td></tr>
@@ -3130,8 +3154,7 @@ markers AA55h and 4D65h go to <a class="addr" href="../map/#/v/12E6">0x12E6</a> 
 <tr><td>2D11-2D57</td><td>71</td><td>runs only on a tester request or a protocol error that no run made</td><td>runs when RB6 bit 1 = 1 (2D0E); purpose: command 22 at idle: temporary CO value</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>What the adjustment byte trims is unknown in this text; its reader at <a class="addr" href="prog-5000.html#r-5A91">0x5A91</a> lies outside this address
-range. What RB6 bit 1 stands for is unknown here as well. There is no test known.</li></ul>
+<p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-2D5A">
 <h3>2D5A diag_cmd_co_read</h3>
@@ -3549,7 +3572,7 @@ in the simulator. <span class="badge disasm" title="0x2D61 JBS R1C, 2, L_2DB9; 0
 <p><b>What it does.</b> Listens for the wake-up pattern of a tester: one byte sent very slowly on an input line. Each call takes one
 sample of bit 1 of the port <a class="addr" href="bits.html#v-0441">0x0441</a> (the line) and one of bit 1 of the port <a class="addr" href="bits.html#v-0440">0x0440</a> (a second line). While the
 line rests at 1 nothing happens. A 0 starts the count of calls in <a class="addr" href="../map/#/v/1443">0x1443</a>. <span class="badge disasm" title="0x2F62 CLRB R21; 0x2F64 LDB R1C, 0441h; 0x2F69 JBC R1C, 1, L_2F6F; 0x2F6C ORB R21, #01h; 0x2F6F LDB R1C, 0440h; 0x2F74 JBC R1C, 1, L_2F7A; 0x2F77 ORB R21, #02h; 0x2F7A LDB R20, 1443h; 0x2F7F LD R1C, 1478h; 0x2F84 LD R1E, R1C; 0x2F87 ORB R1E, #03h; 0x2F8A CMP R1E, #FFFFh; 0x2F8E JNE L_2F9E; 0x2F90 CMPB R20, ZERO_REG; 0x2F93 JNE L_2F9E; 0x2F95 JBC R21, 0, L_2F9A; 0x2F98 SJMP L_3045; 0x2F9A INCB R20; 0x2F9C SJMP L_303B">disasm e1</span></p>
-<p>One bit lasts 20 calls. The samples of the calls 9, 10 and 11 are compared and the level that at least two
+<p>One bit lasts 20 calls, 20 x 10 ms = 0.2 s, so 5 bits per second. The samples of the calls 9, 10 and 11 are compared and the level that at least two
 of them show is shifted into the word <a class="addr" href="bits.html#v-1478">0x1478</a> from the top. After the first bit, when the word shows that the
 start bit was read as 0, the serial link is reset (<a class="addr" href="#r-20AC">0x20AC</a>). <span class="badge disasm" title="0x2F9E INCB R20; 0x2FA0 CMPB R20, #09h; 0x2FA3 JNE L_2FB0; 0x2FA5 ORB R1C, #01h; 0x2FA8 JBS R21, 0, L_2FAE; 0x2FAB ANDB R1C, #FEh; 0x2FB0 CMPB R20, #0Ah; 0x2FB3 JNE L_2FCF; 0x2FC4 ORB R1C, #02h; 0x2FC7 JBS R21, 0, L_303B; 0x2FCA ANDB R1C, #FDh; 0x2FCF CMPB R20, #0Bh; 0x2FD2 JNE L_2FFF; 0x2FD4 SHR R1C, #1; 0x2FD7 JNC L_2FDE; 0x2FD9 JBC R1C, 0, L_2FE1; 0x2FDE JBC R1C, 0, L_2FE7; 0x2FE1 JBC R21, 0, L_2FE7; 0x2FE4 ORB R1D, #80h; 0x2FE7 ORB R1C, #03h; 0x2FEA CMP R1C, #7FFFh; 0x2FEE JNE L_303B; 0x2FF0 ST R1C, 1478h; 0x2FFA LCALL S_20AC; 0x2FFF CMPB R20, #14h; 0x3002 JNC L_303B; 0x3004 CLRB R20">disasm e2</span></p>
 <p>After ten bits the start bit has reached bit 6 of the word. Then the last bit must be 1 and the eight bits
@@ -3614,8 +3637,7 @@ task of the wait loop (through the slots <a class="addr" href="prog-4000.html#r-
 <tr><td>2FE1-2FE3</td><td>3</td><td>runs only on a tester request or a protocol error that no run made</td><td>runs when (R1C bit 0 = 0 (2FD9)); or (R1C bit 0 = 1 (2FDE))</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>How long one call lasts, and so the bit time of the pattern, is unknown: 20 calls per bit is what the code
-shows, a bit rate of 5 per second follows only with a tick of 10 ms. Car checks H03 and D02.</li><li>Which wires of the diagnostic connector the two input lines are is unknown from the code. Car check D01.</li></ul>
+<ul><li>Which wires of the diagnostic connector the two input lines are is unknown from the code. Car check D01.</li></ul>
 </section>
 <h2 id="filler-2000">Filler</h2>
 <p>Bytes of this range that belong to no entry: FFh filler, checked byte by byte against the ROM by the atlas.</p>
@@ -3773,7 +3795,7 @@ shows, a bit rate of 5 per second follows only with a tick of 10 ms. Car checks 
   var D = document, root = D.documentElement, main = D.getElementById('content');
   if (!main || !root.classList || !window.getComputedStyle || !D.createRange) return;
   var SIZES = [14, 16, 19], S = {sizeIx: 1, spread: 0, list: [], pages: [], items: [], nodes: [],
-    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}};
+    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}, anchor: null};
   var el = function (tag, cls, text) {
     var e = D.createElement(tag);
     if (cls) e.className = cls;
@@ -4382,7 +4404,9 @@ shows, a bit rate of 5 per second follows only with a tick of 10 ms. Car checks 
     S.shown = [];
     S.ms = Math.round(performance.now() - t0);
     S.ready = true;
-    if (keep) showPage(pageOfKey(S.pages, keep), false);
+    /* the entry a link opened stays in view when the pages change; else the first block shown before */
+    if (S.anchor) goHash('#' + encodeURIComponent(S.anchor), false);
+    else if (keep) showPage(pageOfKey(S.pages, keep), false);
     else goHash(location.hash, false);
   }
 
@@ -4480,17 +4504,20 @@ shows, a bit rate of 5 per second follows only with a tick of 10 ms. Car checks 
     var s = S.spread + d;
     if (s < 0) { if (relHref('prev')) location.href = relHref('prev') + '#rd-end'; return; }
     if (s >= S.list.length) { if (relHref('next')) location.href = relHref('next'); return; }
+    S.anchor = null;
     show(s);
     setUrl();
   }
 
   function goHash(h, focus) {
     var q = parseHash(h);
+    S.anchor = null;
     if (q.first) return show(0, focus);
     if (q.last) return show(S.list.length - 1, focus);
     if (q.key) return showPage(pageOfKey(S.pages, q.key), focus);
     var p = S.idPage[q.id];
     if (p === undefined || p < 0) return show(0, focus);
+    S.anchor = q.id;
     showPage(p, false);
     var t = D.getElementById(q.id);
     if (t && focus !== false) {
@@ -4581,6 +4608,7 @@ shows, a bit rate of 5 per second follows only with a tick of 10 ms. Car checks 
       d = e.shiftKey ? -1 : 1;
     } else if (k === 'Home' || k === 'End') {
       e.preventDefault();
+      S.anchor = null;
       show(k === 'Home' ? 0 : S.list.length - 1);
       return setUrl();
     }
@@ -4617,9 +4645,9 @@ shows, a bit rate of 5 per second follows only with a tick of 10 ms. Car checks 
             shown: S.shown.slice(), nums: S.shown.map(function (k) { return S.pages[k].num; }), label: count.textContent, ms: S.ms, parts: S.parts, fixes: S.fixes, passes: S.passes, geometry: S.g, pages: S.pages.length};
   };
   api.turn = turn;
-  api.show = show;
+  api.show = function (s, focus) { S.anchor = null; show(s, focus); };
   api.goHash = goHash;
-  api.layout = function () { S.breaks = {}; layout([0, 0]); };
+  api.layout = function () { S.breaks = {}; S.anchor = null; layout([0, 0]); };
   window.bookReader = api;
 })();
 </script></body></html>

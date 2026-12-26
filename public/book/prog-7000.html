@@ -99,7 +99,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="prog-7000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary and the figures.</div><p class="rev-stamp"><span>Last updated 26 December 2026, revision 5. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="prog-7000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary.</div><p class="rev-stamp"><span>Last updated 26 December 2026, revision 6. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -294,7 +294,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>Resting step of the group-1 check (slot 457Ah): starts check sequence A when PORT1.4 has gone low or sequence B when PORT1.5 has gone low, re-runs checks for stored faults every 20 s, keeps faulty or coded-off outputs inhibited, then runs the injector output-stage fault manager (7411). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> Resting step of the group-1 output check (slot 0x457A of the step table, see <a class="addr" href="#r-7387">0x7387</a>). It starts sequence A (slot 0x457C) when RBD bit 4 is set and bits 3 and 5 of <a class="addr" href="bits.html#v-1020">0x1020</a> are clear. It starts sequence B (slot 0x4590) when RBD bit 5 is set and bit 4 of <a class="addr" href="bits.html#v-1020">0x1020</a> is clear. <span class="badge disasm" title="0x7107 LDB R26, 1020h; 0x710C JBC RBD, 4, L_711C; 0x710F JBS R26, 3, L_711C; 0x7112 JBS R26, 5, L_711C; 0x7115 LD R1C, #457Ch; 0x711F JBS R26, 4, L_7129; 0x7122 LD R1C, #4590h">disasm e1</span></p>
-<p>When neither starts, it looks at the clock stamp <a class="addr" href="../map/#/v/15FA">0x15FA</a>. Under 07D0h ticks since the stamp it does nothing more. At 07D0h ticks or more it retries: bit 3 set with bit 5 clear clears bit 3 and starts A (0x7151), but not while RB6 bit 2 is set. Otherwise bit 4 set clears it and starts B. Otherwise, with bit 6 of <a class="addr" href="bits.html#v-101C">0x101C</a> clear, any of bits 0, 2, 3, 4 of <a class="addr" href="bits.html#v-101C">0x101C</a> sends it to the review step (slot 0x45A6). With that bit set and bit 6 of <a class="addr" href="bits.html#v-101D">0x101D</a> clear it starts B again. With both set it retries A as above, unless bit 5 of <a class="addr" href="bits.html#v-1020">0x1020</a> is set. <span class="badge disasm" title="0x712E SUB R1E, R7C, 15FAh; 0x7134 CMP R1E, #07D0h; 0x7142 JBS R1E, 3, L_7151; 0x7148 JBC R22, 6, L_716C; 0x714B JBC R23, 6, L_715D; 0x7151 JBS RB6, 2, L_7179; 0x716C LD R1C, #45A6h">disasm e2</span></p>
+<p>When neither starts, it looks at the clock stamp <a class="addr" href="../map/#/v/15FA">0x15FA</a>. Under 07D0h ticks (2000 x 10 ms = 20 s) since the stamp it does nothing more. At 07D0h ticks or more it retries: bit 3 set with bit 5 clear clears bit 3 and starts A (0x7151), but not while RB6 bit 2 is set. Otherwise bit 4 set clears it and starts B. Otherwise, with bit 6 of <a class="addr" href="bits.html#v-101C">0x101C</a> clear, any of bits 0, 2, 3, 4 of <a class="addr" href="bits.html#v-101C">0x101C</a> sends it to the review step (slot 0x45A6). With that bit set and bit 6 of <a class="addr" href="bits.html#v-101D">0x101D</a> clear it starts B again. With both set it retries A as above, unless bit 5 of <a class="addr" href="bits.html#v-1020">0x1020</a> is set. <span class="badge disasm" title="0x712E SUB R1E, R7C, 15FAh; 0x7134 CMP R1E, #07D0h; 0x7142 JBS R1E, 3, L_7151; 0x7148 JBC R22, 6, L_716C; 0x714B JBC R23, 6, L_715D; 0x7151 JBS RB6, 2, L_7179; 0x716C LD R1C, #45A6h">disasm e2</span></p>
 <p>Last it rebuilds RBE bits 0, 2, 3, 4 from <a class="addr" href="bits.html#v-101C">0x101C</a> OR D00C (mask 1Dh) and jumps into the task <a class="addr" href="#r-7411">0x7411</a> for the status word <a class="addr" href="../map/#/v/1606">0x1606</a>. When 07D0h ticks have passed and nothing was started it first restamps <a class="addr" href="../map/#/v/15FA">0x15FA</a> (0x7179). <span class="badge disasm" title="0x7179 ST R7C, 15FAh; 0x717E ORB R22, 000Ah[R68]; 0x7183 ANDB R22, #1Dh; 0x718C LJMP L_7411">disasm e3</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>target of an indirect jump</td></tr>
@@ -334,6 +334,11 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-00B6">00B6</a></td><td>register</td><td>mode_flags_b6</td><td>read, byte</td><td>7151</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00BD">00BD</a></td><td>register</td><td></td><td>read, byte</td><td>710C 711C</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00BE">00BE</a></td><td>register</td><td>output_holdoff_flags</td><td>read and written, byte</td><td>7186 7189</td></tr>
+</tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td>7134</td><td>pause between two rounds of the output test, group 1</td><td>2000 x 10 ms = 20 s</td><td>10 ms tick (R7C)</td><td>7134</td></tr>
 </tbody></table>
 <h4>Never run in the simulator</h4>
 <table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
@@ -376,13 +381,18 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-007C">007C</a></td><td>register</td><td>tick10ms_count</td><td>read, word</td><td>719A 71A7</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00BD">00BD</a></td><td>register</td><td></td><td>read and written, byte</td><td>7194 7197</td></tr>
 </tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td>71F1</td><td>settling time after a drive step of the output test (0x15FC); the count has to be passed</td><td>(4 + 1) x 10 ms = 50 ms</td><td>10 ms tick (R7C)</td><td>719A</td></tr>
+</tbody></table>
 <h4>Unknown</h4>
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-71B0">
 <h3>71B0 outchk1_seq_a_set_all_lines</h3>
 <p>Sequence A, step 1 (slot 457Ch): drives all four group-1 output lines high (0421h bits 2, 1, 3 and 08FFh bit 1), inhibits their normal control, and starts a wait of more than 40 ms (15FCh = 4 counts of 10 ms). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
-<p><b>What it does.</b> Sequence A, first step: sets RBE bits 0, 2, 3, 4, then sets output bit 2 and bit 1 of latch 0x0421 (copy <a class="addr" href="bits.html#v-1886">0x1886</a>) and bit 1 of RA5 (port byte <a class="addr" href="../map/#/v/08FF">0x08FF</a>), then output bit 3 of the latch. Sets settle time <a class="addr" href="../map/#/v/15FC">0x15FC</a> to 4 ticks, stamps <a class="addr" href="../map/#/v/15FA">0x15FA</a> and advances. <span class="badge disasm" title="0x71B0 ORB RBE, #1Dh; 0x71B3 LDB R22, #04h; 0x71C5 LDB R22, #02h; 0x71D7 ORB RA5, #02h; 0x71DF LDB R22, #08h; 0x71F1 LD R1C, #0004h; 0x71F5 ST R1C, 15FCh; 0x71FF LJMP L_75F2">disasm e1</span></p>
+<p><b>What it does.</b> Sequence A, first step: sets RBE bits 0, 2, 3, 4, then sets output bit 2 and bit 1 of latch 0x0421 (copy <a class="addr" href="bits.html#v-1886">0x1886</a>) and bit 1 of RA5 (port byte <a class="addr" href="../map/#/v/08FF">0x08FF</a>), then output bit 3 of the latch. Sets settle time <a class="addr" href="../map/#/v/15FC">0x15FC</a> to 4 ticks ((4 + 1) x 10 ms = 50 ms), stamps <a class="addr" href="../map/#/v/15FA">0x15FA</a> and advances. <span class="badge disasm" title="0x71B0 ORB RBE, #1Dh; 0x71B3 LDB R22, #04h; 0x71C5 LDB R22, #02h; 0x71D7 ORB RA5, #02h; 0x71DF LDB R22, #08h; 0x71F1 LD R1C, #0004h; 0x71F5 ST R1C, 15FCh; 0x71FF LJMP L_75F2">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>target of an indirect jump</td></tr>
 <tr><td>Extent</td><td>71B0-7201 (82 bytes, 19 instructions)</td></tr>
@@ -413,6 +423,11 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-007C">007C</a></td><td>register</td><td>tick10ms_count</td><td>read, word</td><td>71FA</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00A5">00A5</a></td><td>register</td><td></td><td>read and written, byte</td><td>71D7 71DA</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00BE">00BE</a></td><td>register</td><td>output_holdoff_flags</td><td>read and written, byte</td><td>71B0</td></tr>
+</tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td>71F1</td><td>settling time after a drive step of the output test (0x15FC); the count has to be passed</td><td>(4 + 1) x 10 ms = 50 ms</td><td>10 ms tick (R7C)</td><td>719A</td></tr>
 </tbody></table>
 <h4>Unknown</h4>
 <p>Nothing is recorded as unknown for this entry.</p>
@@ -752,6 +767,12 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-00BD">00BD</a></td><td>register</td><td></td><td>read and written, byte</td><td>73A5 73A8 7405 7408</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00BE">00BE</a></td><td>register</td><td>output_holdoff_flags</td><td>read and written, byte</td><td>73B8 73BB 73F1 73F4</td></tr>
 </tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td>73BF</td><td>observation time of the output test, group 1 (0x15FE); the count has to be passed</td><td>(1 + 1) x 10 ms = 20 ms</td><td>10 ms tick (R7C)</td><td>7576</td></tr>
+<tr><td>73C8</td><td>port-1 low time that counts as an answer in the output test (0x18AF); the count has to be passed</td><td>(2 + 1) x 1 ms = 3 ms</td><td>A/D sample step</td><td>A4C9</td></tr>
+</tbody></table>
 <p>2 operand(s) go through a pointer register; the cells they reach are not derived here.</p>
 <h4>Never run in the simulator</h4>
 <table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
@@ -759,7 +780,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>73E9-7410</td><td>40</td><td>runs only when the control unit fails one of its own checks</td><td>runs when (R1C &lt; #4578h (73D8)); or (R1C &gt;= #45C0h (73DE)); purpose: step pointer 15F6h outside its table (guard)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>Cells reached through a pointer register (2 operands): not derived.</li><li>Which devices the four outputs drive is unknown; car check D03. The length of one tick in seconds is unknown; car check H03.</li></ul>
+<ul><li>Cells reached through a pointer register (2 operands): not derived.</li><li>Which devices the four outputs drive is unknown; car check D03.</li></ul>
 </section>
 <section class="entry" id="r-7411">
 <h3>7411 injector_stage_fault_manager</h3>
@@ -769,6 +790,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>Gate: while RB7 bit 5 or RC7 bit 5 is set it stamps <a class="addr" href="../map/#/v/17BA">0x17BA</a> with TIMER2 and clears bit 6 in R27, its copy of <a class="addr" href="bits.html#v-1022">0x1022</a>. With bit 6 of the copy clear it returns until TIMER2 minus the stamp is above 0910h; these returns leave at 0x7461 before the store at 0x7455, so <a class="addr" href="bits.html#v-1022">0x1022</a> itself keeps its bit 6 until the pass that sets the bit again and stores the copy. Then it compares the masked word with the last handled word <a class="addr" href="../map/#/v/127A">0x127A</a> and returns if they are equal. <span class="badge disasm" title="0x7435 JBS RB7, 5, L_743B; 0x7438 JBC RC7, 5, L_7443; 0x743B ST TIMER2, 17BAh; 0x7440 ANDB R27, #BFh; 0x7446 SUB R22, TIMER2, 17BAh; 0x744C CMP R22, #0910h; 0x7450 JNH L_7461; 0x7452 ORB R27, #40h; 0x7455 STB R27, 1022h; 0x745A CMP R1C, 127Ah; 0x7461 SJMP L_7575">disasm e2</span></p>
 <p>A word of FFFFh heals the group record (code 06h) when bit 1 of <a class="addr" href="bits.html#v-1020">0x1020</a> is set, and clears that bit. Otherwise a status bit that is zero counts as a failing output. High byte: all zero stores the group record with code 06h as type 01h (not again while <a class="addr" href="bits.html#v-1020">0x1020</a> bit 1 is set); else each zero bit n of bits 5 to 0 stores the record with code at <a class="addr" href="cal-diagnosis-2.html#c-D124">0xD124</a> + 2n (03h, 1Fh, 04h, 20h, 05h, 21h) as type 01h. Low byte: the same, as type 02h. Snapshots are RD0 and RD7. The masked word is saved in <a class="addr" href="../map/#/v/127A">0x127A</a> at the end. <span class="badge disasm" title="0x7473 CMP R1C, #FFFFh; 0x7479 LJMP L_753F; 0x7483 CMPB R1D, ZERO_REG; 0x74BE JBS R26, 1, L_74E0; 0x74C1 LD R54, 2Eh[R6A]; 0x7490 ADD R24, R6A, #000Ah; 0x74A6 LD R54, 1Eh[R24]; 0x74D5 ORB R55, #01h; 0x7534 ORB R55, #02h; 0x74CD LDB R57, 00D7h; 0x7570 ST R22, 127Ah">disasm e3</span></p>
 <p>The heal branches at 0x74B6 and 0x7515 need a bit of R27 set, taken from <a class="addr" href="../map/#/v/101F">0x101F</a>. In the listing, <a class="addr" href="../map/#/v/101F">0x101F</a> is written only by 0x703C (zero) and 0x7566 (R27 back), and no store path here sets a bit of R27, so as far as the direct stores show those branches are not reached; a store through a pointer is not ruled out. <span class="badge disasm" title="0x74AA ANDB ZERO_REG, R27, R1F; 0x74B6 LCALL S_6F69; 0x7515 LCALL S_6F69; 0x7463 LDB R27, #3Fh; 0x7466 ANDB R27, 101Fh; 0x7566 STB R27, 101Fh">disasm e4</span></p>
+<p>The injection co-processor sends the status word bit by bit over PORT1 bit 7, 16 bits per frame, all ones when
+everything is well. While one of the codes is stored, lambda control is off for the whole engine; the routine
+does not cut an injector. When the bit comes back the fault heals at once. <span class="badge sim" title="tests/test_open_questions_slow.py (run injector_reply, with an assumed reply line); 0xABAA JBC PORT1, 7, L_ABB0; 0xABDC ST R8C, 1606h; 0x6E8C CMPB ZERO_REG, 101Fh">sim e5</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>block entered by a jump</td></tr>
 <tr><td>Extent</td><td>7411-7575 (357 bytes, 111 instructions)</td></tr>
@@ -841,12 +865,12 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>7554-7565</td><td>18</td><td>runs only with a faulty sensor, actuator or input line, or for a stored fault</td><td>runs when R27 != ZERO_REG (754F)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>Cells reached through a pointer register (3 operands): not derived.</li><li>What writes the status word <a class="addr" href="../map/#/v/1606">0x1606</a> in the link to the external chip, and which injector a bit stands for, is unknown; car check C02.</li></ul>
+<ul><li>Cells reached through a pointer register (3 operands): not derived.</li><li>What the external chip measures and which injector a bit stands for is unknown; car check C02.</li></ul>
 </section>
 <section class="entry" id="r-7576">
 <h3>7576 outchk1_observe_window</h3>
 <p>Observation step of the group-1 check: waits more than 15FEh x 10 ms (15FEh = 1 while the check runs) without re-arming, so a feedback line that is low can latch into RBD.4/.5. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
-<p><b>What it does.</b> Observe wait (slots 0x4580, 0x4588 and others). Returns until the ticks since the stamp <a class="addr" href="../map/#/v/15FA">0x15FA</a> are above the window <a class="addr" href="../map/#/v/15FE">0x15FE</a> (1 in normal running), then advances. <span class="badge disasm" title="0x7576 SUB R1C, R7C, 15FAh; 0x757C CMP R1C, 15FEh; 0x7581 JH L_7584; 0x7583 RET; 0x7584 SJMP L_75F2">disasm e1</span></p>
+<p><b>What it does.</b> Observe wait (slots 0x4580, 0x4588 and others). Returns until the ticks since the stamp <a class="addr" href="../map/#/v/15FA">0x15FA</a> are above the window <a class="addr" href="../map/#/v/15FE">0x15FE</a> (1 in normal running, (1 + 1) x 10 ms = 20 ms), then advances. <span class="badge disasm" title="0x7576 SUB R1C, R7C, 15FAh; 0x757C CMP R1C, 15FEh; 0x7581 JH L_7584; 0x7583 RET; 0x7584 SJMP L_75F2">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>target of an indirect jump</td></tr>
 <tr><td>Extent</td><td>7576-7585 (16 bytes, 5 instructions)</td></tr>
@@ -872,6 +896,11 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="../map/#/v/15FE">15FE</a></td><td>RAM</td><td>outchk1_window_time</td><td>read, word</td><td>757C</td></tr>
 <tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, word</td><td>7576 757C</td></tr>
 <tr><td><a class="addr" href="bits.html#v-007C">007C</a></td><td>register</td><td>tick10ms_count</td><td>read, word</td><td>7576</td></tr>
+</tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td>73BF</td><td>observation time of the output test, group 1 (0x15FE); the count has to be passed</td><td>(1 + 1) x 10 ms = 20 ms</td><td>10 ms tick (R7C)</td><td>7576</td></tr>
 </tbody></table>
 <h4>Unknown</h4>
 <p>Nothing is recorded as unknown for this entry.</p>
@@ -1460,7 +1489,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-diagnosis-3.html#c-D230">D230</a></td><td>calibration</td><td>Warning lamp, switch-on delay (constant)</td><td>read, word</td><td>77C3</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-3.html#c-D230">D230</a></td><td>calibration</td><td>Warning lamp, switch-on delay (constant); time: 10 x 10 ms = 0.1 s</td><td>read, word</td><td>77C3</td></tr>
 <tr><td><a class="addr" href="../map/#/v/15BE">15BE</a></td><td>RAM</td><td></td><td>written, word</td><td>77C9</td></tr>
 <tr><td><a class="addr" href="bits.html#v-1886">1886</a></td><td>RAM</td><td>out_0421_copy</td><td>read and written, byte</td><td>77B4 77B9</td></tr>
 <tr><td>0421</td><td>I/O port</td><td></td><td>written, byte</td><td>77BE</td></tr>
@@ -1526,7 +1555,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-diagnosis-3.html#c-D230">D230</a></td><td>calibration</td><td>Warning lamp, switch-on delay (constant)</td><td>read, word</td><td>77FE</td></tr>
+<tr><td><a class="addr" href="cal-diagnosis-3.html#c-D230">D230</a></td><td>calibration</td><td>Warning lamp, switch-on delay (constant); time: 10 x 10 ms = 0.1 s</td><td>read, word</td><td>77FE</td></tr>
 <tr><td><a class="addr" href="../map/#/v/15BE">15BE</a></td><td>RAM</td><td></td><td>written, word</td><td>7804</td></tr>
 <tr><td><a class="addr" href="bits.html#v-1886">1886</a></td><td>RAM</td><td>out_0421_copy</td><td>read and written, byte</td><td>77EA 77EF</td></tr>
 <tr><td>0403</td><td>I/O port</td><td></td><td>written, byte</td><td>77F9</td></tr>
@@ -1951,6 +1980,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>What it does.</b> Main-loop task with two jobs. First, the status bits 2 to 5 of the byte <a class="addr" href="bits.html#v-101E">0x101E</a>. Bit 2 or bit 3 set (mask 0Ch): zeroes the clean counter <a class="addr" href="../map/#/v/15F2">0x15F2</a> and, unless bit 0 is already set, stores the record with code 1Dh (descriptor <a class="addr" href="cal-diagnosis-2.html#c-D152">0xD152</a>), type 01h when bit 2 is set and 02h when only bit 3 is, with RD0 and RD7 as data, and sets bit 0. Bits 2 and 3 both clear with bit 0 set: counts <a class="addr" href="../map/#/v/15F2">0x15F2</a> up each pass; above 19h it heals the record and clears bit 0. Bit 4 or bit 5 set (mask 30h): zeroes the clean counter <a class="addr" href="../map/#/v/15F4">0x15F4</a> and, unless bit 1 is already set (0x7ADB), stores the record with code 02h (descriptor <a class="addr" href="cal-diagnosis-2.html#c-D154">0xD154</a>), type 01h when bit 4 is set and 02h when only bit 5 is, with RD0 and RD7 as data, and sets bit 1. Bits 4 and 5 both clear with bit 1 set: counts <a class="addr" href="../map/#/v/15F4">0x15F4</a> up each pass; above 19h it heals that record and clears bit 1. <span class="badge disasm" title="0x7A5B LDB R27, 101Eh; 0x7A60 ANDB R1C, R27, #0Ch; 0x7A8E LD R54, 4Ch[R6A]; 0x7A98 ORB R55, #01h; 0x7AAD ORB R27, #01h; 0x7A75 CMPB R1C, #19h; 0x7A7A LDBZE R54, 4Ch[R6A]; 0x7AB0 ANDB R1C, R27, #30h; 0x7ADE LD R54, 4Eh[R6A]; 0x7AFD ORB R27, #02h">disasm e1</span></p>
 <p>Then, with interrupts off, it writes <a class="addr" href="bits.html#v-101E">0x101E</a> back: bits 0 and 1 from here, bits 2 to 7 re-read, bit 6 cleared when bits 0 to 5 are all clear. Bit 2 of <a class="addr" href="bits.html#v-1020">0x1020</a> becomes set when bit 0 or 1 of <a class="addr" href="bits.html#v-101E">0x101E</a> or bit 7 of <a class="addr" href="bits.html#v-101C">0x101C</a> is set, otherwise clear. <span class="badge disasm" title="0x7B00 DI; 0x7B01 ANDB R27, #03h; 0x7B09 ANDB R26, #FCh; 0x7B0F ANDB ZERO_REG, R27, #3Fh; 0x7B15 ANDB R27, #BFh; 0x7B1D EI; 0x7B23 ANDB R1C, #FBh; 0x7B30 JBC R1D, 7, L_7B36; 0x7B33 ORB R1C, #04h">disasm e2</span></p>
 <p>Second, the group-2 output check, driven like <a class="addr" href="#r-7387">0x7387</a> by a step pointer, here <a class="addr" href="../map/#/v/17C4">0x17C4</a> with the step table <a class="addr" href="prog-4000.html#d-4604">0x4604</a> to 0x466A (word <a class="addr" href="../map/#/v/17C8">0x17C8</a> stamps the waits, <a class="addr" href="../map/#/v/17CA">0x17CA</a> is the settle time). With bit 6 of <a class="addr" href="bits.html#v-101A">0x101A</a> set it clears the port-2 counters and RBD bits 6, 7 and sets RBE bits 1, 5 from <a class="addr" href="bits.html#v-101C">0x101C</a> OR D00C and returns. Otherwise a pointer inside the table is dispatched; outside it the pointer is reset to <a class="addr" href="prog-4000.html#d-4604">0x4604</a>. As in <a class="addr" href="#r-7387">0x7387</a> steps chain in one pass until a wait step returns; steps of this check refer to this text. <span class="badge disasm" title="0x7B3B LDB R1C, 101Ah; 0x7B43 SCALL S_7E98; 0x7B51 CMP R1C, #4604h; 0x7B57 CMP R1C, #466Ah; 0x7B5D LD R1C, [R1C]; 0x7B60 BR [R1C]; 0x7B69 LD R1C, #4604h; 0x7B6D ST R1C, 17C4h; 0x7B74 ST R7C, 17C8h">disasm e3</span></p>
+<p>Bits 2 to 5 of <a class="addr" href="bits.html#v-101E">0x101E</a> come from the timer interrupt at <a class="addr" href="prog-a000.html#r-A55A">0xA55A</a>. It reads PORT2 bits 6 and 7 after each switching
+of the two idle-valve outputs; a line that is low in only one of the two output states for eight readings is a
+fault. Bits 2 and 3 stand for the first output, bits 4 and 5 for the second. While bit 2 of <a class="addr" href="bits.html#v-1020">0x1020</a> is set, the
+engine runs on other idle fuel and idle spark tables and without lambda control. <span class="badge sim" title="tests/test_open_questions_slow.py (run idle_valve_status, with assumed status lines); 0xA5D3 ORB R5E, #04h; 0xA5E5 ORB R5E, #08h; 0xA5CE ORB R5E, #10h; 0xA5EA ORB R5E, #20h">sim e5</span></p>
 <p><b>When it runs.</b> Once per main-loop pass, at 0x50D8, after <a class="addr" href="#r-7FF2">0x7FF2</a>. <span class="badge disasm" title="0x50D8 LCALL S_7A5B">disasm e4</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>called routine</td></tr>
@@ -1958,6 +1991,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>System</td><td>diag</td></tr>
 <tr><td>Level of the description</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
 <tr><td>Evidence</td><td>listing 7A5B-7B79, 7EA4. instructions pinned by a test: 7A7A LDBZE R54, 4Ch[R6A]</td></tr>
+<tr><td>Explained in</td><td><a href="09-idle.html#evidence">9. Idle</a></td></tr>
 <tr><td>Branches and ends</td><td>16 conditional branches; RET at 7B79</td></tr>
 <tr><td>Simulator</td><td>175 of 287 bytes never ran in the 45 simulator runs behind the code close-out; the blocks and their conditions are in the table below</td></tr>
 </tbody></table>
@@ -2026,6 +2060,11 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="../map/#/v/00D0">00D0</a></td><td>register</td><td>rpm_div40</td><td>read, byte</td><td>7AA0 7AF0</td></tr>
 <tr><td><a class="addr" href="../map/#/v/00D7">00D7</a></td><td>register</td><td>coolant_temp</td><td>read, byte</td><td>7AA5 7AF5</td></tr>
 </tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td>7A75</td><td>clear passes before fault 029 heals (0x15F2); the count has to be passed</td><td>(25 + 1) x pass time: no fixed time; 0.65 s with a pass of 25 ms (idle recording)</td><td>main-loop pass</td><td>7A6E</td></tr>
+</tbody></table>
 <p>2 operand(s) go through a pointer register; the cells they reach are not derived here.</p>
 <h4>Never run in the simulator</h4>
 <table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
@@ -2041,14 +2080,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>7B62-7B79</td><td>24</td><td>runs only when the control unit fails one of its own checks</td><td>runs when (R1C &lt; #4604h (7B51)); or (R1C &gt; #466Ah (7B57)); purpose: step pointer 17C4h outside its table (guard)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>Cells reached through a pointer register (2 operands): not derived.</li><li>What writes bits 2 to 5 of <a class="addr" href="bits.html#v-101E">0x101E</a> and what a bit stands for is unknown (the annotations name them idle-actuator coils; that name is document-level); car check I01.</li></ul>
+<ul><li>Cells reached through a pointer register (2 operands): not derived.</li><li>Which electrical fault pulls a status line low is unknown; car check I01.</li></ul>
 </section>
 <section class="entry" id="r-7B7A">
 <h3>7B7A outchk2_idle_slot</h3>
 <p>Resting step of the group-2 check (slot 4604h): starts the PORT2.6 sequence (4606h) or, by D00C bits 5 and 1, one of four PORT2.7 sequences (4618h, 462Ah, 4634h, 463Eh); every 20 s re-checks stored group-2 or idle-coil faults (4640h); else keeps the RBE inhibits. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> Resting step of the group-2 check (slot <a class="addr" href="prog-4000.html#d-4604">0x4604</a>, see <a class="addr" href="#r-7A5B">0x7A5B</a>). With RBD bit 6 set and bit 6 of <a class="addr" href="bits.html#v-1020">0x1020</a> clear it jumps to slot 0x4606 (the port-2-bit-6 sequence). With RBD bit 7 set and bit 7 of <a class="addr" href="bits.html#v-1020">0x1020</a> clear it picks the sequence from D00C bits 5 and 1: neither slot 0x4618, bit 1 only 0x4634, bit 5 only 0x462A, both 0x463E. <span class="badge disasm" title="0x7B7A LDB R26, 1020h; 0x7B7F JBC RBD, 6, L_7B8B; 0x7B82 JBS R26, 6, L_7B8B; 0x7B85 LD R1C, #4606h; 0x7B8B JBC RBD, 7, L_7BB7; 0x7B8E JBS R26, 7, L_7BB7; 0x7B91 LD R1C, #4618h; 0x7B9A JBS R1E, 5, L_7BA2; 0x7B9D JBS R1E, 1, L_7BAB; 0x7BA5 LD R1C, #462Ah; 0x7BAB LD R1C, #4634h; 0x7BB1 LD R1C, #463Eh">disasm e1</span></p>
-<p>Otherwise, if <a class="addr" href="bits.html#v-101C">0x101C</a> has bit 1 or 5 or bit 7, or <a class="addr" href="bits.html#v-101E">0x101E</a> has bit 0 or 1, and at least 07D0h ticks have passed since <a class="addr" href="../map/#/v/17C8">0x17C8</a>, it jumps to slot 0x4640 (review). If no such bit is set, or the time has not passed, it rebuilds RBE bits 1 and 5 from <a class="addr" href="bits.html#v-101C">0x101C</a> OR D00C and returns. <span class="badge disasm" title="0x7BB7 LDB R1C, 101Ch; 0x7BBC ANDB ZERO_REG, R1C, #22h; 0x7BC2 JBS R1C, 7, L_7BD1; 0x7BCA ANDB R1D, #03h; 0x7BD1 SUB R1E, R7C, 17C8h; 0x7BD7 CMP R1E, #07D0h; 0x7BDD LD R1C, #4640h; 0x7BCF SJMP L_7EA4">disasm e2</span></p>
+<p>Otherwise, if <a class="addr" href="bits.html#v-101C">0x101C</a> has bit 1 or 5 or bit 7, or <a class="addr" href="bits.html#v-101E">0x101E</a> has bit 0 or 1, and at least 07D0h ticks (2000 x 10 ms = 20 s) have passed since <a class="addr" href="../map/#/v/17C8">0x17C8</a>, it jumps to slot 0x4640 (review). If no such bit is set, or the time has not passed, it rebuilds RBE bits 1 and 5 from <a class="addr" href="bits.html#v-101C">0x101C</a> OR D00C and returns. <span class="badge disasm" title="0x7BB7 LDB R1C, 101Ch; 0x7BBC ANDB ZERO_REG, R1C, #22h; 0x7BC2 JBS R1C, 7, L_7BD1; 0x7BCA ANDB R1D, #03h; 0x7BD1 SUB R1E, R7C, 17C8h; 0x7BD7 CMP R1E, #07D0h; 0x7BDD LD R1C, #4640h; 0x7BCF SJMP L_7EA4">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>target of an indirect jump</td></tr>
 <tr><td>Extent</td><td>7B7A-7BE2, 7EA4-7EA8 (110 bytes, 33 instructions)</td></tr>
@@ -2085,6 +2124,11 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-0026">0026</a></td><td>register</td><td>raw_26</td><td>read and written, byte</td><td>7B7A 7B82 7B8E</td></tr>
 <tr><td><a class="addr" href="bits.html#v-007C">007C</a></td><td>register</td><td>tick10ms_count</td><td>read, word</td><td>7BD1</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00BD">00BD</a></td><td>register</td><td></td><td>read, byte</td><td>7B7F 7B8B</td></tr>
+</tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td>7BD7</td><td>pause between two rounds of the output test, group 2</td><td>2000 x 10 ms = 20 s</td><td>10 ms tick (R7C)</td><td>7BD7</td></tr>
 </tbody></table>
 <h4>Never run in the simulator</h4>
 <table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
@@ -2127,13 +2171,19 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, word</td><td>7BE5 7BEB</td></tr>
 <tr><td><a class="addr" href="bits.html#v-007C">007C</a></td><td>register</td><td>tick10ms_count</td><td>read, word</td><td>7BE5 7BF2</td></tr>
 </tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td>7C06</td><td>settling time of the output test, group 2 (0x17CA); the count has to be passed</td><td>(15 + 1) x 10 ms = 0.16 s</td><td>10 ms tick (R7C)</td><td>7BEB</td></tr>
+<tr><td>7C1B</td><td>settling time of the output test, group 2 (0x17CA); the count has to be passed</td><td>(15 + 1) x 10 ms = 0.16 s</td><td>10 ms tick (R7C)</td><td>7BEB</td></tr>
+</tbody></table>
 <h4>Unknown</h4>
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-7BF9">
 <h3>7BF9 outchk2_observe_window</h3>
 <p>Observation step of the group-2 check: waits until R7C - 17C8h &gt; 2 (more than 20 ms) without re-arming, so a low PORT2.6/.7 line (needs 11 ms) can latch. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
-<p><b>What it does.</b> Observe wait of the group-2 check. Returns until the ticks since <a class="addr" href="../map/#/v/17C8">0x17C8</a> are above 2, then advances the pointer <a class="addr" href="../map/#/v/17C4">0x17C4</a> by 2. <span class="badge disasm" title="0x7BF9 SUB R1C, R7C, 17C8h; 0x7BFF CMP R1C, #0002h; 0x7C03 JH L_7BF7; 0x7C05 RET">disasm e1</span></p>
+<p><b>What it does.</b> Observe wait of the group-2 check. Returns until the ticks since <a class="addr" href="../map/#/v/17C8">0x17C8</a> are above 2 ((2 + 1) x 10 ms = 30 ms), then advances the pointer <a class="addr" href="../map/#/v/17C4">0x17C4</a> by 2. <span class="badge disasm" title="0x7BF9 SUB R1C, R7C, 17C8h; 0x7BFF CMP R1C, #0002h; 0x7C03 JH L_7BF7; 0x7C05 RET">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>target of an indirect jump</td></tr>
 <tr><td>Extent</td><td>7BF9-7C05 (13 bytes, 4 instructions)</td></tr>
@@ -2159,12 +2209,17 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, word</td><td>7BF9 7BFF</td></tr>
 <tr><td><a class="addr" href="bits.html#v-007C">007C</a></td><td>register</td><td>tick10ms_count</td><td>read, word</td><td>7BF9</td></tr>
 </tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td>7BFF</td><td>observation time of the output test, group 2; the count has to be passed</td><td>(2 + 1) x 10 ms = 30 ms</td><td>10 ms tick (R7C)</td><td>7BFF</td></tr>
+</tbody></table>
 <h4>Unknown</h4>
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-7C06">
 <h3>7C06 outchk2_tev_line_high</h3>
-<p>Group-2 step: inhibits normal control of the 0421h bit 0 output (RBE.5) and drives it high, then a 150 ms settle. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Group-2 step: inhibits normal control of the 0421h bit 0 output (RBE.5) and drives it high, then a 160 ms settle. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> Line high of the output with code 24h (bit 0 of latch 0x0421): sets <a class="addr" href="../map/#/v/17CA">0x17CA</a> to 0Fh, stamps <a class="addr" href="../map/#/v/17C8">0x17C8</a>, sets RBE bit 5, sets bit 0 of the latch (<a class="addr" href="#r-7F7B">0x7F7B</a>), advances. <span class="badge disasm" title="0x7C06 LD R1C, #000Fh; 0x7C0A ST R1C, 17CAh; 0x7C0F ST R7C, 17C8h; 0x7C14 ORB RBE, #20h; 0x7C17 SCALL S_7F7B; 0x7C19 SJMP L_7D86">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -2194,12 +2249,17 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-007C">007C</a></td><td>register</td><td>tick10ms_count</td><td>read, word</td><td>7C0F</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00BE">00BE</a></td><td>register</td><td>output_holdoff_flags</td><td>read and written, byte</td><td>7C14</td></tr>
 </tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td>7C06</td><td>settling time of the output test, group 2 (0x17CA); the count has to be passed</td><td>(15 + 1) x 10 ms = 0.16 s</td><td>10 ms tick (R7C)</td><td>7BEB</td></tr>
+</tbody></table>
 <h4>Unknown</h4>
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-7C1B">
 <h3>7C1B outchk2_out26_line_high</h3>
-<p>Group-2 step: inhibits normal control of the 08FEh bit 1 output (RBE.1) and drives it high, then a 150 ms settle. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Group-2 step: inhibits normal control of the 08FEh bit 1 output (RBE.1) and drives it high, then a 160 ms settle. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> Line high of the output with code 26h (bit 1 of RA4, port byte <a class="addr" href="../map/#/v/08FE">0x08FE</a>): settle time 0Fh, stamps <a class="addr" href="../map/#/v/17C8">0x17C8</a>, sets RBE bit 1, sets that bit (<a class="addr" href="#r-7FB3">0x7FB3</a>), advances. <span class="badge disasm" title="0x7C1B LD R1C, #000Fh; 0x7C1F ST R1C, 17CAh; 0x7C29 ORB RBE, #02h; 0x7C2C SCALL S_7FB3; 0x7C2E SJMP L_7D86">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -2228,6 +2288,11 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, word</td><td>7C1B 7C1F</td></tr>
 <tr><td><a class="addr" href="bits.html#v-007C">007C</a></td><td>register</td><td>tick10ms_count</td><td>read, word</td><td>7C24</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00BE">00BE</a></td><td>register</td><td>output_holdoff_flags</td><td>read and written, byte</td><td>7C29</td></tr>
+</tbody></table>
+<h4>Times</h4>
+<p>Stock count, formula and result for every count of time that is counted here. A time has the level of its count; the clocks are explained in chapter 3.</p>
+<table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
+<tr><td>7C1B</td><td>settling time of the output test, group 2 (0x17CA); the count has to be passed</td><td>(15 + 1) x 10 ms = 0.16 s</td><td>10 ms tick (R7C)</td><td>7BEB</td></tr>
 </tbody></table>
 <h4>Unknown</h4>
 <p>Nothing is recorded as unknown for this entry.</p>
@@ -2945,6 +3010,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h3>7E35 outchk2_pass_end</h3>
 <p>End of a group-2 check pass (slot 466Ah): clears 1020h bit 6 / 7 for each PORT2.6 / PORT2.7 line that is high again, writes 1602h (2233h if a line is low, 0213h if only PORT2.7 is), heals the group fault 0x65 when both lines are high, then back to the resting step. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Pass end of group 2 (slot 0x466A). With RBD bit 6 set: clears bit 7 of <a class="addr" href="bits.html#v-1020">0x1020</a> when RBD bit 7 is clear, writes 2233h to <a class="addr" href="../map/#/v/1602">0x1602</a>, stores <a class="addr" href="bits.html#v-1020">0x1020</a>, clears bit 6 of <a class="addr" href="bits.html#v-101E">0x101E</a>. With RBD bit 6 clear: clears bit 6 of <a class="addr" href="bits.html#v-1020">0x1020</a> and uses 0213h for <a class="addr" href="../map/#/v/1602">0x1602</a>; with RBD bit 7 set it then takes the same exit, with it clear it clears bit 7 of <a class="addr" href="bits.html#v-1020">0x1020</a> too and heals the record with code 65h when bit 7 of <a class="addr" href="bits.html#v-101C">0x101C</a> is set, clearing that bit. Last it stamps <a class="addr" href="../map/#/v/17C8">0x17C8</a>, clears the port-2 counters, and the next slot is <a class="addr" href="prog-4000.html#d-4604">0x4604</a>. <span class="badge disasm" title="0x7E35 LDB R1C, 1020h; 0x7E3A JBC RBD, 6, L_7E62; 0x7E3D JBS RBD, 7, L_7E43; 0x7E40 ANDB R1C, #7Fh; 0x7E43 LD R1E, #2233h; 0x7E52 ST R1E, 1602h; 0x7E62 ANDB R1C, #BFh; 0x7E65 LD R1E, #0213h; 0x7E69 JBS RBD, 7, L_7E47; 0x7E7C LDBZE R54, 70h[R6A]; 0x7E80 LCALL S_6F69; 0x7E8B ST R7C, 17C8h; 0x7E92 LD R1C, #4604h">disasm e1</span></p>
+<p><a class="addr" href="../map/#/v/1602">0x1602</a> holds the two output commands that switch the idle valve while its line test runs. 2213h leaves the two
+outputs opposite to each other as in normal drive, 2233h sets both to 1, 0213h both to 0. <span class="badge disasm" title="0xA5A9 JBS R5E, 6, L_A606; 0xA606 LDB HSO_TIME, 1602h; 0xA615 LDB HSO_TIME, 1603h">disasm e2</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>target of an indirect jump</td></tr>
 <tr><td>Extent</td><td>7E35-7E97 (99 bytes, 28 instructions)</td></tr>
@@ -2980,7 +3047,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a class="addr" href="bits.html#v-00BD">00BD</a></td><td>register</td><td></td><td>read, byte</td><td>7E3A 7E3D 7E69</td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>What the word <a class="addr" href="../map/#/v/1602">0x1602</a> controls is unknown; no test known.</li></ul>
+<p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-7E98">
 <h3>7E98 outchk2_debounce_rearm</h3>
@@ -3707,7 +3774,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
   var D = document, root = D.documentElement, main = D.getElementById('content');
   if (!main || !root.classList || !window.getComputedStyle || !D.createRange) return;
   var SIZES = [14, 16, 19], S = {sizeIx: 1, spread: 0, list: [], pages: [], items: [], nodes: [],
-    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}};
+    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}, anchor: null};
   var el = function (tag, cls, text) {
     var e = D.createElement(tag);
     if (cls) e.className = cls;
@@ -4316,7 +4383,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
     S.shown = [];
     S.ms = Math.round(performance.now() - t0);
     S.ready = true;
-    if (keep) showPage(pageOfKey(S.pages, keep), false);
+    /* the entry a link opened stays in view when the pages change; else the first block shown before */
+    if (S.anchor) goHash('#' + encodeURIComponent(S.anchor), false);
+    else if (keep) showPage(pageOfKey(S.pages, keep), false);
     else goHash(location.hash, false);
   }
 
@@ -4414,17 +4483,20 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
     var s = S.spread + d;
     if (s < 0) { if (relHref('prev')) location.href = relHref('prev') + '#rd-end'; return; }
     if (s >= S.list.length) { if (relHref('next')) location.href = relHref('next'); return; }
+    S.anchor = null;
     show(s);
     setUrl();
   }
 
   function goHash(h, focus) {
     var q = parseHash(h);
+    S.anchor = null;
     if (q.first) return show(0, focus);
     if (q.last) return show(S.list.length - 1, focus);
     if (q.key) return showPage(pageOfKey(S.pages, q.key), focus);
     var p = S.idPage[q.id];
     if (p === undefined || p < 0) return show(0, focus);
+    S.anchor = q.id;
     showPage(p, false);
     var t = D.getElementById(q.id);
     if (t && focus !== false) {
@@ -4515,6 +4587,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
       d = e.shiftKey ? -1 : 1;
     } else if (k === 'Home' || k === 'End') {
       e.preventDefault();
+      S.anchor = null;
       show(k === 'Home' ? 0 : S.list.length - 1);
       return setUrl();
     }
@@ -4551,9 +4624,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
             shown: S.shown.slice(), nums: S.shown.map(function (k) { return S.pages[k].num; }), label: count.textContent, ms: S.ms, parts: S.parts, fixes: S.fixes, passes: S.passes, geometry: S.g, pages: S.pages.length};
   };
   api.turn = turn;
-  api.show = show;
+  api.show = function (s, focus) { S.anchor = null; show(s, focus); };
   api.goHash = goHash;
-  api.layout = function () { S.breaks = {}; layout([0, 0]); };
+  api.layout = function () { S.breaks = {}; S.anchor = null; layout([0, 0]); };
   window.bookReader = api;
 })();
 </script></body></html>

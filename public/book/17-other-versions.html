@@ -99,7 +99,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="17-other-versions" data-part="I" data-kind="chapter"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a class="cur" aria-current="true" href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary and the figures.</div><p class="rev-stamp"><span>Last updated 26 December 2026, revision 5. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="17-other-versions" data-part="I" data-kind="chapter"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a class="cur" aria-current="true" href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary.</div><p class="rev-stamp"><span>Last updated 26 December 2026, revision 6. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -178,6 +178,46 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h2 id="how-it-works">How it works</h2>
 <h3 id="which-chip-belongs-to-which-version">Which chip belongs to which version</h3>
 <ul><li>The software numbers in this book are the numbers stored in the chip files. The control-unit hardware numbers are: 623, 715, 609 and 177 on 0261200413; 965 on 0261203506; 689 on 0261200404; 081 on 0261203075; 122 on 0261200412. <span class="badge disasm" title="proof/versions/*_tables.csv; tests/test_version_tables.py (pinned counts, flags re-read from the ROM bytes, 715 against the older address list); catalog/roms.csv (hardware and software numbers) (notes/versions.md)">disasm e1</span></li><li>The chassis letters that the programming records of the catalogued chips suggest are mostly E36 for 623, 609 and 965 (965 with the M3 mark), E36 (mostly with the M3 mark) and E34 for 715, E34 for 177, E32 and E34 for 689, E36 M3 for 081 and E34 M5 for 122. A programming record is written when a chip is programmed; it does not prove which car the software fits. <span class="badge unproven" title="catalog/stock_classification.csv and catalog/STOCK_CATALOG.md (chassis guess from the decoded programming record) (catalog/STOCK_CATALOG.md)">unproven e9</span></li><li>The table of applications (software number against car and engine) is not part of this edition. <span class="badge unproven">unproven</span></li></ul>
+<figure id="fig-version-guide" class="fig fig-column fig-block" data-level="disasm">
+<svg role="img" aria-labelledby="svg-version-guide-t svg-version-guide-d" width="437" height="323" viewBox="0 0 437 323" font-family="sans-serif" class="fig-svg">
+<title id="svg-version-guide-t">How much of this book fits your chip</title>
+<desc id="svg-version-guide-d">Decision chart. Software 623: the book applies as written. 715 or 965: all 149 tables are found again, at shifted addresses. 609 or 177: 148 and 146 tables are found again and the calibration starts 4096 bytes later. 689, 081 and 122 have another layout and only the general method carries over.</desc>
+<defs><marker id="svg-version-guide-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#111"/></marker></defs>
+<rect x="0" y="0" width="437" height="323" fill="#fff"/>
+<g fill="none" stroke="#111" stroke-width="1.3">
+<path d="M109,31 L69.5,31 L69.5,85" marker-end="url(#svg-version-guide-arrow)"/>
+<path d="M147.7,52 L147.7,72.5 L225.9,72.5 L225.9,85" marker-end="url(#svg-version-guide-arrow)"/>
+<path d="M144.2,106 L132.2,106 L132.2,147.5 L62.1,147.5 L62.1,160" marker-end="url(#svg-version-guide-arrow)"/>
+<path d="M225.9,127 L225.9,167.5" marker-end="url(#svg-version-guide-arrow)"/>
+<path d="M225.9,209.5 L225.9,241" marker-end="url(#svg-version-guide-arrow)"/>
+<path d="M307.5,188.5 L374.7,188.5 L374.7,248.5" marker-end="url(#svg-version-guide-arrow)"/>
+</g>
+<g><path d="M147.7,10 L186.4,31 L147.7,52 L109,31 Z" fill="#ececec" stroke="#111" stroke-width="1.4"/><text x="147.7" y="34.5" font-size="12" text-anchor="middle">623?</text></g>
+<g><rect x="24.7" y="85" width="89.5" height="42" rx="21" fill="#fff" stroke="#111" stroke-width="2.2"/><text x="69.5" y="102" font-size="12" text-anchor="middle">The book</text><text x="69.5" y="117" font-size="12" text-anchor="middle">applies</text></g>
+<g><path d="M225.9,85 L307.5,106 L225.9,127 L144.2,106 Z" fill="#ececec" stroke="#111" stroke-width="1.4"/><text x="225.9" y="109.5" font-size="12" text-anchor="middle">715 or 965?</text></g>
+<g><rect x="10" y="160" width="104.2" height="57" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="62.1" y="177" font-size="12" text-anchor="middle">All 149 found</text><text x="62.1" y="192" font-size="12" text-anchor="middle">again, at other</text><text x="62.1" y="207" font-size="12" text-anchor="middle">addresses</text></g>
+<g><path d="M225.9,167.5 L307.5,188.5 L225.9,209.5 L144.2,188.5 Z" fill="#ececec" stroke="#111" stroke-width="1.4"/><text x="225.9" y="192" font-size="12" text-anchor="middle">609 or 177?</text></g>
+<g><rect x="159.2" y="241" width="133.4" height="72" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="225.9" y="258" font-size="12" text-anchor="middle">148 and 146 tables</text><text x="225.9" y="273" font-size="12" text-anchor="middle">found again;</text><text x="225.9" y="288" font-size="12" text-anchor="middle">calibration starts</text><text x="225.9" y="303" font-size="12" text-anchor="middle">at 0xE002</text></g>
+<g><rect x="322.6" y="248.5" width="104.2" height="57" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="374.7" y="265.5" font-size="12" text-anchor="middle">689, 081, 122:</text><text x="374.7" y="280.5" font-size="12" text-anchor="middle">another</text><text x="374.7" y="295.5" font-size="12" text-anchor="middle">layout</text></g>
+<rect x="81.3" y="17" width="25.7" height="13" fill="#fff"/><text x="84.3" y="27" font-size="11" font-weight="bold">yes</text>
+<rect x="150.7" y="53" width="20.1" height="13" fill="#fff"/><text x="153.7" y="63" font-size="11" font-weight="bold">no</text>
+<rect x="116.5" y="92" width="25.7" height="13" fill="#fff"/><text x="119.5" y="102" font-size="11" font-weight="bold">yes</text>
+<rect x="228.9" y="128" width="20.1" height="13" fill="#fff"/><text x="231.9" y="138" font-size="11" font-weight="bold">no</text>
+<rect x="228.9" y="210.5" width="25.7" height="13" fill="#fff"/><text x="231.9" y="220.5" font-size="11" font-weight="bold">yes</text>
+<rect x="309.5" y="174.5" width="20.1" height="13" fill="#fff"/><text x="312.5" y="184.5" font-size="11" font-weight="bold">no</text>
+</svg>
+<details class="fig-steps"><summary>The steps in words</summary><ol><li>Question: 623? yes: step 2; no: step 3.</li><li>End: The book
+applies</li><li>Question: 715 or 965? yes: step 4; no: step 5.</li><li>Step: All 149 found
+again, at other
+addresses Then: end.</li><li>Question: 609 or 177? yes: step 6; no: step 7.</li><li>Step: 148 and 146 tables
+found again;
+calibration starts
+at 0xE002 Then: end.</li><li>Step: 689, 081, 122:
+another
+layout Then: end.</li></ol></details>
+<figcaption><b>How much of this book fits your chip.</b> Follow the software number stored in the chip file. For every version but 623 the meaning and the unit of a table are not checked, even where the table is found again. The address lists of section "Finding your table" give the places. <span class="badge disasm" title="proof/versions/*_tables.csv; tests/test_version_tables.py (pinned counts, flags re-read from the ROM bytes, 715 against the older address list); catalog/roms.csv (hardware and software numbers)">disasm e1</span></figcaption>
+</figure>
+
 <h3 id="how-the-layouts-differ">How the layouts differ</h3>
 <ul><li>623, 715, 965, 609, 177 and 404 are 64 KB files laid out like 623: program from <a class="addr" href="prog-4000.html#d-4000">0x4000</a>, then the calibration area with its table index. 623, 715 and 965 start the calibration at <a class="addr" href="cal-other.html#c-D002">0xD002</a>, 609 and 177 at 0xE002, 404 at 0xC000. <span class="badge disasm" title="descriptor words of the five images (romlib); byte compare of 0x2000-0x3FFF and 0x33AE-0x35A7 against 623; tests/test_version_tables.py (notes/mask-rom.md)">disasm e5</span></li><li>In all of these, the 8 KB at 0x2000-0x3FFF are the same bytes as in 623, and so are the table lookup routines at 0x33AE-0x35A7. <span class="badge disasm" title="descriptor words of the five images (romlib); byte compare of 0x2000-0x3FFF and 0x33AE-0x35A7 against 623; tests/test_version_tables.py (notes/mask-rom.md)">disasm e5</span></li><li>That the chip really runs its internal copy of that area and not the copy in the file depends on a pin level on the processor. <span class="badge unproven" title="proof/versions/*_tables.csv; tests/test_version_tables.py (pinned counts, flags re-read from the ROM bytes, 715 against the older address list); catalog/roms.csv (hardware and software numbers) (notes/versions.md)">unproven e1</span></li><li>075 and 412 files are 32 KB and map to the upper half of the address space, 0x8000-0xFFFF. The built-in program, the vectors and the 8 KB area at 0x2000-0x3FFF are not in the file. <span class="badge disasm" title="listings 404, 075, 412; tests/test_other_layouts_slow.py (notes/other-layouts.md)">disasm e7</span></li><li>On 075 and 412 the entry points of the program are taken from sister chips (585 and 584). They hold if these chips carry the same built-in program, which every check agrees with but no dump proves. <span class="badge unproven" title="listings 404, 075, 412; tests/test_other_layouts_slow.py (notes/other-layouts.md)">unproven e7</span></li><li>A 64 KB file of a 075 chip can hold two images. In the four files examined both halves carry the same descriptor words and the same table-index words, and only the upper half's checksum is valid. <span class="badge disasm" title="files ae77931e, 2bcf6424, a3a0c2a4, 8d431990 of catalog/roms.csv, both halves; tests/test_version_tables.py (notes/other-layouts.md)">disasm e8</span></li></ul>
 <h3 id="finding-your-table-the-address-maps">Finding your table: the address maps</h3>
@@ -200,7 +240,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Key</th><th>Code address, test name or dump</th><th>Note file</th></tr></thead><tbody><tr><td>e1</td><td>proof/versions/*_tables.csv; tests/test_version_tables.py (pinned counts, flags re-read from the ROM bytes, 715 against the older address list); catalog/roms.csv (hardware and software numbers)</td><td>notes/versions.md</td></tr><tr><td>e2</td><td>listing 623 ADD5 (CMP R40,0030h[R68]); 715 5CE9-5CFD and B535; 965 5B61-5B75 and ADE9; ROM bytes at <a class="addr" href="cal-limits.html#c-D032">0xD032</a> and at the new curves; tests/test_version_tables.py</td><td>notes/versions.md</td></tr><tr><td>e3</td><td>proof/xversion/routines_715.csv, routines_965.csv, routines_609.csv, routines_177.csv; tests/test_xversion.py</td><td>notes/cross-version-naming.md</td></tr><tr><td>e4</td><td>listing 715 41A8, 8499, 92A3; proof/xversion/added_715.csv; proof/versions/routines_only.csv</td><td>notes/versions.md</td></tr><tr><td>e5</td><td>descriptor words of the five images (romlib); byte compare of 0x2000-0x3FFF and 0x33AE-0x35A7 against 623; tests/test_version_tables.py</td><td>notes/mask-rom.md</td></tr><tr><td>e6</td><td>byte compare of 0x33AE-0x35A7 on 404 against 623; tests/test_version_tables.py</td><td>notes/other-layouts.md</td></tr><tr><td>e7</td><td>listings 404, 075, 412; tests/test_other_layouts_slow.py</td><td>notes/other-layouts.md</td></tr><tr><td>e8</td><td>files ae77931e, 2bcf6424, a3a0c2a4, 8d431990 of catalog/roms.csv, both halves; tests/test_version_tables.py</td><td>notes/other-layouts.md</td></tr><tr><td>e9</td><td>catalog/stock_classification.csv and catalog/STOCK_CATALOG.md (chassis guess from the decoded programming record)</td><td>catalog/STOCK_CATALOG.md</td></tr><tr><td>e10</td><td>proof/versions/*_constants.csv</td><td>notes/versions.md</td></tr><tr><td>e11</td><td>annotations/symbols.yaml entry rev_limit (<a class="addr" href="cal-limits.html#c-D032">0xD032</a>: reader 0xADD5, simulator scenario cut at 26007, none at 25990 or below; 623 only)</td><td>annotations/symbols.yaml</td></tr></tbody></table>
 <h2 id="not-settled">Not settled</h2>
 <ul><li>Whether the chip runs its internal program or the copy in the file, which decides how far the identical 0x2000-0x3FFF area matters. A voltage reading on the processor's EA pin would settle it. (test H02) <span class="badge unproven">unproven</span></li><li>Whether the identification fields of a chip match the numbers printed on the control unit's label, which decides how to tell versions apart on a car. (test H04) <span class="badge unproven">unproven</span></li><li>The meaning, unit and scale of every table and constant on another version, including the new curve of 715 and 965. No test known. <span class="badge unproven">unproven</span></li><li>The lookup rule, entry points and tables of 075 and 412. No test known. <span class="badge unproven">unproven</span></li><li>Which half of a two-image 075 file the board addresses. No test known. <span class="badge unproven">unproven</span></li></ul>
-<div class="foot">Proof markers in this chapter: 0 car-confirmed, 1 sim-confirmed, 23 disasm-confirmed, 17 unproven. Hover a marker to see its evidence.</div>
+<div class="foot">Proof markers in this chapter: 0 car-confirmed, 1 sim-confirmed, 24 disasm-confirmed, 17 unproven. Hover a marker to see its evidence.</div>
 <div class="pn"><span><a rel="prev" href="16-how-the-proofs-were-made.html">&larr; 16. How the proofs were made</a></span><span><a rel="next" href="18-open-questions.html">18. Open questions &rarr;</a></span></div></main></div><script>/* Book reader: shows <main id="content"> as fixed-size pages, two at a time on a wide screen
    (one on a narrow one), turned a whole spread at a time. Self-contained: no network, no build step.
    Without this script the page reads top to bottom; print always gives the plain page. */
@@ -350,7 +390,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
   var D = document, root = D.documentElement, main = D.getElementById('content');
   if (!main || !root.classList || !window.getComputedStyle || !D.createRange) return;
   var SIZES = [14, 16, 19], S = {sizeIx: 1, spread: 0, list: [], pages: [], items: [], nodes: [],
-    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}};
+    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}, anchor: null};
   var el = function (tag, cls, text) {
     var e = D.createElement(tag);
     if (cls) e.className = cls;
@@ -959,7 +999,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
     S.shown = [];
     S.ms = Math.round(performance.now() - t0);
     S.ready = true;
-    if (keep) showPage(pageOfKey(S.pages, keep), false);
+    /* the entry a link opened stays in view when the pages change; else the first block shown before */
+    if (S.anchor) goHash('#' + encodeURIComponent(S.anchor), false);
+    else if (keep) showPage(pageOfKey(S.pages, keep), false);
     else goHash(location.hash, false);
   }
 
@@ -1057,17 +1099,20 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
     var s = S.spread + d;
     if (s < 0) { if (relHref('prev')) location.href = relHref('prev') + '#rd-end'; return; }
     if (s >= S.list.length) { if (relHref('next')) location.href = relHref('next'); return; }
+    S.anchor = null;
     show(s);
     setUrl();
   }
 
   function goHash(h, focus) {
     var q = parseHash(h);
+    S.anchor = null;
     if (q.first) return show(0, focus);
     if (q.last) return show(S.list.length - 1, focus);
     if (q.key) return showPage(pageOfKey(S.pages, q.key), focus);
     var p = S.idPage[q.id];
     if (p === undefined || p < 0) return show(0, focus);
+    S.anchor = q.id;
     showPage(p, false);
     var t = D.getElementById(q.id);
     if (t && focus !== false) {
@@ -1158,6 +1203,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
       d = e.shiftKey ? -1 : 1;
     } else if (k === 'Home' || k === 'End') {
       e.preventDefault();
+      S.anchor = null;
       show(k === 'Home' ? 0 : S.list.length - 1);
       return setUrl();
     }
@@ -1194,9 +1240,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
             shown: S.shown.slice(), nums: S.shown.map(function (k) { return S.pages[k].num; }), label: count.textContent, ms: S.ms, parts: S.parts, fixes: S.fixes, passes: S.passes, geometry: S.g, pages: S.pages.length};
   };
   api.turn = turn;
-  api.show = show;
+  api.show = function (s, focus) { S.anchor = null; show(s, focus); };
   api.goHash = goHash;
-  api.layout = function () { S.breaks = {}; layout([0, 0]); };
+  api.layout = function () { S.breaks = {}; S.anchor = null; layout([0, 0]); };
   window.bookReader = api;
 })();
 </script></body></html>

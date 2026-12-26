@@ -113,7 +113,10 @@ var main = document.getElementById('main'), why = document.getElementById('why')
 if (!E) { main.innerHTML = '<div class="err">data.js did not load. Keep index.html and data.js in the same folder.</div>'; return; }
 
 // ------------------------------------------------------------------ helpers
-function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function escRaw(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+// ~~old formula~~ in a text: struck through where it is read as text (txt), without the marks everywhere else (esc)
+function esc(s) { return escRaw(s).replace(/~~/g, ''); }
+function txt(s) { return escRaw(s).replace(/~~([^~<>\n]+)~~/g, '<s>$1</s>').replace(/~~/g, ''); }
 function h4(n) { n = String(n).toUpperCase(); while (n.length < 4) n = '0' + n; return n; }
 function arr(x) { return Array.isArray(x) ? x : []; }
 function obj(x) { return x && typeof x === 'object' ? x : {}; }
@@ -123,11 +126,11 @@ var M0 = Object.assign({}, M), C0 = Object.assign({}, C), userRom = null;   // b
 var STATUS_TXT = {'unknown':'nobody knows yet','inferred':'a guess made while building the knowledge base','unproven':'stated by a source, not proven',
   'disasm-confirmed':'shown by reading the disassembly','sim-confirmed':'shown in the simulator','car-confirmed':'shown on a car'};
 var VERDICT_TXT = {
-  'confirmed': 'The master XDF entry is right: address, size, equation and meaning all checked.',
-  'identified': 'The master entry had no meaning or only a hedge; the proof run found out what the bytes are.',
+  'confirmed': 'The row of the reference definition is right: address, size, equation and meaning all checked.',
+  'identified': 'The row had no meaning or only a tentative one; the proof run found out what the bytes are.',
   'partly': 'Right in substance; a cosmetic defect with no visible effect on stock data.',
   'scale-dependent': 'The raw value is right; the scale or unit depends on a fact nobody has measured yet.',
-  'error': 'The master entry is wrong in a way that matters (address, size, equation or meaning); where we have one, our corrected value is shown.',
+  'error': 'The row is wrong in a way that matters (address, size, equation or meaning); where we have one, our corrected value is shown.',
   'not-rom': 'The row is not a ROM item (a header note, a checksum record or an external data block).',
   'open': 'Not decided yet.'
 };
@@ -305,7 +308,7 @@ function viewSystem(id) {
     var here = sec ? arr(r.notes_in).filter(function (j) { var n = NOTES[j] || {}; return n.system === id || arr(n.also).indexOf(id) >= 0; }) : [];
     return '<tr><td>' + rLink(r.a, r.name) + (sec ? ' <span class="small mute">also in</span> ' + sysBadge(r.system) : '') + '</td><td class="mute">' + esc(r.a) + '</td><td>' + esc(r.kind) + '</td><td>' + esc(r.n) + '</td><td>' + badge(routineStatus(r)) + '</td><td>' +
       esc(trunc((r.ann && r.ann.summary) || r.auto_summary, 220)) + (String(r.sys_how).indexOf('auto') === 0 ? '<div class="small mute">placed here by ' + esc(r.sys_how) + '</div>' : '') +
-      (here.length ? '<ul class="small">' + here.map(function (j) { var n = NOTES[j] || {}; return '<li>' + insLink(h4(String(n.address).replace(/^0x/i, '').split('-')[0]), String(n.address)) + ' ' + esc(n.text) + '</li>'; }).join('') + '</ul>' : '') + '</td></tr>';
+      (here.length ? '<ul class="small">' + here.map(function (j) { var n = NOTES[j] || {}; return '<li>' + insLink(h4(String(n.address).replace(/^0x/i, '').split('-')[0]), String(n.address)) + ' ' + txt(n.text) + '</li>'; }).join('') + '</ul>' : '') + '</td></tr>';
   }).join('');
   function itemTable(title, prim, sec, link, kind) {
     var ids = arr(prim).concat(arr(sec)), np = arr(prim).length, coll = {maps: M, cals: C, ram: V}[kind];
@@ -315,7 +318,7 @@ function viewSystem(id) {
       return '<tr><td>' + link(k) + '</td><td>' + badge(a.status) + '</td><td>' + (i >= np ? '<span class="small mute">also in</span> ' : '') + sysBadge(a.system) + '</td></tr>';
     }).join('') + '</table>';
   }
-  var notesHtml = arr(s.notes).length ? '<h2>Code blocks and notes (' + arr(s.notes).length + ')</h2><ul>' + arr(s.notes).map(function (k) { var n = NOTES[k] || {}; return '<li>' + insLink(h4(String(n.address).replace(/^0x/i, '').split('-')[0]), String(n.address)) + ' ' + badge(n.status) + (n.system !== id ? ' <span class="small mute">also in</span> ' + sysBadge(n.system) : '') + ' ' + esc(n.text) + '</li>'; }).join('') + '</ul>' : '';
+  var notesHtml = arr(s.notes).length ? '<h2>Code blocks and notes (' + arr(s.notes).length + ')</h2><ul>' + arr(s.notes).map(function (k) { var n = NOTES[k] || {}; return '<li>' + insLink(h4(String(n.address).replace(/^0x/i, '').split('-')[0]), String(n.address)) + ' ' + badge(n.status) + (n.system !== id ? ' <span class="small mute">also in</span> ' + sysBadge(n.system) : '') + ' ' + txt(n.text) + '</li>'; }).join('') + '</ul>' : '';
   main.innerHTML = '<h1>' + esc(s.name) + '</h1>' + stamp('sys/' + id) + '<div class="card plain">' + esc(s.desc) + '</div>' + legend() +
     '<h2>Who calls whom inside this system</h2>' + (rs.length ? svgEl(W, H, svg) : '<p class="mute">No routines placed here yet.</p>') +
     '<h2>Routines (' + rs.length + (rs.length > nPrim ? ', ' + (rs.length - nPrim) + ' of them also in another system' : '') + ')</h2><table class="list"><tr><th>name</th><th>addr</th><th>kind</th><th>insns</th><th>status</th><th>what it does</th></tr>' + rows + '</table>' +
@@ -341,13 +344,14 @@ function viewRoutine(a, hl) {
   var ann = obj(r.ann), html = '';
   html += '<h1>' + esc(r.name) + ' <span class="mute">' + esc(r.a) + '</span><span class="badge kind">' + esc(r.kind) + '</span>' + sysBadge(r.system) + alsoBadges(r.also) + badge(routineStatus(r)) + '</h1>';
   html += '<div class="small mute">' + esc(r.n) + ' instructions, ' + esc(r.lo) + '–' + esc(r.hi) + (r.vector ? ' &middot; interrupt/reset vector ' + esc(r.vector) : '') + (r.stub_to ? ' &middot; jump stub to ' + rLink(r.stub_to) : '') + '</div>' + stamp('r/' + r.a);
-  if (ann.summary) html += '<div class="card plain">' + esc(ann.summary) + '</div>';
+  if (ann.summary) html += '<div class="card plain">' + txt(ann.summary) + '</div>';
   html += '<div class="card auto"><b>Auto-generated clues</b> (from the disassembly, not checked by a person): ' + esc(r.auto_summary) + '</div>';
-  if (ann.notes) html += '<div class="card"><b>Technical notes.</b> ' + esc(ann.notes) + '</div>';
+  if (ann.notes) html += '<div class="card"><b>Technical notes.</b> ' + txt(ann.notes) + '</div>';
   var ni = arr(r.notes_in);
-  if (ni.length) html += '<div class="card"><b>Notes on code inside this routine</b><ul>' + ni.map(function (k) { var n = NOTES[k] || {}; return '<li>' + insLink(h4(String(n.address).replace(/^0x/i, '').split('-')[0]), String(n.address)) + ' ' + badge(n.status) + ' ' + esc(n.text) + (n.unreached ? ' <span class="mute small">(address not decoded as code by the disassembler)</span>' : '') + '</li>'; }).join('') + '</ul></div>';
+  if (ni.length) html += '<div class="card"><b>Notes on code inside this routine</b><ul>' + ni.map(function (k) { var n = NOTES[k] || {}; return '<li>' + insLink(h4(String(n.address).replace(/^0x/i, '').split('-')[0]), String(n.address)) + ' ' + badge(n.status) + ' ' + txt(n.text) + (n.unreached ? ' <span class="mute small">(address not decoded as code by the disassembler)</span>' : '') + '</li>'; }).join('') + '</ul></div>';
   html += '<h2>Neighbourhood: who calls it, what it calls</h2>' + neighbourhood(r);
   html += '<h2>What it uses</h2>' + usesHtml(r);
+  html += timesHtml(r);
   html += '<h2>Annotated disassembly</h2><div class="toolbar small mute">bytes &middot; instruction &middot; plain-language comment (auto-generated). Click addresses, labels and chips to follow them.</div>' + listing(r, hl);
   main.innerHTML = html;
   setCrumbs([[(SYS[r.system] || {}).name || r.system, '#/sys/' + r.system], [r.name]], r.name);
@@ -408,7 +412,7 @@ function opsHtml(ops, r) {
 }
 function notesAt(a) {
   var out = NOTES.filter(function (n) { return h4(String(n.address).replace(/^0x/i, '').split('-')[0]) === a; });
-  return out.map(function (n) { return '<div class="card">' + badge(n.status) + ' ' + esc(n.text) + srcList(n.sources) + '</div>'; }).join('');
+  return out.map(function (n) { return '<div class="card">' + badge(n.status) + ' ' + txt(n.text) + srcList(n.sources) + '</div>'; }).join('');
 }
 function listing(r, hl) {
   var body = arr(r.body), targets = {}, noteAt = {};
@@ -421,7 +425,7 @@ function listing(r, hl) {
     if (prevEnd !== null && ai !== prevEnd) out.push('<tr class="gap"><td colspan="4">… ' + (ai > prevEnd ? (ai - prevEnd) + ' byte(s) not part of this routine (other code or data) …' : 'continues at ' + a) + '</td></tr>');
     if (a === r.a) out.push('<tr class="lab"><td colspan="4">' + esc(r.name) + ':</td></tr>');
     else if (targets[a]) out.push('<tr class="lab"><td colspan="4">L_' + esc(a) + ':</td></tr>');
-    arr(noteAt[a]).forEach(function (n) { out.push('<tr class="note"><td colspan="4">✎ ' + badge(n.status) + ' ' + esc(n.text) + ' <span class="small mute">' + esc(arr(n.sources).join('; ')) + '</span></td></tr>'); });
+    arr(noteAt[a]).forEach(function (n) { out.push('<tr class="note"><td colspan="4">✎ ' + badge(n.status) + ' ' + txt(n.text) + ' <span class="small mute">' + esc(arr(n.sources).join('; ')) + '</span></td></tr>'); });
     out.push('<tr id="i' + a + '"' + (a === hl ? ' class="hl"' : '') + '><td class="a"><a href="#/r/' + r.a + '/' + a + '">' + a + '</a></td><td class="b">' + esc(v[1]) + '</td><td class="i"><span class="m">' + esc(v[2]) + '</span> ' + opsHtml(v[3], r) + '</td><td class="c">' + esc(v[4]) + ' ' + arr(v[5]).map(chip).join('') + '</td></tr>');
     prevEnd = ai + v[0];
   });
@@ -438,14 +442,16 @@ function viewMap(id) {
   var ann = obj(m.ann), axes = arr(m.axes), vals = arr(m.values), sc = m.scale;
   var html = '<h1>' + esc(m.title) + ' <span class="mute">' + esc(m.id) + '</span>' + (m.ann ? badge(ann.status) : badge('unknown')) + (ann.system ? sysBadge(ann.system) : '') + alsoBadges(ann.also) + '</h1>' + stamp('m/' + id);
   if (userRom && m.user) html += '<div class="yours">Values from your file ' + esc(userRom.name) + (m.user.changed ? ': <b>differs</b> from the built-in 466.29 stock image' : ': same as the built-in 466.29 stock image') + (m.user.relocated ? '; the map sits at a different address (' + esc(m.header) + ' instead of ' + esc(M0[id].header) + ')' : '') + '.</div>';
-  html += ann.meaning ? '<div class="card plain">' + esc(ann.meaning) + '</div>' : '<div class="card auto">No plain-language meaning written yet.</div>';
+  html += ann.meaning ? '<div class="card plain">' + txt(ann.meaning) + '</div>' : '<div class="card auto">No plain-language meaning written yet.</div>';
   html += '<table class="kv card"><tr><td>header address</td><td>' + esc(m.header) + ' (pointer at index entry ' + esc(m.index_entry) + ', map no. ' + (parseInt(m.offset, 16) / 2) + ', <code>LD R1A,#' + esc(m.offset) + 'h</code>)</td></tr>' +
     '<tr><td>data</td><td>' + esc(m.data) + '–' + esc(h4((parseInt(m.end, 16) - 1).toString(16))) + ' (' + vals.length + ' bytes)</td></tr>' +
     '<tr><td>layout</td><td>' + esc(m.layout === '3' ? '3D grid' : m.layout === '2' ? '2D curve' : m.layout === 'data' ? 'data only (no axis header)' : 'unknown layout, raw bytes') + ' – ' + esc(m.layout_why) + '</td></tr>' +
     axes.map(function (ax, k) { return '<tr><td>' + (k === 0 ? 'axis 1 (rows)' : 'axis 2 (columns)') + '</td><td>input ' + vLink(h4(ax.desc)) + ', ' + ax.count + ' points' + (ax.scale_eq ? ', unit ' + esc(ax.scale_eq) + ' ' + esc(ax.units || '') + ' ' + axBadge(ax) + (ax.scale_scope ? '<div class="small mute">' + esc(ax.scale_scope) + '</div>' : '') : ', no unit known (raw)') + '</td></tr>'; }).join('') +
+    timeRow(m.time) +
     '<tr><td>header bytes</td><td><code>' + arr(m.header_bytes).map(function (b) { return h4(b.toString(16)).slice(2); }).join(' ') + '</code></td></tr></table>';
   html += '<h2>Values</h2><div class="toolbar">' + (sc ? '<label><input type="radio" name="mm" value="raw"' + (mapMode === 'raw' ? ' checked' : '') + '> raw bytes</label><label><input type="radio" name="mm" value="scaled"' + (mapMode === 'scaled' ? ' checked' : '') + '> scaled with ' + esc(sc.equation) + ' ' + esc(sc.units || '') + ' (' + esc(sc.from === 'annotation' ? 'our annotation' : sc.from) + ', ' + badge(sc.level) + ')</label>' : '<span class="small mute">No proven value scale; shown raw.</span>') + '</div>';
   html += '<div id="mapgrid"></div>';
+  if (ann.notes) html += '<div class="card"><b>Technical notes.</b> ' + txt(ann.notes) + '</div>';
   var sites = arr(m.sites), cand = arr(m.cand_sites);
   html += '<h2>Who reads it</h2>' + (sites.length || cand.length ? '<ul>' + sites.map(function (s) { var o = owner(s); return '<li>' + insLink(s, 'lookup at ' + s) + ' in ' + (o ? rLink(o) : '?') + '</li>'; }).join('') + cand.map(function (s) { var o = owner(s); return '<li>' + insLink(s, 'possible lookup at ' + s) + ' in ' + (o ? rLink(o) : '?') + ' <span class="mute small">(map number chosen at run time)</span></li>'; }).join('') + '</ul>' : '<p class="mute">No code site found by the static disassembler (it may be reached through code not decoded yet, or chosen through a computed map number).</p>');
   html += trackerHtml(m.tracker, {text: m.ann ? descMap(m) : null});
@@ -475,11 +481,25 @@ function viewMap(id) {
     '<h3>Layout</h3><p>' + esc(m.layout_why) + '. xref dims column: <code>' + esc(m.dims_csv) + '</code>.</p>' +
     '<h3>Axis decoding</h3>' + srcList(obj(obj(E.meta).axis_encoding).sources) +
     axes.map(function (ax) { return ax.scale_eq ? '<p>Axis input ' + esc(ax.desc) + ': ' + esc(ax.scale_eq) + ' ' + axBadge(ax) + (ax.scale_scope ? ' <span class="small mute">' + esc(ax.scale_scope) + '</span>' : '') + '</p>' + srcList(ax.scale_sources) : ''; }).join('') +
-    '<h3>Master XDF entries</h3>' + (arr(m.tracker).length ? '<ul>' + arr(m.tracker).map(function (t) { return '<li>' + esc(t.id) + ' ' + vbadge(t.verdict) + (t.own_note ? ' <span class="small">' + esc(t.own_note) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="mute">No master XDF entry inside this map.</p>'));
+    '<h3>Rows of the reference definition</h3>' + (arr(m.tracker).length ? '<ul>' + arr(m.tracker).map(function (t) { return '<li>' + esc(t.id) + ' ' + vbadge(t.verdict) + (t.own_note ? ' <span class="small">' + txt(t.own_note) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="mute">No row of the reference definition lies inside this map.</p>'));
+}
+// The record of a constant spans every byte that a row of the reference definition covers from its address, so a
+// one-byte item under a two-byte row arrives with size 2 and a word value. What the page shows is the item's own
+// size (its annotation's): value and scaled value are taken from its own bytes; the other bytes are listed apart.
+function calOwn(c) {
+  var b = arr(c.bytes), n = Number(obj(c.ann).size);
+  if (!(n >= 1 && n < c.size && n <= b.length)) return { size: c.size, bytes: b, value: c.value, scaled: c.scaled, rest: [] };
+  var val = n === 1 ? b[0] : n === 2 ? (b[0] | (b[1] << 8)) : null, sc = null;
+  if (c.scale_eq && val !== null) {
+    var ev = window.ECU_ROM && window.ECU_ROM.evalEquation;
+    sc = String(c.scale_eq).trim().toLowerCase() === 'x' ? val : ev ? ev(c.scale_eq, val) : null;
+  }
+  return { size: n, bytes: b.slice(0, n), value: val, scaled: sc, rest: b.slice(n) };
 }
 function descCal(c) {
-  return 'constant ' + c.id + (c.title ? ' (' + c.title + ')' : '') + (c.value !== null && c.value !== undefined ? ', stock value ' + c.value : '') +
-    (c.scaled !== null && c.scaled !== undefined && c.scale_src ? ' = ' + c.scaled + ' ' + (c.units || '') + ' (' + c.scale_eq + ', ' + c.scale_src + ', ' + (c.scale_level || 'level not stated') + ')' : '');
+  var o = calOwn(c);
+  return 'constant ' + c.id + (c.title ? ' (' + c.title + ')' : '') + (o.value !== null && o.value !== undefined ? ', stock value ' + o.value : '') +
+    (o.scaled !== null && o.scaled !== undefined && c.scale_src ? ' = ' + o.scaled + ' ' + (c.units || '') + ' (' + c.scale_eq + ', ' + c.scale_src + ', ' + (c.scale_level || 'level not stated') + ')' : '');
 }
 function descMap(m) {
   var sc = m.scale;
@@ -500,27 +520,43 @@ function ourItems(t, here) {
 }
 function trackerHtml(items, here) {
   here = here || {};
-  items = arr(items); if (!items.length) return '<h2>Master XDF entries</h2><p class="mute">No master XDF entry for these bytes.</p>';
-  return '<h2>Master XDF entries (' + items.length + ')</h2>' + items.map(function (t) {
-    return '<div class="card"><b>' + esc(t.id) + '</b> ' + vbadge(t.verdict) + (t.package ? ' <span class="small mute">proof package ' + esc(t.package) + '</span>' : '') + '<table class="kv small"><tr><td>address</td><td>' + esc(t.address) + ' (' + esc(t.type) + ', ' + esc(t.size_bits) + ' bit, ' + esc(t.dims) + ')</td></tr>' +
-      (t.equation ? '<tr><td>equation</td><td>' + esc(t.equation) + ' ' + esc(t.units) + ' <span class="small mute">(master equation, confirmed)</span></td></tr>' : '<tr><td>equation</td><td class="mute">' + (t.verdict === 'confirmed' ? 'no equation in the master row' : 'not shown: the master equation is not confirmed for this row') + '</td></tr>') +
-      ourItems(t, here).map(function (x) { return '<tr><td>our value</td><td><b>' + esc(x) + '</b></td></tr>'; }).join('') + (t.own_note ? '<tr><td>note</td><td>' + esc(t.own_note) + '</td></tr>' : '') + (t.attr_status ? '<tr><td>attribute levels</td><td class="small">' + esc(t.attr_status) + '</td></tr>' : '') +
+  items = arr(items); if (!items.length) return '<h2>Rows of the reference definition</h2><p class="mute">No row of the reference definition covers these bytes.</p>';
+  return '<h2>Rows of the reference definition (' + items.length + ')</h2>' + items.map(function (t) {
+    return '<div class="card"><b>' + esc(t.id) + '</b> ' + vbadge(t.verdict) + '<table class="kv small"><tr><td>address</td><td>' + esc(t.address) + ' (' + esc(t.type) + ', ' + esc(t.size_bits) + ' bit, ' + esc(t.dims) + ')</td></tr>' +
+      (t.equation ? '<tr><td>equation</td><td>' + esc(t.equation) + ' ' + esc(t.units) + ' <span class="small mute">(equation of the row, confirmed)</span></td></tr>' : '<tr><td>equation</td><td class="mute">' + (t.verdict === 'confirmed' ? 'the row has no equation' : 'not shown: the equation of this row is not confirmed') + '</td></tr>') +
+      ourItems(t, here).map(function (x) { return '<tr><td>our value</td><td><b>' + esc(x) + '</b></td></tr>'; }).join('') + (t.own_note ? '<tr><td>note</td><td>' + txt(t.own_note) + '</td></tr>' : '') + (t.attr_status ? '<tr><td>attribute levels</td><td class="small">' + esc(String(t.attr_status).replace(/\bpass2 [\w/]+: /g, 'later reading: ')) + '</td></tr>' : '') +
       (Number(t.n_conflicts) > 0 ? '<tr><td>disagreements</td><td>' + esc(t.n_conflicts) + ' community definitions differ</td></tr>' : '') + '</table></div>';
   }).join('');
 }
 
+// ------------------------------------------------------------------ times (tools/time_bases.py)
+function timeRow(t) {
+  if (!t) return '';
+  return '<tr><td>time (stock)</td><td><b>' + esc(t.text) + '</b>' + (t.at ? '<div class="small mute">counted by the ' + esc(t.base) + ' at ' + insLink(t.at) + ' <code>' + esc(t.insn) + '</code>' + (t.note ? '; ' + esc(t.note) : '') + '</div>' : '') + '</td></tr>';
+}
+function timesHtml(r) {
+  var l = arr(obj(E.times)[r.a]);
+  if (!l.length) return '';
+  return '<h2>Times counted here</h2><table class="list"><tr><th>stock count at</th><th>time</th><th>counted by</th><th>at</th></tr>' + l.map(function (x) {
+    return '<tr><td>' + (x[1] === 'cal' ? (M[x[0]] ? mLink(x[0]) : cLink(x[0])) : x[1] === 'code' ? insLink(x[0]) : esc(x[0])) + '</td><td>' + esc(x[2]) + (x[5] ? '<div class="small mute">' + esc(x[5]) + '</div>' : '') + '</td><td class="small">' + esc(x[3]) + '</td><td>' + insLink(x[4]) + '</td></tr>';
+  }).join('') + '</table>';
+}
 // ------------------------------------------------------------------ constant view
 function viewCal(id) {
   var c = C[id];
   if (!c) { main.innerHTML = '<div class="err">No constant at ' + esc(id) + '</div>'; return; }
-  var ann = obj(c.ann), b = arr(c.bytes);
+  var ann = obj(c.ann), o = calOwn(c), b = o.bytes;
   var html = '<h1>' + esc(c.title || 'constant ' + c.id) + ' <span class="mute">' + esc(c.id) + '</span>' + (c.ann ? badge(ann.status) : badge('unknown')) + (ann.system ? sysBadge(ann.system) : '') + alsoBadges(ann.also) + '</h1>' + stamp('c/' + id);
-  html += ann.meaning ? '<div class="card plain">' + esc(ann.meaning) + '</div>' : '<div class="card auto">No plain-language meaning written yet.</div>';
-  if (userRom && c.user) html += '<div class="yours">Value from your file ' + esc(userRom.name) + (c.user.changed ? ': <b>differs</b> from the built-in 466.29 stock image' : ': same as the built-in 466.29 stock image') + (c.user.addr !== c.id ? '; read at ' + esc(c.user.addr) + ' (the stock address is ' + esc(c.id) + ')' : '') + '.</div>';
-  html += '<table class="kv card"><tr><td>size</td><td>' + esc(c.size) + ' byte(s)</td></tr>' + (c.value !== null && c.value !== undefined ? '<tr><td>value</td><td><b>' + esc(c.value) + '</b> (0x' + esc(c.value.toString(16).toUpperCase()) + ')' + (c.size === 2 ? ' little-endian word' : '') + '</td></tr>' : '') +
-    (c.scaled !== null && c.scaled !== undefined ? '<tr><td>scaled</td><td><b>' + esc(c.scaled) + ' ' + esc(c.units || '') + '</b> using ' + esc(c.scale_eq) + ' (' + esc(c.scale_src) + ', ' + badge(c.scale_level) + ')</td></tr>' : '') +
-    '<tr><td>bytes</td><td><code>' + b.slice(0, 64).map(function (x) { return h4(x.toString(16)).slice(2); }).join(' ') + (b.length > 64 ? ' …' : '') + '</code></td></tr>' +
-    (c.value === 0 || c.value ? '<tr><td>bits</td><td><code>' + (c.size === 1 ? ('00000000' + c.value.toString(2)).slice(-8) : '') + '</code></td></tr>' : '') + '<tr><td>known from</td><td>' + esc(arr(c.origin).join(', ')) + '</td></tr></table>';
+  html += ann.meaning ? '<div class="card plain">' + txt(ann.meaning) + '</div>' : '<div class="card auto">No plain-language meaning written yet.</div>';
+  if (userRom && c.user) html += '<div class="yours">Value from your file ' + esc(userRom.name) + (b.join() !== arr(obj(C0[id]).bytes).slice(0, b.length).join() ? ': <b>differs</b> from the built-in 466.29 stock image' : ': same as the built-in 466.29 stock image') + (c.user.addr !== c.id ? '; read at ' + esc(c.user.addr) + ' (the stock address is ' + esc(c.id) + ')' : '') + '.</div>';
+  function hexBytes(l) { return l.slice(0, 64).map(function (x) { return h4(x.toString(16)).slice(2); }).join(' ') + (l.length > 64 ? ' …' : ''); }
+  html += '<table class="kv card"><tr><td>size</td><td>' + esc(o.size) + ' byte(s)</td></tr>' + (o.value !== null && o.value !== undefined ? '<tr><td>value</td><td><b>' + esc(o.value) + '</b> (0x' + esc(o.value.toString(16).toUpperCase()) + ')' + (o.size === 2 ? ' little-endian word' : '') + '</td></tr>' : '') +
+    (o.scaled !== null && o.scaled !== undefined ? '<tr><td>scaled</td><td><b>' + esc(o.scaled) + ' ' + esc(c.units || '') + '</b> using ' + esc(c.scale_eq) + ' (' + esc(c.scale_src) + ', ' + badge(c.scale_level) + ')</td></tr>' : '') +
+    timeRow(c.time) +
+    '<tr><td>bytes</td><td><code>' + hexBytes(b) + '</code></td></tr>' +
+    (o.rest.length ? '<tr><td>bytes after it</td><td><code>' + hexBytes(o.rest) + '</code> <span class="small mute">not part of this item: shown because a row listed below covers them</span></td></tr>' : '') +
+    (o.value === 0 || o.value ? '<tr><td>bits</td><td><code>' + (o.size === 1 ? ('00000000' + o.value.toString(2)).slice(-8) : '') + '</code></td></tr>' : '') + '<tr><td>known from</td><td>' + esc(arr(c.origin).join(', ')) + '</td></tr></table>';
+  if (ann.notes) html += '<div class="card"><b>Technical notes.</b> ' + txt(ann.notes) + '</div>';
   var rd = arr(c.reads);
   html += '<h2>Read by (' + rd.length + ' instruction' + (rd.length === 1 ? '' : 's') + ')</h2>' + (rd.length ? '<table class="asm">' + rd.map(function (s) { var v = INS[s] || []; var o = owner(s); return '<tr><td class="a">' + insLink(s) + '</td><td class="i"><span class="m">' + esc(v[2]) + '</span> ' + esc(v[3]) + '</td><td class="c">' + esc(v[4]) + '</td><td>' + (o ? rLink(o) : '') + '</td></tr>'; }).join('') + '</table>' : '<p class="mute">No direct read found (it may be read through a computed pointer, or not used by this software).</p>');
   html += trackerHtml(c.tracker, {text: c.ann ? descCal(c) : null, cal: c.id});
@@ -540,11 +576,11 @@ function viewVar(id) {
   if (!v) { main.innerHTML = '<div class="err">No RAM variable ' + esc(id) + ' seen in the code.</div>'; return; }
   var ann = obj(v.ann);
   var html = '<h1>' + esc(v.label) + ' <span class="mute">RAM ' + esc(id) + '</span>' + (v.ann ? badge(ann.status) : badge('unknown')) + (ann.system ? sysBadge(ann.system) : '') + alsoBadges(ann.also) + '</h1>' + stamp('v/' + id);
-  html += ann.meaning ? '<div class="card plain">' + esc(ann.meaning) + '</div>' : '<div class="card auto">Meaning unknown. Seen in ' + arr(v.r).length + ' reads and ' + arr(v.w).length + ' writes.</div>';
+  html += ann.meaning ? '<div class="card plain">' + txt(ann.meaning) + '</div>' : '<div class="card auto">Meaning unknown. Seen in ' + arr(v.r).length + ' reads and ' + arr(v.w).length + ' writes.</div>';
   html += '<table class="kv card"><tr><td>where</td><td>' + esc(v.area) + (parseInt(id, 16) < 0x100 ? ' (register R' + esc(id.slice(2)) + ')' : '') + '</td></tr><tr><td>access size</td><td>' + esc(v.width === 'w' ? 'word (16-bit) at first use' : v.width === 'b' ? 'byte' : v.width || '?') + '</td></tr>' +
     (ann.name ? '<tr><td>name</td><td>' + esc(ann.name) + '</td></tr>' : '') + (ann.units ? '<tr><td>units</td><td>' + esc(ann.units) + '</td></tr>' : '') + (ann.scale ? '<tr><td>scaling</td><td>' + esc(ann.scale) + '</td></tr>' : '') + (ann.role ? '<tr><td>role</td><td>' + esc(ann.role) + '</td></tr>' : '') + '</table>';
   var bits = obj(v.bits), bk = Object.keys(bits).sort(), rv = !!revData();
-  if (bk.length) html += '<h2>Bit flags</h2><table class="list"><tr><th>bit</th><th>name / meaning</th><th>status</th><th>used at</th>' + (rv ? '<th>last updated</th>' : '') + '</tr>' + bk.map(function (b) { var x = bits[b], a = obj(x.ann); return '<tr><td>' + esc(b) + '</td><td>' + (x.ann ? '<b>' + esc(a.name) + '</b> ' + esc(a.meaning) : '<span class="mute">unknown</span>') + '</td><td>' + (x.ann ? badge(a.status) : '') + '</td><td class="small">' + arr(x.uses).map(function (u) { return insLink(u[0]) + '<span class="mute">(' + esc(u[1]) + ')</span>'; }).join(' ') + '</td>' + (rv ? '<td class="small mute rev">' + esc(stampText('v/' + id + '/' + b)) + '</td>' : '') + '</tr>'; }).join('') + '</table>';
+  if (bk.length) html += '<h2>Bit flags</h2><table class="list"><tr><th>bit</th><th>name / meaning</th><th>status</th><th>used at</th>' + (rv ? '<th>last updated</th>' : '') + '</tr>' + bk.map(function (b) { var x = bits[b], a = obj(x.ann); return '<tr><td>' + esc(b) + '</td><td>' + (x.ann ? '<b>' + esc(a.name) + '</b> ' + txt(a.meaning) : '<span class="mute">unknown</span>') + '</td><td>' + (x.ann ? badge(a.status) : '') + '</td><td class="small">' + arr(x.uses).map(function (u) { return insLink(u[0]) + '<span class="mute">(' + esc(u[1]) + ')</span>'; }).join(' ') + '</td>' + (rv ? '<td class="small mute rev">' + esc(stampText('v/' + id + '/' + b)) + '</td>' : '') + '</tr>'; }).join('') + '</table>';
   html += '<h2>Written by</h2>' + accessTable(v.w, 'write') + '<h2>Read by</h2>' + accessTable(v.r, 'read');
   main.innerHTML = html;
   setCrumbs([['RAM', '#/list/ram'], [v.label]], v.label);
@@ -554,7 +590,7 @@ function viewVar(id) {
 function viewIO(id) {
   var x = IO[id]; if (!x) { main.innerHTML = '<div class="err">No I/O entry ' + esc(id) + '</div>'; return; }
   var ann = obj(x.ann);
-  var html = '<h1>' + esc(x.label) + ' <span class="mute">' + esc(id) + '</span>' + (x.ann ? badge(ann.status) : badge('unknown')) + '</h1>' + stamp('io/' + id) + (ann.meaning ? '<div class="card plain">' + esc(ann.meaning) + '</div>' : '<div class="card auto">Meaning unknown.</div>');
+  var html = '<h1>' + esc(x.label) + ' <span class="mute">' + esc(id) + '</span>' + (x.ann ? badge(ann.status) : badge('unknown')) + '</h1>' + stamp('io/' + id) + (ann.meaning ? '<div class="card plain">' + txt(ann.meaning) + '</div>' : '<div class="card auto">Meaning unknown.</div>');
   if (id === '0002' || id === '0003') html += '<h2>ADC channels</h2><table class="list"><tr><th>channel</th><th>sensor</th><th>CPU pin</th><th>status</th></tr>' + Object.keys(obj(E.adc)).sort().map(function (k) { var a = E.adc[k]; return '<tr><td>' + esc(k) + '</td><td>' + esc(a.name) + '</td><td>' + esc(a.pin) + '</td><td>' + badge(a.status) + '</td></tr>'; }).join('') + '</table>';
   html += '<h2>Written by</h2>' + accessTable(x.w, 'write') + '<h2>Read by</h2>' + accessTable(x.r, 'read');
   main.innerHTML = html;
@@ -569,11 +605,11 @@ function viewList(kind) {
     title = 'Routines'; head = '<th>addr</th><th>name</th><th>system</th><th>kind</th><th>insns</th><th>status</th><th>what it does</th>';
     Object.keys(R).sort().forEach(function (a) { var r = R[a]; rows.push([a + ' ' + r.name + ' ' + r.system + ' ' + arr(r.also).join(' ') + ' ' + r.kind + ' ' + ((r.ann && r.ann.summary) || r.auto_summary), '<td>' + esc(a) + '</td><td>' + rLink(a, r.name) + '</td><td>' + sysBadge(r.system) + alsoBadges(r.also) + '</td><td>' + esc(r.kind) + '</td><td>' + esc(r.n) + '</td><td>' + badge(routineStatus(r)) + '</td><td class="small">' + esc(trunc((r.ann && r.ann.summary) || r.auto_summary, 160)) + '</td>']); });
   } else if (kind === 'maps') {
-    title = 'Maps (table of tables at ' + esc(obj(obj(E.meta).base).R6E) + ')'; head = '<th>no.</th><th>header</th><th>title</th><th>layout</th><th>inputs</th><th>read at</th><th>status</th><th>master rows</th>';
+    title = 'Maps (table of tables at ' + esc(obj(obj(E.meta).base).R6E) + ')'; head = '<th>no.</th><th>header</th><th>title</th><th>layout</th><th>inputs</th><th>read at</th><th>status</th><th>reference rows</th>';
     Object.keys(M).sort(function (x, y) { return parseInt(M[x].offset, 16) - parseInt(M[y].offset, 16); }).forEach(function (id) { var m = M[id]; rows.push([id + ' ' + m.title + ' ' + (m.xdf_title || '') + ' ' + m.data, '<td>' + (parseInt(m.offset, 16) / 2) + '</td><td>' + esc(id) + '</td><td>' + mLink(id) + '</td><td>' + esc(m.layout === '3' ? m.shape.join('x') : m.layout === '2' ? m.shape[0] + 'x1' : m.layout) + '</td><td class="small">' + arr(m.axes).map(function (a) { return esc(vLabel(h4(a.desc))); }).join(' × ') + '</td><td class="small">' + arr(m.sites).concat(arr(m.cand_sites)).map(function (s) { return insLink(s); }).join(' ') + '</td><td>' + badge(m.ann ? m.ann.status : 'unknown') + '</td><td>' + arr(m.tracker).map(function (t) { return vbadge(t.verdict); }).join('') + '</td>']); });
   } else if (kind === 'cals') {
-    title = 'Calibration constants and headerless tables'; head = '<th>addr</th><th>title</th><th>value</th><th>reads</th><th>status</th><th>master rows</th>';
-    Object.keys(C).sort().forEach(function (id) { var c = C[id]; rows.push([id + ' ' + (c.title || '') + ' ' + (c.xdf_title || ''), '<td>' + esc(id) + '</td><td>' + cLink(id) + '</td><td>' + esc(c.value === null || c.value === undefined ? c.size + ' bytes' : c.value) + (c.scaled !== null && c.scaled !== undefined ? ' <span class="mute">= ' + esc(c.scaled) + ' ' + esc(c.units || '') + '</span>' : '') + '</td><td>' + arr(c.reads).length + '</td><td>' + badge(c.ann ? c.ann.status : 'unknown') + '</td><td>' + arr(c.tracker).map(function (t) { return vbadge(t.verdict); }).join('') + '</td>']); });
+    title = 'Calibration constants and headerless tables'; head = '<th>addr</th><th>title</th><th>value</th><th>reads</th><th>status</th><th>reference rows</th>';
+    Object.keys(C).sort().forEach(function (id) { var c = C[id], o = calOwn(c); rows.push([id + ' ' + (c.title || '') + ' ' + (c.xdf_title || ''), '<td>' + esc(id) + '</td><td>' + cLink(id) + '</td><td>' + esc(o.value === null || o.value === undefined ? o.size + ' bytes' : o.value) + (o.scaled !== null && o.scaled !== undefined ? ' <span class="mute">= ' + esc(o.scaled) + ' ' + esc(c.units || '') + '</span>' : '') + '</td><td>' + arr(c.reads).length + '</td><td>' + badge(c.ann ? c.ann.status : 'unknown') + '</td><td>' + arr(c.tracker).map(function (t) { return vbadge(t.verdict); }).join('') + '</td>']); });
   } else if (kind === 'ram') {
     title = 'RAM variables'; head = '<th>addr</th><th>label</th><th>meaning</th><th>reads</th><th>writes</th><th>status</th>';
     Object.keys(V).sort().forEach(function (id) { var v = V[id]; rows.push([id + ' ' + v.label + ' ' + ((v.ann && v.ann.meaning) || ''), '<td>' + esc(id) + '</td><td>' + vLink(id) + '</td><td class="small">' + esc(trunc(v.ann ? v.ann.meaning : '', 140)) + '</td><td>' + arr(v.r).length + '</td><td>' + arr(v.w).length + '</td><td>' + (v.ann ? badge(v.ann.status) : '') + '</td>']); });
@@ -617,8 +653,8 @@ function viewHome() {
     '<li><b>Colours.</b> Every square and badge shows how well a statement is proven (below).</li></ol></div>' +
     '<h2>How sure are we? The proof levels</h2><div class="card"><table class="kv">' + proof + '</table>' +
     '<p class="small mute">Nothing here is shown as fact unless its badge says so. Click &ldquo;Why?&rdquo; on any page to see the evidence behind it.</p></div>' +
-    '<h2>What the proof runs decided about the master XDF</h2><div class="card"><table class="kv">' + VERDICT_ORDER.map(function (v) { return '<tr><td>' + vbadge(v) + ' ' + esc(obj(c.tracker_verdicts)[v]) + '</td><td>' + esc(VERDICT_TXT[v]) + '</td></tr>'; }).join('') + '</table>' +
-    '<p class="small mute">Each map and constant page lists the master rows (Mnnn) that cover its bytes, with the verdict and, where the master was wrong, our corrected value. The master equation is shown only for rows whose verdict is confirmed. ' + esc(c.axes_unit_proven) + ' of ' + esc(c.axes_total) + ' map axes have a proven unit (read from the code, simulated or car-checked); a further ' + esc(c.axes_car_points_only) + ' temperature axes (coolant and intake air) are proven at the car points only; the axis rule itself is ' + badge(obj(obj(E.meta).axis_encoding).status) + '.</p>' +
+    '<h2>What the proof runs decided about the reference definition</h2><div class="card"><table class="kv">' + VERDICT_ORDER.map(function (v) { return '<tr><td>' + vbadge(v) + ' ' + esc(obj(c.tracker_verdicts)[v]) + '</td><td>' + esc(VERDICT_TXT[v]) + '</td></tr>'; }).join('') + '</table>' +
+    '<p class="small mute">The reference definition is this project&rsquo;s unpublished working definition file; its rows are named here by id (Mnnn) only. Each map and constant page lists the rows that cover its bytes, with the verdict and, where a row was wrong, our corrected value. The equation of a row is shown only when its verdict is confirmed. ' + esc(c.axes_unit_proven) + ' of ' + esc(c.axes_total) + ' map axes have a proven unit (read from the code, simulated or car-checked); a further ' + esc(c.axes_car_points_only) + ' temperature axes (coolant and intake air) are proven at the car points only; the axis rule itself is ' + badge(obj(obj(E.meta).axis_encoding).status) + '.</p>' +
     '<p class="small mute">The temperature formula x*0.75-48 is unproven as a whole (definition file); it matches the car only at intake raw 82 and coolant raw 158-161.</p></div>' +
     '<h2>At a glance</h2><div class="card small">' + esc(c.instructions) + ' instructions, ' + esc(c.routines_total) + ' routines, ' + esc(c.maps_total) + ' maps, ' + esc(c.cals_total) + ' constants, ' + esc(c.ram_seen) + ' RAM variables seen. ' +
     'Many routines have no hand-written description yet: they are listed with automatic clues only.</div>' +

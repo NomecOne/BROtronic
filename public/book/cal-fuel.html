@@ -99,7 +99,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="cal-fuel" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary and the figures.</div><p class="rev-stamp"><span>Last updated 26 December 2026, revision 5. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="cal-fuel" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary.</div><p class="rev-stamp"><span>Last updated 26 December 2026, revision 6. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -174,7 +174,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="c-D004">
 <h2>D004: Injection phase, cold-phase coolant threshold</h2>
 <p>Single value, one byte. Bytes D004 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The coolant count that separates the cold table of the injection phase from the warm ones. While the coolant count RD7 is at or below the threshold, the code clears bit 6 of RB9 and takes the phase from [the table at <a class="addr" href="#c-D5A4">0xD5A4</a>](#c-D5A4); above it the bit is set and the warm tables are used. The threshold is the byte at <a class="addr" href="#c-D004">0xD004</a>, and while the bit is clear the byte at <a class="addr" href="#c-D005">0xD005</a> is added, so the way up needs a higher count than the way back. In the start phase the cold table is used whatever the coolant count. <span class="badge disasm" title="0x8336-0x8357; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> The coolant count that separates the cold table of the injection phase from the warm ones. While the coolant count RD7 is at or below the threshold, the code clears bit 6 of RB9 and takes the phase from <a href="#c-D5A4">the table at 0xD5A4</a>; above it the bit is set and the warm tables are used. The threshold is the byte at <a class="addr" href="#c-D004">0xD004</a>, and while the bit is clear the byte at <a class="addr" href="#c-D005">0xD005</a> is added, so the way up needs a higher count than the way back. In the start phase the cold table is used whatever the coolant count. <span class="badge disasm" title="0x8336-0x8357; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>As the definition file records it: Injection phase, cold-phase coolant threshold. Outside start, RD7 must be above D004 (plus D005 while still in the cold phase) to leave the cold-phase map 2 (RD0 curve) for the warm maps 4-7 (RB9.6 set); start (RB6.2) always uses map 2 <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> Start flag tested at <a class="addr" href="prog-8000.html#r-8336">0x8336</a>; threshold loaded at 0x8339, hysteresis added at 0x8341, compare at 0x8346. <span class="badge disasm" title="0x8336-0x8357; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 8339 in routine <a href="prog-8000.html#r-8336">8336</a> injection_phase.</p>
@@ -194,7 +194,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D004</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status</td></tr>
 <tr><td>symbols entry at D004</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8339: LDB R1C, 0002h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D004: 1 code access(es) of this width</li><li>meaning: listing 8336-8349</li><li>meaning: symbols file calibration <a class="addr" href="#c-D004">0xD004</a>: P16 §1, §6</li><li>meaning: symbols file calibration <a class="addr" href="#c-D004">0xD004</a>: R3.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8339: LDB R1C, 0002h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D004: 1 code access(es) of this width</li><li>meaning: listing 8336-8349</li><li>meaning: symbols file calibration <a class="addr" href="#c-D004">0xD004</a>: our proof notes</li><li>meaning: symbols file calibration <a class="addr" href="#c-D004">0xD004</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger threshold keeps the cold phase table up to a higher coolant count. <span class="badge disasm" title="0x8336-0x8357; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: the coolant temperature of the stock counts 16 and 5; the temperature formula is unproven. Car check T01.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D005">D005</a>.</p>
@@ -202,7 +202,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="c-D005">
 <h2>D005: Injection phase, cold-phase hysteresis</h2>
 <p>Single value, one byte. Bytes D005 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The coolant count that separates the cold table of the injection phase from the warm ones. While the coolant count RD7 is at or below the threshold, the code clears bit 6 of RB9 and takes the phase from [the table at <a class="addr" href="#c-D5A4">0xD5A4</a>](#c-D5A4); above it the bit is set and the warm tables are used. The threshold is the byte at <a class="addr" href="#c-D004">0xD004</a>, and while the bit is clear the byte at <a class="addr" href="#c-D005">0xD005</a> is added, so the way up needs a higher count than the way back. In the start phase the cold table is used whatever the coolant count. <span class="badge disasm" title="0x8336-0x8357; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> The coolant count that separates the cold table of the injection phase from the warm ones. While the coolant count RD7 is at or below the threshold, the code clears bit 6 of RB9 and takes the phase from <a href="#c-D5A4">the table at 0xD5A4</a>; above it the bit is set and the warm tables are used. The threshold is the byte at <a class="addr" href="#c-D004">0xD004</a>, and while the bit is clear the byte at <a class="addr" href="#c-D005">0xD005</a> is added, so the way up needs a higher count than the way back. In the start phase the cold table is used whatever the coolant count. <span class="badge disasm" title="0x8336-0x8357; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>As the definition file records it: Injection phase, cold-phase hysteresis. Added to D004 while RB9.6 is clear (cold phase): warm maps from RD7 &gt; 21, back to map 2 at RD7 &lt;= 16 <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> Start flag tested at <a class="addr" href="prog-8000.html#r-8336">0x8336</a>; threshold loaded at 0x8339, hysteresis added at 0x8341, compare at 0x8346. <span class="badge disasm" title="0x8336-0x8357; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 8341 in routine <a href="prog-8000.html#r-8336">8336</a> injection_phase.</p>
@@ -222,7 +222,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D005</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status</td></tr>
 <tr><td>symbols entry at D005</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8341: ADDB R1C, 0003h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D005: 1 code access(es) of this width</li><li>meaning: listing 8341</li><li>meaning: symbols file calibration <a class="addr" href="#c-D005">0xD005</a>: P16 §1, §6</li><li>meaning: symbols file calibration <a class="addr" href="#c-D005">0xD005</a>: R3.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8341: ADDB R1C, 0003h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D005: 1 code access(es) of this width</li><li>meaning: listing 8341</li><li>meaning: symbols file calibration <a class="addr" href="#c-D005">0xD005</a>: our proof notes</li><li>meaning: symbols file calibration <a class="addr" href="#c-D005">0xD005</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger threshold keeps the cold phase table up to a higher coolant count. <span class="badge disasm" title="0x8336-0x8357; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: the coolant temperature of the stock counts 16 and 5; the temperature formula is unproven. Car check T01.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D004">D004</a>.</p>
@@ -250,7 +250,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D006</td><td><span class="badge unproven">unproven</span></td><td>ROM item list, status, per aspect as recorded: meaning: unproven; addr/size/reader: disasm-confirmed; value in block: sim-confirmed; meaning inside the co-processor: unproven (car check F06)</td></tr>
 <tr><td>symbols entry at D006</td><td><span class="badge unproven">unproven</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x5190: LDB R49, 0004h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D006: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D006">0xD006</a>: R2.csv</li></ul>
+<ul><li>address, size and reader: listing 0x5190: LDB R49, 0004h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D006: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D006">0xD006</a>: our proof notes</li></ul>
 <ul><li>unknown: what this item does. The definition file records its meaning as unproven. Car checks that name it: F06.</li><li>unknown: the meaning of the byte inside the co-processor; its program has not been read. Tried: every use in the main program (one load). Car check F06.</li></ul>
 </section>
 <section class="entry" id="c-D007">
@@ -276,14 +276,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D007</td><td><span class="badge unproven">unproven</span></td><td>ROM item list, status, per aspect as recorded: meaning: unproven; reader disasm-confirmed; meaning and scaling inside the co-processor: unproven (car check F06)</td></tr>
 <tr><td>symbols entry at D007</td><td><span class="badge unproven">unproven</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x5195: LDB R48, 0005h[R68] (byte read)</li><li>address, size and reader: listing 0x8417: LDB R1C, 0005h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D007: 2 code access(es) of this width</li><li>meaning: listing 8417-8430</li><li>meaning: symbols file calibration <a class="addr" href="#c-D007">0xD007</a>: P16 §6</li><li>meaning: symbols file calibration <a class="addr" href="#c-D007">0xD007</a>: R2.csv</li><li>meaning: symbols file calibration <a class="addr" href="#c-D007">0xD007</a>: R3.csv</li></ul>
+<ul><li>address, size and reader: listing 0x5195: LDB R48, 0005h[R68] (byte read)</li><li>address, size and reader: listing 0x8417: LDB R1C, 0005h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D007: 2 code access(es) of this width</li><li>meaning: listing 8417-8430</li><li>meaning: symbols file calibration <a class="addr" href="#c-D007">0xD007</a>: our proof notes</li><li>meaning: symbols file calibration <a class="addr" href="#c-D007">0xD007</a>: our proof notes</li><li>meaning: symbols file calibration <a class="addr" href="#c-D007">0xD007</a>: our proof notes</li></ul>
 <ul><li>unknown: what this item does. The definition file records its meaning as unproven. Car checks that name it: F06.</li><li>unknown: the meaning of the byte inside the co-processor; its program has not been read. Tried: every use in the main program (two loads, no arithmetic). Car check F06.</li></ul>
 </section>
 <section class="entry" id="c-D008">
 <h2>D008: Injection phase, largest step of 0x1464 per pass</h2>
 <p>Single value, one byte. Bytes D008 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The largest change of the injection-phase byte <a class="addr" href="../map/#/v/1464">0x1464</a> in one pass. The byte moves towards the new table result by at most this many counts, up or down. While bit 5 of RB7 is set the limit is not applied and the new value is taken at once. <span class="badge disasm" title="0x83C6-0x83FA; disasm/413_623_466.29.asm">disasm e1</span></p>
-<p>As the definition file records it: Injection phase, largest step of 0x1464 per pass. 0x1464 (burst byte 4, injection-phase byte) moves toward the map value by at most D008 per main-loop pass (both directions); not limited when RB7.5 (engine stopped) <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p>As the definition file records it: Injection phase, largest step of 0x1464 per pass. 0x1464 (burst byte 4, injection-phase byte) moves toward the map value by at most D008 per main-loop pass (both directions); not limited when RB7.5 (engine stopped). <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> Bit tested at 0x83C6; difference at 0x83CE; limit on the way down at 0x83D6-0x83DD, on the way up at 0x83EA-0x83F1; stored at 0x83FA. <span class="badge disasm" title="0x83C6-0x83FA; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 83D6, 83DD, 83EA, 83F1 in routine <a href="prog-8000.html#r-8336">8336</a> injection_phase.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -291,6 +291,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>inj_phase_step_limit</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>15</code> = 21 raw</td></tr>
+<tr><td>Time (stock)</td><td>21 per main-loop pass; way / 21 x pass time: no fixed time; 840 counts per second with a pass of 25 ms (idle recording) <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>main-loop pass, at 83D6 <code>CMPB R1F, 0006h[R68]</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>F07 (<a href="appendix-e.html">appendix E</a>)</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D008">D008</a></td></tr>
 <tr><td>Explained in</td><td>5. Fuel: <a href="05-fuel.html#what-you-can-change">What you can change</a></td></tr>
@@ -302,9 +304,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D008</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: disasm-confirmed; reader and meaning disasm-confirmed; unit of 0x1464 unproven (angle or time; car check F07)</td></tr>
 <tr><td>symbols entry at D008</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x83D6: CMPB R1F, 0006h[R68] (byte read)</li><li>address, size and reader: listing 0x83DD: LDB R1F, 0006h[R68] (byte read)</li><li>address, size and reader: listing 0x83EA: CMPB R1F, 0006h[R68] (byte read)</li><li>address, size and reader: listing 0x83F1: LDB R1F, 0006h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D008: 4 code access(es) of this width</li><li>meaning: listing 83C9-83F6</li><li>meaning: symbols file calibration <a class="addr" href="#c-D008">0xD008</a>: P16 §1, §6</li><li>meaning: symbols file calibration <a class="addr" href="#c-D008">0xD008</a>: R3.csv</li></ul>
+<ul><li>address, size and reader: listing 0x83D6: CMPB R1F, 0006h[R68] (byte read)</li><li>address, size and reader: listing 0x83DD: LDB R1F, 0006h[R68] (byte read)</li><li>address, size and reader: listing 0x83EA: CMPB R1F, 0006h[R68] (byte read)</li><li>address, size and reader: listing 0x83F1: LDB R1F, 0006h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D008: 4 code access(es) of this width</li><li>meaning: listing 83C9-83F6</li><li>meaning: symbols file calibration <a class="addr" href="#c-D008">0xD008</a>: our proof notes</li><li>meaning: symbols file calibration <a class="addr" href="#c-D008">0xD008</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte lets the phase follow the tables faster; a small byte smooths jumps between cells and between the cold and warm tables. <span class="badge disasm" title="0x83C6-0x83FA; disasm/413_623_466.29.asm">disasm e1</span></p>
-<ul><li>unknown: the time of one pass of this routine on a car. Car check H03.</li></ul>
 </section>
 <section class="entry" id="c-D010">
 <h2>D010: Air-mass reset value</h2>
@@ -329,7 +330,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D010</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr/size/reader: disasm; meaning: car + sim; unit: P00</td></tr>
 <tr><td>symbols entry at D010</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x4961: LD R8A, 000Eh[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D010: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D010">0xD010</a>: R2.csv</li></ul>
+<ul><li>address, size and reader: listing 0x4961: LD R8A, 000Eh[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D010: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D010">0xD010</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> Another word changes only what the air-mass cells hold until the first measured value replaces them. <span class="badge disasm" title="0x4961-0x4979; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: whether any injection is computed from this start value on a car before the first measurement. No test known.</li></ul>
 </section>
@@ -346,7 +347,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>warmup_decay_step</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>03 00</code> = 3 raw</td></tr>
-<tr><td>Car checks that name it</td><td>A02 (<a href="appendix-e.html">appendix E</a>)</td></tr>
+<tr><td>Time (stock)</td><td>3 per 10 ms = 300 per second; the whole way of 16384: 16384 / 3 = 5461.3, so 5462 ticks x 10 ms = 54.62 s <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>10 ms tick (R7C), at 5DFD <code>MULU R48, R4A</code>; 16384 is a factor of 1.0. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
+<tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D020">D020</a></td></tr>
 <tr><td>Explained in</td><td>5. Fuel: <a href="05-fuel.html#what-you-can-change">What you can change</a></td></tr>
 </tbody></table>
@@ -354,12 +357,11 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
 <tr><td>meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
 <tr><td>scaling <code>raw_word</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
-<tr><td>ROM item record at D020</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: disasm-confirmed; addr/size/reader: disasm-confirmed; arithmetic: sim-confirmed (RBC.0 forced); trigger of RBC.0: disasm-confirmed (first closed-loop pass, 8633-8642); unit: per R7C tick (disasm-confirmed); milliseconds unproven (H03)</td></tr>
+<tr><td>ROM item record at D020</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: disasm-confirmed; addr/size/reader: disasm-confirmed; arithmetic: sim-confirmed (RBC.0 forced); trigger of RBC.0: disasm-confirmed (first closed-loop pass, 8633-8642); unit: per R7C tick (disasm-confirmed); 10 ms per tick (chapter 3)</td></tr>
 <tr><td>symbols entry at D020</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x5DE5: ADD R48, ZERO_REG, 001Eh[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D020: 1 code access(es) of this width</li><li>meaning: P05-warmup-corrections.md §2.2, §6</li><li>meaning: listing 5DE5-5E2A</li><li>meaning: symbols file calibration <a class="addr" href="#c-D020">0xD020</a>: R2.csv</li></ul>
+<ul><li>address, size and reader: listing 0x5DE5: ADD R48, ZERO_REG, 001Eh[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D020: 1 code access(es) of this width</li><li>meaning: P05-warmup-corrections.md §2.2, §6</li><li>meaning: listing 5DE5-5E2A</li><li>meaning: symbols file calibration <a class="addr" href="#c-D020">0xD020</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger word ends the warm-up enrichment faster after closed-loop control has started. <span class="badge disasm" title="0x5DDD-0x5E3E; disasm/413_623_466.29.asm">disasm e1</span></p>
-<ul><li>unknown: the real time of one tick. Car check H03.</li></ul>
 </section>
 <section class="entry" id="c-D030">
 <h2>D030: Injector constant Ks (43478 = A9D6h on this ROM)</h2>
@@ -383,14 +385,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
 <tr><td>meaning</td><td><span class="badge car">car-confirmed</span></td><td>definition file, meaning</td></tr>
 <tr><td>scaling <code>injector_k_raw</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
-<tr><td>master row M004, per aspect</td><td>address car-confirmed; size disasm-confirmed; dims disasm-confirmed; data_scaling unproven; name car-confirmed; pass2 C2  unit unproven</td><td>proof run 1, package P02, verdict scale-dependent</td></tr>
-<tr><td>master row M005, per aspect</td><td>address car-confirmed; size disasm-confirmed; dims disasm-confirmed; data_scaling car-confirmed; name car-confirmed</td><td>proof run 1, package P02, verdict confirmed</td></tr>
-<tr><td>master row M006, per aspect</td><td>address car-confirmed; size disasm-confirmed; dims disasm-confirmed; data_scaling car-confirmed; name car-confirmed</td><td>proof run 1, package P02, verdict partly</td></tr>
-<tr><td>master row M007, per aspect</td><td>address car-confirmed; size disasm-confirmed; dims disasm-confirmed; data_scaling car-confirmed; name car-confirmed</td><td>proof run 1, package P02, verdict partly</td></tr>
-<tr><td>master row M008, per aspect</td><td>address car-confirmed; size disasm-confirmed; dims disasm-confirmed; data_scaling unproven; name car-confirmed; pass2 C2  unit unproven</td><td>proof run 1, package P02, verdict scale-dependent</td></tr>
+<tr><td>master row M004, per aspect</td><td>address confirmed on the car; size and dimensions shown by the code; scaling unproven; name confirmed on the car; later reading: unit unproven</td><td>verdict dependent on an unproven scale</td></tr>
+<tr><td>master row M005, per aspect</td><td>address confirmed on the car; size and dimensions shown by the code; scaling and name confirmed on the car</td><td>verdict confirmed</td></tr>
+<tr><td>master row M006, per aspect</td><td>address confirmed on the car; size and dimensions shown by the code; scaling and name confirmed on the car</td><td>verdict partly</td></tr>
+<tr><td>master row M007, per aspect</td><td>address confirmed on the car; size and dimensions shown by the code; scaling and name confirmed on the car</td><td>verdict partly</td></tr>
+<tr><td>master row M008, per aspect</td><td>address confirmed on the car; size and dimensions shown by the code; scaling unproven; name confirmed on the car; later reading: unit unproven</td><td>verdict dependent on an unproven scale</td></tr>
 <tr><td>symbols entry at D030</td><td><span class="badge car">car-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x9A82: DIVU R1C, 002Eh[R68] (word read)</li><li>address, size and reader: listing <a class="addr" href="prog-a000.html#r-AFC7">0xAFC7</a>: LD R40, 2Eh[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D030: 2 code access(es) of this width</li><li>meaning: forum threads (a lead, not proof)</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: master row M004</li><li>meaning: P02-load-airmass.md §4 M004-M008</li><li>meaning: listing <a class="addr" href="prog-a000.html#r-AFC7">0xAFC7</a></li><li>meaning: listing 0x9A82</li><li>meaning: master row M004</li><li>meaning: master row M005</li><li>meaning: master row M006</li><li>meaning: master row M007</li><li>meaning: master row M008</li><li>meaning: master row M004: proof run 1 P02: verdict scale-dependent</li><li>meaning: master row M005: proof run 1 P02: verdict confirmed</li><li>meaning: master row M006: proof run 1 P02: verdict partly</li><li>meaning: master row M007: proof run 1 P02: verdict partly</li><li>meaning: master row M008: proof run 1 P02: verdict scale-dependent</li></ul>
+<ul><li>address, size and reader: listing 0x9A82: DIVU R1C, 002Eh[R68] (word read)</li><li>address, size and reader: listing <a class="addr" href="prog-a000.html#r-AFC7">0xAFC7</a>: LD R40, 2Eh[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D030: 2 code access(es) of this width</li><li>meaning: forum threads (a lead, not proof)</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: master row M004</li><li>meaning: P02-load-airmass.md §4 M004-M008</li><li>meaning: listing <a class="addr" href="prog-a000.html#r-AFC7">0xAFC7</a></li><li>meaning: listing 0x9A82</li><li>meaning: master row M004</li><li>meaning: master row M005</li><li>meaning: master row M006</li><li>meaning: master row M007</li><li>meaning: master row M008</li><li>meaning: master row M004: verdict dependent on an unproven scale</li><li>meaning: master row M005: verdict confirmed</li><li>meaning: master row M006: verdict partly</li><li>meaning: master row M007: verdict partly</li><li>meaning: master row M008: verdict dependent on an unproven scale</li></ul>
 <p><b>Tuning.</b> A larger word lengthens every injection time outside the start phase in proportion. It also raises the load counts RD5 and RD6 for the same air, so every table with a load axis is then read at another place: fuel, spark, lambda and the limits move together. <span class="badge disasm" title="0xAFC7-0xAFDF; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: the injector flow that the stock word 43478 stands for. Car check F03.</li><li>unknown: the air mass in kg/h of one count of the air-mass word over the whole range. Car check F05.</li></ul>
 </section>
@@ -417,7 +419,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D034</td><td><span class="badge car">car-confirmed</span></td><td>ROM item list, status, per aspect as recorded: reader disasm-confirmed; meaning car-confirmed (2 dumps); scaling disasm-confirmed</td></tr>
 <tr><td>symbols entry at D034</td><td><span class="badge car">car-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x5441: CMP R1C, 0032h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D034: 1 code access(es) of this width</li><li>meaning: P03-injector-transient.md §5</li><li>meaning: listing 5425-544D</li><li>meaning: symbols file calibration <a class="addr" href="#c-D034">0xD034</a>: R3.csv</li></ul>
+<ul><li>address, size and reader: listing 0x5441: CMP R1C, 0032h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D034: 1 code access(es) of this width</li><li>meaning: P03-injector-transient.md §5</li><li>meaning: listing 5425-544D</li><li>meaning: symbols file calibration <a class="addr" href="#c-D034">0xD034</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger word allows transient enrichment up to a higher speed. Stock 18000 is 4500 rpm on the scale of four counts per rpm. <span class="badge disasm" title="0x5438-0x5448, 0x5C23-0x5C2B, 0x9D30, 0xB05C-0xB05F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: no throttle step was recorded on a car. No test known.</li></ul>
 </section>
@@ -425,7 +427,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h2>D036: Minimum injection time</h2>
 <p>Single value, two bytes, low byte first. Bytes D036-D037 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The shortest injection word the control unit sends. After the product and the adders, a word below this one is replaced by it. <span class="badge disasm" title="0xB23C-0xB246; disasm/413_623_466.29.asm">disasm e1</span></p>
-<p>As the definition file records it: Minimum injection time. Floor of the injection time word 0x1568 sent to the co-processor <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p>As the definition file records it: Minimum injection time. Floor of the injection time word 0x1568 sent to the co-processor. <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> Compared at 0xB23C, replaced at 0xB242, stored to <a class="addr" href="../map/#/v/1568">0x1568</a> at 0xB246. <span class="badge disasm" title="0xB23C-0xB246; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at B23C, B242 in routine <a href="prog-b000.html#r-B177">B177</a> injection_time_calc.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -433,6 +435,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>minimum_injection_time</code></td></tr>
 <tr><td>Scaling</td><td><code>ti_ms</code>: value = x * 0.002, unit ms (<span class="badge car" title="definition file, scalings">car-confirmed</span>)</td></tr>
 <tr><td>Stock value</td><td><code>F4 01</code> = 500 raw = 1.000 ms</td></tr>
+<tr><td>Time (stock)</td><td>500 x 2 us = 1 ms <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>injection-time count, at B242 <code>LD R42, 34h[R68]</code>; the counting is done by the injection co-processor, on the scale the tester shows. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D036">D036</a></td></tr>
 <tr><td>Explained in</td><td>5. Fuel: <a href="05-fuel.html#what-you-can-change">What you can change</a></td></tr>
@@ -444,7 +448,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D036</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: reader disasm-confirmed; meaning disasm-confirmed; scaling car-confirmed (0x1568 unit)</td></tr>
 <tr><td>symbols entry at D036</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0xB23C: CMP R42, 34h[R68] (word read)</li><li>address, size and reader: listing 0xB242: LD R42, 34h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D036: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D036">0xD036</a>: R3.csv</li></ul>
+<ul><li>address, size and reader: listing 0xB23C: CMP R42, 34h[R68] (word read)</li><li>address, size and reader: listing 0xB242: LD R42, 34h[R68] (word read)</li><li>address, size and reader: cross reference scalars.csv D036: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D036">0xD036</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger word raises the smallest possible injection time; no injection word below it is sent. Stock 500 counts are 1.0 ms at 2 microseconds per count. <span class="badge disasm" title="0xB23C-0xB246; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: whether the injector opens once per cycle for the whole word or twice for half of it. Car check F01.</li></ul>
 </section>
@@ -464,6 +468,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>hot_soak_correction_build_up_rate_warm_after_run</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>06</code> = 6 raw</td></tr>
+<tr><td>Time (stock)</td><td>6 / 256 of the gap per 250 ms; about two thirds of the way in 256 / 6 x 250 ms = 10.67 s <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>step of 25 ticks (0x154D), at 5A76 <code>LCALL S_20DF</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D059">D059</a></td></tr>
 <tr><td>Explained in</td><td>4. Air mass and load: <a href="04-air-and-load.html#what-you-can-change">What you can change</a></td></tr>
@@ -475,7 +481,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D059</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=sim scaling=sim unit=disasm</td></tr>
 <tr><td>symbols entry at D059</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x5A6C: LDB R56, 0057h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D059: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D059">0xD059</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x5A6C: LDB R56, 0057h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D059: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D059">0xD059</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> Larger target cells give a larger air-mass gain, and with it more fuel, after a hot stop at that coolant count. Larger rate values build the correction up faster; larger cells in the two fade tables remove it faster once the engine runs. <span class="badge disasm" title="0x4F24-0x4F57, 0x4FA2-0x4FD4, 0x8090-0x809A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: how the multiplier RCF behaves on a car after a hot stop; no recording of it exists. Car check L04.</li><li>unknown: the coolant temperatures of the axis counts and of the stock threshold 71; the temperature formula is unproven. Car check T01.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D05A">D05A</a>, <a href="#c-D538">D538</a>, <a href="cal-fuel-3.html#c-D947">D947</a>, <a href="cal-fuel-3.html#c-D951">D951</a>, <a href="cal-fuel-3.html#c-D95B">D95B</a>.</p>
@@ -507,7 +513,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D05A</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: addr=disasm size=disasm reader=disasm meaning=disasm scaling=disasm unit=disasm</td></tr>
 <tr><td>symbols entry at D05A</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8188: CMPB RD7, 0058h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D05A: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D05A">0xD05A</a>: R7.csv</li></ul>
+<ul><li>address, size and reader: listing 0x8188: CMPB RD7, 0058h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D05A: 1 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D05A">0xD05A</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> Larger target cells give a larger air-mass gain, and with it more fuel, after a hot stop at that coolant count. Larger rate values build the correction up faster; larger cells in the two fade tables remove it faster once the engine runs. <span class="badge disasm" title="0x4F24-0x4F57, 0x4FA2-0x4FD4, 0x8090-0x809A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: how the multiplier RCF behaves on a car after a hot stop; no recording of it exists. Car check L04.</li><li>unknown: the coolant temperatures of the axis counts and of the stock threshold 71; the temperature formula is unproven. Car check T01.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D059">D059</a>, <a href="#c-D538">D538</a>, <a href="cal-fuel-3.html#c-D947">D947</a>, <a href="cal-fuel-3.html#c-D951">D951</a>, <a href="cal-fuel-3.html#c-D95B">D95B</a>.</p>
@@ -533,17 +539,17 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
 <tr><td>meaning</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, meaning</td></tr>
 <tr><td>scaling <code>fuel_factor_128</code></td><td><span class="badge car">car-confirmed</span></td><td>definition file, scalings</td></tr>
-<tr><td>master row M011, per aspect</td><td>address disasm-confirmed; size disasm-confirmed; dims disasm-confirmed; data_scaling sim-confirmed; name disasm-confirmed</td><td>proof run 1, package P04, verdict partly</td></tr>
+<tr><td>master row M011, per aspect</td><td>address, size and dimensions shown by the code; scaling shown in the simulator; name shown by the code</td><td>verdict partly</td></tr>
 <tr><td>symbols entry at D06A</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x5D67: LDB R1F, 0068h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D06A: 1 code access(es) of this width</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: P04-base-fuel.md 'M011'</li><li>meaning: listing 5D5D-5D6E</li><li>meaning: master row M011</li><li>meaning: master row M011: proof run 1 P04: verdict partly</li></ul>
-<p><b>Tuning.</b> A larger byte lengthens every injection time in proportion (192 is 1.5 times stock). With closed-loop control running the lambda integrator and the adaptation work against the change within their limits ([<a class="addr" href="cal-lambda.html#c-D24E">0xD24E</a>](#c-D24E), [<a class="addr" href="cal-lambda.html#c-D250">0xD250</a>](#c-D250), [<a class="addr" href="cal-lambda.html#c-D03E">0xD03E</a>](#c-D03E)); the minimum of [<a class="addr" href="#c-D036">0xD036</a>](#c-D036) still applies. <span class="badge disasm" title="0x5D57-0x5D6E, 0x60D4-0x60E1; disasm/413_623_466.29.asm">disasm e1</span></p>
+<ul><li>address, size and reader: listing 0x5D67: LDB R1F, 0068h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D06A: 1 code access(es) of this width</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: P04-base-fuel.md 'M011'</li><li>meaning: listing 5D5D-5D6E</li><li>meaning: master row M011</li><li>meaning: master row M011: verdict partly</li></ul>
+<p><b>Tuning.</b> A larger byte lengthens every injection time in proportion (192 is 1.5 times stock). With closed-loop control running the lambda integrator and the adaptation work against the change within their limits (<a href="cal-lambda.html#c-D24E">0xD24E</a>, <a href="cal-lambda.html#c-D250">0xD250</a>, <a href="cal-lambda.html#c-D03E">0xD03E</a>); the minimum of <a href="#c-D036">0xD036</a> still applies. <span class="badge disasm" title="0x5D57-0x5D6E, 0x60D4-0x60E1; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: nothing in the listing ties this byte to a target mixture; what mixture a given value gives on a car depends on the injectors. Car check F03.</li></ul>
 </section>
 <section class="entry" id="c-D06C">
 <h2>D06C: After-start enrichment scale after quick cold restart</h2>
 <p>Single value, one byte. Bytes D06C (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> A reduction of the after-start enrichment after a quick cold restart. When the cold bit (bit 1 of RC0) and the restart bit (bit 5 of RC0) are both set, the value of [the table at <a class="addr" href="cal-fuel-3.html#c-D917">0xD917</a>](#c-D917) is multiplied by this byte / 256 before it is used. Bit 5 is set at reset from the window of [<a class="addr" href="cal-start.html#c-D05F">0xD05F</a>](#c-D05F) and [<a class="addr" href="cal-start.html#c-D060">0xD060</a>](#c-D060). <span class="badge disasm" title="0x5F01-0x5F1E, 0x4AB3-0x4ABB; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> A reduction of the after-start enrichment after a quick cold restart. When the cold bit (bit 1 of RC0) and the restart bit (bit 5 of RC0) are both set, the value of <a href="cal-fuel-3.html#c-D917">the table at 0xD917</a> is multiplied by this byte / 256 before it is used. Bit 5 is set at reset from the window of <a href="cal-start.html#c-D05F">0xD05F</a> and <a href="cal-start.html#c-D060">0xD060</a>. <span class="badge disasm" title="0x5F01-0x5F1E, 0x4AB3-0x4ABB; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>As the definition file records it: After-start enrichment scale after quick cold restart. When RC0.1 and RC0.5: map 39 value is scaled by D06C/256 before multiplying 0x1521 <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> Bits tested at 0x5F0B and 0x5F0E; multiplication at 0x5F11-0x5F16. <span class="badge disasm" title="0x5F01-0x5F1E, 0x4AB3-0x4ABB; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 5F11 in routine <a href="prog-5000.html#r-5DDD">5DDD</a> fuel_warmup_corrections.</p>
@@ -563,14 +569,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D06C</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: disasm + sim (restart probe, RC0.5 preset)</td></tr>
 <tr><td>symbols entry at D06C</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x5F11: LDB R48, 006Ah[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D06C: 1 code access(es) of this width</li><li>meaning: P05-warmup-corrections.md §6</li><li>meaning: listing 5F0B-5F23</li><li>meaning: symbols file calibration <a class="addr" href="#c-D06C">0xD06C</a>: R2.csv</li></ul>
+<ul><li>address, size and reader: listing 0x5F11: LDB R48, 006Ah[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D06C: 1 code access(es) of this width</li><li>meaning: P05-warmup-corrections.md §6</li><li>meaning: listing 5F0B-5F23</li><li>meaning: symbols file calibration <a class="addr" href="#c-D06C">0xD06C</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A smaller byte gives less after-start fuel on such a restart. Stock 166 is a factor of 0.65. <span class="badge disasm" title="0x5F01-0x5F1E, 0x4AB3-0x4ABB; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: whether the restart bit survives the ignition-off time on a car. Car check E01.</li></ul>
 </section>
 <section class="entry" id="c-D06D">
 <h2>D06D: Acceleration enrichment, air-mass floor of the rate divisor</h2>
 <p>Single value, one byte. Bytes D06D (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> A floor for the divisor of the air-mass rise rate that triggers the acceleration enrichment. The rate is the rise of the air-mass word against the same slot one cycle earlier, times the speed word / 64, divided by the larger of this byte and the air-mass word, minus the threshold of [the table at <a class="addr" href="cal-fuel-4.html#c-DC57">0xDC57</a>](#c-DC57). The floor keeps the rate from growing without limit at very small air mass. <span class="badge disasm" title="0xAE20-0xAE5D; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> A floor for the divisor of the air-mass rise rate that triggers the acceleration enrichment. The rate is the rise of the air-mass word against the same slot one cycle earlier, times the speed word / 64, divided by the larger of this byte and the air-mass word, minus the threshold of <a href="cal-fuel-4.html#c-DC57">the table at 0xDC57</a>. The floor keeps the rate from growing without limit at very small air mass. <span class="badge disasm" title="0xAE20-0xAE5D; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>As the definition file records it: Acceleration enrichment, air-mass floor of the rate divisor. Rate RCD = (R8A now - R8A one cycle ago, same segment slot) x 0x14CC / 64 / max(D06D, R8A) - [0x1896]; RCD indexes table 0xD4F8 <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> Rise at 0xAE25; product and shift at 0xAE31-0xAE34; floor loaded at 0xAE37 and compared at 0xAE3C; division at 0xAE44; threshold subtracted at 0xAE51; rate stored in RCD at 0xAE5A. <span class="badge disasm" title="0xAE20-0xAE5D; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at AE37 in routine <a href="prog-a000.html#r-ADBE">ADBE</a> hsi_segment_speed_airmass.</p>
@@ -590,7 +596,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D06D</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: reader disasm-confirmed; meaning disasm-confirmed; scaling disasm-confirmed (R8A unit per P00)</td></tr>
 <tr><td>symbols entry at D06D</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0xAE37: LDBZE R3A, 006Bh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D06D: 1 code access(es) of this width</li><li>meaning: P03-injector-transient.md §5</li><li>meaning: listing AE20-AE5A</li><li>meaning: symbols file calibration <a class="addr" href="#c-D06D">0xD06D</a>: R3.csv</li></ul>
+<ul><li>address, size and reader: listing 0xAE37: LDBZE R3A, 006Bh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D06D: 1 code access(es) of this width</li><li>meaning: P03-injector-transient.md §5</li><li>meaning: listing AE20-AE5A</li><li>meaning: symbols file calibration <a class="addr" href="#c-D06D">0xD06D</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte lowers the rate, and so the enrichment, at air-mass words below it. <span class="badge disasm" title="0xAE20-0xAE5D; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: the air mass in kg/h of the stock count 32. Car check F05.</li></ul>
 </section>
@@ -598,7 +604,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h2>D06E: Idle load filter, vehicle-speed threshold</h2>
 <p>Single value, one byte. Bytes D06E (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The road-speed count that tells "idle, car standing" from "idle, car rolling" for the load filter. At idle with the road-speed byte <a class="addr" href="../map/#/v/187B">0x187B</a> above this byte the coefficient comes from the table at <a class="addr" href="cal-fuel-2.html#c-D79C">0xD79C</a>, otherwise from the table at <a class="addr" href="cal-fuel-2.html#c-D78E">0xD78E</a>. Off idle the byte is not used. <span class="badge disasm" title="0x5B2A-0x5B52; disasm/413_623_466.29.asm">disasm e1</span></p>
-<p>As the definition file records it: Idle load filter, vehicle-speed threshold. With the idle flag RB6.1 set, the load-filter coefficient 1895 comes from map 23 (R1A = 2Eh) when the speed count 187B is above D06E, else from map 22 (R1A = 2Ch); with RB6.1 clear it comes from map 21 (R1A = 2Ah) whatever the speed (0x5B2A-0x5B52) <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p>As the definition file records it: Idle load filter, vehicle-speed threshold. With the idle flag RB6.1 set, the load-filter coefficient 1895 comes from map 23 (R1A = 2Eh) when the speed count 187B is above D06E, else from map 22 (R1A = 2Ch); with RB6.1 clear it comes from map 21 (R1A = 2Ah) whatever the speed (0x5B2A-0x5B52). <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> Idle bit tested at 0x5B2A; <a class="addr" href="../map/#/v/187B">0x187B</a> loaded at 0x5B36 and compared at 0x5B3B. <span class="badge disasm" title="0x5B2A-0x5B52; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 5B3B in routine <a href="prog-5000.html#r-5A91">5A91</a> injector_and_co_adjust.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -606,6 +612,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>car_stopped_speed_count</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>02</code> = 2 raw</td></tr>
+<tr><td>Time (stock)</td><td>2 pulses / 0.65536 s = 3.052 pulses per second <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>road-speed window of 5 TIMER1 overflows, at A492 <code>STB RDB, 187Bh</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>S01 (<a href="appendix-e.html">appendix E</a>)</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D06E">D06E</a></td></tr>
 <tr><td>Explained in</td><td>4. Air mass and load: <a href="04-air-and-load.html#what-you-can-change">What you can change</a></td></tr>
@@ -617,7 +625,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D06E</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: disasm-confirmed; disasm-confirmed/sim-confirmed; C2 unit: 2 counts; about 2 km/h most probable; unproven; test S01</td></tr>
 <tr><td>symbols entry at D06E</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x5B3B: CMPB R1C, 006Ch[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D06E: 1 code access(es) of this width</li><li>meaning: P03-injector-transient.md §3.5</li><li>meaning: listing 5B36-5B4B</li><li>meaning: symbols file calibration <a class="addr" href="#c-D06E">0xD06E</a>: R1.csv</li></ul>
+<ul><li>address, size and reader: listing 0x5B3B: CMPB R1C, 006Ch[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D06E: 1 code access(es) of this width</li><li>meaning: P03-injector-transient.md §3.5</li><li>meaning: listing 5B36-5B4B</li><li>meaning: symbols file calibration <a class="addr" href="#c-D06E">0xD06E</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte keeps the standing-car table up to a higher road speed. <span class="badge disasm" title="0x5B2A-0x5B52; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: the road speed of the stock count 2. Car check S01.</li></ul>
 </section>
@@ -644,9 +652,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D073</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: disasm + sim (506 filter calls)</td></tr>
 <tr><td>symbols entry at D073</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x5B8E: CMPB R53, 71h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D073: 1 code access(es) of this width</li><li>meaning: P03-injector-transient.md §5</li><li>meaning: listing 5B8E-5BA9</li><li>meaning: symbols file calibration <a class="addr" href="#c-D073">0xD073</a>: R2.csv</li></ul>
+<ul><li>address, size and reader: listing 0x5B8E: CMPB R53, 71h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D073: 1 code access(es) of this width</li><li>meaning: P03-injector-transient.md §5</li><li>meaning: listing 5B8E-5BA9</li><li>meaning: symbols file calibration <a class="addr" href="#c-D073">0xD073</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> Larger table cells end the after-start enrichment sooner. A larger byte at <a class="addr" href="#c-D074">0xD074</a> speeds up the second part of the fade (stock 160 is 2.5 times the table rate); a larger byte at <a class="addr" href="#c-D073">0xD073</a> starts that faster part earlier (stock 224 of 255). <span class="badge disasm" title="0x5B7D-0x5BBB; disasm/413_623_466.29.asm">disasm e1</span></p>
-<ul><li>unknown: the real time of the fade; it depends on the tick. Car check H03.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D074">D074</a>, <a href="cal-fuel-2.html#c-D7B8">D7B8</a>.</p>
 </section>
 <section class="entry" id="c-D074">
@@ -661,6 +668,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>after_start_fade_multiplier</code></td></tr>
 <tr><td>Scaling</td><td><code>fade_rate_factor</code>: value = x / 64, unit x (multiplier of the map 25 fade rate) (<span class="badge sim" title="definition file, scalings">sim-confirmed</span>)</td></tr>
 <tr><td>Stock value</td><td><code>A0</code> = 160 raw = 2.500 x (multiplier of the map 25 fade rate)</td></tr>
+<tr><td>Time</td><td>none: a factor on the fade rate of table 0xD7B8, not a count.</td></tr>
 <tr><td>Master rows</td><td>M012</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D074">D074</a></td></tr>
@@ -670,13 +678,12 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
 <tr><td>meaning</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, meaning</td></tr>
 <tr><td>scaling <code>fade_rate_factor</code></td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, scalings</td></tr>
-<tr><td>master row M012, per aspect</td><td>size wrong; data_scaling wrong; name wrong; pass2 R2  name identified</td><td>proof run 1, package P13, verdict identified</td></tr>
+<tr><td>master row M012, per aspect</td><td>size, scaling and name wrong; later reading: name identified</td><td>verdict identified</td></tr>
 <tr><td>ROM item record at D074</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: sim-confirmed (test_proof_r2_slow.py decay: the rate rule of 5B8E-5BAC holds on every filter call; the probe result fails when no call below D073 or none at or above it occurred; 114 of 296 calls below in the run); reader: disasm</td></tr>
 <tr><td>symbols entry at D074</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x5B94: LDB R48, 72h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D074: 1 code access(es) of this width</li><li>meaning: P03-injector-transient.md §5</li><li>meaning: listing 5B94-5BA9</li><li>meaning: symbols file calibration <a class="addr" href="#c-D074">0xD074</a>: R2.csv</li><li>meaning: master row M012</li><li>meaning: master row M012: proof run 1 P13: verdict identified</li></ul>
+<ul><li>address, size and reader: listing 0x5B94: LDB R48, 72h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D074: 1 code access(es) of this width</li><li>meaning: P03-injector-transient.md §5</li><li>meaning: listing 5B94-5BA9</li><li>meaning: symbols file calibration <a class="addr" href="#c-D074">0xD074</a>: our proof notes</li><li>meaning: master row M012</li><li>meaning: master row M012: verdict identified</li></ul>
 <p><b>Tuning.</b> Larger table cells end the after-start enrichment sooner. A larger byte at <a class="addr" href="#c-D074">0xD074</a> speeds up the second part of the fade (stock 160 is 2.5 times the table rate); a larger byte at <a class="addr" href="#c-D073">0xD073</a> starts that faster part earlier (stock 224 of 255). <span class="badge disasm" title="0x5B7D-0x5BBB; disasm/413_623_466.29.asm">disasm e1</span></p>
-<ul><li>unknown: the real time of the fade; it depends on the tick. Car check H03.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D073">D073</a>, <a href="cal-fuel-2.html#c-D7B8">D7B8</a>.</p>
 </section>
 <section class="entry" id="c-D083">
@@ -691,6 +698,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>accel_enrich_hold</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>0F</code> = 15 raw</td></tr>
+<tr><td>Time (stock)</td><td>(15 + 1) x 60 / (rpm x 3) s = 0.1067 s at 3000 rpm <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>engine segment of 120 degrees, at B0C1 <code>DECB R3B</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D083">D083</a></td></tr>
 <tr><td>Explained in</td><td>5. Fuel: <a href="05-fuel.html#what-you-can-change">What you can change</a></td></tr>
@@ -702,7 +711,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D083</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: reader disasm-confirmed; meaning disasm-confirmed; scaling disasm-confirmed</td></tr>
 <tr><td>symbols entry at D083</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0xB0AF: LDB R3B, 0081h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D083: 1 code access(es) of this width</li><li>meaning: P03-injector-transient.md §3.6, §5</li><li>meaning: listing B0AF-B0C3</li><li>meaning: symbols file calibration <a class="addr" href="#c-D083">0xD083</a>: R3.csv</li></ul>
+<ul><li>address, size and reader: listing 0xB0AF: LDB R3B, 0081h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D083: 1 code access(es) of this width</li><li>meaning: P03-injector-transient.md §3.6, §5</li><li>meaning: listing B0AF-B0C3</li><li>meaning: symbols file calibration <a class="addr" href="#c-D083">0xD083</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger hold or period keeps the extra fuel for more segments; a larger drop byte or larger table cells remove it faster. A table cell of zero means the amount does not fall by itself after the drop. <span class="badge disasm" title="0xB0A4-0xB0EE, 0x5C0B-0x5C12; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: no throttle step was recorded on a car. No test known.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D084">D084</a>, <a href="#c-D085">D085</a>, <a href="cal-fuel-4.html#c-DC3B">DC3B</a>.</p>
@@ -730,7 +739,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D084</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: reader disasm-confirmed; meaning disasm-confirmed; scaling disasm-confirmed</td></tr>
 <tr><td>symbols entry at D084</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0xB0C6: LDB R38, 0082h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D084: 1 code access(es) of this width</li><li>meaning: P03-injector-transient.md §3.6, §5</li><li>meaning: listing B0C6-B0D6</li><li>meaning: symbols file calibration <a class="addr" href="#c-D084">0xD084</a>: R3.csv</li></ul>
+<ul><li>address, size and reader: listing 0xB0C6: LDB R38, 0082h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D084: 1 code access(es) of this width</li><li>meaning: P03-injector-transient.md §3.6, §5</li><li>meaning: listing B0C6-B0D6</li><li>meaning: symbols file calibration <a class="addr" href="#c-D084">0xD084</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger hold or period keeps the extra fuel for more segments; a larger drop byte or larger table cells remove it faster. A table cell of zero means the amount does not fall by itself after the drop. <span class="badge disasm" title="0xB0A4-0xB0EE, 0x5C0B-0x5C12; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: no throttle step was recorded on a car. No test known.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D083">D083</a>, <a href="#c-D085">D085</a>, <a href="cal-fuel-4.html#c-DC3B">DC3B</a>.</p>
@@ -747,9 +756,11 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>accel_enrich_decay_period</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>36</code> = 54 raw</td></tr>
+<tr><td>Time (stock)</td><td>54 x 60 / (rpm x 3) s = 0.36 s at 3000 rpm <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>engine segment of 120 degrees, at B0D8 <code>DJNZ R3B, L_B0EE</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D085">D085</a></td></tr>
-<tr><td>Explained in</td><td>5. Fuel: <a href="05-fuel.html#what-you-can-change">What you can change</a></td></tr>
+<tr><td>Explained in</td><td>3. The axis and table lookup rule: <a href="03-axis-and-lookup-rule.html#the-counts-that-have-no-fixed-length">The counts that have no fixed length</a>; 5. Fuel: <a href="05-fuel.html#what-you-can-change">What you can change</a></td></tr>
 </tbody></table>
 <table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
@@ -758,7 +769,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D085</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: reader disasm-confirmed; meaning disasm-confirmed; scaling disasm-confirmed</td></tr>
 <tr><td>symbols entry at D085</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0xB0D1: LDB R3B, 0083h[R68] (byte read)</li><li>address, size and reader: listing 0xB0DB: LDB R3B, 0083h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D085: 2 code access(es) of this width</li><li>meaning: P03-injector-transient.md §3.6, §5</li><li>meaning: listing B0D8-B0E7</li><li>meaning: symbols file calibration <a class="addr" href="#c-D085">0xD085</a>: R3.csv</li></ul>
+<ul><li>address, size and reader: listing 0xB0D1: LDB R3B, 0083h[R68] (byte read)</li><li>address, size and reader: listing 0xB0DB: LDB R3B, 0083h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D085: 2 code access(es) of this width</li><li>meaning: P03-injector-transient.md §3.6, §5</li><li>meaning: listing B0D8-B0E7</li><li>meaning: symbols file calibration <a class="addr" href="#c-D085">0xD085</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger hold or period keeps the extra fuel for more segments; a larger drop byte or larger table cells remove it faster. A table cell of zero means the amount does not fall by itself after the drop. <span class="badge disasm" title="0xB0A4-0xB0EE, 0x5C0B-0x5C12; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: no throttle step was recorded on a car. No test known.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D083">D083</a>, <a href="#c-D084">D084</a>, <a href="cal-fuel-4.html#c-DC3B">DC3B</a>.</p>
@@ -767,7 +778,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h2>D086: Throttle tip-in pulse threshold</h2>
 <p>Single value, one byte. Bytes D086 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The throttle rise that triggers the tip-in pulse. Every call compares the throttle-based load byte <a class="addr" href="../map/#/v/1898">0x1898</a> with its value two calls earlier; a rise above this byte adds a one-off extra to the next injection time: rise x 50 x gain / 2048 counts, with the gain from the two tables at <a class="addr" href="cal-fuel-4.html#c-DBED">0xDBED</a> and <a class="addr" href="cal-fuel-4.html#c-DC09">0xDC09</a>. <span class="badge disasm" title="0x9D30-0x9DA7, 0xB22F-0xB24B; disasm/413_623_466.29.asm">disasm e1</span></p>
-<p>As the definition file records it: Throttle tip-in pulse threshold. Every 10 ms: rise of 0x1898 (map 56 output, or RD5 on the fault path) over 20 ms above D086 adds a one-off pulse rise x 50 x map57 x map58 / 2048 to the injection-time adder 0x1588 (B22F) <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p>As the definition file records it: Throttle tip-in pulse threshold. Every 10 ms: rise of 0x1898 (map 56 output, or RD5 on the fault path) over 20 ms above D086 adds a one-off pulse rise x 50 x map57 x map58 / 2048 to the injection-time adder 0x1588 (B22F). <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> Rise at 0x9D53; compared at 0x9D72; pulse 0x9D79-0x9DA1 into the RAM word <a class="addr" href="../map/#/v/1588">0x1588</a>, which the injection routine adds at 0xB22F and then clears. <span class="badge disasm" title="0x9D30-0x9DA7, 0xB22F-0xB24B; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 9D72 in routine <a href="prog-9000.html#r-9D30">9D30</a> throttle_tipin_pulse.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -775,6 +786,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>tipin_rise_threshold</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>0A</code> = 10 raw</td></tr>
+<tr><td>Time (stock)</td><td>compared with the change over 2 x 10 ms = 20 ms <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 9D53 <code>SUBB R1C, R49, 158Bh</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D086">D086</a></td></tr>
 <tr><td>Explained in</td><td>5. Fuel: <a href="05-fuel.html#what-you-can-change">What you can change</a></td></tr>
@@ -786,14 +799,14 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D086</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: reader disasm-confirmed; meaning disasm-confirmed; scaling disasm-confirmed</td></tr>
 <tr><td>symbols entry at D086</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x9D72: CMPB R1C, 0084h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D086: 1 code access(es) of this width</li><li>meaning: P03-injector-transient.md §3.7, §5</li><li>meaning: listing 9D72-9D77</li><li>meaning: symbols file calibration <a class="addr" href="#c-D086">0xD086</a>: R3.csv</li></ul>
+<ul><li>address, size and reader: listing 0x9D72: CMPB R1C, 0084h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D086: 1 code access(es) of this width</li><li>meaning: P03-injector-transient.md §3.7, §5</li><li>meaning: listing 9D72-9D77</li><li>meaning: symbols file calibration <a class="addr" href="#c-D086">0xD086</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte needs a faster opening of the throttle before a pulse is given. <span class="badge disasm" title="0x9D30-0x9DA7, 0xB22F-0xB24B; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: the throttle angle of one count of <a class="addr" href="../map/#/v/1898">0x1898</a>. Car check P01.</li></ul>
 </section>
 <section class="entry" id="c-D087">
 <h2>D087: Acceleration enrichment gain</h2>
 <p>Single value, one byte. Bytes D087 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The gain of the acceleration enrichment. The table at <a class="addr" href="cal-fuel-4.html#c-DC15">0xDC15</a> (speed and load) times the table at <a class="addr" href="cal-fuel-4.html#c-DC31">0xDC31</a> (coolant count) times the byte at <a class="addr" href="#c-D087">0xD087</a>, divided by 65536, is the gain byte <a class="addr" href="../map/#/v/1892">0x1892</a>. The amount of enrichment is the curve value of [<a class="addr" href="#c-D4F8">0xD4F8</a>](#c-D4F8) times this gain / 128. A gain of zero means no acceleration enrichment. <span class="badge disasm" title="0x5BE8-0x5C06, 0xB091-0xB09B; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> The gain of the acceleration enrichment. The table at <a class="addr" href="cal-fuel-4.html#c-DC15">0xDC15</a> (speed and load) times the table at <a class="addr" href="cal-fuel-4.html#c-DC31">0xDC31</a> (coolant count) times the byte at <a class="addr" href="#c-D087">0xD087</a>, divided by 65536, is the gain byte <a class="addr" href="../map/#/v/1892">0x1892</a>. The amount of enrichment is the curve value of <a href="#c-D4F8">0xD4F8</a> times this gain / 128. A gain of zero means no acceleration enrichment. <span class="badge disasm" title="0x5BE8-0x5C06, 0xB091-0xB09B; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>As the definition file records it: Acceleration enrichment gain. 0x1892 = map59 x map60 x D087 / 65536; the amount is table 0xD4F8[RCD] x [0x1892] / 128 <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> Lookups and product 0x5BE8-0x5C06; used at 0xB096. <span class="badge disasm" title="0x5BE8-0x5C06, 0xB091-0xB09B; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 5BFD in routine <a href="prog-5000.html#r-5BE8">5BE8</a> transient_fuel_maps.</p>
@@ -813,7 +826,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D087</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: reader disasm-confirmed; meaning disasm-confirmed; scaling car-confirmed (idle dump 0x1892 = 6)</td></tr>
 <tr><td>symbols entry at D087</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x5BFD: LDBZE R1E, 0085h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D087: 1 code access(es) of this width</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: P03-injector-transient.md §5</li><li>meaning: listing 5BF9-5C06</li><li>meaning: symbols file calibration <a class="addr" href="#c-D087">0xD087</a>: R3.csv</li></ul>
+<ul><li>address, size and reader: listing 0x5BFD: LDBZE R1E, 0085h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D087: 1 code access(es) of this width</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: P03-injector-transient.md §5</li><li>meaning: listing 5BF9-5C06</li><li>meaning: symbols file calibration <a class="addr" href="#c-D087">0xD087</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> Larger cells or a larger byte raise the enrichment in proportion: the first table where in the speed and load range, the second at which coolant count, the byte everywhere. Because of the division by 65536 small products round down to zero. <span class="badge disasm" title="0x5BE8-0x5C06, 0xB091-0xB09B; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: the coolant temperatures of the axis counts; the temperature formula is unproven. Car check T01.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="cal-fuel-4.html#c-DC15">DC15</a>, <a href="cal-fuel-4.html#c-DC31">DC31</a>.</p>
@@ -841,7 +854,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0BE</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: disasm-confirmed/sim-confirmed</td></tr>
 <tr><td>symbols entry at D0BE</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x9826: CMPB RD7, 00BCh[R68] (byte read)</li><li>address, size and reader: listing 0x9942: CMPB RD7, 00BCh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0BE: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0BE">0xD0BE</a>: P01 §5</li><li>meaning: listing 0x9936-0x9949</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0BE">0xD0BE</a>: R1.csv</li></ul>
+<ul><li>address, size and reader: listing 0x9826: CMPB RD7, 00BCh[R68] (byte read)</li><li>address, size and reader: listing 0x9942: CMPB RD7, 00BCh[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0BE: 2 code access(es) of this width</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0BE">0xD0BE</a>: our proof notes</li><li>meaning: listing 0x9936-0x9949</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0BE">0xD0BE</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A smaller byte allows full-load operation at a colder engine. <span class="badge disasm" title="0x9824-0x982D, 0x993B-0x9949; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: the coolant temperature of the stock count 151; the temperature formula is unproven. Car check T01.</li></ul>
 </section>
@@ -868,8 +881,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0F7</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: disasm + sim (rbc4)</td></tr>
 <tr><td>symbols entry at D0F7</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x57C2: CMPB RD0, 00F5h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0F7: 1 code access(es) of this width</li><li>meaning: P05-warmup-corrections.md §3, §6</li><li>meaning: listing 57BB-57D0</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0F7">0xD0F7</a>: R2.csv</li></ul>
-<p><b>Tuning.</b> A larger byte lets the sequence run up to a higher count of that input. On stock the sequence never reaches its second phase (see [the table at <a class="addr" href="cal-fuel-4.html#c-E39A">0xE39A</a>](#c-E39A)), so these bytes end nothing that matters. <span class="badge disasm" title="0x57B1-0x584A; disasm/413_623_466.29.asm">disasm e1</span></p>
+<ul><li>address, size and reader: listing 0x57C2: CMPB RD0, 00F5h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0F7: 1 code access(es) of this width</li><li>meaning: P05-warmup-corrections.md §3, §6</li><li>meaning: listing 57BB-57D0</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0F7">0xD0F7</a>: our proof notes</li></ul>
+<p><b>Tuning.</b> A larger byte lets the sequence run up to a higher count of that input. On stock the sequence never reaches its second phase (see <a href="cal-fuel-4.html#c-E39A">the table at 0xE39A</a>), so these bytes end nothing that matters. <span class="badge disasm" title="0x57B1-0x584A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: which component bit 1 of the output byte RA5, written to <a class="addr" href="../map/#/v/08FF">0x08FF</a>, switches. No test known.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0F8">D0F8</a>, <a href="#c-D0F9">D0F9</a>.</p>
 </section>
@@ -896,8 +909,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0F8</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status</td></tr>
 <tr><td>symbols entry at D0F8</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x57BB: CMPB RD7, 00F6h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0F8: 1 code access(es) of this width</li><li>meaning: P05-warmup-corrections.md §3, §6</li><li>meaning: listing 57BB-57C0</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0F8">0xD0F8</a>: R2.csv</li></ul>
-<p><b>Tuning.</b> A larger byte lets the sequence run up to a higher count of that input. On stock the sequence never reaches its second phase (see [the table at <a class="addr" href="cal-fuel-4.html#c-E39A">0xE39A</a>](#c-E39A)), so these bytes end nothing that matters. <span class="badge disasm" title="0x57B1-0x584A; disasm/413_623_466.29.asm">disasm e1</span></p>
+<ul><li>address, size and reader: listing 0x57BB: CMPB RD7, 00F6h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0F8: 1 code access(es) of this width</li><li>meaning: P05-warmup-corrections.md §3, §6</li><li>meaning: listing 57BB-57C0</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0F8">0xD0F8</a>: our proof notes</li></ul>
+<p><b>Tuning.</b> A larger byte lets the sequence run up to a higher count of that input. On stock the sequence never reaches its second phase (see <a href="cal-fuel-4.html#c-E39A">the table at 0xE39A</a>), so these bytes end nothing that matters. <span class="badge disasm" title="0x57B1-0x584A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: which component bit 1 of the output byte RA5, written to <a class="addr" href="../map/#/v/08FF">0x08FF</a>, switches. No test known.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0F7">D0F7</a>, <a href="#c-D0F9">D0F9</a>.</p>
 </section>
@@ -924,8 +937,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D0F9</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: disasm</td></tr>
 <tr><td>symbols entry at D0F9</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x57CB: CMPB RD5, 00F7h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0F9: 1 code access(es) of this width</li><li>meaning: P05-warmup-corrections.md §3, §6</li><li>meaning: listing 57CB-57D0</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0F9">0xD0F9</a>: R2.csv</li></ul>
-<p><b>Tuning.</b> A larger byte lets the sequence run up to a higher count of that input. On stock the sequence never reaches its second phase (see [the table at <a class="addr" href="cal-fuel-4.html#c-E39A">0xE39A</a>](#c-E39A)), so these bytes end nothing that matters. <span class="badge disasm" title="0x57B1-0x584A; disasm/413_623_466.29.asm">disasm e1</span></p>
+<ul><li>address, size and reader: listing 0x57CB: CMPB RD5, 00F7h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D0F9: 1 code access(es) of this width</li><li>meaning: P05-warmup-corrections.md §3, §6</li><li>meaning: listing 57CB-57D0</li><li>meaning: symbols file calibration <a class="addr" href="#c-D0F9">0xD0F9</a>: our proof notes</li></ul>
+<p><b>Tuning.</b> A larger byte lets the sequence run up to a higher count of that input. On stock the sequence never reaches its second phase (see <a href="cal-fuel-4.html#c-E39A">the table at 0xE39A</a>), so these bytes end nothing that matters. <span class="badge disasm" title="0x57B1-0x584A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: which component bit 1 of the output byte RA5, written to <a class="addr" href="../map/#/v/08FF">0x08FF</a>, switches. No test known.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0F7">D0F7</a>, <a href="#c-D0F8">D0F8</a>.</p>
 </section>
@@ -987,8 +1000,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="c-D102">
 <h2>D102: Sharp throttle-close threshold</h2>
 <p>Single value, one byte. Bytes D102 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> Detects a sharp closing of the throttle. Every call compares the throttle-based load byte <a class="addr" href="../map/#/v/1898">0x1898</a> with its value two calls earlier; a fall larger than this byte sets bit 5 of RB8, a smaller fall or a rise clears it. While the bit is set and the load falls, the load filter uses the coefficient of [the table at <a class="addr" href="cal-fuel-2.html#c-D7AA">0xD7AA</a>](#c-D7AA). <span class="badge disasm" title="0x9D53-0x9DD4, 0xAFE4-0xAFF6; disasm/413_623_466.29.asm">disasm e1</span></p>
-<p>As the definition file records it: Sharp throttle-close threshold. Fall of 0x1898 over 20 ms above D102 sets RB8.5, which makes the load filter use coefficient 0x1894 (map 24) instead of 0x1895 while the load falls <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p><b>What it does.</b> Detects a sharp closing of the throttle. Every call compares the throttle-based load byte <a class="addr" href="../map/#/v/1898">0x1898</a> with its value two calls earlier; a fall larger than this byte sets bit 5 of RB8, a smaller fall or a rise clears it. While the bit is set and the load falls, the load filter uses the coefficient of <a href="cal-fuel-2.html#c-D7AA">the table at 0xD7AA</a>. <span class="badge disasm" title="0x9D53-0x9DD4, 0xAFE4-0xAFF6; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p>As the definition file records it: Sharp throttle-close threshold. Fall of 0x1898 over 20 ms above D102 sets RB8.5, which makes the load filter use coefficient 0x1894 (map 24) instead of 0x1895 while the load falls. <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> Difference at 0x9D53; the fall is compared at 0x9DCA; bit set at 0x9DD1, cleared at 0x9DB1 and 0x9D6A; bit tested at 0xAFEB. <span class="badge disasm" title="0x9D53-0x9DD4, 0xAFE4-0xAFF6; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 9DCA in routine <a href="prog-9000.html#r-9D30">9D30</a> throttle_tipin_pulse.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -996,6 +1009,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>sharp_close_threshold</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Stock value</td><td><code>04</code> = 4 raw</td></tr>
+<tr><td>Time (stock)</td><td>compared with the change over 2 x 10 ms = 20 ms <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 9D53 <code>SUBB R1C, R49, 158Bh</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D102">D102</a></td></tr>
 <tr><td>Explained in</td><td>4. Air mass and load: <a href="04-air-and-load.html#what-you-can-change">What you can change</a>; 5. Fuel: <a href="05-fuel.html#what-you-can-change">What you can change</a></td></tr>
@@ -1007,7 +1022,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D102</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: reader disasm-confirmed; meaning disasm-confirmed; scaling disasm-confirmed</td></tr>
 <tr><td>symbols entry at D102</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x9DCA: CMPB R1C, 0100h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D102: 1 code access(es) of this width</li><li>meaning: P03-injector-transient.md §5</li><li>meaning: listing 9DBB-9DD1</li><li>meaning: symbols file calibration <a class="addr" href="#c-D102">0xD102</a>: R3.csv</li></ul>
+<ul><li>address, size and reader: listing 0x9DCA: CMPB R1C, 0100h[R68] (byte read)</li><li>address, size and reader: cross reference scalars.csv D102: 1 code access(es) of this width</li><li>meaning: P03-injector-transient.md §5</li><li>meaning: listing 9DBB-9DD1</li><li>meaning: symbols file calibration <a class="addr" href="#c-D102">0xD102</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A larger byte needs a faster closing before the second coefficient is used. <span class="badge disasm" title="0x9D53-0x9DD4, 0xAFE4-0xAFF6; disasm/413_623_466.29.asm">disasm e1</span></p>
 <ul><li>unknown: the throttle angle of one count of <a class="addr" href="../map/#/v/1898">0x1898</a>. Car check P01.</li></ul>
 </section>
@@ -1015,6 +1030,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h2>D282: Fuel factor while a cylinder is cut</h2>
 <p>Single value, one byte. Bytes D282 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> A fuel factor that is applied while a cylinder is cut. When the cut mask <a class="addr" href="bits.html#v-1023">0x1023</a> is not zero the product is multiplied by this byte / 256. Stock 255 is a factor of 0.996. <span class="badge disasm" title="0x5FB8-0x5FC8; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p>The mask <a class="addr" href="bits.html#v-1023">0x1023</a> gets a bit when one coil gave no spark feedback for 11 of its ignitions in a row. The fuel of that cylinder is cut; the other five are multiplied by this byte, which on the stock data changes practically nothing. <span class="badge disasm" title="0xAB14-0xAB4E, 0x8031-0x8080, 0xAD6E; run one_coil_silent of tests/test_open_questions_slow.py; disasm/413_623_466.29.asm">disasm e2</span></p>
 <p>As the definition file records it: Fuel factor while a cylinder is cut. When the per-cylinder cut mask 0x1023 (copied to the burst cut byte RE1 at 4BFB) is nonzero, the fuel product is multiplied by D282 / 256 <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> Mask tested at 0x5FB8; byte loaded at 0x5FC1 and multiplied in at 0x5FC6 with an exponent step of 8. <span class="badge disasm" title="0x5FB8-0x5FC8; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 5FC1 in routine <a href="prog-5000.html#r-5F47">5F47</a> fuel_base_map_select.</p>
@@ -1034,9 +1050,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D282</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: reader disasm-confirmed; meaning disasm-confirmed; scaling disasm-confirmed</td></tr>
 <tr><td>symbols entry at D282</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x5FC1: LDB R49, 017Ch[R6A] (byte read)</li><li>address, size and reader: cross reference scalars.csv D282: 1 code access(es) of this width</li><li>meaning: P04-base-fuel.md</li><li>meaning: listing 5FB8-5FC8</li><li>meaning: symbols file calibration <a class="addr" href="#c-D282">0xD282</a>: R3.csv</li></ul>
+<ul><li>address, size and reader: listing 0x5FC1: LDB R49, 017Ch[R6A] (byte read)</li><li>address, size and reader: cross reference scalars.csv D282: 1 code access(es) of this width</li><li>meaning: P04-base-fuel.md</li><li>meaning: listing 5FB8-5FC8</li><li>meaning: symbols file calibration <a class="addr" href="#c-D282">0xD282</a>: our proof notes</li></ul>
 <p><b>Tuning.</b> A smaller byte reduces the fuel of the cylinders that still fire while one is cut. <span class="badge disasm" title="0x5FB8-0x5FC8; disasm/413_623_466.29.asm">disasm e1</span></p>
-<ul><li>unknown: when the cut mask is set on a car; that was not followed for this text. No test known.</li></ul>
 </section>
 <section class="entry" id="c-D290">
 <h2>D290: MAF transfer table (air mass per MAF sensor reading)</h2>
@@ -1157,7 +1172,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D4F8</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: reader disasm-confirmed; meaning disasm-confirmed; scaling disasm-confirmed</td></tr>
 <tr><td>symbols entry at D4F8</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0xB091: LDBZE R38, 026Ah[R3E]</li><li>meaning: symbols file calibration <a class="addr" href="#c-D4F8">0xD4F8</a>: R3.csv</li><li>meaning: symbols file calibration <a class="addr" href="#c-D4F8">0xD4F8</a>: R6C.csv</li><li>meaning: P03-injector-transient.md §3.6, §5</li><li>meaning: listing B07A-B0A9</li></ul>
+<ul><li>address, size and reader: listing 0xB091: LDBZE R38, 026Ah[R3E]</li><li>meaning: symbols file calibration <a class="addr" href="#c-D4F8">0xD4F8</a>: our proof notes</li><li>meaning: symbols file calibration <a class="addr" href="#c-D4F8">0xD4F8</a>: our proof notes</li><li>meaning: P03-injector-transient.md §3.6, §5</li><li>meaning: listing B07A-B0A9</li></ul>
 <p><b>Stock values</b> in raw counts, read from the ROM at D4F8:</p>
 <table><thead><tr><th>Index</th><th>+0</th><th>+1</th><th>+2</th><th>+3</th><th>+4</th><th>+5</th><th>+6</th><th>+7</th><th>+8</th><th>+9</th><th>+10</th><th>+11</th><th>+12</th><th>+13</th><th>+14</th><th>+15</th></tr></thead><tbody>
 <tr><td>0</td><td>0</td><td>58</td><td>80</td><td>96</td><td>109</td><td>122</td><td>134</td><td>147</td><td>160</td><td>173</td><td>182</td><td>192</td><td>200</td><td>207</td><td>212</td><td>218</td></tr>
@@ -1170,13 +1185,16 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h2>D518: Fuel factor per engine cycle after normal resume</h2>
 <p>Array of 16 x 1 values, one byte each. Bytes D518-D527 (16). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Fuel factors for the first engine cycles after the fuel comes back from an overrun cut. While bit 1 of RB8 is set, the injection word is multiplied by table byte / 64, with the cycle counter RD9 (0 to 15) as index; past 15 the bit is cleared. The table at <a class="addr" href="#c-D518">0xD518</a> is used while bit 0 of RB8 is clear, the table at <a class="addr" href="#c-D528">0xD528</a> while it is set. <span class="badge disasm" title="0xB194-0xB207; disasm/413_623_466.29.asm">disasm e1</span></p>
-<p>As the definition file records it: Fuel factor per engine cycle after normal resume. While RB8.1 (set at fuel resume) and RD9 (engine cycles since resume) &lt;= 15, injection time x D518[RD9] / 64; RB8.1 clears after cycle 15 (RB8.0 clear = normal resume) <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p>Bit 0 of RB8 marks a fast resume: the engine speed is falling by more than <a class="addr" href="cal-ignition.html#c-D070">0xD070</a> rpm in ten passes, or the throttle was opened by more than <a class="addr" href="cal-ignition.html#c-D06F">0xD06F</a> counts. A gentle resume leaves the bit clear. <span class="badge disasm" title="0x9C77-0x9CA9; disasm/413_623_466.29.asm">disasm e2</span></p>
+<p>As the definition file records it: Fuel factor per engine cycle after normal resume. While RB8.1 (set at fuel resume) and RD9 (engine cycles since resume) &lt;= 15, injection time x D518[RD9] / 64; RB8.1 clears after cycle 15 (RB8.0 clear = normal resume). <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> Bit tested at 0xB197; index 0xB19A-0xB1B1; table chosen at 0xB1B7; multiplication 0xB1C6-0xB1D8 (limited to FFFFh); bit cleared at 0xB1FF-0xB204. <span class="badge disasm" title="0xB194-0xB207; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at B1BA in routine <a href="prog-b000.html#r-B177">B177</a> injection_time_calc.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Base register</td><td>R68 + 0516h</td></tr>
 <tr><td>Name in the definition file</td><td><code>fuel_factor_per_engine_cycle_after_normal_resume</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Time (stock)</td><td>one entry per engine cycle; all of them last 16 x 120 / rpm s = 0.64 s at 3000 rpm <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>engine cycle of 720 degrees, at B19A <code>LDBZE R3E, RD9</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D518">D518</a></td></tr>
 <tr><td>Explained in</td><td>4. Air mass and load: <a href="04-air-and-load.html#coverage-of-the-definitions-and-the-item-list">Coverage of the definitions and the item list</a>; 5. Fuel: <a href="05-fuel.html#what-you-can-change">What you can change</a></td></tr>
@@ -1188,26 +1206,29 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D518</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: reader disasm-confirmed; meaning disasm-confirmed; scaling disasm-confirmed</td></tr>
 <tr><td>symbols entry at D518</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0xB1BA: LDB R3D, 028Ah[R38]</li><li>meaning: symbols file calibration <a class="addr" href="#c-D518">0xD518</a>: R3.csv</li><li>meaning: symbols file calibration <a class="addr" href="#c-D518">0xD518</a>: R6C.csv</li></ul>
+<ul><li>address, size and reader: listing 0xB1BA: LDB R3D, 028Ah[R38]</li><li>meaning: symbols file calibration <a class="addr" href="#c-D518">0xD518</a>: our proof notes</li><li>meaning: symbols file calibration <a class="addr" href="#c-D518">0xD518</a>: our proof notes</li></ul>
 <p><b>Stock values</b> in raw counts, read from the ROM at D518:</p>
 <table><thead><tr><th>Index</th><th>+0</th><th>+1</th><th>+2</th><th>+3</th><th>+4</th><th>+5</th><th>+6</th><th>+7</th><th>+8</th><th>+9</th><th>+10</th><th>+11</th><th>+12</th><th>+13</th><th>+14</th><th>+15</th></tr></thead><tbody>
 <tr><td>0</td><td>77</td><td>60</td><td>61</td><td>65</td><td>66</td><td>66</td><td>66</td><td>66</td><td>66</td><td>66</td><td>66</td><td>66</td><td>66</td><td>65</td><td>65</td><td>64</td></tr>
 </tbody></table>
 <p><b>Tuning.</b> A byte above 64 adds fuel in that cycle after the resume, a byte below removes it. Stock starts at 77 and 78 (a factor of 1.20 and 1.22) and ends at 64 (1.0). <span class="badge disasm" title="0xB194-0xB207; disasm/413_623_466.29.asm">disasm e1</span></p>
-<ul><li>unknown: which resume sets bit 0 of RB8; that was not followed for this text, and no resume was recorded on a car. No test known.</li></ul>
+<ul><li>unknown: how the two kinds of resume feel on a real engine; no resume was recorded on a car. No test known.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D528">D528</a>.</p>
 </section>
 <section class="entry" id="c-D528">
 <h2>D528: Fuel factor per engine cycle after fast resume</h2>
 <p>Array of 16 x 1 values, one byte each. Bytes D528-D537 (16). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Fuel factors for the first engine cycles after the fuel comes back from an overrun cut. While bit 1 of RB8 is set, the injection word is multiplied by table byte / 64, with the cycle counter RD9 (0 to 15) as index; past 15 the bit is cleared. The table at <a class="addr" href="#c-D518">0xD518</a> is used while bit 0 of RB8 is clear, the table at <a class="addr" href="#c-D528">0xD528</a> while it is set. <span class="badge disasm" title="0xB194-0xB207; disasm/413_623_466.29.asm">disasm e1</span></p>
-<p>As the definition file records it: Fuel factor per engine cycle after fast resume. As 0xD518 with RB8.0 set (resume with RD2 &gt; D070 or throttle rise &gt; D06F) <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p>Bit 0 of RB8 marks a fast resume: the engine speed is falling by more than <a class="addr" href="cal-ignition.html#c-D070">0xD070</a> rpm in ten passes, or the throttle was opened by more than <a class="addr" href="cal-ignition.html#c-D06F">0xD06F</a> counts. A gentle resume leaves the bit clear. <span class="badge disasm" title="0x9C77-0x9CA9; disasm/413_623_466.29.asm">disasm e2</span></p>
+<p>As the definition file records it: Fuel factor per engine cycle after fast resume. As 0xD518 with RB8.0 set (resume with RD2 &gt; D070 or throttle rise &gt; D06F). <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> Bit tested at 0xB197; index 0xB19A-0xB1B1; table chosen at 0xB1B7; multiplication 0xB1C6-0xB1D8 (limited to FFFFh); bit cleared at 0xB1FF-0xB204. <span class="badge disasm" title="0xB194-0xB207; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at B1C1 in routine <a href="prog-b000.html#r-B177">B177</a> injection_time_calc.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Base register</td><td>R68 + 0526h</td></tr>
 <tr><td>Name in the definition file</td><td><code>fuel_factor_per_engine_cycle_after_fast_resume</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Time (stock)</td><td>one entry per engine cycle; all of them last 16 x 120 / rpm s = 0.64 s at 3000 rpm <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>engine cycle of 720 degrees, at B19A <code>LDBZE R3E, RD9</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D528">D528</a></td></tr>
 <tr><td>Explained in</td><td>4. Air mass and load: <a href="04-air-and-load.html#coverage-of-the-definitions-and-the-item-list">Coverage of the definitions and the item list</a>; 5. Fuel: <a href="05-fuel.html#what-you-can-change">What you can change</a></td></tr>
@@ -1219,13 +1240,13 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D528</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: reader disasm-confirmed; meaning disasm-confirmed; scaling disasm-confirmed</td></tr>
 <tr><td>symbols entry at D528</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0xB1C1: LDB R3D, 029Ah[R38]</li><li>meaning: symbols file calibration <a class="addr" href="#c-D528">0xD528</a>: R3.csv</li><li>meaning: symbols file calibration <a class="addr" href="#c-D528">0xD528</a>: R6C.csv</li></ul>
+<ul><li>address, size and reader: listing 0xB1C1: LDB R3D, 029Ah[R38]</li><li>meaning: symbols file calibration <a class="addr" href="#c-D528">0xD528</a>: our proof notes</li><li>meaning: symbols file calibration <a class="addr" href="#c-D528">0xD528</a>: our proof notes</li></ul>
 <p><b>Stock values</b> in raw counts, read from the ROM at D528:</p>
 <table><thead><tr><th>Index</th><th>+0</th><th>+1</th><th>+2</th><th>+3</th><th>+4</th><th>+5</th><th>+6</th><th>+7</th><th>+8</th><th>+9</th><th>+10</th><th>+11</th><th>+12</th><th>+13</th><th>+14</th><th>+15</th></tr></thead><tbody>
 <tr><td>0</td><td>78</td><td>68</td><td>65</td><td>65</td><td>67</td><td>68</td><td>68</td><td>68</td><td>68</td><td>68</td><td>68</td><td>68</td><td>67</td><td>66</td><td>65</td><td>64</td></tr>
 </tbody></table>
 <p><b>Tuning.</b> A byte above 64 adds fuel in that cycle after the resume, a byte below removes it. Stock starts at 77 and 78 (a factor of 1.20 and 1.22) and ends at 64 (1.0). <span class="badge disasm" title="0xB194-0xB207; disasm/413_623_466.29.asm">disasm e1</span></p>
-<ul><li>unknown: which resume sets bit 0 of RB8; that was not followed for this text, and no resume was recorded on a car. No test known.</li></ul>
+<ul><li>unknown: how the two kinds of resume feel on a real engine; no resume was recorded on a car. No test known.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D518">D518</a>.</p>
 </section>
 <section class="entry" id="c-D538">
@@ -1243,6 +1264,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Base register</td><td>R68 + 0536h</td></tr>
 <tr><td>Name in the definition file</td><td><code>rcf_step_by_coolant</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Time (stock)</td><td>value / 256 of the gap per 250 ms; about two thirds of the way in 256 / value x 250 ms = 12.8 s (5), 9.143 s (7) <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>step of 25 ticks (0x154D), at 4FB1 <code>LCALL S_20DF</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>L04 (<a href="appendix-e.html">appendix E</a>)</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D538">D538</a></td></tr>
 <tr><td>Explained in</td><td>3. The axis and table lookup rule: <a href="03-axis-and-lookup-rule.html#drill-down">Drill-down</a>, <a href="03-axis-and-lookup-rule.html#what-you-can-change">What you can change</a>; 4. Air mass and load: <a href="04-air-and-load.html#what-you-can-change">What you can change</a></td></tr>
@@ -1254,7 +1277,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D538</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: disasm-confirmed; address, size, reader: disasm-confirmed; meaning: filter rate of 12EE (RCF) by coolant band (disasm-confirmed); scaling: x / 256 of the gap per S_4FA2 call (disasm-confirmed); what RCF does on the car: car check L04; lookup: sim-confirmed (test_proof_p01.py, emulator checks)</td></tr>
 <tr><td>symbols entry at D538</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x4F52: LDBZE R24, 02AAh[R1A]</li><li>address, size and reader: listing 0x80BF: LDBZE R24, 02AAh[R1A]</li><li>meaning: symbols file calibration <a class="addr" href="#c-D538">0xD538</a>: P01 §3 M051</li><li>meaning: listing 0x4F37-0x4F57</li><li>meaning: listing 0x80A4-0x80C4</li><li>meaning: symbols file calibration <a class="addr" href="#c-D538">0xD538</a>: R6C.csv</li></ul>
+<ul><li>address, size and reader: listing 0x4F52: LDBZE R24, 02AAh[R1A]</li><li>address, size and reader: listing 0x80BF: LDBZE R24, 02AAh[R1A]</li><li>meaning: symbols file calibration <a class="addr" href="#c-D538">0xD538</a>: our proof notes, reference row M051</li><li>meaning: listing 0x4F37-0x4F57</li><li>meaning: listing 0x80A4-0x80C4</li><li>meaning: symbols file calibration <a class="addr" href="#c-D538">0xD538</a>: our proof notes</li></ul>
 <p><b>Stock values</b> in raw counts, read from the ROM at D538:</p>
 <table><thead><tr><th>Index</th><th>+0</th><th>+1</th><th>+2</th><th>+3</th></tr></thead><tbody>
 <tr><td>0</td><td>5</td><td>5</td><td>7</td><td>7</td></tr>
@@ -1285,7 +1308,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>ROM item record at D540</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: disasm-confirmed; address, size, reader: disasm-confirmed; meaning: full-load threshold above R26 by rpm band (disasm-confirmed); unit: throttle A/D counts; car check P02; lookup: sim-confirmed (test_proof_p01.py, emulator checks)</td></tr>
 <tr><td>symbols entry at D540</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x9BD4: CMPB R26, 02B2h[R6C]</li><li>address, size and reader: cross reference scalars.csv D540: 1 base-register access(es)</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: forum threads (a lead, not proof)</li><li>meaning: symbols file calibration <a class="addr" href="#c-D540">0xD540</a>: P01 §3 M053</li><li>meaning: listing 0x98A9-0x98CC</li><li>meaning: listing 0x9936-0x9949</li><li>meaning: symbols file calibration <a class="addr" href="#c-D540">0xD540</a>: R6C.csv</li></ul>
+<ul><li>address, size and reader: listing 0x9BD4: CMPB R26, 02B2h[R6C]</li><li>address, size and reader: cross reference scalars.csv D540: 1 base-register access(es)</li><li>meaning: notes on a tester help file (a lead, not proof)</li><li>meaning: forum threads (a lead, not proof)</li><li>meaning: symbols file calibration <a class="addr" href="#c-D540">0xD540</a>: our proof notes, reference row M053</li><li>meaning: listing 0x98A9-0x98CC</li><li>meaning: listing 0x9936-0x9949</li><li>meaning: symbols file calibration <a class="addr" href="#c-D540">0xD540</a>: our proof notes</li></ul>
 <p><b>Stock values</b> in raw counts, read from the ROM at D540:</p>
 <table><thead><tr><th>Index</th><th>+0</th><th>+1</th><th>+2</th><th>+3</th></tr></thead><tbody>
 <tr><td>0</td><td>144</td><td>144</td><td>144</td><td>144</td></tr>
@@ -1296,7 +1319,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="c-D5A4">
 <h2>D5A4: Map 2 data (6 bytes, header D5A4)</h2>
 <p>Map 2 of the table index, 6 x 1 values of one byte. Bytes D5A4-D5B1 (14). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The injection-phase value for the start phase and for a cold engine, by engine speed. It is the base of the phase byte <a class="addr" href="../map/#/v/1464">0x1464</a> that is sent to the injection co-processor; the coolant offset of [the table at <a class="addr" href="cal-fuel-2.html#c-D6BE">0xD6BE</a>](#c-D6BE) is added to it. <span class="badge disasm" title="0x8336-0x8355, 0x8393-0x83FA; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> The injection-phase value for the start phase and for a cold engine, by engine speed. It is the base of the phase byte <a class="addr" href="../map/#/v/1464">0x1464</a> that is sent to the injection co-processor; the coolant offset of <a href="cal-fuel-2.html#c-D6BE">the table at 0xD6BE</a> is added to it. <span class="badge disasm" title="0x8336-0x8355, 0x8393-0x83FA; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>As the definition file records it: Map 2 data (6 bytes, header D5A4): injection-phase value used while the start flag RB6.2 is set or the coolant cell is at or below the cold threshold; axis D5A6 = engine speed. Raw counts, becomes 0x1464 unchanged apart from the offsets. <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> Lookup at 0x834E-0x8352, reached with the start flag set or with the coolant count at or below the threshold of <a class="addr" href="#c-D004">0xD004</a>. <span class="badge disasm" title="0x8336-0x8355, 0x8393-0x83FA; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Looked up at 8352 in routine <a href="prog-8000.html#r-8336">8336</a> injection_phase. Lookup routine: <a class="addr" href="prog-3000.html#r-33C2">33C2</a>.</p>
@@ -1318,12 +1341,12 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
 <tr><td>axis input RD0</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, axis inputs</td></tr>
 <tr><td>axis scaling <code>rpm_x40</code></td><td><span class="badge car">car-confirmed</span></td><td>definition file, scalings</td></tr>
-<tr><td>master row M056, per aspect</td><td>address disasm-confirmed; size disasm-confirmed; dims disasm-confirmed; axis disasm-confirmed; data_scaling wrong; name wrong</td><td>proof run 1, package P16, verdict error</td></tr>
-<tr><td>master row M057, per aspect</td><td>address disasm-confirmed; axis disasm-confirmed; name wrong</td><td>proof run 1, package P16, verdict partly</td></tr>
+<tr><td>master row M056, per aspect</td><td>address, size, dimensions and axis shown by the code; scaling and name wrong</td><td>verdict error</td></tr>
+<tr><td>master row M057, per aspect</td><td>address and axis shown by the code; name wrong</td><td>verdict partly</td></tr>
 <tr><td>symbols entry at D5A6</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 <tr><td>symbols entry at D5AC</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x8352: R1A = 0004h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-D5AC">0xD5AC</a>: 6 x 1 bytes, read with LDB (u8)</li><li>meaning: listing 8336-8355</li><li>meaning: symbols file maps <a class="addr" href="atlas.html#a-D5AC">0xD5AC</a>: P16 §1, §5 M056</li><li>meaning: master row M056: proof run 1 P16: verdict error</li><li>meaning: master row M057: proof run 1 P16: verdict partly</li></ul>
+<ul><li>address, size and reader: listing 0x8352: R1A = 0004h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-D5AC">0xD5AC</a>: 6 x 1 bytes, read with LDB (u8)</li><li>meaning: listing 8336-8355</li><li>meaning: symbols file maps <a class="addr" href="atlas.html#a-D5AC">0xD5AC</a>: our proof notes, reference row M056</li><li>meaning: master row M056: verdict error</li><li>meaning: master row M057: verdict partly</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD0 Engine speed /40</td><td>D5A4</td><td><code>02 02 06 08 1C D0</code></td><td>2 4 6 12 20 48</td><td>80 160 240 480 800 1920 rpm</td></tr>
@@ -1581,7 +1604,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
   var D = document, root = D.documentElement, main = D.getElementById('content');
   if (!main || !root.classList || !window.getComputedStyle || !D.createRange) return;
   var SIZES = [14, 16, 19], S = {sizeIx: 1, spread: 0, list: [], pages: [], items: [], nodes: [],
-    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}};
+    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}, anchor: null};
   var el = function (tag, cls, text) {
     var e = D.createElement(tag);
     if (cls) e.className = cls;
@@ -2190,7 +2213,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
     S.shown = [];
     S.ms = Math.round(performance.now() - t0);
     S.ready = true;
-    if (keep) showPage(pageOfKey(S.pages, keep), false);
+    /* the entry a link opened stays in view when the pages change; else the first block shown before */
+    if (S.anchor) goHash('#' + encodeURIComponent(S.anchor), false);
+    else if (keep) showPage(pageOfKey(S.pages, keep), false);
     else goHash(location.hash, false);
   }
 
@@ -2288,17 +2313,20 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
     var s = S.spread + d;
     if (s < 0) { if (relHref('prev')) location.href = relHref('prev') + '#rd-end'; return; }
     if (s >= S.list.length) { if (relHref('next')) location.href = relHref('next'); return; }
+    S.anchor = null;
     show(s);
     setUrl();
   }
 
   function goHash(h, focus) {
     var q = parseHash(h);
+    S.anchor = null;
     if (q.first) return show(0, focus);
     if (q.last) return show(S.list.length - 1, focus);
     if (q.key) return showPage(pageOfKey(S.pages, q.key), focus);
     var p = S.idPage[q.id];
     if (p === undefined || p < 0) return show(0, focus);
+    S.anchor = q.id;
     showPage(p, false);
     var t = D.getElementById(q.id);
     if (t && focus !== false) {
@@ -2389,6 +2417,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
       d = e.shiftKey ? -1 : 1;
     } else if (k === 'Home' || k === 'End') {
       e.preventDefault();
+      S.anchor = null;
       show(k === 'Home' ? 0 : S.list.length - 1);
       return setUrl();
     }
@@ -2425,9 +2454,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
             shown: S.shown.slice(), nums: S.shown.map(function (k) { return S.pages[k].num; }), label: count.textContent, ms: S.ms, parts: S.parts, fixes: S.fixes, passes: S.passes, geometry: S.g, pages: S.pages.length};
   };
   api.turn = turn;
-  api.show = show;
+  api.show = function (s, focus) { S.anchor = null; show(s, focus); };
   api.goHash = goHash;
-  api.layout = function () { S.breaks = {}; layout([0, 0]); };
+  api.layout = function () { S.breaks = {}; S.anchor = null; layout([0, 0]); };
   window.bookReader = api;
 })();
 </script></body></html>
