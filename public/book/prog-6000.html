@@ -14,6 +14,7 @@ a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-
 @media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
 @media screen and (max-width:760px){figure{overflow-x:auto}figure svg{max-width:none}}
 .pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
+a.tocode{font:normal 12px system-ui,sans-serif;margin-left:.6em;white-space:nowrap}
 .rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
 @media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
 </style><style>/* Book reader. Every rule applies only once reader.js has set html.rd, and only on screen:
@@ -100,7 +101,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="prog-6000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 7. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="prog-6000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 8. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -160,6 +161,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="prog-9000.html">Program 9000-9FFF</a>
 <a href="prog-a000.html">Program A000-AFFF</a>
 <a href="prog-b000.html">Program B000-D001</a>
+<a href="code.html">The full code: ROM, assembly, readable</a>
 <h2>Part IV: Appendices</h2>
 <a href="appendix-a.html">Appendix A: Table index</a>
 <a href="appendix-b.html">Appendix B: Routines</a>
@@ -201,7 +203,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </tbody></table>
 <h2 id="entries-6000">Entries</h2>
 <section class="entry" id="r-60B4">
-<h3>60B4 fuel_factor_mul_half</h3>
+<h3>60B4 fuel_factor_mul_half <a class="tocode" href="code.html#a-60B4">full code</a></h3>
 <p>Entry point of the fuel-factor multiply that first halves the factor and adds a quarter-step to its top byte (used for the idle warm-up factor). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> It halves the word R48 and adds 40h to its high byte R49 (so the word becomes 4000h plus half of the old one when the old high byte allowed it). It then runs on into <a class="addr" href="#r-60BA">0x60BA</a>. <span class="badge disasm" title="0x60B4 SHR R48, #1; 0x60B7 ADDB R49, #40h">disasm e1</span></p>
 <p>4000h stands for a factor of 1, so the factor is 1 + old word / 32768. <span class="badge disasm" title="0x60B4 SHR R48, #1; 0x60B7 ADDB R49, #40h; 0x60BA SUBB R20, #06h">disasm e3</span></p>
@@ -233,7 +235,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-60BA">
-<h3>60BA fuel_factor_mul_exp6</h3>
+<h3>60BA fuel_factor_mul_exp6 <a class="tocode" href="code.html#a-60BA">full code</a></h3>
 <p>Entry point of the fuel-factor multiply that lowers the exponent by 6 and then multiplies (used for the warm-up result that is already at 4000h = 1.0 scale). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> It lowers the exponent byte R20 by 6 and jumps to the multiplier at <a class="addr" href="#r-60D4">0x60D4</a>. <span class="badge disasm" title="0x60BA SUBB R20, #06h; 0x60BD SJMP S_60D4">disasm e1</span></p>
 <p>The step 6 makes the word 4000h mean a factor of 1. Each helper has its own fixed step, and the step only says
@@ -266,7 +268,7 @@ which stored number is a factor of 1. <span class="badge disasm" title="0x60BA S
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-60BF">
-<h3>60BF fuel_factor_mul_offset80</h3>
+<h3>60BF fuel_factor_mul_offset80 <a class="tocode" href="code.html#a-60BF">full code</a></h3>
 <p>Fuel-factor multiply for a factor stored as a signed correction around 1.0: adds the neutral offset (0x80 in the top byte) first, and skips a zero factor. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> If the word R48 is zero it returns without doing anything. Otherwise it adds 80h to the high byte R49. If that addition carries, the word R48 is halved, bit 7 of R49 is set and the exponent R20 is raised by 1. It then lowers R20 by 7 and runs on into the multiplier at <a class="addr" href="#r-60D4">0x60D4</a>. <span class="badge disasm" title="0x60BF CMP R48, ZERO_REG; 0x60C2 JE L_60E1; 0x60C4 ADDB R49, #80h; 0x60C7 JNC L_60D1; 0x60C9 SHR R48, #1; 0x60CC ORB R49, #80h; 0x60CF INCB R20; 0x60D1 SUBB R20, #07h">disasm e1</span></p>
 <p>The factor is 1 + word / 32768. <span class="badge disasm" title="0x60C4 ADDB R49, #80h; 0x60D1 SUBB R20, #07h">disasm e3</span></p>
@@ -306,7 +308,7 @@ which stored number is a factor of 1. <span class="badge disasm" title="0x60BA S
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-60D4">
-<h3>60D4 ti_multiply</h3>
+<h3>60D4 ti_multiply <a class="tocode" href="code.html#a-60D4">full code</a></h3>
 <p><b>What it does.</b> Multiplies the fuel by one more correction factor. The factors of the mixture that this pass works out go through
 this one routine, one after the other; the lambda control is not among them. <span class="badge disasm" title="0x60D4 MULU R1C, R1E, R48; 0x60D8 NORML R1C, R27; 0x60DB SUBB R20, R27; 0x60DE ADDB R20, #08h; 0x60E1 RET">disasm e1</span></p>
 <p>Multiplies the running injection-time product by one more factor. The product is kept as a mantissa (R1E) and a signed exponent (R20), so every correction is one call of this routine. <span class="badge car">car-confirmed</span> <i>(from the annotations)</i></p>
@@ -358,7 +360,7 @@ exponent. <span class="badge disasm" title="0xB177 LD R38, 1562h; 0xB17C MULU R3
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-60E2">
-<h3>60E2 lambda_controller_params</h3>
+<h3>60E2 lambda_controller_params <a class="tocode" href="code.html#a-60E2">full code</a></h3>
 <p><b>What it does.</b> Fetches the settings of the lambda control for the present engine speed and load: how big its steps are, how
 long it waits, and above which load it stops. <span class="badge disasm" title="0x60E2 LD R1A, #00C2h; 0x60E9 STB R49, 1285h; 0x60EE LD R1A, #00C4h; 0x60F5 STB R49, 1286h; 0x60FA LD R1A, #00CAh; 0x6101 STB R49, 1287h; 0x6106 LD R1A, #00CEh; 0x610D STB R49, 1280h; 0x6112 LD R1A, #00D2h; 0x6119 STB R49, 1281h; 0x611E LD R1A, #00CCh; 0x6125 STB R49, 1284h">disasm e1</span></p>
 <p>Looks up six lambda-control settings for the current speed, load and coolant temperature and puts them where the closed-loop routines read them. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -410,7 +412,7 @@ second on the learning. <span class="badge disasm" title="0x88D3 LDB R1C, 1284h;
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-612B">
-<h3>612B filter_157c_target_and_rate</h3>
+<h3>612B filter_157c_target_and_rate <a class="tocode" href="code.html#a-612B">full code</a></h3>
 <p><b>What it does.</b> Works out how much air the idle valve must let through before any control: a basic amount by temperature and
 speed, plus extra for the gearbox input, for the air conditioning and for the throttle. <span class="badge disasm" title="0x61BA ADDB R1C, R21, #04h; 0x6209 LCALL S_20DC; 0x6211 LDB R21, R51; 0x623A ADDB R21, R51; 0x6305 ADDB R21, R51; 0x6359 ADDB R21, R49; 0x6587 ADDB R21, R53; 0x658F STB R21, 1887h">disasm e1</span></p>
 <p>Works out a target value and a slew rate for the word <a class="addr" href="../map/#/v/157C">0x157C</a> and moves the word toward the target. The slew rate comes from two coolant-indexed tables (maps 40 and 41) after engine start. While cranking the word is set from two start maps instead. <span class="badge sim">sim-confirmed</span> <i>(from the annotations)</i></p>
@@ -617,7 +619,7 @@ check G02. <span class="badge unproven">unproven</span></p>
 <ul><li>What one count of <a class="addr" href="../map/#/v/1887">0x1887</a> and <a class="addr" href="../map/#/v/188C">0x188C</a> is in air or in valve opening is unknown; car check I01.</li></ul>
 </section>
 <section class="entry" id="r-65A0">
-<h3>65A0 overrun_cutoff_thresholds</h3>
+<h3>65A0 overrun_cutoff_thresholds <a class="tocode" href="code.html#a-65A0">full code</a></h3>
 <p><b>What it does.</b> Works out the limits for cutting the fuel while the car coasts: from which engine speed it may be cut, at
 which speed it comes back, and how long the program waits. A cold engine and a quickly falling speed bring the
 fuel back earlier. <span class="badge disasm" title="0x65A0 LD R20, 1524h; 0x6655 STB R1D, 18BAh; 0x6683 RET">disasm e1</span></p>
@@ -709,7 +711,7 @@ on a gentle and on a fast resume. <span class="badge disasm" title="0x9BEA CMPB 
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-6684">
-<h3>6684 ignition_task</h3>
+<h3>6684 ignition_task <a class="tocode" href="code.html#a-6684">full code</a></h3>
 <p><b>What it does.</b> Begins the calculation of the spark angle: a fixed starting number and a small shift by engine speed. The
 routines that follow add their share. <span class="badge disasm" title="0x6684 LDBZE R22, 005Fh[R68]; 0x6689 ADD R22, #803Ch; 0x668D LD R1A, #008Ah; 0x6697 SUB R20, R22, R1C; 0x669B ADD R1C, R20, #003Ch; 0x66A0 ST R1C, 1508h">disasm e1</span></p>
 <p>Start of the spark-timing calculation. Sets the starting value of the spark sum (a fixed base minus a speed-dependent amount) that the following blocks add their corrections to. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -751,7 +753,7 @@ routines that follow add their share. <span class="badge disasm" title="0x6684 L
 <ul><li>What a spark count is on the car is unknown beyond the simulator reading: a map byte x is (x - 60) x 0.75 degrees of crank advance. Car check C01 covers only which cylinder each ignition slot is. Register entry X05.</li></ul>
 </section>
 <section class="entry" id="r-66A5">
-<h3>66A5 ignition_base_map_select</h3>
+<h3>66A5 ignition_base_map_select <a class="tocode" href="code.html#a-66A5">full code</a></h3>
 <p><b>What it does.</b> Chooses the main ignition table: for the start, for idle, for part throttle or for full throttle. For part and full
 throttle there are two each, one for either position of the camshaft adjuster. <span class="badge disasm" title="0x66AC SCALL S_6979; 0x6979 LCALL S_20C7; 0x697F ADD R20, #003Ch; 0x6983 SUB R20, R1C; 0x6987 LCALL S_20CD">disasm e1</span></p>
 <p>Chooses the base spark maps: cranking maps while starting, idle maps at idle (a different one for automatic in drive), otherwise the full-throttle or part-throttle maps for the current cam position, and subtracts them from the spark sum. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -823,7 +825,7 @@ codes 40h and C0h on lines 5 to 7 of port <a class="addr" href="bits.html#v-0440
 <ul><li>What the two RE2 bits mean for the cam position is unknown from the code (document-level only); car check V01.</li></ul>
 </section>
 <section class="entry" id="d-671F">
-<h3>671F dead_code_671f</h3>
+<h3>671F dead_code_671f <a class="tocode" href="code.html#a-671F">full code</a></h3>
 <p>Bytes 2A 58 20 02 = SCALL 6979 ; SJMP 6725 after the unconditional SJMP 6723 at 671D; no jump into them. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Four bytes, 2Ah 58h 20h 02h, that sit between the jump at 0x671D and its target <a class="addr" href="atlas.html#a-6723">0x6723</a>. The jump always skips them, and the listing shows no other way into them, so they are never run. <span class="badge disasm" title="0x671D SJMP L_6723; 0x6723 SCALL S_6987">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -843,7 +845,7 @@ codes 40h and C0h on lines 5 to 7 of port <a class="addr" href="bits.html#v-0440
 <ul><li>Why the bytes are there is unknown. Register entry X13.</li></ul>
 </section>
 <section class="entry" id="r-6725">
-<h3>6725 ignition_corrections</h3>
+<h3>6725 ignition_corrections <a class="tocode" href="code.html#a-6725">full code</a></h3>
 <p><b>What it does.</b> Adds the corrections to the spark: engine temperature, the special timing after the start and the road speed
 limiter. Then it limits the result. <span class="badge disasm" title="0x6921 JBS RB7, 4, L_692A; 0x6924 STB R20, RAD">disasm e1</span></p>
 <p>Adjusts the base spark: temperature and warm-up corrections, a ramp that blends corrections in and out, idle and start retards, the live-override offset, and the final limits. Writes the spark value used by the output code. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -966,7 +968,7 @@ limiter. Then it limits the result. <span class="badge disasm" title="0x6921 JBS
 <ul><li>What a spark count is on the car is unknown beyond the simulator reading: a map byte x is (x - 60) x 0.75 degrees of crank advance. Car check C01 covers only the slot order. What the bytes <a class="addr" href="cal-ignition.html#c-D066">0xD066</a>, <a class="addr" href="../map/#/v/13C4">0x13C4</a> and <a class="addr" href="../map/#/v/18BF">0x18BF</a> change on the car is unknown. Register entry X05.</li></ul>
 </section>
 <section class="entry" id="r-692A">
-<h3>692A coil_dwell</h3>
+<h3>692A coil_dwell <a class="tocode" href="code.html#a-692A">full code</a></h3>
 <p><b>What it does.</b> Works out how long the coil is charged, from a table by engine speed and battery voltage, and never shorter
 than a floor that rises with the engine speed. <span class="badge disasm" title="0x692A LD R1A, #00B4h; 0x692E LCALL S_20CD; 0x6931 LDB R24, 14CDh; 0x6936 SHRB R24, #3; 0x6939 ADDB R24, #02h; 0x693C STB R24, 1880h; 0x6941 SHRB R24, #2; 0x6944 ANDB R24, #FEh; 0x6947 ADDB R24, #02h; 0x694A LDB R25, R24; 0x694D SHLB R24, #2; 0x6950 ST R24, 14FEh; 0x6955 CMPB R49, 1880h; 0x695A JC L_6961; 0x695C LDB R49, 1880h; 0x6964 ST R48, 1502h; 0xB5B3 SUB R3A, R3E, 1502h; 0x6969 JBS RB8, 2, L_6978; 0x696C STB R20, RAF; 0x696F STB R20, RAE; 0x6972 ORB RB7, #04h; 0x6975 ORB RB8, #04h">disasm e1</span></p>
 <p>Looks up how long to charge the ignition coil from engine speed and battery voltage, caps it, and hands the spark byte over to the output code. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -1022,7 +1024,7 @@ the same instant. <span class="badge disasm" title="0xB5B3 SUB R3A, R3E, 1502h; 
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-6979">
-<h3>6979 spark_lookup_2d</h3>
+<h3>6979 spark_lookup_2d <a class="tocode" href="code.html#a-6979">full code</a></h3>
 <p><b>What it does.</b> Looks up one ignition table and adds it to the spark. A value of 60 changes nothing, a larger one fires
 earlier, 0.75 degrees per count. <span class="badge disasm" title="0x6979 LCALL S_20C7; 0x697C LDBZE R1C, R49; 0x697F ADD R20, #003Ch; 0x6983 SUB R20, R1C">disasm e1</span></p>
 <p>Looks up a spark curve and subtracts it from the running spark sum (R20 = R20 + 60 - map value). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -1060,7 +1062,7 @@ earlier, 0.75 degrees per count. <span class="badge disasm" title="0x6979 LCALL 
 <ul><li>What a spark count is on the car is unknown beyond the simulator reading: a map byte x is (x - 60) x 0.75 degrees of crank advance. Car check C01 covers only the slot order. Register entry X05.</li></ul>
 </section>
 <section class="entry" id="r-6987">
-<h3>6987 spark_lookup_3d</h3>
+<h3>6987 spark_lookup_3d <a class="tocode" href="code.html#a-6987">full code</a></h3>
 <p><b>What it does.</b> The same for a table with two inputs, engine speed and load. <span class="badge disasm" title="0x6987 LCALL S_20CD; 0x698A LDBZE R1C, R49; 0x698D ADD R20, #003Ch; 0x6991 SUB R20, R1C">disasm e1</span></p>
 <p>Looks up a spark grid (rpm x load) and subtracts it from the running spark sum (R20 = R20 + 60 - map value). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>The same as <a class="addr" href="#r-6979">0x6979</a>, but the map lookup goes through <a class="addr" href="prog-2000.html#r-20CD">0x20CD</a>: it adds 3Ch to the spark word R20 and takes the map byte away from it. <span class="badge disasm" title="0x6987 LCALL S_20CD; 0x698A LDBZE R1C, R49; 0x698D ADD R20, #003Ch; 0x6991 SUB R20, R1C">disasm e1</span></p>
@@ -1094,7 +1096,7 @@ earlier, 0.75 degrees per count. <span class="badge disasm" title="0x6979 LCALL 
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-6995">
-<h3>6995 ignition_reference_levels</h3>
+<h3>6995 ignition_reference_levels <a class="tocode" href="code.html#a-6995">full code</a></h3>
 <p><b>What it does.</b> Works out the earliest spark that is still allowed for each kind of request from outside (by documents, the gearbox)
 and two idle valve openings by engine speed for such requests. <span class="badge disasm" title="0x6995 LD R20, 1508h; 0x699A LD R1A, #00BEh; 0x69A4 SUB R1C, R20, R1E; 0x69A8 ST R1C, 150Ah; 0x69AD LDBZE R1E, 00EBh[R68]; 0x69B2 SUB R1C, R20, R1E; 0x69B6 ST R1C, 150Ch; 0x69BB LD R1A, #00EAh; 0x69C2 STB R49, 1888h; 0x69C7 LD R1A, #00ECh; 0x69CE STB R49, 1889h">disasm e1</span></p>
 <p>Works out reference levels from the finished spark sum (spark sum minus a map value, spark sum minus a constant) and two idle-related bytes. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -1143,7 +1145,7 @@ once, code A0h step by step to <a class="addr" href="../map/#/v/150C">0x150C</a>
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-69D4">
-<h3>69D4 knock_window_and_sensor_check</h3>
+<h3>69D4 knock_window_and_sensor_check <a class="tocode" href="code.html#a-69D4">full code</a></h3>
 <p><b>What it does.</b> Prepares the listening for knock: when to listen, for how long, one setting of the knock chip, and the rules for the
 retard. It also checks whether the knock sensors work. <span class="badge disasm" title="0x69D4 LDBZE R1C, 00D9h[R68]; 0x69D9 LDB R1C, 4256h[R1C]; 0x69DE DI; 0x69DF ANDB RA4, #0Fh; 0x69E2 ORB RA4, R1C; 0x69E5 STB RA4, 08FEh">disasm e1</span></p>
 <p>Sets up knock detection: selects the knock-sensor filter, works out the measuring window for the current speed and load, chooses the amplifier gain tables, and checks the knock sensors for faults. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -1266,7 +1268,7 @@ and <a class="addr" href="../map/#/v/1872">0x1872</a> the retard per knock. <spa
 to is unknown from the code; car check C01.</li></ul>
 </section>
 <section class="entry" id="r-6BB4">
-<h3>6BB4 knock_threshold_factors</h3>
+<h3>6BB4 knock_threshold_factors <a class="tocode" href="code.html#a-6BB4">full code</a></h3>
 <p><b>What it does.</b> Fetches for each of the six ignition slots how loud it may be before it counts as knocking. <span class="badge disasm" title="0x6BB4 LD R1A, #0110h; 0x6BB8 LCALL S_20D3; 0x6BC4 LD R1A, #0112h; 0x6BCB ST R52, 1594h; 0x6BD0 MULUB R48, R52, R4E; 0x6BD4 ADD R4E, R56, R48; 0x6BD8 LD R1C, #000Ah; 0x6BDC ADD R1A, R1C, #0114h; 0x6BE1 LCALL S_20D0; 0x6BE4 STB R49, 178Bh[R1C]; 0x6BEE SUB R1C, #0002h; 0x6BF2 JC L_6BDC">disasm e1</span></p>
 <p>Looks up, for each of the six cylinders, the factor that sets how much louder than normal a cylinder's knock signal must be before spark is pulled. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
@@ -1322,7 +1324,7 @@ to is unknown from the code; car check C01.</li></ul>
 <ul><li>Cells reached through a pointer register (1 operands): not derived.</li><li>That the bytes are knock thresholds is a document-level name, unknown from the code; car check K01. Which cylinder each of the maps belongs to is unknown, the code does not show it.</li></ul>
 </section>
 <section class="entry" id="r-6BF5">
-<h3>6BF5 spark_margin_bytes</h3>
+<h3>6BF5 spark_margin_bytes <a class="tocode" href="code.html#a-6BF5">full code</a></h3>
 <p><b>What it does.</b> Works out how late the spark must be at least when a request for later spark comes in (by documents, from the
 gearbox during a shift). <span class="badge disasm" title="0x6BF5 LD R1C, 1508h; 0x6BFA LD R1A, #00B6h; 0x6C04 SUB R20, R1C, R1E; 0x6C08 CMPB R21, #80h; 0x6C0D JNC L_6C14; 0x6C0F LDB R20, #FFh; 0x6C14 STB ZERO_REG, 15E7h; 0x6C1B STB R20, 15E7h; 0x6C20 LD R1A, #00B8h; 0x6C3A STB ZERO_REG, 15E6h; 0x6C41 STB R20, 15E6h">disasm e1</span></p>
 <p>Computes the two spark limits of the input-requested intervention: <a class="addr" href="../map/#/v/15E7">0x15E7</a> = spark sum <a class="addr" href="../map/#/v/1508">0x1508</a> minus map 91, <a class="addr" href="../map/#/v/15E6">0x15E6</a> = <a class="addr" href="../map/#/v/1508">0x1508</a> minus map 92, each clipped to one byte. During an intervention one of them becomes the earliest-spark limit <a class="addr" href="../map/#/v/189F">0x189F</a> (R5). <span class="badge sim">sim-confirmed</span> <i>(from the annotations)</i></p>
@@ -1376,7 +1378,7 @@ steady or falling engine speed, <a class="addr" href="../map/#/v/15E6">0x15E6</a
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-6C47">
-<h3>6C47 knock_safety_retard</h3>
+<h3>6C47 knock_safety_retard <a class="tocode" href="code.html#a-6C47">full code</a></h3>
 <p><b>What it does.</b> Works out the safe retard: by how much all cylinders fire later when the knock signal cannot be trusted. It
 also works out by how much they fire later when the throttle is opened suddenly. <span class="badge disasm" title="0x6C47 LD R1A, #00AEh; 0x6C4E LDB R1E, R49; 0x6C51 JBC RB6, 0, L_6C5D; 0x6C54 LD R1A, #00B2h; 0x6C5D LD R1A, #00B0h; 0x6C64 MULUB R1E, R49; 0x6C67 STB R1F, 1874h; 0x6C6C LD R1A, #00C0h; 0x6C73 STB R49, 1873h">disasm e1</span></p>
 <p>Works out the fixed safety spark retard used when the knock signal cannot be trusted (9FF6-A013 copies 1874 to 1878 when a knock fault is stored, the cam signal is missing, or the load limit is 255), and a second knock-related byte. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -1423,7 +1425,7 @@ a sudden throttle opening. <span class="badge disasm" title="0xA013 LDB R24, 187
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-6C79">
-<h3>6C79 fault_memory_task</h3>
+<h3>6C79 fault_memory_task <a class="tocode" href="code.html#a-6C79">full code</a></h3>
 <p><b>What it does.</b> Keeps the list of stored faults in order: a fault must last a while before it counts, a healed one stays
 readable, a damaged entry is removed. It also switches the lamp output. <span class="badge disasm" title="0x6C7F LD R1C, #1038h; 0x6C83 LD R1E, 11DCh; 0x6CBB CMPB ZERO_REG, 04h[R1C]; 0x6CC9 LDB R26, 01h[R1C]; 0x6CCD ADDB R25, ZERO_REG, 05h[R1C]">disasm e1</span></p>
 <p>Main-loop task for the fault memory: checks the record list, counts down each fault's maturing timer, deletes records that are not valid, and sets or clears the lamp bit of the output latch from the matured faults. <span class="badge sim">sim-confirmed</span> <i>(from the annotations)</i></p>
@@ -1521,7 +1523,7 @@ readable, a damaged entry is removed. It also switches the lamp output. <span cl
 <ul><li>Cells reached through a pointer register (14 operands): not derived.</li><li>Which device each code stands for is unknown from the code (document-level only); car check D03. That output bit 1 of <a class="addr" href="bits.html#v-1886">0x1886</a> is a lamp is inferred, not proven; car check D03.</li></ul>
 </section>
 <section class="entry" id="r-6EFD">
-<h3>6EFD fault_store</h3>
+<h3>6EFD fault_store <a class="tocode" href="code.html#a-6EFD">full code</a></h3>
 <p><b>What it does.</b> Writes a fault into the fault memory, with two readings of that moment, in most cases the engine speed and one more.
 <span class="badge disasm" title="0x6EFD LD R58, #1038h; 0x6F01 CMP R58, #11DCh; 0x6F07 CMP R58, 11DCh; 0x6F0C JC L_6F4A; 0x6F12 CMPB R54, -06h[R58]; 0x6F4A ADD R58, #0006h; 0x6F4E ST R58, 11DCh; 0x6F53 ORB R55, #40h; 0x6F56 ST R54, -06h[R58]; 0x6F5A ST R56, -04h[R58]; 0x6F5E LDB R5A, #32h; 0x6F61 LDB R5B, #32h; 0x6F64 ST R5A, -02h[R58]">disasm e1</span></p>
 <p>Stores a fault in the fault memory. If the fault is already there it counts up or marks it present again; if not, it adds a new record. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -1606,7 +1608,7 @@ readable, a damaged entry is removed. It also switches the lamp output. <span cl
 <ul><li>Cells reached through a pointer register (9 operands): not derived.</li><li>Which device a code stands for is unknown from the code (document-level only); car check D03.</li></ul>
 </section>
 <section class="entry" id="r-6F69">
-<h3>6F69 fault_heal</h3>
+<h3>6F69 fault_heal <a class="tocode" href="code.html#a-6F69">full code</a></h3>
 <p><b>What it does.</b> Marks a stored fault as gone. <span class="badge disasm" title="0x6F69 LD R58, #1038h; 0x6F6D CMP R58, 11DCh; 0x6F74 CMPB R54, [R58]; 0x6F8B LDB R5A, 01h[R58]; 0x6F8F JBC R5A, 5, L_6F9D; 0x6F92 ORB R5A, #80h; 0x6F95 ANDB R5A, #BFh; 0x6F9D STB ZERO_REG, 04h[R58]">disasm e1</span></p>
 <p>Marks a stored fault as healed (no longer present). If the fault had not yet matured it is deleted at once. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>It heals one fault. R54 is the code byte. The routine looks through the fault list for a record with that code. If it finds one whose flag bit 5 (matured) is clear, it sets that record's count to zero, which makes the fault task delete it. If bit 5 is set, it sets bit 7 (healed) and clears bit 6 (present) in the flags and leaves the record in place. It returns when no record has the code. <span class="badge disasm" title="0x6F69 LD R58, #1038h; 0x6F6D CMP R58, 11DCh; 0x6F74 CMPB R54, [R58]; 0x6F8B LDB R5A, 01h[R58]; 0x6F8F JBC R5A, 5, L_6F9D; 0x6F92 ORB R5A, #80h; 0x6F95 ANDB R5A, #BFh; 0x6F9D STB ZERO_REG, 04h[R58]">disasm e1</span></p>
@@ -1681,7 +1683,7 @@ readable, a damaged entry is removed. It also switches the lamp output. <span cl
 <ul><li>Cells reached through a pointer register (4 operands): not derived.</li><li>Which device a code stands for is unknown from the code (document-level only); car check D03.</li></ul>
 </section>
 <section class="entry" id="r-6FA2">
-<h3>6FA2 fault_flag_reset</h3>
+<h3>6FA2 fault_flag_reset <a class="tocode" href="code.html#a-6FA2">full code</a></h3>
 <p>Resets the fault-status flag bytes after a RAM restart. Clears all bits except a few kept per byte, and writes the matching mask byte next to each. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> It resets the status bytes that go with the fault memory. For each of the bytes <a class="addr" href="bits.html#v-1018">0x1018</a> to <a class="addr" href="../map/#/v/1027">0x1027</a> it keeps only a fixed set of bits and clears the others, and writes the complement of the mask byte it loaded into the byte 0x10 higher (<a class="addr" href="../map/#/v/1028">0x1028</a> to <a class="addr" href="../map/#/v/1037">0x1037</a>). The kept bits: <a class="addr" href="bits.html#v-1018">0x1018</a> keeps bits 3 and 4, <a class="addr" href="bits.html#v-1019">0x1019</a> keeps bits 2 to 7, <a class="addr" href="bits.html#v-101A">0x101A</a> and <a class="addr" href="bits.html#v-101B">0x101B</a> keep bits 4 to 7, <a class="addr" href="bits.html#v-101E">0x101E</a> keeps bit 7, <a class="addr" href="bits.html#v-1021">0x1021</a> keeps bit 7, <a class="addr" href="bits.html#v-1022">0x1022</a> keeps bits 3 to 7, <a class="addr" href="bits.html#v-1024">0x1024</a> keeps bits 5 to 7, <a class="addr" href="../map/#/v/1025">0x1025</a> keeps all bits, <a class="addr" href="../map/#/v/1027">0x1027</a> keeps bits 4 to 6. The bytes <a class="addr" href="bits.html#v-101C">0x101C</a> to <a class="addr" href="bits.html#v-101D">0x101D</a>, <a class="addr" href="../map/#/v/101F">0x101F</a>, <a class="addr" href="bits.html#v-1020">0x1020</a>, <a class="addr" href="bits.html#v-1023">0x1023</a> and <a class="addr" href="../map/#/v/1026">0x1026</a> are set to zero; for <a class="addr" href="../map/#/v/101F">0x101F</a>, <a class="addr" href="bits.html#v-1023">0x1023</a> and <a class="addr" href="../map/#/v/1026">0x1026</a> the byte 0x10 higher gets 3Fh, for <a class="addr" href="bits.html#v-1020">0x1020</a> it gets 03h (the complement of the loaded mask FCh; a second mask 03h leaves nothing of <a class="addr" href="bits.html#v-1020">0x1020</a>), and <a class="addr" href="../map/#/v/102C">0x102C</a> and <a class="addr" href="../map/#/v/102D">0x102D</a> are set to zero. For <a class="addr" href="bits.html#v-101E">0x101E</a> the loaded mask is FCh and a second mask 83h leaves only bit 7; the byte 0x10 higher gets 03h. <span class="badge disasm" title="0x6FA2 LDB R59, #18h; 0x6FA5 ANDB R58, R59, 1018h; 0x6FAB STB R58, 1018h; 0x6FB0 NOTB R59; 0x6FB2 STB R59, 1028h; 0x6FB7 LDB R59, #FCh; 0x6FC0 STB R58, 1019h; 0x6FCC LDB R59, #F0h; 0x6FD5 STB R58, 101Ah; 0x6FE4 ANDB R58, R59, 101Bh; 0x6FF1 STB R59, 102Bh; 0x7010 ST ZERO_REG, 101Ch; 0x7022 LDB R59, #FCh; 0x702C ANDB R58, #83h; 0x703C STB ZERO_REG, 101Fh; 0x705F ANDB R58, R59, 1020h; 0x7065 ANDB R58, #03h; 0x7077 ANDB R58, R59, 1021h; 0x7089 LDB R59, #F8h; 0x709E STB ZERO_REG, 1023h; 0x70AB LDB R59, #E0h; 0x70C0 LDB R59, #FFh; 0x70D5 STB ZERO_REG, 1026h; 0x70E2 LDB R59, #70h; 0x70F2 STB R59, 1037h">disasm e1</span></p>
 <p>It also sets bit 1 of <a class="addr" href="bits.html#v-129B">0x129B</a> and of <a class="addr" href="bits.html#v-12BF">0x12BF</a>, and sets the words <a class="addr" href="../map/#/v/127A">0x127A</a> and <a class="addr" href="../map/#/v/17BC">0x17BC</a> to FFFFh and the byte <a class="addr" href="../map/#/v/17BF">0x17BF</a> to zero. The byte <a class="addr" href="bits.html#v-101E">0x101E</a> is changed with interrupts off in effect (PUSHF clears the flags register, POPF restores it). <span class="badge disasm" title="0x6FF6 LDB R59, 129Bh; 0x6FFB ORB R59, #02h; 0x7003 LDB R59, 12BFh; 0x7008 ORB R59, #02h; 0x7025 PUSHF; 0x7034 POPF; 0x7049 LD R58, #FFFFh; 0x704D ST R58, 127Ah; 0x7052 ST R58, 17BCh; 0x7057 STB ZERO_REG, 17BFh">disasm e2</span></p>
@@ -2066,7 +2068,12 @@ each of 54 codes: the high digit of its byte is the offset from <a class="addr" 
         var wr = bl[k].wrap.getBoundingClientRect();
         it.h += r.top - wr.top;
       }
-      if (/^H[1-6]$/.test(t)) { it.keep = true; prevHead = e.textContent; }
+      if (/^H[1-6]$/.test(t)) {
+        it.keep = true;
+        var hd = e.cloneNode(true), tc = hd.querySelector('a.tocode');     /* the link to the full code is no part of the title */
+        if (tc) tc.remove();
+        prevHead = hd.textContent.trim();
+      }
       else if (t === 'TABLE') {
         var rows = [];
         for (var b = 0; b < e.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(e.tBodies[b].rows));

@@ -14,6 +14,7 @@ a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-
 @media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
 @media screen and (max-width:760px){figure{overflow-x:auto}figure svg{max-width:none}}
 .pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
+a.tocode{font:normal 12px system-ui,sans-serif;margin-left:.6em;white-space:nowrap}
 .rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
 @media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
 </style><style>/* Book reader. Every rule applies only once reader.js has set html.rd, and only on screen:
@@ -100,7 +101,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="cal-diagnosis-3" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 7. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="cal-diagnosis-3" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 8. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -160,6 +161,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="prog-9000.html">Program 9000-9FFF</a>
 <a href="prog-a000.html">Program A000-AFFF</a>
 <a href="prog-b000.html">Program B000-D001</a>
+<a href="code.html">The full code: ROM, assembly, readable</a>
 <h2>Part IV: Appendices</h2>
 <a href="appendix-a.html">Appendix A: Table index</a>
 <a href="appendix-b.html">Appendix B: Routines</a>
@@ -174,7 +176,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h1>Calibration reference: diagnosis and fault memory (part 3 of 4)</h1>
 <p>25 entries in address order, D15C to D23A. How to read an entry: <a href="cal-index.html">Calibration reference</a>. Other parts of this subsystem: <a href="cal-diagnosis.html">part 1</a>, <a href="cal-diagnosis-2.html">part 2</a>, <a href="cal-diagnosis-4.html">part 4</a>.</p>
 <section class="entry" id="c-D15C">
-<h2>D15C: Fault 082 descriptor (blink 1241)</h2>
+<h2>D15C: Fault 082 descriptor (blink 1241) <a class="tocode" href="code.html#a-D15C">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D15C-D15D (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The places of the codes 204, 083, 082, 062, 065 and 042 in the list of faults: inputs that stay on too long or do not fit together, and the road speed signal. <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A two-byte record of the fault table that starts at <a class="addr" href="cal-diagnosis.html#c-D108">0xD108</a>. The low byte is the code number: the store routine at <a class="addr" href="prog-6000.html#r-6EFD">0x6EFD</a> writes it as the first byte of a record in the fault memory (<a class="addr" href="../map/#/v/1038">0x1038</a> onward). The high byte is a flag byte; every store site keeps only its bit 4 (AND with 10h) and then adds the fault-type bits of that site. <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -224,7 +226,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="cal-diagnosis-2.html#c-D158">D158</a>, <a href="cal-diagnosis-2.html#c-D15A">D15A</a>, <a href="#c-D15E">D15E</a>, <a href="#c-D162">D162</a>, <a href="#c-D164">D164</a>.</p>
 </section>
 <section class="entry" id="c-D15E">
-<h2>D15E: Fault 062 descriptor (blink 1287)</h2>
+<h2>D15E: Fault 062 descriptor (blink 1287) <a class="tocode" href="code.html#a-D15E">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D15E-D15F (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The places of the codes 204, 083, 082, 062, 065 and 042 in the list of faults: inputs that stay on too long or do not fit together, and the road speed signal. <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A two-byte record of the fault table that starts at <a class="addr" href="cal-diagnosis.html#c-D108">0xD108</a>. The low byte is the code number: the store routine at <a class="addr" href="prog-6000.html#r-6EFD">0x6EFD</a> writes it as the first byte of a record in the fault memory (<a class="addr" href="../map/#/v/1038">0x1038</a> onward). The high byte is a flag byte; every store site keeps only its bit 4 (AND with 10h) and then adds the fault-type bits of that site. <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -274,7 +276,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="cal-diagnosis-2.html#c-D158">D158</a>, <a href="cal-diagnosis-2.html#c-D15A">D15A</a>, <a href="#c-D15C">D15C</a>, <a href="#c-D162">D162</a>, <a href="#c-D164">D164</a>.</p>
 </section>
 <section class="entry" id="c-D160">
-<h2>D160: Fault 210 descriptor (blink 1291)</h2>
+<h2>D160: Fault 210 descriptor (blink 1291) <a class="tocode" href="code.html#a-D160">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D160-D161 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Places for seven codes that this program can never store, among them 067 and 068. <span class="badge disasm" title="0x6D7A-0x6D9A, 0x8276-0x82D5, 0x3299-0x32BC, 0x7463-0x7564, 0x7FF2-0x8080, 0x6AD6-0x6B20, table 0x4261-0x426C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A two-byte record of the fault table that starts at <a class="addr" href="cal-diagnosis.html#c-D108">0xD108</a>, with a code number in the low byte and the flag byte 00h, like its neighbours. It is read by the table-wide loops (the validation loop at 0x6D7A-0x6D9A, the status loop at 0x8276-0x82D5 and the flash search at 0x3299-0x32BC) but is never selected for a store on this ROM. <span class="badge disasm" title="0x6D7A-0x6D9A, 0x8276-0x82D5, 0x3299-0x32BC, 0x7463-0x7564, 0x7FF2-0x8080, 0x6AD6-0x6B20, table 0x4261-0x426C; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -305,7 +307,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="cal-diagnosis-2.html#c-D130">D130</a>, <a href="cal-diagnosis-2.html#c-D132">D132</a>, <a href="cal-diagnosis-2.html#c-D142">D142</a>, <a href="cal-diagnosis-2.html#c-D144">D144</a>, <a href="#c-D16E">D16E</a>, <a href="#c-D170">D170</a>.</p>
 </section>
 <section class="entry" id="c-D162">
-<h2>D162: Fault 065 descriptor (blink 1242)</h2>
+<h2>D162: Fault 065 descriptor (blink 1242) <a class="tocode" href="code.html#a-D162">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D162-D163 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The places of the codes 204, 083, 082, 062, 065 and 042 in the list of faults: inputs that stay on too long or do not fit together, and the road speed signal. <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A two-byte record of the fault table that starts at <a class="addr" href="cal-diagnosis.html#c-D108">0xD108</a>. The low byte is the code number: the store routine at <a class="addr" href="prog-6000.html#r-6EFD">0x6EFD</a> writes it as the first byte of a record in the fault memory (<a class="addr" href="../map/#/v/1038">0x1038</a> onward). The high byte is a flag byte; every store site keeps only its bit 4 (AND with 10h) and then adds the fault-type bits of that site. <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -355,7 +357,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="cal-diagnosis-2.html#c-D158">D158</a>, <a href="cal-diagnosis-2.html#c-D15A">D15A</a>, <a href="#c-D15C">D15C</a>, <a href="#c-D15E">D15E</a>, <a href="#c-D164">D164</a>.</p>
 </section>
 <section class="entry" id="c-D164">
-<h2>D164: Fault 042 descriptor (blink 1234)</h2>
+<h2>D164: Fault 042 descriptor (blink 1234) <a class="tocode" href="code.html#a-D164">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D164-D165 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The places of the codes 204, 083, 082, 062, 065 and 042 in the list of faults: inputs that stay on too long or do not fit together, and the road speed signal. <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A two-byte record of the fault table that starts at <a class="addr" href="cal-diagnosis.html#c-D108">0xD108</a>. The low byte is the code number: the store routine at <a class="addr" href="prog-6000.html#r-6EFD">0x6EFD</a> writes it as the first byte of a record in the fault memory (<a class="addr" href="../map/#/v/1038">0x1038</a> onward). The high byte is a flag byte; every store site keeps only its bit 4 (AND with 10h) and then adds the fault-type bits of that site. <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -405,7 +407,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="cal-diagnosis-2.html#c-D158">D158</a>, <a href="cal-diagnosis-2.html#c-D15A">D15A</a>, <a href="#c-D15C">D15C</a>, <a href="#c-D15E">D15E</a>, <a href="#c-D162">D162</a>.</p>
 </section>
 <section class="entry" id="c-D166">
-<h2>D166: Fault 015 descriptor (blink 1247)</h2>
+<h2>D166: Fault 015 descriptor (blink 1247) <a class="tocode" href="code.html#a-D166">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D166-D167 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The places of the codes for the ignition coils in the list of faults: 025, 052, 024, 051, 023 and 050, one for each coil, and 015 when no coil gives feedback at all. <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A two-byte record of the fault table that starts at <a class="addr" href="cal-diagnosis.html#c-D108">0xD108</a>. The low byte is the code number: the store routine at <a class="addr" href="prog-6000.html#r-6EFD">0x6EFD</a> writes it as the first byte of a record in the fault memory (<a class="addr" href="../map/#/v/1038">0x1038</a> onward). The high byte is a flag byte; every store site keeps only its bit 4 (AND with 10h) and then adds the fault-type bits of that site. <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -451,7 +453,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="cal-diagnosis-2.html#c-D136">D136</a>, <a href="cal-diagnosis-2.html#c-D138">D138</a>, <a href="cal-diagnosis-2.html#c-D13A">D13A</a>, <a href="cal-diagnosis-2.html#c-D13C">D13C</a>, <a href="cal-diagnosis-2.html#c-D13E">D13E</a>, <a href="cal-diagnosis-2.html#c-D140">D140</a>.</p>
 </section>
 <section class="entry" id="c-D168">
-<h2>D168: Fault 206 descriptor (blink 1286)</h2>
+<h2>D168: Fault 206 descriptor (blink 1286) <a class="tocode" href="code.html#a-D168">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D168-D169 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The places of the codes 206, 070 and 069 in the list of faults: the self-test of the knock input and the two knock sensors. <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A two-byte record of the fault table that starts at <a class="addr" href="cal-diagnosis.html#c-D108">0xD108</a>. The low byte is the code number: the store routine at <a class="addr" href="prog-6000.html#r-6EFD">0x6EFD</a> writes it as the first byte of a record in the fault memory (<a class="addr" href="../map/#/v/1038">0x1038</a> onward). The high byte is a flag byte; every store site keeps only its bit 4 (AND with 10h) and then adds the fault-type bits of that site. <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -498,7 +500,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D16A">D16A</a>, <a href="#c-D16C">D16C</a>.</p>
 </section>
 <section class="entry" id="c-D16A">
-<h2>D16A: Fault 070 descriptor (blink 1225)</h2>
+<h2>D16A: Fault 070 descriptor (blink 1225) <a class="tocode" href="code.html#a-D16A">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D16A-D16B (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The places of the codes 206, 070 and 069 in the list of faults: the self-test of the knock input and the two knock sensors. <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A two-byte record of the fault table that starts at <a class="addr" href="cal-diagnosis.html#c-D108">0xD108</a>. The low byte is the code number: the store routine at <a class="addr" href="prog-6000.html#r-6EFD">0x6EFD</a> writes it as the first byte of a record in the fault memory (<a class="addr" href="../map/#/v/1038">0x1038</a> onward). The high byte is a flag byte; every store site keeps only its bit 4 (AND with 10h) and then adds the fault-type bits of that site. <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -533,7 +535,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D168">D168</a>, <a href="#c-D16C">D16C</a>.</p>
 </section>
 <section class="entry" id="c-D16C">
-<h2>D16C: Fault 069 descriptor (blink 1226)</h2>
+<h2>D16C: Fault 069 descriptor (blink 1226) <a class="tocode" href="code.html#a-D16C">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D16C-D16D (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The places of the codes 206, 070 and 069 in the list of faults: the self-test of the knock input and the two knock sensors. <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A two-byte record of the fault table that starts at <a class="addr" href="cal-diagnosis.html#c-D108">0xD108</a>. The low byte is the code number: the store routine at <a class="addr" href="prog-6000.html#r-6EFD">0x6EFD</a> writes it as the first byte of a record in the fault memory (<a class="addr" href="../map/#/v/1038">0x1038</a> onward). The high byte is a flag byte; every store site keeps only its bit 4 (AND with 10h) and then adds the fault-type bits of that site. <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -568,7 +570,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D168">D168</a>, <a href="#c-D16A">D16A</a>.</p>
 </section>
 <section class="entry" id="c-D16E">
-<h2>D16E: Fault 068 descriptor (blink 1227)</h2>
+<h2>D16E: Fault 068 descriptor (blink 1227) <a class="tocode" href="code.html#a-D16E">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D16E-D16F (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Places for seven codes that this program can never store, among them 067 and 068. <span class="badge disasm" title="0x6D7A-0x6D9A, 0x8276-0x82D5, 0x3299-0x32BC, 0x7463-0x7564, 0x7FF2-0x8080, 0x6AD6-0x6B20, table 0x4261-0x426C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A two-byte record of the fault table that starts at <a class="addr" href="cal-diagnosis.html#c-D108">0xD108</a>, with a code number in the low byte and the flag byte 00h, like its neighbours. It is read by the table-wide loops (the validation loop at 0x6D7A-0x6D9A, the status loop at 0x8276-0x82D5 and the flash search at 0x3299-0x32BC) but is never selected for a store on this ROM. <span class="badge disasm" title="0x6D7A-0x6D9A, 0x8276-0x82D5, 0x3299-0x32BC, 0x7463-0x7564, 0x7FF2-0x8080, 0x6AD6-0x6B20, table 0x4261-0x426C; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -598,7 +600,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="cal-diagnosis-2.html#c-D130">D130</a>, <a href="cal-diagnosis-2.html#c-D132">D132</a>, <a href="cal-diagnosis-2.html#c-D142">D142</a>, <a href="cal-diagnosis-2.html#c-D144">D144</a>, <a href="#c-D160">D160</a>, <a href="#c-D170">D170</a>.</p>
 </section>
 <section class="entry" id="c-D170">
-<h2>D170: Fault 067 descriptor (blink 1228)</h2>
+<h2>D170: Fault 067 descriptor (blink 1228) <a class="tocode" href="code.html#a-D170">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D170-D171 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Places for seven codes that this program can never store, among them 067 and 068. <span class="badge disasm" title="0x6D7A-0x6D9A, 0x8276-0x82D5, 0x3299-0x32BC, 0x7463-0x7564, 0x7FF2-0x8080, 0x6AD6-0x6B20, table 0x4261-0x426C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A two-byte record of the fault table that starts at <a class="addr" href="cal-diagnosis.html#c-D108">0xD108</a>, with a code number in the low byte and the flag byte 00h, like its neighbours. It is read by the table-wide loops (the validation loop at 0x6D7A-0x6D9A, the status loop at 0x8276-0x82D5 and the flash search at 0x3299-0x32BC) but is never selected for a store on this ROM. <span class="badge disasm" title="0x6D7A-0x6D9A, 0x8276-0x82D5, 0x3299-0x32BC, 0x7463-0x7564, 0x7FF2-0x8080, 0x6AD6-0x6B20, table 0x4261-0x426C; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -629,7 +631,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="cal-diagnosis-2.html#c-D130">D130</a>, <a href="cal-diagnosis-2.html#c-D132">D132</a>, <a href="cal-diagnosis-2.html#c-D142">D142</a>, <a href="cal-diagnosis-2.html#c-D144">D144</a>, <a href="#c-D160">D160</a>, <a href="#c-D16E">D16E</a>.</p>
 </section>
 <section class="entry" id="c-D172">
-<h2>D172: Fault 066 descriptor (blink 1285)</h2>
+<h2>D172: Fault 066 descriptor (blink 1285) <a class="tocode" href="code.html#a-D172">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D172-D173 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> A two-byte record of the fault table that starts at <a class="addr" href="cal-diagnosis.html#c-D108">0xD108</a>. The low byte is the code number: the store routine at <a class="addr" href="prog-6000.html#r-6EFD">0x6EFD</a> writes it as the first byte of a record in the fault memory (<a class="addr" href="../map/#/v/1038">0x1038</a> onward). The high byte is a flag byte; every store site keeps only its bit 4 (AND with 10h) and then adds the fault-type bits of that site. <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Bit 4 of the flag byte travels into the stored record and decides whether that record counts for the warning output and the flash code: the flash routine shows a record only when its bits 5 and 4 are both set (0x32CD, 0x32D0), and the lamp logic tests bit 4 of the collected record flags (0x6DC7). <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -676,7 +678,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: which component or signal the code number stands for. The code shows only the number and the store conditions; that it is the drive-away protection on connector pin 66 is known from documents only. Car check D03.</li><li>unknown: whether a stored secret takes part in the start block. No comparison with a stored secret was found in the main processor; the co-processor was not searched. Register entry X14.</li></ul>
 </section>
 <section class="entry" id="c-D174">
-<h2>D174: Fault 057 descriptor (blink 1245)</h2>
+<h2>D174: Fault 057 descriptor (blink 1245) <a class="tocode" href="code.html#a-D174">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D174-D175 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The places of eight more codes in the list of faults: 001, 036, 038, 029, 002, 100, 057 and 101. <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A two-byte record of the fault table that starts at <a class="addr" href="cal-diagnosis.html#c-D108">0xD108</a>. The low byte is the code number: the store routine at <a class="addr" href="prog-6000.html#r-6EFD">0x6EFD</a> writes it as the first byte of a record in the fault memory (<a class="addr" href="../map/#/v/1038">0x1038</a> onward). The high byte is a flag byte; every store site keeps only its bit 4 (AND with 10h) and then adds the fault-type bits of that site. <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -725,7 +727,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="cal-diagnosis-2.html#c-D146">D146</a>, <a href="cal-diagnosis-2.html#c-D148">D148</a>, <a href="cal-diagnosis-2.html#c-D14C">D14C</a>, <a href="cal-diagnosis-2.html#c-D152">D152</a>, <a href="cal-diagnosis-2.html#c-D154">D154</a>, <a href="cal-diagnosis-2.html#c-D156">D156</a>, <a href="#c-D176">D176</a>.</p>
 </section>
 <section class="entry" id="c-D176">
-<h2>D176: Fault 101 descriptor (blink 1219)</h2>
+<h2>D176: Fault 101 descriptor (blink 1219) <a class="tocode" href="code.html#a-D176">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D176-D177 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The places of eight more codes in the list of faults: 001, 036, 038, 029, 002, 100, 057 and 101. <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A two-byte record of the fault table that starts at <a class="addr" href="cal-diagnosis.html#c-D108">0xD108</a>. The low byte is the code number: the store routine at <a class="addr" href="prog-6000.html#r-6EFD">0x6EFD</a> writes it as the first byte of a record in the fault memory (<a class="addr" href="../map/#/v/1038">0x1038</a> onward). The high byte is a flag byte; every store site keeps only its bit 4 (AND with 10h) and then adds the fault-type bits of that site. <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -774,7 +776,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="cal-diagnosis-2.html#c-D146">D146</a>, <a href="cal-diagnosis-2.html#c-D148">D148</a>, <a href="cal-diagnosis-2.html#c-D14C">D14C</a>, <a href="cal-diagnosis-2.html#c-D152">D152</a>, <a href="cal-diagnosis-2.html#c-D154">D154</a>, <a href="cal-diagnosis-2.html#c-D156">D156</a>, <a href="#c-D174">D174</a>.</p>
 </section>
 <section class="entry" id="c-D178">
-<h2>D178: Fault 007 descriptor (blink 1266)</h2>
+<h2>D178: Fault 007 descriptor (blink 1266) <a class="tocode" href="code.html#a-D178">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D178-D179 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The places of the codes 008, 048, 019 and 007 in the list of faults. They belong to four switched outputs that the control unit tests by itself. <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A two-byte record of the fault table that starts at <a class="addr" href="cal-diagnosis.html#c-D108">0xD108</a>. The low byte is the code number: the store routine at <a class="addr" href="prog-6000.html#r-6EFD">0x6EFD</a> writes it as the first byte of a record in the fault memory (<a class="addr" href="../map/#/v/1038">0x1038</a> onward). The high byte is a flag byte; every store site keeps only its bit 4 (AND with 10h) and then adds the fault-type bits of that site. <span class="badge disasm" title="0x6EFD-0x6F68, 0x6F69-0x6FA1, 0x6D7A-0x6D9A, 0x3263-0x32E8, 0x6DC7; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -807,7 +809,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="cal-diagnosis-2.html#c-D14A">D14A</a>, <a href="cal-diagnosis-2.html#c-D14E">D14E</a>, <a href="cal-diagnosis-2.html#c-D150">D150</a>.</p>
 </section>
 <section class="entry" id="c-D17A">
-<h2>D17A: Fault descriptor padding</h2>
+<h2>D17A: Fault descriptor padding <a class="tocode" href="code.html#a-D17A">full code</a></h2>
 <p>Array of 16 x 1 values, two bytes, low byte first each. Bytes D17A-D199 (32). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Room for sixteen more fault codes. It is empty. <span class="badge disasm" title="0x6D7A-0x6D9A, 0x3299-0x32E8; ROM bytes 0xD17A-0xD199; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Sixteen empty places (32 bytes of FFh) after the 57 fault records. The validation loop stops before them (its end is R6A + 74h, 0x6D82), so no stored record is checked against them. <span class="badge disasm" title="0x6D7A-0x6D9A, 0x3299-0x32E8; ROM bytes 0xD17A-0xD199; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -840,7 +842,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: why the places are there; a longer table in another variant of this program is a guess. Register entry X13.</li></ul>
 </section>
 <section class="entry" id="c-D19A">
-<h2>D19A: Blink codes (one per fault code slot) (working name, not proven)</h2>
+<h2>D19A: Blink codes (one per fault code slot) (working name, not proven) <a class="tocode" href="code.html#a-D19A">full code</a></h2>
 <p>Array of 73 x 1 values, two bytes, low byte first each. Bytes D19A-D22B (146). Lowest level of the data files: <span class="badge unproven" title="lowest of the definition file, the ROM item record and the symbols file">unproven</span>.</p>
 <p><b>What it does.</b> The four-digit blink code of every fault, in the same order as the list of faults. <span class="badge unproven">unproven</span></p>
 <p>One word per place of the fault table, taken by the flash routine for the fault record it is about to show. The four hex digits are read here as the four digits of the flash code; how the lamp output turns the word into flashes was not traced. <span class="badge unproven">unproven</span></p>
@@ -882,7 +884,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: what this item does. The definition file records its meaning as unproven. No test known.</li><li>unknown: the flash pattern on the lamp for a given word, and whether the digits are shown as written. Car check D03.</li></ul>
 </section>
 <section class="entry" id="c-D22C">
-<h2>D22C: Blink code, fault memory empty</h2>
+<h2>D22C: Blink code, fault memory empty <a class="tocode" href="code.html#a-D22C">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D22C-D22D (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Two special blink codes: 1444 means that no fault is stored, 1000 is the end of the list. <span class="badge disasm" title="0x3263-0x32CB; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Two words that the flash routine stores to <a class="addr" href="../map/#/v/147E">0x147E</a> in place of a word from <a class="addr" href="#c-D19A">0xD19A</a>. <a class="addr" href="#c-D22C">0xD22C</a> (stock 1444h) is taken when the fault memory holds no record (0x3277). <a class="addr" href="#c-D22E">0xD22E</a> (stock 1000h) is taken when the record index <a class="addr" href="../map/#/v/144E">0x144E</a> is past the last record (0x328D) or when the code of the record is in none of the 73 places (0x32C1). <span class="badge disasm" title="0x3263-0x32CB; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -911,7 +913,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D22E">D22E</a>.</p>
 </section>
 <section class="entry" id="c-D22E">
-<h2>D22E: Blink code, end of list / unknown record</h2>
+<h2>D22E: Blink code, end of list / unknown record <a class="tocode" href="code.html#a-D22E">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D22E-D22F (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Two special blink codes: 1444 means that no fault is stored, 1000 is the end of the list. <span class="badge disasm" title="0x3263-0x32CB; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Two words that the flash routine stores to <a class="addr" href="../map/#/v/147E">0x147E</a> in place of a word from <a class="addr" href="#c-D19A">0xD19A</a>. <a class="addr" href="#c-D22C">0xD22C</a> (stock 1444h) is taken when the fault memory holds no record (0x3277). <a class="addr" href="#c-D22E">0xD22E</a> (stock 1000h) is taken when the record index <a class="addr" href="../map/#/v/144E">0x144E</a> is past the last record (0x328D) or when the code of the record is in none of the 73 places (0x32C1). <span class="badge disasm" title="0x3263-0x32CB; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -940,7 +942,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D22C">D22C</a>.</p>
 </section>
 <section class="entry" id="c-D230">
-<h2>D230: Warning lamp, switch-on delay</h2>
+<h2>D230: Warning lamp, switch-on delay <a class="tocode" href="code.html#a-D230">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D230-D231 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long a fault must be there before the warning lamp comes on, how long the lamp stays on after it has gone, and how long it is on after power-up. That the output is the lamp is known from how it behaves, not from a wiring plan. <span class="badge disasm" title="0x6CF0-0x6D04, 0x6DA6-0x6E22; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Three words that time one output bit: bit 1 of the output image <a class="addr" href="bits.html#v-1886">0x1886</a>, written to port 0x0421. The timer is the word <a class="addr" href="../map/#/v/15BE">0x15BE</a>; every pass takes the tick count of <a class="addr" href="../map/#/v/1536">0x1536</a> off it and stops it at 0. <span class="badge disasm" title="0x6CF0-0x6D04, 0x6DA6-0x6E22; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -977,7 +979,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D232">D232</a>, <a href="#c-D234">D234</a>.</p>
 </section>
 <section class="entry" id="c-D232">
-<h2>D232: Warning lamp, switch-off delay</h2>
+<h2>D232: Warning lamp, switch-off delay <a class="tocode" href="code.html#a-D232">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D232-D233 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long a fault must be there before the warning lamp comes on, how long the lamp stays on after it has gone, and how long it is on after power-up. That the output is the lamp is known from how it behaves, not from a wiring plan. <span class="badge disasm" title="0x6CF0-0x6D04, 0x6DA6-0x6E22; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Three words that time one output bit: bit 1 of the output image <a class="addr" href="bits.html#v-1886">0x1886</a>, written to port 0x0421. The timer is the word <a class="addr" href="../map/#/v/15BE">0x15BE</a>; every pass takes the tick count of <a class="addr" href="../map/#/v/1536">0x1536</a> off it and stops it at 0. <span class="badge disasm" title="0x6CF0-0x6D04, 0x6DA6-0x6E22; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1014,7 +1016,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D230">D230</a>, <a href="#c-D234">D234</a>.</p>
 </section>
 <section class="entry" id="c-D234">
-<h2>D234: Lamp timer, start value</h2>
+<h2>D234: Lamp timer, start value <a class="tocode" href="code.html#a-D234">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D234-D235 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long a fault must be there before the warning lamp comes on, how long the lamp stays on after it has gone, and how long it is on after power-up. That the output is the lamp is known from how it behaves, not from a wiring plan. <span class="badge disasm" title="0x6CF0-0x6D04, 0x6DA6-0x6E22; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Three words that time one output bit: bit 1 of the output image <a class="addr" href="bits.html#v-1886">0x1886</a>, written to port 0x0421. The timer is the word <a class="addr" href="../map/#/v/15BE">0x15BE</a>; every pass takes the tick count of <a class="addr" href="../map/#/v/1536">0x1536</a> off it and stops it at 0. <span class="badge disasm" title="0x6CF0-0x6D04, 0x6DA6-0x6E22; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1051,7 +1053,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D230">D230</a>, <a href="#c-D232">D232</a>.</p>
 </section>
 <section class="entry" id="c-D236">
-<h2>D236: Sensor-fault gate, first delay</h2>
+<h2>D236: Sensor-fault gate, first delay <a class="tocode" href="code.html#a-D236">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D236-D237 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long the program waits before it believes a temperature sensor that reads as far too cold: times after switching on, and for the intake air also a time of unbroken idling. <span class="badge disasm" title="0x529A-0x52EA; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Four waiting times that release parts of the temperature-sensor checks. The first three are compared with R7C, the tick counter that runs from start-up; each sets one bit of the flag byte <a class="addr" href="bits.html#v-1019">0x1019</a> when R7C is at or above the word, and the bit then stays set. <span class="badge disasm" title="0x529A-0x52EA; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1087,7 +1089,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D238">D238</a>, <a href="#c-D23A">D23A</a>, <a href="cal-diagnosis-4.html#c-D23C">D23C</a>.</p>
 </section>
 <section class="entry" id="c-D238">
-<h2>D238: Sensor-fault gate, coolant substitute delay</h2>
+<h2>D238: Sensor-fault gate, coolant substitute delay <a class="tocode" href="code.html#a-D238">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D238-D239 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long the program waits before it believes a temperature sensor that reads as far too cold: times after switching on, and for the intake air also a time of unbroken idling. <span class="badge disasm" title="0x529A-0x52EA; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Four waiting times that release parts of the temperature-sensor checks. The first three are compared with R7C, the tick counter that runs from start-up; each sets one bit of the flag byte <a class="addr" href="bits.html#v-1019">0x1019</a> when R7C is at or above the word, and the bit then stays set. <span class="badge disasm" title="0x529A-0x52EA; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1123,7 +1125,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D236">D236</a>, <a href="#c-D23A">D23A</a>, <a href="cal-diagnosis-4.html#c-D23C">D23C</a>.</p>
 </section>
 <section class="entry" id="c-D23A">
-<h2>D23A: Sensor-fault gate, second delay</h2>
+<h2>D23A: Sensor-fault gate, second delay <a class="tocode" href="code.html#a-D23A">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D23A-D23B (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long the program waits before it believes a temperature sensor that reads as far too cold: times after switching on, and for the intake air also a time of unbroken idling. <span class="badge disasm" title="0x529A-0x52EA; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Four waiting times that release parts of the temperature-sensor checks. The first three are compared with R7C, the tick counter that runs from start-up; each sets one bit of the flag byte <a class="addr" href="bits.html#v-1019">0x1019</a> when R7C is at or above the word, and the bit then stays set. <span class="badge disasm" title="0x529A-0x52EA; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1469,7 +1471,12 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
         var wr = bl[k].wrap.getBoundingClientRect();
         it.h += r.top - wr.top;
       }
-      if (/^H[1-6]$/.test(t)) { it.keep = true; prevHead = e.textContent; }
+      if (/^H[1-6]$/.test(t)) {
+        it.keep = true;
+        var hd = e.cloneNode(true), tc = hd.querySelector('a.tocode');     /* the link to the full code is no part of the title */
+        if (tc) tc.remove();
+        prevHead = hd.textContent.trim();
+      }
       else if (t === 'TABLE') {
         var rows = [];
         for (var b = 0; b < e.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(e.tBodies[b].rows));

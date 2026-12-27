@@ -14,6 +14,7 @@ a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-
 @media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
 @media screen and (max-width:760px){figure{overflow-x:auto}figure svg{max-width:none}}
 .pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
+a.tocode{font:normal 12px system-ui,sans-serif;margin-left:.6em;white-space:nowrap}
 .rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
 @media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
 </style><style>/* Book reader. Every rule applies only once reader.js has set html.rd, and only on screen:
@@ -100,7 +101,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="prog-5000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 7. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="prog-5000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 8. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -160,6 +161,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="prog-9000.html">Program 9000-9FFF</a>
 <a href="prog-a000.html">Program A000-AFFF</a>
 <a href="prog-b000.html">Program B000-D001</a>
+<a href="code.html">The full code: ROM, assembly, readable</a>
 <h2>Part IV: Appendices</h2>
 <a href="appendix-a.html">Appendix A: Table index</a>
 <a href="appendix-b.html">Appendix B: Routines</a>
@@ -190,7 +192,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </tbody></table>
 <h2 id="entries-5000">Entries</h2>
 <section class="entry" id="r-5081">
-<h3>5081 main_loop</h3>
+<h3>5081 main_loop <a class="tocode" href="code.html#a-5081">full code</a></h3>
 <p>The engine's to-do list. Runs every task one after the other and starts again. After each full pass it measures how much time went by, and if the injection co-processor missed a handshake it resets and re-initialises it. Its co-processor initialisation also sends the start value from map 1. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> The main loop calls one routine after another in a fixed order, then starts again. The order of the calls is 612B, 916C, 528B, 916C, 6BB4, 6684, 916C, 8F3B, 5A91, 916C, 5B7D, 916C, 5C46, 916C, 60E2, 916C, 65A0, 69D4, 916C, 6BB4, 6684, 916C, 6995, 6C47, 6BF5, 916C, 7387, 7FF2, 916C, 7A5B, 916C, 6C79, 8086, 8336, 916C: 35 calls. The routine at <a class="addr" href="prog-9000.html#r-916C">0x916C</a> is called 13 times, between the others, and the routines <a class="addr" href="prog-6000.html#r-6BB4">0x6BB4</a> and <a class="addr" href="prog-6000.html#r-6684">0x6684</a> are each called twice in one pass. <span class="badge disasm" title="0x5081 LCALL S_612B; 0x5084 LCALL S_916C; 0x5087 LCALL S_528B; 0x508A LCALL S_916C; 0x508D LCALL S_6BB4; 0x5090 LCALL S_6684; 0x5093 LCALL S_916C; 0x5096 LCALL S_8F3B; 0x5099 LCALL S_5A91; 0x509C LCALL S_916C; 0x509F LCALL S_5B7D; 0x50A2 LCALL S_916C; 0x50A5 LCALL S_5C46; 0x50A8 LCALL S_916C; 0x50AB LCALL S_60E2; 0x50AE LCALL S_916C; 0x50B1 LCALL S_65A0; 0x50B4 LCALL S_69D4; 0x50B7 LCALL S_916C; 0x50BA LCALL S_6BB4; 0x50BD LCALL S_6684; 0x50C0 LCALL S_916C; 0x50C3 LCALL S_6995; 0x50C6 LCALL S_6C47; 0x50C9 LCALL S_6BF5; 0x50CC LCALL S_916C; 0x50CF LCALL S_7387; 0x50D2 LCALL S_7FF2; 0x50D5 LCALL S_916C; 0x50D8 LCALL S_7A5B; 0x50DB LCALL S_916C; 0x50DE LCALL S_6C79; 0x50E1 LCALL S_8086; 0x50E4 LCALL S_8336; 0x50E7 LCALL S_916C">disasm e1</span></p>
 <p>The routine <a class="addr" href="#r-5A0F">0x5A0F</a> is called after that only when bit 5 of RB9 is set (0x50EA skips the call when the bit is clear). Bit 5 of RB7 is cleared on every pass at 0x50F0. <span class="badge disasm" title="0x50EA JBC RB9, 5, L_50F0; 0x50ED LCALL S_5A0F; 0x50F0 ANDB RB7, #DFh">disasm e2</span></p>
@@ -329,7 +331,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>Cells reached through a pointer register (5 operands): not derived.</li><li>What the 30 bytes sent to <a class="addr" href="bits.html#v-0440">0x0440</a> mean to the chip behind that address is unknown; the name injection co-processor for that chip is a document-level name; car check F06. What the real unit does at higher engine speed when that chip stops answering is unknown: register entry X25.</li></ul>
 </section>
 <section class="entry" id="r-51FD">
-<h3>51FD apply_output_disable_bits</h3>
+<h3>51FD apply_output_disable_bits <a class="tocode" href="code.html#a-51FD">full code</a></h3>
 <p>Applies the output-disable switches in calibration byte D00C. For every bit that is set, the matching output is forced off and its strobe written. The same bits make later code leave that output alone. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> It builds the byte RBE as the byte <a class="addr" href="bits.html#v-101C">0x101C</a> ORed with the calibration switch byte <a class="addr" href="cal-vanos.html#c-D00C">0xD00C</a> (0x51FD-0x5202). Then it reads <a class="addr" href="cal-vanos.html#c-D00C">0xD00C</a> again and, for each of its bits 5, 3, 2, 4, 0 and 1 that is set, it clears one output bit: bit 5 clears bit 0 of <a class="addr" href="bits.html#v-1886">0x1886</a> and writes the result to 0x0421 and zero to 0x0402; bit 3 clears bit 1 of RA5 and writes RA5 to <a class="addr" href="../map/#/v/08FF">0x08FF</a>; bit 2 clears bit 2 of <a class="addr" href="bits.html#v-1886">0x1886</a> and 0x0421 and writes zero to 0x0404; bit 4 clears bit 3 of <a class="addr" href="bits.html#v-1886">0x1886</a> and 0x0421 and writes zero to 0x0405; bit 0 clears bit 1 of <a class="addr" href="bits.html#v-1886">0x1886</a> and 0x0421 and writes zero to 0x0403; bit 1 clears bit 1 of RA4 and writes RA4 to <a class="addr" href="../map/#/v/08FE">0x08FE</a>. A bit that is clear leaves its output bit alone. <span class="badge disasm" title="0x51FD LDB RBE, 101Ch; 0x5202 ORB RBE, 000Ah[R68]; 0x5207 LDB R1C, 000Ah[R68]; 0x520C JBC R1C, 5, L_5226; 0x520F LDB R27, #FEh; 0x5212 ANDB R27, 1886h; 0x5217 STB R27, 1886h; 0x521C STB R27, 0421h; 0x5221 STB ZERO_REG, 0402h; 0x5226 JBC R1C, 3, L_5231; 0x5229 ANDB RA5, #FDh; 0x522C STB RA5, 08FFh; 0x5231 JBC R1C, 2, L_524B; 0x5234 LDB R27, #FBh; 0x5237 ANDB R27, 1886h; 0x523C STB R27, 1886h; 0x5241 STB R27, 0421h; 0x5246 STB ZERO_REG, 0404h; 0x524B JBC R1C, 4, L_5265; 0x524E LDB R27, #F7h; 0x5251 ANDB R27, 1886h; 0x5256 STB R27, 1886h; 0x525B STB R27, 0421h; 0x5260 STB ZERO_REG, 0405h; 0x5265 JBC R1C, 0, L_527F; 0x5268 LDB R27, #FDh; 0x526B ANDB R27, 1886h; 0x5270 STB R27, 1886h; 0x5275 STB R27, 0421h; 0x527A STB ZERO_REG, 0403h; 0x527F JBC R1C, 1, L_528A; 0x5282 ANDB RA4, #FDh; 0x5285 STB RA4, 08FEh; 0x528A RET">disasm e1</span></p>
@@ -381,7 +383,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>Which device each of these output bits drives is unknown from the code; for bit 3 of 0x0421 see car check V01. Register entry X10.</li></ul>
 </section>
 <section class="entry" id="r-528B">
-<h3>528B sensor_and_timer_task</h3>
+<h3>528B sensor_and_timer_task <a class="tocode" href="code.html#a-528B">full code</a></h3>
 <p><b>What it does.</b> Reads the sensors for intake air, coolant and battery voltage, checks them and puts a stand-in value in the
 place of an impossible one. It also runs several timers and three switched outputs. <span class="badge disasm" title="0x528B LDB WATCHDOG, #1Eh; 0x528E LDB WATCHDOG, #E1h; 0x5291 STB HSO_TIME, 193Eh; 0x587F LDB WATCHDOG, #1Eh; 0x5882 LDB WATCHDOG, #E1h; 0x5885 JBC RB7, 5, L_588A">disasm e1</span></p>
 <p>Reads the temperature and battery inputs and turns them into the values the rest of the code uses (intake air RD3, coolant RD7, battery RD8), checks them for out-of-range, runs the after-start timers, and runs several timed output sequences. VANOS decision follows in the same routine (<a class="addr" href="#r-5885">0x5885</a>). Its after-start timers (warm-up timer, end-of-start delay, VANOS hold) only run once cranking has ended. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -641,7 +643,7 @@ gives the logged temperatures. <span class="badge car" title="sources/tester/ram
 <ul><li>What the output bit 1 of RA4, the output bit 2 of <a class="addr" href="bits.html#v-1886">0x1886</a> and the output bit 1 of RA5 drive on the car is unknown. The scale of the counts of <a class="addr" href="../map/#/v/1450">0x1450</a> and <a class="addr" href="../map/#/v/1451">0x1451</a> outside the logged points (14 C intake air, 70 and 73 C coolant) is unknown; car check T01. That the raw byte <a class="addr" href="../map/#/v/1453">0x1453</a> is the battery voltage reading is a document-level name; its scale is unknown; car check B01. Which wire carries the pulses counted in <a class="addr" href="../map/#/v/187B">0x187B</a>, and how many come per kilometre, is unknown; car check S01. Register entry X10.</li></ul>
 </section>
 <section class="entry" id="r-5885">
-<h3>5885 vanos_decision</h3>
+<h3>5885 vanos_decision <a class="tocode" href="code.html#a-5885">full code</a></h3>
 <p><b>What it does.</b> Decides whether the camshaft adjuster (VANOS) is switched: warm enough, enough load, throttle not too far
 open. Different limits for switching over and for switching back keep it from flapping. Which mechanical
 position belongs to which state has not been measured. <span class="badge disasm" title="0x5933 ANDB RE2, #EFh; 0x5936 JBS RBE, 4, L_5950; 0x5939 LDB R1C, #F7h; 0x593C ANDB R1C, 1886h; 0x5941 STB R1C, 1886h; 0x5946 STB R1C, 0421h; 0x594B STB ZERO_REG, 0405h; 0x596F JBS RBE, 4, L_5984; 0x5972 LDB R1C, #08h; 0x5975 ORB R1C, 1886h; 0x597A STB R1C, 1886h; 0x597F STB R1C, 0421h">disasm e1</span></p>
@@ -764,7 +766,7 @@ searched. <span class="badge disasm" title="0x59C0 JBC RB6, 2, L_5A0E; 0x59C3 CM
 <ul><li>Cells reached through a pointer register (1 operands): not derived.</li><li>Which cam position the set and the cleared state of bit 3 of <a class="addr" href="bits.html#v-1886">0x1886</a> stand for is unknown; car check V01. Which wire the input bit 2 of R9C is, is known only from documents. Which wire carries the pulses counted in <a class="addr" href="../map/#/v/187B">0x187B</a>, and how many come per kilometre, is unknown; car check S01.</li></ul>
 </section>
 <section class="entry" id="r-5A0F">
-<h3>5A0F maf_trim_decay</h3>
+<h3>5A0F maf_trim_decay <a class="tocode" href="code.html#a-5A0F">full code</a></h3>
 <p><b>What it does.</b> Lets the extra fuel after a hot stop fade away while air flows through the running engine. <span class="badge disasm" title="0x5A0F LD R1A, #0058h; 0x5A13 LCALL S_20C7; 0x5A16 ST ZERO_REG, R1E; 0x5A19 LDB R1F, 0049h; 0x5A1E LD R1C, 12EEh; 0x5A23 MULU R1C, R1E; 0x5A26 LD R1C, R1E; 0x5A29 ST ZERO_REG, R20; 0x5A2C LDB R21, 1549h; 0x5A31 MULU R1C, R20; 0x5A34 LD R1C, 12EEh; 0x5A39 SUB R1C, R1E; 0x5A3C ST R1C, 12EEh; 0x5A41 STB R1D, RCF; 0x5A44 LDBZE R1C, 001Dh; 0x5A49 ADD R1C, #0100h; 0x5A4D ST R1C, 12ECh; 0x5A52 CMP R1C, #0100h; 0x5A56 JNE L_5A5B; 0x5A58 ANDB RB9, #EFh; 0x5A5B LDB R1C, #19h; 0x5A5E STB R1C, 154Dh; 0x5A63 ANDB RB9, #DFh">disasm e1</span></p>
 <p>Lets the air-mass correction factor fade back toward neutral by a small fraction. Runs when the main loop has asked for it (RB9.5). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>It lowers the word <a class="addr" href="../map/#/v/12EE">0x12EE</a> by a fraction of itself. The table of map word 0058h is looked up by RCE and gives a rate; <a class="addr" href="../map/#/v/12EE">0x12EE</a> is reduced by itself times that rate times the byte <a class="addr" href="../map/#/v/1549">0x1549</a>, each divided by 256 (0x5A0F-0x5A3C). The high byte of the new <a class="addr" href="../map/#/v/12EE">0x12EE</a> goes to RCF, and the word <a class="addr" href="../map/#/v/12EC">0x12EC</a> is set to 0100h plus that byte (0x5A41-0x5A4D). If <a class="addr" href="../map/#/v/12EC">0x12EC</a> is then exactly 0100h, bit 4 of RB9 is cleared (0x5A52-0x5A58). In every case it then stores 19h in <a class="addr" href="../map/#/v/154D">0x154D</a> and clears bit 5 of RB9 (0x5A5B-0x5A63). <span class="badge disasm" title="0x5A0F LD R1A, #0058h; 0x5A13 LCALL S_20C7; 0x5A16 ST ZERO_REG, R1E; 0x5A19 LDB R1F, 0049h; 0x5A1E LD R1C, 12EEh; 0x5A23 MULU R1C, R1E; 0x5A26 LD R1C, R1E; 0x5A29 ST ZERO_REG, R20; 0x5A2C LDB R21, 1549h; 0x5A31 MULU R1C, R20; 0x5A34 LD R1C, 12EEh; 0x5A39 SUB R1C, R1E; 0x5A3C ST R1C, 12EEh; 0x5A41 STB R1D, RCF; 0x5A44 LDBZE R1C, 001Dh; 0x5A49 ADD R1C, #0100h; 0x5A4D ST R1C, 12ECh; 0x5A52 CMP R1C, #0100h; 0x5A56 JNE L_5A5B; 0x5A58 ANDB RB9, #EFh; 0x5A5B LDB R1C, #19h; 0x5A5E STB R1C, 154Dh; 0x5A63 ANDB RB9, #DFh">disasm e1</span></p>
@@ -818,7 +820,7 @@ searched. <span class="badge disasm" title="0x59C0 JBC RB6, 2, L_5A0E; 0x59C3 CM
 <ul><li>What the word <a class="addr" href="../map/#/v/12EC">0x12EC</a> does to the fuel on the car is unknown (an air-mass multiplier is a document-level name); car check L04.</li></ul>
 </section>
 <section class="entry" id="r-5A67">
-<h3>5A67 maf_trim_filter_fixed_gain</h3>
+<h3>5A67 maf_trim_filter_fixed_gain <a class="tocode" href="code.html#a-5A67">full code</a></h3>
 <p><b>What it does.</b> One step in which the hot-stop correction builds up, at a fixed rate. It is used after the shut-down input has gone
 off, if the engine is hot enough. <span class="badge disasm" title="0x5A67 LD R54, 1544h; 0x5A6C LDB R56, 0057h[R68]; 0x5A71 LD R50, 12EEh; 0x5A76 LCALL S_20DF; 0x3603 LDB R54, #80h; 0x3606 LDB R57, #01h; 0x3613 LDB R5B, R56; 0x3616 CLRB R5A; 0x3618 SUB R58, R54, R50; 0x361C CMPB R55, R51; 0x361F JNC L_3627; 0x3621 JH L_3633; 0x3623 LD R50, R54; 0x3627 NEG R58; 0x3629 MULU R58, R5A; 0x362C SUB R50, R5A; 0x3633 MULU R58, R5A; 0x3636 ADD R50, R5A; 0x5A79 ST R50, 12EEh; 0x5A7E STB R51, RCF; 0x5A81 LDBZE R50, 0051h; 0x5A86 ADD R50, #0100h; 0x5A8A ST R50, 12ECh; 0x5A8F SJMP L_5A5B; 0x5A5B LDB R1C, #19h; 0x5A5E STB R1C, 154Dh; 0x5A63 ANDB RB9, #DFh">disasm e1</span></p>
 <p>A second filter step of the air-mass correction factor, with a fixed weight from the calibration instead of the coolant table. Called from the <a class="addr" href="prog-8000.html#r-8086">0x8086</a> task. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -867,7 +869,7 @@ off, if the engine is hot enough. <span class="badge disasm" title="0x5A67 LD R5
 <ul><li>The effect of the word <a class="addr" href="../map/#/v/12EC">0x12EC</a> on the car is unknown (an air-mass multiplier is a document-level name); car check L04.</li></ul>
 </section>
 <section class="entry" id="r-5A91">
-<h3>5A91 injector_and_co_adjust</h3>
+<h3>5A91 injector_and_co_adjust <a class="tocode" href="code.html#a-5A91">full code</a></h3>
 <p><b>What it does.</b> Collects small values that later routines need: the stored mixture adjustment for cars without an oxygen sensor, the
 largest load allowed, how fast the load is smoothed, and values for the injection processor, one by battery voltage
 and one for each cylinder slot. <span class="badge disasm" title="0x5A91 CLR R48; 0x5A93 LDB R1C, 0009h[R68]; 0x5A98 JBS R1C, 2, L_5AFD; 0x5A9B JBC RCA, 3, L_5AC2; 0x5A9E LD R1C, 12E6h; 0x5AA3 CMP R1C, #AA55h; 0x5AA7 JNE L_5AC2; 0x5AA9 LD R1C, 12EAh; 0x5AAE CMP R1C, #4D65h; 0x5AB2 JNE L_5AC2; 0x5AB4 LDB R1C, 12E8h; 0x5AB9 CMPB R1C, 12E9h; 0x5ABE JNE L_5AC2; 0x5AC0 SJMP L_5ACE; 0x5AC2 LCALL S_20B8; 0x5AC5 CMP R1E, #FE8Ch; 0x5AC9 JNC L_5AFD; 0x5ACB LDB R1C, [R1E]; 0x5ACE STB R1C, RCB; 0x5AD1 CLRB R25; 0x5AD3 LD R1A, #0024h; 0x5AD7 LCALL S_20C7; 0x5ADA SUBB R49, #80h; 0x5ADD JC L_5AE4; 0x5ADF NEGB R49; 0x5AE1 LDB R25, #80h; 0x5AE4 LDBZE R48, R49; 0x5AE7 MULU R48, #9C40h; 0x5AEB DIVU R48, 14CCh; 0x5AF0 CMP R48, #0240h; 0x5AF4 JNH L_5AFA; 0x5AF6 LD R48, #0240h; 0x5AFA ORB R49, R25; 0x5AFD ST R48, 1566h">disasm e1</span></p>
@@ -956,7 +958,7 @@ control. It is larger at low engine speed, and the stock data never use it. <spa
 name); car check C03.</li></ul>
 </section>
 <section class="entry" id="r-5B7D">
-<h3>5B7D after_start_enrichment_fade</h3>
+<h3>5B7D after_start_enrichment_fade <a class="tocode" href="code.html#a-5B7D">full code</a></h3>
 <p><b>What it does.</b> Lets the extra fuel after the start fade away. How fast it fades depends on the temperatures of the engine and
 of the intake air. <span class="badge disasm" title="0x5B7D LD R1A, #0032h; 0x5B81 LCALL S_20CD; 0x5B84 LD R50, 151Eh; 0x5B89 LD R52, 1520h; 0x5B8E CMPB R53, 71h[R68]; 0x5B92 JC L_5BA9; 0x5B94 LDB R48, 72h[R68]; 0x5B98 MULUB R48, R49; 0x5B9B CMP R48, #4000h; 0x5B9F JNC L_5BA6; 0x5BA1 LDB R56, #FFh; 0x5BA4 SJMP L_5BAC; 0x5BA6 SHL R48, #2; 0x5BA9 LDB R56, R49; 0x5BAC CLR R54; 0x5BAE LDB R57, 1536h; 0x5BB3 LCALL S_20E2; 0x3648 CMPB ZERO_REG, R57; 0x364B JE L_365C; 0x364D LDBZE R5A, R56; 0x3650 SUB R58, R54, R52; 0x3654 JNC L_365D; 0x3656 JH L_366C; 0x3658 LD R50, #8000h; 0x365D NEG R58; 0x365F MULU R58, R5A; 0x3662 SUB R50, R58; 0x3665 SUBC R52, R5A; 0x3668 DJNZ R57, L_364D; 0x5BB6 ST R50, 151Eh; 0x5BBB ST R52, 1520h">disasm e1</span></p>
 <p>After-start enrichment decay: an internal level that is set full while the engine is being started and then drains toward zero at a rate taken from the intake-air and coolant readings; its top byte feeds the fuel correction product. <span class="badge sim">sim-confirmed</span> <i>(from the annotations)</i></p>
@@ -1026,7 +1028,7 @@ of the intake air. <span class="badge disasm" title="0x5B7D LD R1A, #0032h; 0x5B
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-5BE8">
-<h3>5BE8 transient_fuel_maps</h3>
+<h3>5BE8 transient_fuel_maps <a class="tocode" href="code.html#a-5BE8">full code</a></h3>
 <p><b>What it does.</b> Looks up everything the acceleration enrichment needs: from which rise of the air on it acts, how strong it is
 and how fast it ends, and how big the extra shot for a sudden throttle opening is. <span class="badge disasm" title="0x5BE8 LD R1A, #0076h; 0x5BEC LCALL S_20CD; 0x5BEF LDB R1C, R49; 0x5BF2 LD R1A, #0078h; 0x5BF6 LCALL S_20C7; 0x5BF9 MULUB R1C, R49, R1C; 0x5BFD LDBZE R1E, 0085h[R68]; 0x5C02 MULU R1C, R1C, R1E; 0x5C06 STB R1E, 1892h; 0x5C0B LD R1A, #007Ah; 0x5C0F LCALL S_20CD; 0x5C12 STB R49, 1897h; 0x5C17 LD R1A, #007Ch; 0x5C1B LCALL S_20CD; 0x5C1E STB R49, 1896h; 0x5C23 JBC RC0, 4, L_5C2D; 0x5C26 STB ZERO_REG, 189Bh; 0x5C2B SJMP L_5C45; 0x5C2D LD R1A, #0074h; 0x5C31 LCALL S_20C7; 0x5C34 STB R49, 189Bh; 0x5C39 LD R1A, #0072h; 0x5C3D LCALL S_20CD; 0x5C40 STB R49, 189Ah; 0x5C45 RET">disasm e1</span></p>
 <p>Looks up the acceleration-enrichment gain (rpm x load, times the coolant gain), how fast the enrichment fades, the rise threshold for triggering it, and the two gains of the throttle tip-in pulse. <span class="badge sim">sim-confirmed</span> <i>(from the annotations)</i></p>
@@ -1085,7 +1087,7 @@ throttle opening. <span class="badge disasm" title="0xAE51 SUBB R40, 1896h; 0xB0
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-5C46">
-<h3>5C46 fuel_task</h3>
+<h3>5C46 fuel_task <a class="tocode" href="code.html#a-5C46">full code</a></h3>
 <p><b>What it does.</b> The main fuel calculation. It finds out whether the engine is being started or already runs. During a start it
 builds the starting fuel: a table by temperature, taken back after the first firing. <span class="badge disasm" title="0x5D5D LDB R20, #EAh; 0x5D6E SCALL S_60D4; 0x60D4 MULU R1C, R1E, R48; 0x60D8 NORML R1C, R27; 0x60DB SUBB R20, R27; 0x60DE ADDB R20, #08h">disasm e1</span></p>
 <p>The main fuel calculation. Detects cranking and the end of cranking, then multiplies a chain of correction factors (temperature, warm-up, base map, enrichments, knock-retard enrichment, live override) into the injection time. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -1203,7 +1205,7 @@ builds the starting fuel: a table by temperature, taken back after the first fir
 <ul><li>The scale of the counts of RD7 behind the byte limits is unknown; car check T01.</li></ul>
 </section>
 <section class="entry" id="r-5DDD">
-<h3>5DDD fuel_warmup_corrections</h3>
+<h3>5DDD fuel_warmup_corrections <a class="tocode" href="code.html#a-5DDD">full code</a></h3>
 <p><b>What it does.</b> The extra fuel for a cold engine. It chooses one of several table pairs, makes one factor from it and takes
 the factor back to 1.0 once the lambda control works. The extra after the start is added here too. <span class="badge disasm" title="0x5DDD JBC RC2, 5, L_5DE2; 0x5E39 ST R48, 1528h; 0x5EE4 SCALL S_60B4; 0x5EE6 ST R48, 1528h; 0x5EED SCALL S_60BA; 0x5EEF ST R48, 1528h">disasm e1</span></p>
 <p>Extra fuel while the engine is cold: one of three recipes (A, B, C) is chosen per pass and its result is kept as a single multiplier word, which decays back to 1.0 once flag RBC.0 is set (the lambda routine S_8629 sets it when closed-loop control may run). Also applies the after-start enrichment that fades out once the engine has started. <span class="badge sim">sim-confirmed</span> <i>(from the annotations)</i></p>
@@ -1308,7 +1310,7 @@ the factor back to 1.0 once the lambda control works. The extra after the start 
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-5F47">
-<h3>5F47 fuel_base_map_select</h3>
+<h3>5F47 fuel_base_map_select <a class="tocode" href="code.html#a-5F47">full code</a></h3>
 <p><b>What it does.</b> Chooses the basic mixture table: idle, part throttle or full throttle. Then it takes fuel away while the road speed
 limiter is in its soft stage, and adds fuel if the engine has knocked a lot. The result is one number by which the
 load is multiplied. <span class="badge disasm" title="0x60A8 ST R1E, 1562h; 0x60AD STB R20, 1456h">disasm e1</span></p>
@@ -1739,7 +1741,12 @@ a step of 7 is value / 128, so 80h is a factor of 1; with a step of 8 it is valu
         var wr = bl[k].wrap.getBoundingClientRect();
         it.h += r.top - wr.top;
       }
-      if (/^H[1-6]$/.test(t)) { it.keep = true; prevHead = e.textContent; }
+      if (/^H[1-6]$/.test(t)) {
+        it.keep = true;
+        var hd = e.cloneNode(true), tc = hd.querySelector('a.tocode');     /* the link to the full code is no part of the title */
+        if (tc) tc.remove();
+        prevHead = hd.textContent.trim();
+      }
       else if (t === 'TABLE') {
         var rows = [];
         for (var b = 0; b < e.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(e.tBodies[b].rows));

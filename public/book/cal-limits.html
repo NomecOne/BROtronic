@@ -14,6 +14,7 @@ a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-
 @media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
 @media screen and (max-width:760px){figure{overflow-x:auto}figure svg{max-width:none}}
 .pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
+a.tocode{font:normal 12px system-ui,sans-serif;margin-left:.6em;white-space:nowrap}
 .rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
 @media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
 </style><style>/* Book reader. Every rule applies only once reader.js has set html.rd, and only on screen:
@@ -100,7 +101,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="cal-limits" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 7. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="cal-limits" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 8. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -160,6 +161,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="prog-9000.html">Program 9000-9FFF</a>
 <a href="prog-a000.html">Program A000-AFFF</a>
 <a href="prog-b000.html">Program B000-D001</a>
+<a href="code.html">The full code: ROM, assembly, readable</a>
 <h2>Part IV: Appendices</h2>
 <a href="appendix-a.html">Appendix A: Table index</a>
 <a href="appendix-b.html">Appendix B: Routines</a>
@@ -174,7 +176,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h1>Calibration reference: limits</h1>
 <p>32 entries in address order, D016 to E36A. How to read an entry: <a href="cal-index.html">Calibration reference</a>.</p>
 <section class="entry" id="c-D016">
-<h2>D016: Tooth-period limit (stall reset)</h2>
+<h2>D016: Tooth-period limit (stall reset) <a class="tocode" href="code.html#a-D016">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D016-D017 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The slowest the engine may turn before the control unit gives up and restarts itself: 33333 x 2 microseconds = 66.7 ms from one tooth to the next, which is 15 rpm. <span class="badge disasm" title="0xA900-0xA91A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The longest time between two crank teeth that the program accepts while it is running. When one tooth period, measured in timer counts in R92, is longer than this word, the crank interrupt executes a reset of the processor at 0xA91A and the program starts again from the beginning. <span class="badge disasm" title="0xA900-0xA91A; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -204,7 +206,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A smaller word makes the reset come at a shorter tooth period, that is at a higher cranking speed; a larger word lets the engine turn more slowly before the program restarts. This is the program's own restart on a stalling engine, not a fuel or spark limit. <span class="badge disasm" title="0xA900-0xA91A; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D01D">
-<h2>D01D: PORT2.4-low pass limit</h2>
+<h2>D01D: PORT2.4-low pass limit <a class="tocode" href="code.html#a-D01D">full code</a></h2>
 <p>Single value, one byte. Bytes D01D (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long one input line must read low before the program shuts itself down. That this line shows the ignition switch is likely, not proven. <span class="badge disasm" title="0x4F08-0x4FA1, 0x4FE5; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A count limit for the input PORT2 bit 4 reading low. Every 25th pass of the routine at <a class="addr" href="prog-4000.html#r-4F08">0x4F08</a> (a divider in <a class="addr" href="../map/#/v/154D">0x154D</a>, reloaded with 25 at 0x4FE5) looks at the pin; when it is low the counter <a class="addr" href="../map/#/v/12F0">0x12F0</a> goes up by one. Once the counter is above this byte the routine writes 0 to <a class="addr" href="../map/#/v/12EE">0x12EE</a> and 0100h to <a class="addr" href="../map/#/v/12EC">0x12EC</a>, then stays in a loop that only serves the watchdog while the pin is low, and executes a reset as soon as the pin reads high again. <span class="badge disasm" title="0x4F08-0x4FA1, 0x4FE5; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -234,7 +236,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: which signal PORT2 bit 4 carries. The reset on its return fits a power or ignition sense line, but the code shows only the pin. Car check H06.</li></ul>
 </section>
 <section class="entry" id="c-D032">
-<h2>D032: Rev limit</h2>
+<h2>D032: Rev limit <a class="tocode" href="code.html#a-D032">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D032-D033 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The rev limiter. Above this engine speed the fuel is cut, and at or below it the fuel is back at once: 26000 / 4 = 6500 rpm. There is no soft stage and no delay. <span class="badge disasm" title="0xADC7-0xADDC; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The engine speed limit. In every crank segment the program stores the new engine speed word in <a class="addr" href="../map/#/v/14CC">0x14CC</a>, clears the cut flag bit 6 of RC7 and sets it again when the speed word is above this word. Nothing is remembered from one segment to the next: there is no hysteresis and no timer, and the first segment at or below the word runs without the flag. <span class="badge disasm" title="0xADC7-0xADDC; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -265,7 +267,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: what the injection co-processor does with the cut flag. The main program treats a flagged segment as fuel-free; the co-processor's own program was not read. Car check F06.</li><li>unknown: the limit on a running car. The dumps stop at 6200 rpm, below the stock word. Register entry X06.</li></ul>
 </section>
 <section class="entry" id="c-D076">
-<h2>D076: Overrun entry offset, decay interval</h2>
+<h2>D076: Overrun entry offset, decay interval <a class="tocode" href="code.html#a-D076">full code</a></h2>
 <p>Single value, one byte. Bytes D076 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How fast that extra speed of <a href="#c-D088">0xD088</a> shrinks. <span class="badge disasm" title="0x65A0-0x65C4, 0x49CC, 0x4AD8, 0x97C1, 0x98E2, 0x991C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The time for one step down of the overrun entry margin (start value <a class="addr" href="#c-D088">0xD088</a>). The high byte of <a class="addr" href="../map/#/v/1524">0x1524</a> is a timer loaded with this byte; the ticks counted in <a class="addr" href="../map/#/v/1538">0x1538</a> are taken off it on every pass, and each time it runs out the margin in the low byte drops by one count (40 rpm) and the timer gets this byte added again. When the margin reaches zero the whole word is set to zero. <span class="badge disasm" title="0x65A0-0x65C4, 0x49CC, 0x4AD8, 0x97C1, 0x98E2, 0x991C; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -295,7 +297,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A larger byte makes the margin fall more slowly, so the higher entry speed after the throttle left idle lasts longer: with the stock 200 one count takes 200 x 40 ms = 8 s, and from the start value 17 to the floor 10 it is 7 counts, 7 x 8 s = 56 s. <span class="badge disasm" title="0x65A0-0x65C4, 0x49CC, 0x4AD8, 0x97C1, 0x98E2, 0x991C; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D088">
-<h2>D088: Overrun entry offset, start value</h2>
+<h2>D088: Overrun entry offset, start value <a class="tocode" href="code.html#a-D088">full code</a></h2>
 <p>Single value, one byte. Bytes D088 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The engine speed needed for a fuel cut lies above the speed at which the fuel comes back. After you have opened the throttle out of idle this distance starts at 17 x 40 rpm = 680 rpm and then shrinks with time. <span class="badge disasm" title="0x4AD3-0x4AE1, 0x97A5-0x97CB, 0x98D7-0x98EC, 0x990F-0x9926, 0x6606-0x6655, 0x9BEA; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The start value of an extra engine-speed margin for entering the overrun cut. The margin lives in the low byte of <a class="addr" href="../map/#/v/1524">0x1524</a> and is added to the resume speed <a class="addr" href="../map/#/v/18BD">0x18BD</a> to give the entry speed <a class="addr" href="../map/#/v/18BA">0x18BA</a>; the engine has to be above the entry speed before the cut sequence starts (compare at 0x9BEA). The margin is loaded with this byte when the program takes the idle flag RB6 bit 1 away, and then runs down (see <a class="addr" href="#c-D076">0xD076</a>) to the floor <a class="addr" href="#c-D089">0xD089</a>. <span class="badge disasm" title="0x4AD3-0x4AE1, 0x97A5-0x97CB, 0x98D7-0x98EC, 0x990F-0x9926, 0x6606-0x6655, 0x9BEA; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -324,7 +326,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the throttle angle at which the idle flag is given and taken away on the car. Car check P02.</li></ul>
 </section>
 <section class="entry" id="c-D089">
-<h2>D089: Overrun entry offset, minimum</h2>
+<h2>D089: Overrun entry offset, minimum <a class="tocode" href="code.html#a-D089">full code</a></h2>
 <p>Single value, one byte. Bytes D089 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The smallest distance between the speed at which the fuel comes back and the speed at which it may be cut: 10 x 40 rpm = 400 rpm. <span class="badge disasm" title="0x6606-0x6635; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The floor of the overrun entry margin. While bit 7 of RB9 is clear the entry speed <a class="addr" href="../map/#/v/18BA">0x18BA</a> is the resume speed <a class="addr" href="../map/#/v/18BD">0x18BD</a> plus the running margin of <a class="addr" href="../map/#/v/1524">0x1524</a>, but never less than the resume speed plus this byte. The stock 10 counts of RD0 are 400 rpm: the engine must be at least that far above the resume speed before the cut may start. <span class="badge disasm" title="0x6606-0x6635; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -351,7 +353,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A larger byte widens the gap between the speed where the cut starts and the speed where fuel comes back. It is the gap that keeps the cut from starting again right after a resume, together with <a class="addr" href="#c-D08A">0xD08A</a>. <span class="badge disasm" title="0x6606-0x6635; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D08A">
-<h2>D08A: Overrun entry offset after a closed-throttle resume</h2>
+<h2>D08A: Overrun entry offset after a closed-throttle resume <a class="tocode" href="code.html#a-D08A">full code</a></h2>
 <p>Single value, one byte. Bytes D08A (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The same kind of distance, used after the fuel has come back with the throttle still closed: 17 x 40 rpm = 680 rpm. <span class="badge disasm" title="0x6606-0x6616, 0x9CEC-0x9CEF, 0x4AE1, 0x97CB, 0x98EC, 0x9926; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The overrun entry margin after fuel has come back with the idle flag set. At the end of a cut the program sets bit 7 of RB9 when the idle flag RB6 bit 1 is set (0x9CEC, 0x9CEF); the same bit is set at the cold initialisation. While it is set the entry speed <a class="addr" href="../map/#/v/18BA">0x18BA</a> is the resume speed <a class="addr" href="../map/#/v/18BD">0x18BD</a> plus this byte, and the running margin of <a class="addr" href="#c-D088">0xD088</a> and the floor <a class="addr" href="#c-D089">0xD089</a> are not used. The bit is cleared when the idle flag is next taken away. The stock 17 counts of RD0 are 680 rpm. <span class="badge disasm" title="0x6606-0x6616, 0x9CEC-0x9CEF, 0x4AE1, 0x97CB, 0x98EC, 0x9926; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -378,7 +380,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A larger byte means that, after a resume with the throttle still closed, the engine must be further above the resume speed before a second cut can start. <span class="badge disasm" title="0x6606-0x6616, 0x9CEC-0x9CEF, 0x4AE1, 0x97CB, 0x98EC, 0x9926; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D08B">
-<h2>D08B: Overrun resume speed, switch-input adder</h2>
+<h2>D08B: Overrun resume speed, switch-input adder <a class="tocode" href="code.html#a-D08B">full code</a></h2>
 <p>Single value, one byte. Bytes D08B (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Brings the fuel back earlier, at 4 x 40 rpm = 160 rpm more, while one of the two air-conditioning inputs is on (their name is known only from documents). <span class="badge disasm" title="0x65E2-0x65F2; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>An addition to the overrun resume speed while a switch input is on. When bit 4 or bit 3 of the debounced input byte R9C is set, this byte is added to the resume speed built from the maps at <a class="addr" href="#c-DC73">0xDC73</a> and <a class="addr" href="#c-DC7D">0xDC7D</a>, so fuel comes back at a higher engine speed; the entry speed moves up with it. The stock 4 counts of RD0 are 160 rpm. <span class="badge disasm" title="0x65E2-0x65F2; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -406,7 +408,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: which devices the inputs R9C bit 3 and bit 4 report. Document-level only: air-conditioner lines (not shown by the code; car check G02).</li></ul>
 </section>
 <section class="entry" id="c-D08C">
-<h2>D08C: Overrun resume, load margin</h2>
+<h2>D08C: Overrun resume, load margin <a class="tocode" href="code.html#a-D08C">full code</a></h2>
 <p>Single value, one byte. Bytes D08C (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How much the load must rise above the cutting limit before the fuel comes back while coasting with the throttle slightly open. <span class="badge disasm" title="0x9BF7-0x9BFF, 0x9C3E-0x9C64; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A load margin for ending the overrun cut with the idle flag off. While the flag RB6 bit 1 is clear, the resume branch at 0x9C64 is taken as soon as the load RD5 is above the load threshold <a class="addr" href="../map/#/v/18BB">0x18BB</a> (map at <a class="addr" href="#c-DC87">0xDC87</a>) plus this byte. The start of the cut asks for a load at or below <a class="addr" href="../map/#/v/18BB">0x18BB</a> alone, so this byte is the gap between "low enough to cut" and "high enough to give fuel back". <span class="badge disasm" title="0x9BF7-0x9BFF, 0x9C3E-0x9C64; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -433,7 +435,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A larger byte keeps the cut on up to a higher load when the throttle is slightly open; the stock value is 10 counts of RD5. <span class="badge disasm" title="0x9BF7-0x9BFF, 0x9C3E-0x9C64; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D092">
-<h2>D092: Ign., speed-limiter spark ramp divisor</h2>
+<h2>D092: Ign., speed-limiter spark ramp divisor <a class="tocode" href="code.html#a-D092">full code</a></h2>
 <p>Single value, one byte. Bytes D092 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How fast the spark moves in the soft stage of the road speed limiter. <span class="badge disasm" title="0x68A4-0x68DA; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The divisor that sets how fast the limiter's spark term <a class="addr" href="../map/#/v/18BF">0x18BF</a> moves. On each call of the spark routine with the soft stage on, the tick count of <a class="addr" href="../map/#/v/1537">0x1537</a> is added to the remainder kept in <a class="addr" href="../map/#/v/18C0">0x18C0</a> and divided by this byte: the whole part is the step of <a class="addr" href="../map/#/v/18BF">0x18BF</a>, the rest goes back to <a class="addr" href="../map/#/v/18C0">0x18C0</a>. A byte of zero is treated as 1. <span class="badge disasm" title="0x68A4-0x68DA; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -463,7 +465,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A larger byte makes the term take more ticks per count, so it moves from its start value 60 to <a class="addr" href="#c-D093">0xD093</a> more slowly. <span class="badge disasm" title="0x68A4-0x68DA; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D093">
-<h2>D093: Spark term of the speed-limiter state (63)</h2>
+<h2>D093: Spark term of the speed-limiter state (63) <a class="tocode" href="code.html#a-D093">full code</a></h2>
 <p>Single value, one byte. Bytes D093 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How far the spark moves in the soft stage of the road speed limiter: (63 - 60) x 0.75 = 2.25 degrees earlier. <span class="badge disasm" title="0x68A4-0x6909, 0x931F-0x9327, 0x9354-0x9357; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The end value of the limiter's spark term <a class="addr" href="../map/#/v/18BF">0x18BF</a>. The hard stage writes this byte into the term at once (0x9327). In the soft stage the term starts at 60 and moves up by the step of <a class="addr" href="#c-D092">0xD092</a>; a step that would carry it above this byte is taken downwards instead (0x68EC-0x68EF); if the term is then below the byte it is set to the byte (0x68F6-0x68FB). The term reaches the byte and stays exactly on it. The spark sum R20 gets 60 minus the term added: a term of 60 changes nothing, the stock 63 takes 3 counts off the sum. <span class="badge disasm" title="0x68A4-0x6909, 0x931F-0x9327, 0x9354-0x9357; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -491,7 +493,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A byte further from 60 gives a larger change of the spark sum while a limiter stage is on; 60 switches the spark part of the limiter off. <span class="badge disasm" title="0x68A4-0x6909, 0x931F-0x9327, 0x9354-0x9357; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D094">
-<h2>D094: Speed-limiter threshold (175 on the speed count R24 = 0x187B)</h2>
+<h2>D094: Speed-limiter threshold (175 on the speed count R24 = 0x187B) <a class="tocode" href="code.html#a-D094">full code</a></h2>
 <p>Single value, one byte. Bytes D094 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The road speed limiter. Above this count of pulses from the speed sensor, and with enough load, the program first makes the mixture leaner and fires a little earlier; a little above that it cuts the fuel, whatever the load. How many km/h a count is has not been measured (car check S01). <span class="badge disasm" title="0x9308-0x9389, 0x68B4-0x68BE, 0xADD2-0xADDC; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The threshold of the road-speed limiter, compared with the speed count of <a class="addr" href="../map/#/v/187B">0x187B</a> (the number of speed pulses in one counting window). Two stages hang on it. The hard stage, bit 1 of RBC, switches on when the count reaches this byte plus <a class="addr" href="#c-D095">0xD095</a> and stays on while the count is at or above this byte alone; while it is on, the cut flag bit 6 of RC7 is set in every crank segment (0xADD2). The soft stage, bit 1 of RE2, switches on when the count is above this byte and the load RD5 is above the gate <a class="addr" href="../map/#/v/1282">0x1282</a> (map at <a class="addr" href="#c-E36A">0xE36A</a>), and off when the count falls below this byte minus <a class="addr" href="#c-D096">0xD096</a>. <span class="badge disasm" title="0x9308-0x9389, 0x68B4-0x68BE, 0xADD2-0xADDC; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -524,7 +526,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the road speed in km/h of one count of <a class="addr" href="../map/#/v/187B">0x187B</a>; it depends on the pulses per kilometre of the speed signal. In the three car dumps the count is 0. Car check S01.</li></ul>
 </section>
 <section class="entry" id="c-D095">
-<h2>D095: Speed limit hysteresis</h2>
+<h2>D095: Speed limit hysteresis <a class="tocode" href="code.html#a-D095">full code</a></h2>
 <p>Single value, one byte. Bytes D095 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How far above the road speed limit the fuel is cut completely. <span class="badge disasm" title="0x9308-0x9327; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The distance from the limiter threshold <a class="addr" href="#c-D094">0xD094</a> up to the hard stage. While the hard stage bit 1 of RBC is off, the speed count must reach <a class="addr" href="#c-D094">0xD094</a> plus this byte to switch it on; once it is on, this byte is left out and the stage holds down to <a class="addr" href="#c-D094">0xD094</a>. Stock 4 counts: on at 179, off below 175. <span class="badge disasm" title="0x9308-0x9327; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -556,7 +558,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the road speed in km/h of one count. Car check S01.</li></ul>
 </section>
 <section class="entry" id="c-D096">
-<h2>D096: Soft speed-stage release hysteresis</h2>
+<h2>D096: Soft speed-stage release hysteresis <a class="tocode" href="code.html#a-D096">full code</a></h2>
 <p>Single value, one byte. Bytes D096 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How far the road speed must fall before the soft stage of the limiter ends. <span class="badge disasm" title="0x9366-0x9384; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The release distance of the soft stage. Once bit 1 of RE2 is on, it is switched off only when the speed count is below <a class="addr" href="#c-D094">0xD094</a> minus this byte (not below zero); the term <a class="addr" href="../map/#/v/18BF">0x18BF</a> is then put back to 60. Stock 1: on above 175, off below 174. <span class="badge disasm" title="0x9366-0x9384; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -586,7 +588,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the road speed in km/h of one count. Car check S01.</li></ul>
 </section>
 <section class="entry" id="c-D0F4">
-<h2>D0F4: Full-load speed limit</h2>
+<h2>D0F4: Full-load speed limit <a class="tocode" href="code.html#a-D0F4">full code</a></h2>
 <p>Single value, one byte. Bytes D0F4 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> When one output (by documents, the air-conditioning compressor) is switched off for a while: at the moment of full throttle, or when the air mass rises quickly, and in both cases only below a set engine speed and road speed. <span class="badge disasm" title="0x568C-0x57AC; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Three limits on a trigger that works only while the input bit 3 of R9C is set. A trigger sets bit 6 of RB7 and, when the lock-out timer <a class="addr" href="../map/#/v/158E">0x158E</a> is zero and bit 2 of the output byte <a class="addr" href="bits.html#v-1886">0x1886</a> is clear, loads the window timer <a class="addr" href="../map/#/v/1590">0x1590</a> with the word <a class="addr" href="cal-core.html#c-D078">0xD078</a>; while that window runs the routine sets bit 2 of <a class="addr" href="bits.html#v-1886">0x1886</a> and writes the byte to the port 0x0421. Without a trigger and with the window run out, bit 2 is cleared. With the input bit clear the routine takes the same branch as during a window. Both changes of bit 2 wait for the timer <a class="addr" href="../map/#/v/1592">0x1592</a>, and neither is made while bit 2 of RBE is set. <span class="badge disasm" title="0x568C-0x57AC; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -618,7 +620,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0F5">D0F5</a>, <a href="#c-D0F6">D0F6</a>.</p>
 </section>
 <section class="entry" id="c-D0F5">
-<h2>D0F5: Tip-in speed limit</h2>
+<h2>D0F5: Tip-in speed limit <a class="tocode" href="code.html#a-D0F5">full code</a></h2>
 <p>Single value, one byte. Bytes D0F5 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> When one output (by documents, the air-conditioning compressor) is switched off for a while: at the moment of full throttle, or when the air mass rises quickly, and in both cases only below a set engine speed and road speed. <span class="badge disasm" title="0x568C-0x57AC; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Three limits on a trigger that works only while the input bit 3 of R9C is set. A trigger sets bit 6 of RB7 and, when the lock-out timer <a class="addr" href="../map/#/v/158E">0x158E</a> is zero and bit 2 of the output byte <a class="addr" href="bits.html#v-1886">0x1886</a> is clear, loads the window timer <a class="addr" href="../map/#/v/1590">0x1590</a> with the word <a class="addr" href="cal-core.html#c-D078">0xD078</a>; while that window runs the routine sets bit 2 of <a class="addr" href="bits.html#v-1886">0x1886</a> and writes the byte to the port 0x0421. Without a trigger and with the window run out, bit 2 is cleared. With the input bit clear the routine takes the same branch as during a window. Both changes of bit 2 wait for the timer <a class="addr" href="../map/#/v/1592">0x1592</a>, and neither is made while bit 2 of RBE is set. <span class="badge disasm" title="0x568C-0x57AC; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -650,7 +652,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0F4">D0F4</a>, <a href="#c-D0F6">D0F6</a>.</p>
 </section>
 <section class="entry" id="c-D0F6">
-<h2>D0F6: Trigger rpm limit</h2>
+<h2>D0F6: Trigger rpm limit <a class="tocode" href="code.html#a-D0F6">full code</a></h2>
 <p>Single value, one byte. Bytes D0F6 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> When one output (by documents, the air-conditioning compressor) is switched off for a while: at the moment of full throttle, or when the air mass rises quickly, and in both cases only below a set engine speed and road speed. <span class="badge disasm" title="0x568C-0x57AC; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Three limits on a trigger that works only while the input bit 3 of R9C is set. A trigger sets bit 6 of RB7 and, when the lock-out timer <a class="addr" href="../map/#/v/158E">0x158E</a> is zero and bit 2 of the output byte <a class="addr" href="bits.html#v-1886">0x1886</a> is clear, loads the window timer <a class="addr" href="../map/#/v/1590">0x1590</a> with the word <a class="addr" href="cal-core.html#c-D078">0xD078</a>; while that window runs the routine sets bit 2 of <a class="addr" href="bits.html#v-1886">0x1886</a> and writes the byte to the port 0x0421. Without a trigger and with the window run out, bit 2 is cleared. With the input bit clear the routine takes the same branch as during a window. Both changes of bit 2 wait for the timer <a class="addr" href="../map/#/v/1592">0x1592</a>, and neither is made while bit 2 of RBE is set. <span class="badge disasm" title="0x568C-0x57AC; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -680,7 +682,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0F4">D0F4</a>, <a href="#c-D0F5">D0F5</a>.</p>
 </section>
 <section class="entry" id="c-D246">
-<h2>D246: Limp load, low speed (MAF and throttle faulted)</h2>
+<h2>D246: Limp load, low speed (MAF and throttle faulted) <a class="tocode" href="code.html#a-D246">full code</a></h2>
 <p>Single value, one byte. Bytes D246 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The last resort when both the air meter and the throttle sensor have failed: one fixed load below 50 x 40 rpm = 2000 rpm and another from there up. <span class="badge disasm" title="0x9A47-0x9A92; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Two fixed load values and the engine speed that chooses between them, used when both the throttle fault bit 0 and the air-mass fault bit 2 of <a class="addr" href="bits.html#v-101A">0x101A</a> are set, so that neither signal can give a load. The code loads <a class="addr" href="#c-D246">0xD246</a> and <a class="addr" href="#c-D247">0xD247</a> as one word at 0x9A67: with RD0 below <a class="addr" href="#c-D25E">0xD25E</a> the load value is <a class="addr" href="#c-D246">0xD246</a>, with RD0 at or above it <a class="addr" href="#c-D247">0xD247</a>. The value then goes through the same sum as a cell of the map at <a class="addr" href="#c-DBB2">0xDBB2</a> and ends as the substitute air mass <a class="addr" href="../map/#/v/153A">0x153A</a>. Stock: 20 below 50 counts of RD0 (2000 rpm), 60 from there up. <span class="badge disasm" title="0x9A47-0x9A92; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -708,7 +710,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D247">D247</a>, <a href="#c-D25E">D25E</a>.</p>
 </section>
 <section class="entry" id="c-D247">
-<h2>D247: Limp load, high speed (MAF and throttle faulted)</h2>
+<h2>D247: Limp load, high speed (MAF and throttle faulted) <a class="tocode" href="code.html#a-D247">full code</a></h2>
 <p>Single value, one byte. Bytes D247 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The last resort when both the air meter and the throttle sensor have failed: one fixed load below 50 x 40 rpm = 2000 rpm and another from there up. <span class="badge disasm" title="0x9A47-0x9A92; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Two fixed load values and the engine speed that chooses between them, used when both the throttle fault bit 0 and the air-mass fault bit 2 of <a class="addr" href="bits.html#v-101A">0x101A</a> are set, so that neither signal can give a load. The code loads <a class="addr" href="#c-D246">0xD246</a> and <a class="addr" href="#c-D247">0xD247</a> as one word at 0x9A67: with RD0 below <a class="addr" href="#c-D25E">0xD25E</a> the load value is <a class="addr" href="#c-D246">0xD246</a>, with RD0 at or above it <a class="addr" href="#c-D247">0xD247</a>. The value then goes through the same sum as a cell of the map at <a class="addr" href="#c-DBB2">0xDBB2</a> and ends as the substitute air mass <a class="addr" href="../map/#/v/153A">0x153A</a>. Stock: 20 below 50 counts of RD0 (2000 rpm), 60 from there up. <span class="badge disasm" title="0x9A47-0x9A92; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -735,7 +737,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D246">D246</a>, <a href="#c-D25E">D25E</a>.</p>
 </section>
 <section class="entry" id="c-D248">
-<h2>D248: Throttle plausibility, pass limit</h2>
+<h2>D248: Throttle plausibility, pass limit <a class="tocode" href="code.html#a-D248">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D248-D249 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long the throttle and the air meter must contradict each other before a fault is stored. The stock value is so large that this never happens. <span class="badge disasm" title="0x9A97-0x9AD8, 0x9B19-0x9B60, 0x970D, 0x9764-0x977A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The number of passes a mismatch between throttle and air mass must last before the throttle signal is marked implausible. On a pass where the air-mass checks before it pass, RD0 is above <a class="addr" href="cal-diagnosis-4.html#c-D242">0xD242</a>, neither bit 0 nor bit 2 of <a class="addr" href="bits.html#v-101A">0x101A</a> is set and bit 2 of <a class="addr" href="bits.html#v-1020">0x1020</a> is clear, the counter <a class="addr" href="../map/#/v/1604">0x1604</a> goes up by one when the throttle-based air mass <a class="addr" href="../map/#/v/153A">0x153A</a> is at least twice, or at most half of, the measured air mass R8A; on any other such pass it is set to zero. When the counter is above this word, bit 1 of <a class="addr" href="bits.html#v-101A">0x101A</a> is set and the counter starts again. <span class="badge disasm" title="0x9A97-0x9AD8, 0x9B19-0x9B60, 0x970D, 0x9764-0x977A; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -766,7 +768,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A smaller word switches the check on: the mismatch then has to last that many passes. The check protects against a throttle signal that reads wrong inside its voltage limits; with the stock word that protection is off. It depends on the cells of the map at <a class="addr" href="#c-DBB2">0xDBB2</a>, because they make the throttle-based air mass. <span class="badge disasm" title="0x9A97-0x9AD8, 0x9B19-0x9B60, 0x970D, 0x9764-0x977A; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D25E">
-<h2>D25E: Limp load, engine-speed split</h2>
+<h2>D25E: Limp load, engine-speed split <a class="tocode" href="code.html#a-D25E">full code</a></h2>
 <p>Single value, one byte. Bytes D25E (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The last resort when both the air meter and the throttle sensor have failed: one fixed load below 50 x 40 rpm = 2000 rpm and another from there up. <span class="badge disasm" title="0x9A47-0x9A92; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Two fixed load values and the engine speed that chooses between them, used when both the throttle fault bit 0 and the air-mass fault bit 2 of <a class="addr" href="bits.html#v-101A">0x101A</a> are set, so that neither signal can give a load. The code loads <a class="addr" href="#c-D246">0xD246</a> and <a class="addr" href="#c-D247">0xD247</a> as one word at 0x9A67: with RD0 below <a class="addr" href="#c-D25E">0xD25E</a> the load value is <a class="addr" href="#c-D246">0xD246</a>, with RD0 at or above it <a class="addr" href="#c-D247">0xD247</a>. The value then goes through the same sum as a cell of the map at <a class="addr" href="#c-DBB2">0xDBB2</a> and ends as the substitute air mass <a class="addr" href="../map/#/v/153A">0x153A</a>. Stock: 20 below 50 counts of RD0 (2000 rpm), 60 from there up. <span class="badge disasm" title="0x9A47-0x9A92; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -794,7 +796,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D246">D246</a>, <a href="#c-D247">D247</a>.</p>
 </section>
 <section class="entry" id="c-D27E">
-<h2>D27E: Rev limit no speed</h2>
+<h2>D27E: Rev limit no speed <a class="tocode" href="code.html#a-D27E">full code</a></h2>
 <p>Single value, one byte. Bytes D27E (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> A stand-in for the road speed limit when the speed signal has failed: above 150 x 40 rpm = 6000 rpm the soft stage comes on, with a leaner mixture and a slightly earlier spark. <span class="badge disasm" title="0x9331-0x9384, 0x5FA9-0x5FB5; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>An engine-speed threshold that takes the place of the road-speed test when the road-speed fault is stored (bit 2 of <a class="addr" href="bits.html#v-1022">0x1022</a>, set by the speed-signal check). With that bit set, RD0 above this byte switches the soft stage bit 1 of RE2 on, and the stage is not released while RD0 stays above it. The soft stage multiplies the fuel product by the map at <a class="addr" href="#c-DB86">0xDB86</a> and brings in the spark term <a class="addr" href="../map/#/v/18BF">0x18BF</a>; it does not set a cut flag. Stock 150 counts of RD0 are 6000 rpm. <span class="badge disasm" title="0x9331-0x9384, 0x5FA9-0x5FB5; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -823,7 +825,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the effect on a running car. The 6200 rpm dump was taken with the fault stored and its fuel product fits the factor of <a class="addr" href="#c-DB86">0xDB86</a>, but RE2 itself is not in the dumps. Register entry X07.</li></ul>
 </section>
 <section class="entry" id="c-D289">
-<h2>D289: Overrun resume speed cap in fault state</h2>
+<h2>D289: Overrun resume speed cap in fault state <a class="tocode" href="code.html#a-D289">full code</a></h2>
 <p>Single value, one byte. Bytes D289 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> With a fault of the idle valve stored, the fuel stays off longer while the car coasts: it comes back at 25 x 40 rpm = 1000 rpm or below, and it may be cut again from at most 5 x 40 rpm = 200 rpm above that. <span class="badge disasm" title="0x65F2-0x6606, 0x6635-0x6646, 0x7B1E-0x7B36; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Two caps on the overrun speeds that work only while bit 2 of the fault byte <a class="addr" href="bits.html#v-1020">0x1020</a> is set. That bit is set at 0x7B33 when bit 0 or bit 1 of <a class="addr" href="bits.html#v-101E">0x101E</a> is set or bit 7 of <a class="addr" href="bits.html#v-101C">0x101C</a> is set, and cleared otherwise. With the bit set, the resume speed <a class="addr" href="../map/#/v/18BD">0x18BD</a> is held at or below <a class="addr" href="#c-D289">0xD289</a>, and the entry speed <a class="addr" href="../map/#/v/18BA">0x18BA</a> at or below the resume speed plus <a class="addr" href="#c-D28A">0xD28A</a>. Stock: 25 counts of RD0 (1000 rpm) and 5 counts (200 rpm). <span class="badge disasm" title="0x65F2-0x6606, 0x6635-0x6646, 0x7B1E-0x7B36; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -852,7 +854,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D28A">D28A</a>.</p>
 </section>
 <section class="entry" id="c-D28A">
-<h2>D28A: Overrun entry gap cap in fault state</h2>
+<h2>D28A: Overrun entry gap cap in fault state <a class="tocode" href="code.html#a-D28A">full code</a></h2>
 <p>Single value, one byte. Bytes D28A (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> With a fault of the idle valve stored, the fuel stays off longer while the car coasts: it comes back at 25 x 40 rpm = 1000 rpm or below, and it may be cut again from at most 5 x 40 rpm = 200 rpm above that. <span class="badge disasm" title="0x65F2-0x6606, 0x6635-0x6646, 0x7B1E-0x7B36; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Two caps on the overrun speeds that work only while bit 2 of the fault byte <a class="addr" href="bits.html#v-1020">0x1020</a> is set. That bit is set at 0x7B33 when bit 0 or bit 1 of <a class="addr" href="bits.html#v-101E">0x101E</a> is set or bit 7 of <a class="addr" href="bits.html#v-101C">0x101C</a> is set, and cleared otherwise. With the bit set, the resume speed <a class="addr" href="../map/#/v/18BD">0x18BD</a> is held at or below <a class="addr" href="#c-D289">0xD289</a>, and the entry speed <a class="addr" href="../map/#/v/18BA">0x18BA</a> at or below the resume speed plus <a class="addr" href="#c-D28A">0xD28A</a>. Stock: 25 counts of RD0 (1000 rpm) and 5 counts (200 rpm). <span class="badge disasm" title="0x65F2-0x6606, 0x6635-0x6646, 0x7B1E-0x7B36; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -881,7 +883,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D289">D289</a>.</p>
 </section>
 <section class="entry" id="c-D752">
-<h2>D752: Full-load load cap by engine speed (clamps the load)</h2>
+<h2>D752: Full-load load cap by engine speed (clamps the load) <a class="tocode" href="code.html#a-D752">full code</a></h2>
 <p>Map 19 of the table index, 4 x 1 values of one byte. Bytes D752-D75B (10). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The largest load the program believes, by engine speed. A higher value from the air meter is cut to it, so this table also limits the injection time at full load. One count is 50 counts of the load word. <span class="badge disasm" title="0x5B0E-0x5B19, 0xB03D-0xB049; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The highest load the program lets through, by engine speed. The value looked up on RD0 is multiplied by 50 and kept in <a class="addr" href="../map/#/v/1542">0x1542</a>; in the crank-segment code a load word above <a class="addr" href="../map/#/v/1542">0x1542</a> is replaced by it before it is stored in <a class="addr" href="../map/#/v/153E">0x153E</a>. Stock data 160, 170, 180, 200 at the RD0 breakpoints 18, 40, 80, 105 (720, 1600, 3200, 4200 rpm) give caps of 8000, 8500, 9000 and 10000. <span class="badge disasm" title="0x5B0E-0x5B19, 0xB03D-0xB049; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -998,7 +1000,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> Larger values let a higher load reach the fuel and spark maps at that engine speed; a value below the real load holds every table that is read by load at the capped column. The cap limits the load number only, it does not cut fuel. <span class="badge disasm" title="0x5B0E-0x5B19, 0xB03D-0xB049; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-DB86">
-<h2>DB86: Fuel factor in speed-limit mode</h2>
+<h2>DB86: Fuel factor in speed-limit mode <a class="tocode" href="code.html#a-DB86">full code</a></h2>
 <p>Map 51 of the table index, 2 x 1 values of one byte. Bytes DB86-DB8B (6). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How much leaner the engine runs in the soft stage of the road speed limiter: 80 / 128 = 0.625 to 83 / 128 = 0.648 of the normal fuel. <span class="badge disasm" title="0x5FA4-0x5FB8, 0x60D4-0x60E1; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A fuel factor used only while the soft limiter stage bit 1 of RE2 is on. The value, looked up on the air-mass count RCE, multiplies the running fuel product as value / 128: the stock 80 and 83 at the RCE breakpoints 130 and 145 are 0.625 and 0.648, so the injected amount drops by about a third. With the stage off the map is not looked up. <span class="badge disasm" title="0x5FA4-0x5FB8, 0x60D4-0x60E1; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1099,7 +1101,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> Larger values take less fuel away in the soft stage; 128 leaves the fuel as it is. The stage itself is switched by <a class="addr" href="#c-D094">0xD094</a> with the load gate at <a class="addr" href="#c-E36A">0xE36A</a>, or by <a class="addr" href="#c-D27E">0xD27E</a> with a stored road-speed fault. <span class="badge disasm" title="0x5FA4-0x5FB8, 0x60D4-0x60E1; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-DBB2">
-<h2>DBB2: Alpha-N load map (map 0x70, index entry E6EE)</h2>
+<h2>DBB2: Alpha-N load map (map 0x70, index entry E6EE) <a class="tocode" href="code.html#a-DBB2">full code</a></h2>
 <p>Map 56 of the table index, 6 x 7 values of one byte. Bytes DBB2-DBEC (59). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> What the load should be at each throttle opening and engine speed. The program uses it in place of the air meter when that has failed, and all the time to notice quick throttle movements and to check the two sensors against each other. One count is 50 counts of the load word. <span class="badge disasm" title="0x9A47-0x9A92, 0xAE10-0xAE1D, 0x9B19-0x9B5B; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A load value from engine speed and throttle, the stand-in for the air-mass signal. While the throttle fault bit 0 of <a class="addr" href="bits.html#v-101A">0x101A</a> is clear the map is looked up on every pass on RD0 and the throttle count RCC; the value is kept in <a class="addr" href="../map/#/v/1898">0x1898</a> and turned into the substitute air mass <a class="addr" href="../map/#/v/153A">0x153A</a>: value times 50, times the speed word <a class="addr" href="../map/#/v/14CC">0x14CC</a>, halved, divided by the word <a class="addr" href="cal-fuel.html#c-D030">0xD030</a>, plus twice the byte <a class="addr" href="../map/#/v/188C">0x188C</a>. <span class="badge disasm" title="0x9A47-0x9A92, 0xAE10-0xAE1D, 0x9B19-0x9B5B; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1388,7 +1390,7 @@ DBE6: 03 08 0B 11 20 57 85</pre>
 <ul><li>unknown: the throttle angle in degrees of the RCC breakpoints. Car check P01.</li></ul>
 </section>
 <section class="entry" id="c-DC73">
-<h2>DC73: Coolant term of the overrun fuel cut-off resume speed</h2>
+<h2>DC73: Coolant term of the overrun fuel cut-off resume speed <a class="tocode" href="code.html#a-DC73">full code</a></h2>
 <p>Map 63 of the table index, 4 x 1 values of one byte. Bytes DC73-DC7C (10). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The engine speed at which the fuel comes back while the car coasts, by engine temperature: 1600 rpm cold down to 920 rpm warm. <span class="badge disasm" title="0x65C9-0x65DF, 0x6650, 0x9C5B-0x9C64; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The coolant part of the overrun resume speed. The value looked up on the coolant count RD7 is the engine speed, in RD0 counts of 40 rpm, at or below which fuel comes back during an overrun cut. The value of the map at <a class="addr" href="#c-DC7D">0xDC7D</a> and, with a switch input on, the byte <a class="addr" href="#c-D08B">0xD08B</a> are added to it; the sum is the resume speed <a class="addr" href="../map/#/v/18BD">0x18BD</a>. <span class="badge disasm" title="0x65C9-0x65DF, 0x6650, 0x9C5B-0x9C64; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1506,7 +1508,7 @@ DBE6: 03 08 0B 11 20 57 85</pre>
 <ul><li>unknown: the coolant temperature in degrees of each breakpoint; the temperature scale is unproven as a whole. Car check T01.</li></ul>
 </section>
 <section class="entry" id="c-DC7D">
-<h2>DC7D: Overrun resume speed, rpm-drop adder</h2>
+<h2>DC7D: Overrun resume speed, rpm-drop adder <a class="tocode" href="code.html#a-DC7D">full code</a></h2>
 <p>Map 64 of the table index, 4 x 1 values of one byte. Bytes DC7D-DC86 (10). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Brings the fuel back earlier when the engine speed falls quickly: up to 10 x 40 rpm = 400 rpm earlier. <span class="badge disasm" title="0x65D3-0x65DF, 0x9444-0x945A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>An addition to the overrun resume speed for a fast-falling engine speed. The axis is the speed-drop count RD2, which 0x945A stores from the difference between an older and the newest engine speed. The value is added to the coolant value of <a class="addr" href="#c-DC73">0xDC73</a>: the faster the engine slows down, the higher the speed at which fuel comes back. Stock data 0, 6, 8, 10 counts of RD0 (0, 240, 320, 400 rpm) at the RD2 breakpoints 60, 120, 180, 250. <span class="badge disasm" title="0x65D3-0x65DF, 0x9444-0x945A; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1625,7 +1627,7 @@ DBE6: 03 08 0B 11 20 57 85</pre>
 <p><b>Tuning.</b> Larger values end the cut earlier when the engine speed is dropping quickly, for example with the clutch pressed. <span class="badge disasm" title="0x65D3-0x65DF, 0x9444-0x945A; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-DC87">
-<h2>DC87: Overrun load threshold</h2>
+<h2>DC87: Overrun load threshold <a class="tocode" href="code.html#a-DC87">full code</a></h2>
 <p>Map 65 of the table index, 4 x 1 values of one byte. Bytes DC87-DC90 (10). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How small the load must be for the fuel to be cut while the throttle is slightly open, by engine speed. <span class="badge disasm" title="0x6646-0x665A, 0x9BF7-0x9BFF, 0x9C44-0x9C59; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The load threshold of the overrun cut when the idle flag is off, looked up on the engine speed RD0 and kept in <a class="addr" href="../map/#/v/18BB">0x18BB</a>. With the idle flag RB6 bit 1 clear, the cut sequence starts only when the load RD5 is at or below the value, and fuel comes back when RD5 is above the value plus <a class="addr" href="#c-D08C">0xD08C</a>. With the idle flag set the load is not looked at. Stock data 0, 10, 12, 16 counts of RD5 at the RD0 breakpoints 25, 50, 75, 125 (1000, 2000, 3000, 5000 rpm). <span class="badge disasm" title="0x6646-0x665A, 0x9BF7-0x9BFF, 0x9C44-0x9C59; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1738,7 +1740,7 @@ DBE6: 03 08 0B 11 20 57 85</pre>
 <p><b>Tuning.</b> Larger values allow the cut at a higher load with the throttle off its idle position; a value of zero allows it only at a load count of zero. <span class="badge disasm" title="0x6646-0x665A, 0x9BF7-0x9BFF, 0x9C44-0x9C59; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-DC91">
-<h2>DC91: Overrun cut-off delay</h2>
+<h2>DC91: Overrun cut-off delay <a class="tocode" href="code.html#a-DC91">full code</a></h2>
 <p>Map 66 of the table index, 4 x 1 values of one byte. Bytes DC91-DC9A (10). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long the program still waits before it cuts the fuel, after the spark has walked to its new angle, by engine speed. At high speed this extra wait is zero. <span class="badge disasm" title="0x665F-0x6666, 0x9BE7-0x9C39; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The waiting time before the overrun cut flag is set, looked up on the engine speed RD0 and kept in <a class="addr" href="../map/#/v/18BC">0x18BC</a>. When the entry conditions hold, the counter RDA is loaded with the value; it then goes down by one on each pass of the routine at <a class="addr" href="prog-9000.html#r-9BDF">0x9BDF</a>, not while the state byte RAC is 3, and when it has reached zero the cut flag bit 1 of RC7 is set at 0x9C31. If an entry condition fails before that, the counter is loaded again. Stock data 95, 95, 0, 0 at the RD0 breakpoints 60, 88, 91, 100. <span class="badge disasm" title="0x665F-0x6666, 0x9BE7-0x9C39; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1857,7 +1859,7 @@ DBE6: 03 08 0B 11 20 57 85</pre>
 <p><b>Tuning.</b> Larger values delay the cut after the throttle is closed at that engine speed; zero sets the flag on the first pass after the entry sequence. <span class="badge disasm" title="0x665F-0x6666, 0x9BE7-0x9C39; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-E36A">
-<h2>E36A: Map 104</h2>
+<h2>E36A: Map 104 <a class="tocode" href="code.html#a-E36A">full code</a></h2>
 <p>Map 104 of the table index, 6 x 1 values of one byte. Bytes E36A-E377 (14). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How hard the engine must work before the soft stage of the road speed limiter comes on, by engine speed. <span class="badge disasm" title="0x5B02-0x5B09, 0x933C-0x9349; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The load gate of the soft limiter stage, looked up on the engine speed RD0 and kept in <a class="addr" href="../map/#/v/1282">0x1282</a>. Without a road-speed fault the soft stage switches on only when the load RD5 is above this value and the speed count is above <a class="addr" href="#c-D094">0xD094</a>. Stock data 200, 200, 200, 90, 50, 45 counts of RD5 at the RD0 breakpoints 50, 75, 100, 125, 150, 163 (2000 to 6520 rpm): at low engine speed the gate is so high that the stage needs almost full load, at high engine speed a small load is enough. <span class="badge disasm" title="0x5B02-0x5B09, 0x933C-0x9349; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -2302,7 +2304,12 @@ DBE6: 03 08 0B 11 20 57 85</pre>
         var wr = bl[k].wrap.getBoundingClientRect();
         it.h += r.top - wr.top;
       }
-      if (/^H[1-6]$/.test(t)) { it.keep = true; prevHead = e.textContent; }
+      if (/^H[1-6]$/.test(t)) {
+        it.keep = true;
+        var hd = e.cloneNode(true), tc = hd.querySelector('a.tocode');     /* the link to the full code is no part of the title */
+        if (tc) tc.remove();
+        prevHead = hd.textContent.trim();
+      }
       else if (t === 'TABLE') {
         var rows = [];
         for (var b = 0; b < e.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(e.tBodies[b].rows));

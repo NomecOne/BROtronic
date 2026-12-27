@@ -14,6 +14,7 @@ a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-
 @media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
 @media screen and (max-width:760px){figure{overflow-x:auto}figure svg{max-width:none}}
 .pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
+a.tocode{font:normal 12px system-ui,sans-serif;margin-left:.6em;white-space:nowrap}
 .rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
 @media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
 </style><style>/* Book reader. Every rule applies only once reader.js has set html.rd, and only on screen:
@@ -100,7 +101,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="cal-lambda" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 7. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="cal-lambda" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 8. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -160,6 +161,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="prog-9000.html">Program 9000-9FFF</a>
 <a href="prog-a000.html">Program A000-AFFF</a>
 <a href="prog-b000.html">Program B000-D001</a>
+<a href="code.html">The full code: ROM, assembly, readable</a>
 <h2>Part IV: Appendices</h2>
 <a href="appendix-a.html">Appendix A: Table index</a>
 <a href="appendix-b.html">Appendix B: Routines</a>
@@ -174,7 +176,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h1>Calibration reference: lambda control, adaptation, purge (part 1 of 2)</h1>
 <p>46 entries in address order, D00B to D278. How to read an entry: <a href="cal-index.html">Calibration reference</a>. Other parts of this subsystem: <a href="cal-lambda-2.html">part 2</a>.</p>
 <section class="entry" id="c-D00B">
-<h2>D00B: Switch byte: Closed-loop lambda (O2 sensor) on (working name, not proven); Bit 6 of 0xD00B (document-level name: automatic gearbox fitted) (working name, not proven)</h2>
+<h2>D00B: Switch byte: Closed-loop lambda (O2 sensor) on (working name, not proven); Bit 6 of 0xD00B (document-level name: automatic gearbox fitted) (working name, not proven) <a class="tocode" href="code.html#a-D00B">full code</a></h2>
 <p>Switch byte with 2 named switch(es); every bit is in the table below. Bytes D00B (1). Lowest level of the data files: <span class="badge unproven" title="lowest of the definition file, the ROM item record and the symbols file">unproven</span>.</p>
 <p><b>What it does.</b> bit 2 (o2_closed_loop): the listing shows that with the bit clear the lambda routine writes the neutral value of <a class="addr" href="#c-D038">0xD038</a> into the integrator words <a class="addr" href="../map/#/v/1288">0x1288</a> and <a class="addr" href="../map/#/v/12AC">0x12AC</a> and into <a class="addr" href="../map/#/v/155E">0x155E</a>, and that the injection routine multiplies the injection word by the lambda factor <a class="addr" href="../map/#/v/1564">0x1564</a> only with the bit set. The record of this switch is still at the lowest level, so this line is printed at that level. Stock: set. <span class="badge unproven" title="0x84C3-0x84DF, 0xB2A3-0xB2B6; disasm/413_623_466.29.asm">unproven e1</span></p>
 <p>bit 6 (automatic_gearbox): the listing shows that with the bit set and the input bit 0 of R9C set, the code sets bit 2 of RBA; with the bit clear that input is ignored there. What the input is on the car is not proven, and the record of this switch is at the lowest level. Stock: set. <span class="badge unproven" title="0x8F82-0x8F8D, 0x9E0B-0x9E13, 0xA0C7; disasm/413_623_466.29.asm">unproven e2</span></p>
@@ -217,7 +219,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: what switch o2_closed_loop does. The definition file records its meaning as unproven. Car checks that name it: G01.</li><li>unknown: what switch automatic_gearbox does. The definition file records its meaning as unproven. Car checks that name it: G01.</li><li>unknown: what the input bit 0 of the byte at register address 9Ch is on the car, which bit 6 enables. Car check G01.</li><li>unknown: whether the engine runs acceptably with bit 2 clear; no car was driven that way. Register entry X09.</li></ul>
 </section>
 <section class="entry" id="c-D038">
-<h2>D038: Lambda integrator neutral value (1.0)</h2>
+<h2>D038: Lambda integrator neutral value (1.0) <a class="tocode" href="code.html#a-D038">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D038-D039 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The middle position of the lambda control, where it neither adds nor takes away fuel. Stock: 32768 / 32768 = 1.0. <span class="badge disasm" title="0x4CB8, 0x84C3-0x84DF, 0x864D-0x8655, 0x8AE6-0x8AF5, 0x8594-0x85A7, 0xB2A3-0xB2B6; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The neutral value of the lambda integrator: the value that means "no correction". The integrator words <a class="addr" href="../map/#/v/1288">0x1288</a> and <a class="addr" href="../map/#/v/12AC">0x12AC</a> are set to it at initialisation, whenever bit 2 of the byte at <a class="addr" href="#c-D00B">0xD00B</a> is clear, and whenever the controller is not allowed to run, unless bit 2 of <a class="addr" href="bits.html#v-12A7">0x12A7</a> (limit fault stored) is set. The adaptation measures the deviation of the integrator from this word. The lambda factor <a class="addr" href="../map/#/v/1564">0x1564</a> is the sum of the integrator, the part-load adaptation <a class="addr" href="../map/#/v/128A">0x128A</a> and the purge correction <a class="addr" href="../map/#/v/1572">0x1572</a>, and the injection word is multiplied by it / 32768, so the stock word 8000h is a factor of 1.0. <span class="badge disasm" title="0x4CB8, 0x84C3-0x84DF, 0x864D-0x8655, 0x8AE6-0x8AF5, 0x8594-0x85A7, 0xB2A3-0xB2B6; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -245,7 +247,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: no car recording with the lambda control running was compared with these words. Register entry X04.</li></ul>
 </section>
 <section class="entry" id="c-D03A">
-<h2>D03A: After-start timer 127C (reload)</h2>
+<h2>D03A: After-start timer 127C (reload) <a class="tocode" href="code.html#a-D03A">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D03A-D03B (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> For this long after power-up the program does not change over to its full-load tables for fuel and spark, however far the throttle is open. In the same time the test that switches the lambda control off at full load is left out as long as the car is slow. <span class="badge disasm" title="0x4C79-0x4C7E, 0x89D4-0x89FD, 0x993B-0x9949; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The start value of a timer that runs from power-up (RAM word <a class="addr" href="../map/#/v/127C">0x127C</a>, one count per pass of the lambda routine). While it runs and the road-speed byte <a class="addr" href="../map/#/v/187B">0x187B</a> is below the byte at <a class="addr" href="#c-D0BC">0xD0BC</a>, the full-load test of the closed-loop release is skipped, so full load does not switch closed loop off. <span class="badge disasm" title="0x4C79-0x4C7E, 0x89D4-0x89FD, 0x993B-0x9949; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -275,7 +277,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>A test sees the timer fall from 100 to 99 in one pass and the full-load test skipped at road-speed byte 73. <span class="badge sim" title="tests/test_proof_r7.py, check &#x27;release: 127C running, speed 73&#x27;">sim e2</span></p>
 </section>
 <section class="entry" id="c-D03C">
-<h2>D03C: Closed-loop load-ceiling delay</h2>
+<h2>D03C: Closed-loop load-ceiling delay <a class="tocode" href="code.html#a-D03C">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D03C-D03D (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long the load may stay above the limit of <a href="cal-lambda-2.html#c-E35C">0xE35C</a> before the lambda control switches off. Stock 0: at once. <span class="badge disasm" title="0x8A48-0x8A86; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A delay before a load above the ceiling of <a href="cal-lambda-2.html#c-E35C">the table at 0xE35C</a> stops the fast lambda control. When the load first exceeds the ceiling a counter (<a class="addr" href="../map/#/v/127E">0x127E</a>) is loaded with this word; bit 2 of the release byte is cleared only when the counter has run down. A word of zero clears the bit at once. A load back at or below the ceiling sets the bit again at once. <span class="badge disasm" title="0x8A48-0x8A86; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -305,7 +307,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>A test finds the bit cleared at once with stock data and held with the counter at 5 when the word is patched to 5. <span class="badge sim" title="tests/test_proof_r7.py, checks &#x27;release: RD5 &gt; 1280&#x27; and &#x27;release: D03C patched 5&#x27;">sim e2</span></p>
 </section>
 <section class="entry" id="c-D03E">
-<h2>D03E: Lambda adaptation upper limit (128A, 1290)</h2>
+<h2>D03E: Lambda adaptation upper limit (128A, 1290) <a class="tocode" href="code.html#a-D03E">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D03E-D03F (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How far the control unit may learn. If the lambda control always has to correct the same way, the correction is learned and applied from then on: at most 8192 / 32768 = 25 % more fuel and 12288 / 32768 = 37.5 % less. <span class="badge disasm" title="0x8AFD-0x8B1C, 0x8C09-0x8C3D; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The upper and the lower limit of the learned lambda adaptation (the part-load word <a class="addr" href="../map/#/v/128A">0x128A</a> and the idle word <a class="addr" href="../map/#/v/1290">0x1290</a>, signed). A learning step of +100h is made only while the word is below the upper limit at <a class="addr" href="#c-D03E">0xD03E</a>, a step of -100h only while it is above the lower limit at <a class="addr" href="#c-D040">0xD040</a>. At the first pass after power-up all adaptations are cleared if a part-load word is found outside the two limits. On the factor scale of <a href="#c-D038">0xD038</a> one step is 0.78 percent and the stock limits 2000h and D000h are +25 and -37.5 percent. <span class="badge disasm" title="0x8AFD-0x8B1C, 0x8C09-0x8C3D; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -336,7 +338,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D040">D040</a>.</p>
 </section>
 <section class="entry" id="c-D040">
-<h2>D040: Lambda adaptation lower limit (128A, 1290)</h2>
+<h2>D040: Lambda adaptation lower limit (128A, 1290) <a class="tocode" href="code.html#a-D040">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D040-D041 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How far the control unit may learn. If the lambda control always has to correct the same way, the correction is learned and applied from then on: at most 8192 / 32768 = 25 % more fuel and 12288 / 32768 = 37.5 % less. <span class="badge disasm" title="0x8AFD-0x8B1C, 0x8C09-0x8C3D; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The upper and the lower limit of the learned lambda adaptation (the part-load word <a class="addr" href="../map/#/v/128A">0x128A</a> and the idle word <a class="addr" href="../map/#/v/1290">0x1290</a>, signed). A learning step of +100h is made only while the word is below the upper limit at <a class="addr" href="#c-D03E">0xD03E</a>, a step of -100h only while it is above the lower limit at <a class="addr" href="#c-D040">0xD040</a>. At the first pass after power-up all adaptations are cleared if a part-load word is found outside the two limits. On the factor scale of <a href="#c-D038">0xD038</a> one step is 0.78 percent and the stock limits 2000h and D000h are +25 and -37.5 percent. <span class="badge disasm" title="0x8AFD-0x8B1C, 0x8C09-0x8C3D; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -367,7 +369,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D03E">D03E</a>.</p>
 </section>
 <section class="entry" id="c-D042">
-<h2>D042: Lambda adaptation idle range, air-mass ceiling</h2>
+<h2>D042: Lambda adaptation idle range, air-mass ceiling <a class="tocode" href="code.html#a-D042">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D042-D043 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> When the control unit learns the mixture for idle: only below 22 x 40 rpm = 880 rpm and below a set air mass. <span class="badge disasm" title="0x8BC5-0x8BDC; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two ceilings of the idle learning range. When the part-load range does not apply, the idle adaptation (word <a class="addr" href="../map/#/v/1290">0x1290</a> and the additive word <a class="addr" href="../map/#/v/1296">0x1296</a>) is learned while the speed count RD0 is below the byte at <a class="addr" href="#c-D0CC">0xD0CC</a> and the air-mass word R8A is below the word at <a class="addr" href="#c-D042">0xD042</a>. <span class="badge disasm" title="0x8BC5-0x8BDC; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -397,7 +399,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0CC">D0CC</a>.</p>
 </section>
 <section class="entry" id="c-D044">
-<h2>D044: Lambda adaptation part-load range, air-mass floor</h2>
+<h2>D044: Lambda adaptation part-load range, air-mass floor <a class="tocode" href="code.html#a-D044">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D044-D045 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> When the control unit learns the mixture for driving: only at or above a set air mass and load. <span class="badge disasm" title="0x8BB0-0x8BDC; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two floors of the part-load learning range. The part-load adaptation (word <a class="addr" href="../map/#/v/128A">0x128A</a>, a factor on the fuel) is learned only while the air-mass word R8A is at or above the word at <a class="addr" href="#c-D044">0xD044</a> and the load count RD5 is at or above the byte at <a class="addr" href="#c-D0CB">0xD0CB</a>. <span class="badge disasm" title="0x8BB0-0x8BDC; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -427,7 +429,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0CB">D0CB</a>.</p>
 </section>
 <section class="entry" id="c-D046">
-<h2>D046: Purge on-phase, extendable tail</h2>
+<h2>D046: Purge on-phase, extendable tail <a class="tocode" href="code.html#a-D046">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D046-D047 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long the tank is vented and how long the pause after it lasts. By documents the output is the tank-vent valve, which lets fuel vapour from the tank into the engine; the code does not show the part. In the pause the control unit may learn the mixture again. <span class="badge disasm" title="0x8C79-0x8D1E; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The lengths of the two alternating phases of the tank purge, counted in passes by the timer <a class="addr" href="../map/#/v/1574">0x1574</a>. The on-phase lasts the word at <a class="addr" href="#c-D048">0xD048</a> plus the word at <a class="addr" href="#c-D046">0xD046</a> (limited to FFFFh); the off-phase lasts the word at <a class="addr" href="#c-D04A">0xD04A</a>. Purging is enabled only in the on-phase. In the last part of the on-phase, when the timer is below the word at <a class="addr" href="#c-D046">0xD046</a>, the phase ends early if the learned purge correction has reached its upper limit of <a class="addr" href="#c-D0CF">0xD0CF</a>. In the off-phase, once the valve ramp is back at zero, the lambda adaptation may learn again. <span class="badge disasm" title="0x8C79-0x8D1E; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -458,7 +460,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D048">D048</a>, <a href="#c-D04A">D04A</a>.</p>
 </section>
 <section class="entry" id="c-D048">
-<h2>D048: Purge on-phase, base length</h2>
+<h2>D048: Purge on-phase, base length <a class="tocode" href="code.html#a-D048">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D048-D049 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long the tank is vented and how long the pause after it lasts. By documents the output is the tank-vent valve, which lets fuel vapour from the tank into the engine; the code does not show the part. In the pause the control unit may learn the mixture again. <span class="badge disasm" title="0x8C79-0x8D1E; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The lengths of the two alternating phases of the tank purge, counted in passes by the timer <a class="addr" href="../map/#/v/1574">0x1574</a>. The on-phase lasts the word at <a class="addr" href="#c-D048">0xD048</a> plus the word at <a class="addr" href="#c-D046">0xD046</a> (limited to FFFFh); the off-phase lasts the word at <a class="addr" href="#c-D04A">0xD04A</a>. Purging is enabled only in the on-phase. In the last part of the on-phase, when the timer is below the word at <a class="addr" href="#c-D046">0xD046</a>, the phase ends early if the learned purge correction has reached its upper limit of <a class="addr" href="#c-D0CF">0xD0CF</a>. In the off-phase, once the valve ramp is back at zero, the lambda adaptation may learn again. <span class="badge disasm" title="0x8C79-0x8D1E; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -489,7 +491,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D046">D046</a>, <a href="#c-D04A">D04A</a>.</p>
 </section>
 <section class="entry" id="c-D04A">
-<h2>D04A: Purge off-phase length</h2>
+<h2>D04A: Purge off-phase length <a class="tocode" href="code.html#a-D04A">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D04A-D04B (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long the tank is vented and how long the pause after it lasts. By documents the output is the tank-vent valve, which lets fuel vapour from the tank into the engine; the code does not show the part. In the pause the control unit may learn the mixture again. <span class="badge disasm" title="0x8C79-0x8D1E; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The lengths of the two alternating phases of the tank purge, counted in passes by the timer <a class="addr" href="../map/#/v/1574">0x1574</a>. The on-phase lasts the word at <a class="addr" href="#c-D048">0xD048</a> plus the word at <a class="addr" href="#c-D046">0xD046</a> (limited to FFFFh); the off-phase lasts the word at <a class="addr" href="#c-D04A">0xD04A</a>. Purging is enabled only in the on-phase. In the last part of the on-phase, when the timer is below the word at <a class="addr" href="#c-D046">0xD046</a>, the phase ends early if the learned purge correction has reached its upper limit of <a class="addr" href="#c-D0CF">0xD0CF</a>. In the off-phase, once the valve ramp is back at zero, the lambda adaptation may learn again. <span class="badge disasm" title="0x8C79-0x8D1E; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -520,7 +522,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D046">D046</a>, <a href="#c-D048">D048</a>.</p>
 </section>
 <section class="entry" id="c-D04C">
-<h2>D04C: Purge valve ramp, rise per pass</h2>
+<h2>D04C: Purge valve ramp, rise per pass <a class="tocode" href="code.html#a-D04C">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D04C-D04D (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How fast the output for the tank-vent valve (by documents) opens and closes. It moves in small steps, not at once. <span class="badge disasm" title="0x8D23-0x8DBF, 0x8E22-0x8E3A, 0x8F19-0x8F3A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The steps per pass of the purge valve ramp (RAM word <a class="addr" href="../map/#/v/1578">0x1578</a>; its high byte scales the purge command). The word at <a class="addr" href="#c-D04C">0xD04C</a> is the rise: used while learning when the high byte of the integrator is at or above the byte at <a class="addr" href="#c-D0D1">0xD0D1</a>, on the high-load path, and at idle when the command is below its minimum. The word at <a class="addr" href="#c-D04E">0xD04E</a> is the fall: used while learning when the integrator high byte is below that byte (mixture already much too rich), and when purge is enabled but closed loop is not released. The word at <a class="addr" href="#c-D054">0xD054</a> is the fall of both the ramp and the correction weight <a class="addr" href="../map/#/v/1576">0x1576</a> while purge is not enabled. The ramp stops at 0 and at FFFFh. <span class="badge disasm" title="0x8D23-0x8DBF, 0x8E22-0x8E3A, 0x8F19-0x8F3A; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -552,7 +554,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D04E">D04E</a>, <a href="#c-D054">D054</a>.</p>
 </section>
 <section class="entry" id="c-D04E">
-<h2>D04E: Purge valve ramp, fall per pass (rich)</h2>
+<h2>D04E: Purge valve ramp, fall per pass (rich) <a class="tocode" href="code.html#a-D04E">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D04E-D04F (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How fast the output for the tank-vent valve (by documents) opens and closes. It moves in small steps, not at once. <span class="badge disasm" title="0x8D23-0x8DBF, 0x8E22-0x8E3A, 0x8F19-0x8F3A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The steps per pass of the purge valve ramp (RAM word <a class="addr" href="../map/#/v/1578">0x1578</a>; its high byte scales the purge command). The word at <a class="addr" href="#c-D04C">0xD04C</a> is the rise: used while learning when the high byte of the integrator is at or above the byte at <a class="addr" href="#c-D0D1">0xD0D1</a>, on the high-load path, and at idle when the command is below its minimum. The word at <a class="addr" href="#c-D04E">0xD04E</a> is the fall: used while learning when the integrator high byte is below that byte (mixture already much too rich), and when purge is enabled but closed loop is not released. The word at <a class="addr" href="#c-D054">0xD054</a> is the fall of both the ramp and the correction weight <a class="addr" href="../map/#/v/1576">0x1576</a> while purge is not enabled. The ramp stops at 0 and at FFFFh. <span class="badge disasm" title="0x8D23-0x8DBF, 0x8E22-0x8E3A, 0x8F19-0x8F3A; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -584,7 +586,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D04C">D04C</a>, <a href="#c-D054">D054</a>.</p>
 </section>
 <section class="entry" id="c-D050">
-<h2>D050: Purge correction weight, decay at high load</h2>
+<h2>D050: Purge correction weight, decay at high load <a class="tocode" href="code.html#a-D050">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D050-D051 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How fast the weight of the correction for the tank vapour (by documents) falls while it cannot be learned, for example with the fuel cut. At full throttle the correction itself is dropped at once. <span class="badge disasm" title="0x8D23-0x8DE7, 0x8F08-0x8F18, 0xB13B-0xB147; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The steps per pass by which the weight of the learned purge correction (RAM word <a class="addr" href="../map/#/v/1576">0x1576</a>) falls when the correction cannot be learned. The applied correction <a class="addr" href="../map/#/v/1572">0x1572</a> is the high byte of the weight times the learned word <a class="addr" href="../map/#/v/17CC">0x17CC</a> / 256, so a falling weight fades the correction out. The word at <a class="addr" href="#c-D050">0xD050</a> is used on the high-load path (load above <a href="cal-lambda-2.html#c-E1CE">the table at 0xE1CE</a>). The word at <a class="addr" href="#c-D052">0xD052</a> is used while the fuel is cut (bit 3 of RB6, which the injection routine sets when any of bits 0, 1, 2 and 6 of RC7 is set), at full load, and at idle when the command is below its minimum. <span class="badge disasm" title="0x8D23-0x8DE7, 0x8F08-0x8F18, 0xB13B-0xB147; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -614,7 +616,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D052">D052</a>.</p>
 </section>
 <section class="entry" id="c-D052">
-<h2>D052: Purge correction weight, decay in overrun / full load</h2>
+<h2>D052: Purge correction weight, decay in overrun / full load <a class="tocode" href="code.html#a-D052">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D052-D053 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How fast the weight of the correction for the tank vapour (by documents) falls while it cannot be learned, for example with the fuel cut. At full throttle the correction itself is dropped at once. <span class="badge disasm" title="0x8D23-0x8DE7, 0x8F08-0x8F18, 0xB13B-0xB147; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The steps per pass by which the weight of the learned purge correction (RAM word <a class="addr" href="../map/#/v/1576">0x1576</a>) falls when the correction cannot be learned. The applied correction <a class="addr" href="../map/#/v/1572">0x1572</a> is the high byte of the weight times the learned word <a class="addr" href="../map/#/v/17CC">0x17CC</a> / 256, so a falling weight fades the correction out. The word at <a class="addr" href="#c-D050">0xD050</a> is used on the high-load path (load above <a href="cal-lambda-2.html#c-E1CE">the table at 0xE1CE</a>). The word at <a class="addr" href="#c-D052">0xD052</a> is used while the fuel is cut (bit 3 of RB6, which the injection routine sets when any of bits 0, 1, 2 and 6 of RC7 is set), at full load, and at idle when the command is below its minimum. <span class="badge disasm" title="0x8D23-0x8DE7, 0x8F08-0x8F18, 0xB13B-0xB147; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -644,7 +646,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D050">D050</a>.</p>
 </section>
 <section class="entry" id="c-D054">
-<h2>D054: Purge ramp and weight fall, purge disabled</h2>
+<h2>D054: Purge ramp and weight fall, purge disabled <a class="tocode" href="code.html#a-D054">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D054-D055 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How fast the output for the tank-vent valve (by documents) opens and closes. It moves in small steps, not at once. <span class="badge disasm" title="0x8D23-0x8DBF, 0x8E22-0x8E3A, 0x8F19-0x8F3A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The steps per pass of the purge valve ramp (RAM word <a class="addr" href="../map/#/v/1578">0x1578</a>; its high byte scales the purge command). The word at <a class="addr" href="#c-D04C">0xD04C</a> is the rise: used while learning when the high byte of the integrator is at or above the byte at <a class="addr" href="#c-D0D1">0xD0D1</a>, on the high-load path, and at idle when the command is below its minimum. The word at <a class="addr" href="#c-D04E">0xD04E</a> is the fall: used while learning when the integrator high byte is below that byte (mixture already much too rich), and when purge is enabled but closed loop is not released. The word at <a class="addr" href="#c-D054">0xD054</a> is the fall of both the ramp and the correction weight <a class="addr" href="../map/#/v/1576">0x1576</a> while purge is not enabled. The ramp stops at 0 and at FFFFh. <span class="badge disasm" title="0x8D23-0x8DBF, 0x8E22-0x8E3A, 0x8F19-0x8F3A; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -676,7 +678,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D04C">D04C</a>, <a href="#c-D04E">D04E</a>.</p>
 </section>
 <section class="entry" id="c-D0BC">
-<h2>D0BC: Closed loop full load gate speed threshold during 127c</h2>
+<h2>D0BC: Closed loop full load gate speed threshold during 127c <a class="tocode" href="code.html#a-D0BC">full code</a></h2>
 <p>Single value, one byte. Bytes D0BC (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> When full throttle switches the lambda control off: from 16 x 40 rpm = 640 rpm up, so practically always. For a while after power-up this also depends on the road speed. <span class="badge disasm" title="0x89D4-0x89FD; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two bytes decide when full load switches closed-loop control off. With the full-load bit (bit 0 of RB6) set and the speed count RD0 at or above the byte at <a class="addr" href="#c-D0BD">0xD0BD</a>, the release bit is cleared. While the timer of <a href="#c-D03A">0xD03A</a> is running, that test is made only when the road-speed byte <a class="addr" href="../map/#/v/187B">0x187B</a> is at or above the byte at <a class="addr" href="#c-D0BC">0xD0BC</a>. <span class="badge disasm" title="0x89D4-0x89FD; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -708,7 +710,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0BD">D0BD</a>.</p>
 </section>
 <section class="entry" id="c-D0BD">
-<h2>D0BD: Closed-loop full-load gate, rpm threshold</h2>
+<h2>D0BD: Closed-loop full-load gate, rpm threshold <a class="tocode" href="code.html#a-D0BD">full code</a></h2>
 <p>Single value, one byte. Bytes D0BD (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> When full throttle switches the lambda control off: from 16 x 40 rpm = 640 rpm up, so practically always. For a while after power-up this also depends on the road speed. <span class="badge disasm" title="0x89D4-0x89FD; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two bytes decide when full load switches closed-loop control off. With the full-load bit (bit 0 of RB6) set and the speed count RD0 at or above the byte at <a class="addr" href="#c-D0BD">0xD0BD</a>, the release bit is cleared. While the timer of <a href="#c-D03A">0xD03A</a> is running, that test is made only when the road-speed byte <a class="addr" href="../map/#/v/187B">0x187B</a> is at or above the byte at <a class="addr" href="#c-D0BC">0xD0BC</a>. <span class="badge disasm" title="0x89D4-0x89FD; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -738,7 +740,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0BC">D0BC</a>.</p>
 </section>
 <section class="entry" id="c-D0BF">
-<h2>D0BF: Closed-loop coolant threshold (part load)</h2>
+<h2>D0BF: Closed-loop coolant threshold (part load) <a class="tocode" href="code.html#a-D0BF">full code</a></h2>
 <p>Single value, one byte. Bytes D0BF (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The engine must be warmer than this before the lambda control starts. Idle has a value of its own, and an extra amount keeps the control from switching on and off. <span class="badge disasm" title="0x89FD-0x8A3F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The coolant count above which closed-loop control is released. The threshold is the byte at <a class="addr" href="#c-D0BF">0xD0BF</a>, or the byte at <a class="addr" href="#c-D0C0">0xD0C0</a> while the idle bit (bit 1 of RB6) is set. While closed loop is not yet released the byte at <a class="addr" href="#c-D0C1">0xD0C1</a> is added, so switching on needs a higher count than staying on. The coolant count RD7 must be above the threshold. <span class="badge disasm" title="0x89FD-0x8A3F; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -768,7 +770,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0C0">D0C0</a>, <a href="#c-D0C1">D0C1</a>.</p>
 </section>
 <section class="entry" id="c-D0C0">
-<h2>D0C0: Closed-loop coolant threshold (idle)</h2>
+<h2>D0C0: Closed-loop coolant threshold (idle) <a class="tocode" href="code.html#a-D0C0">full code</a></h2>
 <p>Single value, one byte. Bytes D0C0 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The engine must be warmer than this before the lambda control starts. Idle has a value of its own, and an extra amount keeps the control from switching on and off. <span class="badge disasm" title="0x89FD-0x8A3F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The coolant count above which closed-loop control is released. The threshold is the byte at <a class="addr" href="#c-D0BF">0xD0BF</a>, or the byte at <a class="addr" href="#c-D0C0">0xD0C0</a> while the idle bit (bit 1 of RB6) is set. While closed loop is not yet released the byte at <a class="addr" href="#c-D0C1">0xD0C1</a> is added, so switching on needs a higher count than staying on. The coolant count RD7 must be above the threshold. <span class="badge disasm" title="0x89FD-0x8A3F; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -798,7 +800,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0BF">D0BF</a>, <a href="#c-D0C1">D0C1</a>.</p>
 </section>
 <section class="entry" id="c-D0C1">
-<h2>D0C1: Closed-loop coolant hysteresis</h2>
+<h2>D0C1: Closed-loop coolant hysteresis <a class="tocode" href="code.html#a-D0C1">full code</a></h2>
 <p>Single value, one byte. Bytes D0C1 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The engine must be warmer than this before the lambda control starts. Idle has a value of its own, and an extra amount keeps the control from switching on and off. <span class="badge disasm" title="0x89FD-0x8A3F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The coolant count above which closed-loop control is released. The threshold is the byte at <a class="addr" href="#c-D0BF">0xD0BF</a>, or the byte at <a class="addr" href="#c-D0C0">0xD0C0</a> while the idle bit (bit 1 of RB6) is set. While closed loop is not yet released the byte at <a class="addr" href="#c-D0C1">0xD0C1</a> is added, so switching on needs a higher count than staying on. The coolant count RD7 must be above the threshold. <span class="badge disasm" title="0x89FD-0x8A3F; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -828,7 +830,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0BF">D0BF</a>, <a href="#c-D0C0">D0C0</a>.</p>
 </section>
 <section class="entry" id="c-D0C2">
-<h2>D0C2: O2 rich/lean switching threshold</h2>
+<h2>D0C2: O2 rich/lean switching threshold <a class="tocode" href="code.html#a-D0C2">full code</a></h2>
 <p>Single value, one byte. Bytes D0C2 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The sensor reading that separates rich from lean. At or above it the mixture counts as rich and the control takes fuel away; below it the control adds fuel. <span class="badge disasm" title="0x867E-0x86A5, 0x8790-0x87AB; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The level of the corrected sensor byte that separates rich from lean. A byte at or above it sets the rich bit for this pass (the integrator then steps down), a byte below it clears the bit (the integrator steps up). A change of the bit against the pass before is a switch, which triggers the jump of <a href="cal-lambda-2.html#c-E254">the table at 0xE254</a>. The corrected byte is the raw byte <a class="addr" href="../map/#/v/129A">0x129A</a> times a factor byte of the identification area / 256, plus half the raw byte. <span class="badge disasm" title="0x867E-0x86A5, 0x8790-0x87AB; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -857,7 +859,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the sensor voltage of the stock count 126. Car check L01.</li></ul>
 </section>
 <section class="entry" id="c-D0C5">
-<h2>D0C5: O2 readiness time in the band to not ready</h2>
+<h2>D0C5: O2 readiness time in the band to not ready <a class="tocode" href="code.html#a-D0C5">full code</a></h2>
 <p>Single value, one byte. Bytes D0C5 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How the program finds out whether the oxygen sensor is awake. A signal that stays in the middle for a while means "not working yet", and the lambda control waits; once the signal has left the middle for a while the control may start. <span class="badge disasm" title="0x87B7-0x87C5, 0x8855-0x88B1, 0x8583-0x8586, 0x8636; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two bytes are the times that decide whether the sensor counts as working (bit 0 of the state byte <a class="addr" href="bits.html#v-129B">0x129B</a>). A corrected sensor byte inside the band between the bytes at <a class="addr" href="cal-diagnosis.html#c-D0C4">0xD0C4</a> and <a class="addr" href="cal-diagnosis.html#c-D0C3">0xD0C3</a> is what a cold or dead sensor gives: on entering the band a counter is loaded with the byte at <a class="addr" href="#c-D0C5">0xD0C5</a>, and if the signal stays in the band until it has run out, the ready bit is cleared. On leaving the band the counter is loaded with the byte at <a class="addr" href="#c-D0C6">0xD0C6</a>, and when that has run out the ready bit is set. Without the ready bit the controller does not run and the closed-loop release bit is cleared. <span class="badge disasm" title="0x87B7-0x87C5, 0x8855-0x88B1, 0x8583-0x8586, 0x8636; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -888,7 +890,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0C6">D0C6</a>.</p>
 </section>
 <section class="entry" id="c-D0C6">
-<h2>D0C6: O2 readiness time out of the band to ready</h2>
+<h2>D0C6: O2 readiness time out of the band to ready <a class="tocode" href="code.html#a-D0C6">full code</a></h2>
 <p>Single value, one byte. Bytes D0C6 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How the program finds out whether the oxygen sensor is awake. A signal that stays in the middle for a while means "not working yet", and the lambda control waits; once the signal has left the middle for a while the control may start. <span class="badge disasm" title="0x87B7-0x87C5, 0x8855-0x88B1, 0x8583-0x8586, 0x8636; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two bytes are the times that decide whether the sensor counts as working (bit 0 of the state byte <a class="addr" href="bits.html#v-129B">0x129B</a>). A corrected sensor byte inside the band between the bytes at <a class="addr" href="cal-diagnosis.html#c-D0C4">0xD0C4</a> and <a class="addr" href="cal-diagnosis.html#c-D0C3">0xD0C3</a> is what a cold or dead sensor gives: on entering the band a counter is loaded with the byte at <a class="addr" href="#c-D0C5">0xD0C5</a>, and if the signal stays in the band until it has run out, the ready bit is cleared. On leaving the band the counter is loaded with the byte at <a class="addr" href="#c-D0C6">0xD0C6</a>, and when that has run out the ready bit is set. Without the ready bit the controller does not run and the closed-loop release bit is cleared. <span class="badge disasm" title="0x87B7-0x87C5, 0x8855-0x88B1, 0x8583-0x8586, 0x8636; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -919,7 +921,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0C5">D0C5</a>.</p>
 </section>
 <section class="entry" id="c-D0C7">
-<h2>D0C7: O2 heater load threshold hysteresis</h2>
+<h2>D0C7: O2 heater load threshold hysteresis <a class="tocode" href="code.html#a-D0C7">full code</a></h2>
 <p>Single value, one byte. Bytes D0C7 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Above this load the same output changes over, and a little below it back again. <span class="badge disasm" title="0x5653-0x568C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A load threshold by engine speed for bit 1 of the output byte RA4, with its hysteresis. Once the heat model of <a href="cal-lambda-2.html#c-E2A4">the table at 0xE2A4</a> has reached its target, the bit is set when the load count RD5 is above the table value, and cleared when RD5 is at or below the table value minus the byte at <a class="addr" href="#c-D0C7">0xD0C7</a>. Between the two the bit keeps its state. The lambda controller does not read this table. <span class="badge disasm" title="0x5653-0x568C; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -948,7 +950,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="cal-lambda-2.html#c-E382">E382</a>.</p>
 </section>
 <section class="entry" id="c-D0C8">
-<h2>D0C8: Idle lambda adaptation step gain</h2>
+<h2>D0C8: Idle lambda adaptation step gain <a class="tocode" href="code.html#a-D0C8">full code</a></h2>
 <p>Single value, one byte. Bytes D0C8 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How fast the control unit learns, one value for idle and one for driving. <span class="badge disasm" title="0x8ABD-0x8B47; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The speed of learning: the byte at <a class="addr" href="#c-D0C8">0xD0C8</a> for the idle range, the byte at <a class="addr" href="#c-D0C9">0xD0C9</a> for the part-load range. In each pass the deviation (integrator minus neutral value plus part-load word minus the word being learned) is taken as a signed high byte, multiplied by half the gain byte and added to an accumulator. When the accumulator overflows, the learned word steps by 100h in that direction and the accumulator is cleared. In the part-load range the step is taken out of the integrator at the same time, so the fuel does not jump. <span class="badge disasm" title="0x8ABD-0x8B47; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -979,7 +981,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0C9">D0C9</a>.</p>
 </section>
 <section class="entry" id="c-D0C9">
-<h2>D0C9: Part-load lambda adaptation step gain</h2>
+<h2>D0C9: Part-load lambda adaptation step gain <a class="tocode" href="code.html#a-D0C9">full code</a></h2>
 <p>Single value, one byte. Bytes D0C9 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How fast the control unit learns, one value for idle and one for driving. <span class="badge disasm" title="0x8ABD-0x8B47; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The speed of learning: the byte at <a class="addr" href="#c-D0C8">0xD0C8</a> for the idle range, the byte at <a class="addr" href="#c-D0C9">0xD0C9</a> for the part-load range. In each pass the deviation (integrator minus neutral value plus part-load word minus the word being learned) is taken as a signed high byte, multiplied by half the gain byte and added to an accumulator. When the accumulator overflows, the learned word steps by 100h in that direction and the accumulator is cleared. In the part-load range the step is taken out of the integrator at the same time, so the fuel does not jump. <span class="badge disasm" title="0x8ABD-0x8B47; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1010,7 +1012,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0C8">D0C8</a>.</p>
 </section>
 <section class="entry" id="c-D0CA">
-<h2>D0CA: Idle additive adaptation, update interval</h2>
+<h2>D0CA: Idle additive adaptation, update interval <a class="tocode" href="code.html#a-D0CA">full code</a></h2>
 <p>Single value, one byte. Bytes D0CA (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How often the learned idle correction is updated. This correction is a fixed amount of fuel per time, so it weighs much at idle and hardly at high speed. <span class="badge disasm" title="0x8B47-0x8BAF; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The number of passes between two updates of the additive idle adaptation. In the idle range a counter falls by one per pass; when it reaches zero it is loaded with this byte and the word <a class="addr" href="../map/#/v/1296">0x1296</a> changes by the signed high byte of (idle word <a class="addr" href="../map/#/v/1290">0x1290</a> minus part-load word <a class="addr" href="../map/#/v/128A">0x128A</a>). From <a class="addr" href="../map/#/v/1296">0x1296</a> the code makes the additive term <a class="addr" href="../map/#/v/128C">0x128C</a> = <a class="addr" href="../map/#/v/1296">0x1296</a> x 1000 / (speed word / 4). <span class="badge disasm" title="0x8B47-0x8BAF; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1042,7 +1044,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: how the injection co-processor applies the byte it gets. Car check F06.</li></ul>
 </section>
 <section class="entry" id="c-D0CB">
-<h2>D0CB: Part-load adaptation range, load floor</h2>
+<h2>D0CB: Part-load adaptation range, load floor <a class="tocode" href="code.html#a-D0CB">full code</a></h2>
 <p>Single value, one byte. Bytes D0CB (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> When the control unit learns the mixture for driving: only at or above a set air mass and load. <span class="badge disasm" title="0x8BB0-0x8BDC; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two floors of the part-load learning range. The part-load adaptation (word <a class="addr" href="../map/#/v/128A">0x128A</a>, a factor on the fuel) is learned only while the air-mass word R8A is at or above the word at <a class="addr" href="#c-D044">0xD044</a> and the load count RD5 is at or above the byte at <a class="addr" href="#c-D0CB">0xD0CB</a>. <span class="badge disasm" title="0x8BB0-0x8BDC; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1072,7 +1074,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D044">D044</a>.</p>
 </section>
 <section class="entry" id="c-D0CC">
-<h2>D0CC: Idle adaptation range, rpm ceiling</h2>
+<h2>D0CC: Idle adaptation range, rpm ceiling <a class="tocode" href="code.html#a-D0CC">full code</a></h2>
 <p>Single value, one byte. Bytes D0CC (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> When the control unit learns the mixture for idle: only below 22 x 40 rpm = 880 rpm and below a set air mass. <span class="badge disasm" title="0x8BC5-0x8BDC; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two ceilings of the idle learning range. When the part-load range does not apply, the idle adaptation (word <a class="addr" href="../map/#/v/1290">0x1290</a> and the additive word <a class="addr" href="../map/#/v/1296">0x1296</a>) is learned while the speed count RD0 is below the byte at <a class="addr" href="#c-D0CC">0xD0CC</a> and the air-mass word R8A is below the word at <a class="addr" href="#c-D042">0xD042</a>. <span class="badge disasm" title="0x8BC5-0x8BDC; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1102,7 +1104,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D042">D042</a>.</p>
 </section>
 <section class="entry" id="c-D0CD">
-<h2>D0CD: Lambda adaptation coolant minimum</h2>
+<h2>D0CD: Lambda adaptation coolant minimum <a class="tocode" href="code.html#a-D0CD">full code</a></h2>
 <p>Single value, one byte. Bytes D0CD (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Nothing is learned while the engine is too cold or the intake air too hot. <span class="badge disasm" title="0x8BDF-0x8BF0, 0x8A99-0x8AAE; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Two temperature conditions of the lambda adaptation. Nothing is learned while the coolant count RD7 is at or below the byte at <a class="addr" href="#c-D0CD">0xD0CD</a> (bit 4 of RC4) or while the intake-air count RD3 is above the byte at <a class="addr" href="#c-D0CE">0xD0CE</a> (bit 6 of RC4). The fast control itself is not affected. <span class="badge disasm" title="0x8BDF-0x8BF0, 0x8A99-0x8AAE; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1132,7 +1134,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0CE">D0CE</a>.</p>
 </section>
 <section class="entry" id="c-D0CE">
-<h2>D0CE: Lambda adaptation intake-air maximum</h2>
+<h2>D0CE: Lambda adaptation intake-air maximum <a class="tocode" href="code.html#a-D0CE">full code</a></h2>
 <p>Single value, one byte. Bytes D0CE (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Nothing is learned while the engine is too cold or the intake air too hot. <span class="badge disasm" title="0x8BDF-0x8BF0, 0x8A99-0x8AAE; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Two temperature conditions of the lambda adaptation. Nothing is learned while the coolant count RD7 is at or below the byte at <a class="addr" href="#c-D0CD">0xD0CD</a> (bit 4 of RC4) or while the intake-air count RD3 is above the byte at <a class="addr" href="#c-D0CE">0xD0CE</a> (bit 6 of RC4). The fast control itself is not affected. <span class="badge disasm" title="0x8BDF-0x8BF0, 0x8A99-0x8AAE; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1162,7 +1164,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0CD">D0CD</a>.</p>
 </section>
 <section class="entry" id="c-D0CF">
-<h2>D0CF: Purge correction upper limit</h2>
+<h2>D0CF: Purge correction upper limit <a class="tocode" href="code.html#a-D0CF">full code</a></h2>
 <p>Single value, one byte. Bytes D0CF (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How much fuel the vapour from the tank (by documents) may stand for at most: between (144 - 128) / 128 = 12.5 % more and (109 - 128) / 128 = 14.8 % less injected fuel. <span class="badge disasm" title="0x8CC4-0x8CD1, 0x8E5B-0x8E90; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The upper and the lower limit of the learned purge correction, written as high byte plus 80h (80h is no correction). A correction at or above the byte at <a class="addr" href="#c-D0CF">0xD0CF</a> is set to that limit, one below the byte at <a class="addr" href="#c-D0D0">0xD0D0</a> to that limit. The byte at <a class="addr" href="#c-D0CF">0xD0CF</a> also ends the on-phase early, see <a href="#c-D046">0xD046</a>. On the factor scale of <a href="#c-D038">0xD038</a> the stock bytes 144 and 109 are +12.5 and -14.8 percent. <span class="badge disasm" title="0x8CC4-0x8CD1, 0x8E5B-0x8E90; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1192,7 +1194,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0D0">D0D0</a>.</p>
 </section>
 <section class="entry" id="c-D0D0">
-<h2>D0D0: Purge correction lower limit</h2>
+<h2>D0D0: Purge correction lower limit <a class="tocode" href="code.html#a-D0D0">full code</a></h2>
 <p>Single value, one byte. Bytes D0D0 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How much fuel the vapour from the tank (by documents) may stand for at most: between (144 - 128) / 128 = 12.5 % more and (109 - 128) / 128 = 14.8 % less injected fuel. <span class="badge disasm" title="0x8CC4-0x8CD1, 0x8E5B-0x8E90; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The upper and the lower limit of the learned purge correction, written as high byte plus 80h (80h is no correction). A correction at or above the byte at <a class="addr" href="#c-D0CF">0xD0CF</a> is set to that limit, one below the byte at <a class="addr" href="#c-D0D0">0xD0D0</a> to that limit. The byte at <a class="addr" href="#c-D0CF">0xD0CF</a> also ends the on-phase early, see <a href="#c-D046">0xD046</a>. On the factor scale of <a href="#c-D038">0xD038</a> the stock bytes 144 and 109 are +12.5 and -14.8 percent. <span class="badge disasm" title="0x8CC4-0x8CD1, 0x8E5B-0x8E90; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1222,7 +1224,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0CF">D0CF</a>.</p>
 </section>
 <section class="entry" id="c-D0D1">
-<h2>D0D1: Purge ramp direction threshold (integrator high byte)</h2>
+<h2>D0D1: Purge ramp direction threshold (integrator high byte) <a class="tocode" href="code.html#a-D0D1">full code</a></h2>
 <p>Single value, one byte. Bytes D0D1 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> When there is so much vapour from the tank (by documents) that the lambda control has to take away more than about a tenth of the fuel (115 / 128 = 0.90), the valve closes a little instead of opening further. <span class="badge disasm" title="0x8E22-0x8E3A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Decides the direction of the purge valve ramp while the purge correction is being learned. The high byte of the integrator is compared with this byte: at or above it the ramp rises by the word at <a class="addr" href="#c-D04C">0xD04C</a>, below it the ramp falls by the word at <a class="addr" href="#c-D04E">0xD04E</a>. A low integrator means the control is already taking much fuel away. <span class="badge disasm" title="0x8E22-0x8E3A; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1251,7 +1253,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the behaviour on a car with a loaded canister. Car check L03.</li></ul>
 </section>
 <section class="entry" id="c-D0D2">
-<h2>D0D2: Purge map value at idle</h2>
+<h2>D0D2: Purge map value at idle <a class="tocode" href="code.html#a-D0D2">full code</a></h2>
 <p>Single value, one byte. Bytes D0D2 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How far the tank-vent valve (by documents) opens at idle. Stock 0: not at all. <span class="badge disasm" title="0x8F3B-0x8F4C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The purge command value at idle. While the idle bit (bit 1 of RB6) is set this byte is used in place of the value of <a href="cal-lambda-2.html#c-E17A">the table at 0xE17A</a>. Stock 0: the command at idle is zero. <span class="badge disasm" title="0x8F3B-0x8F4C; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1280,7 +1282,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the valve duty of one count of the command. Car check L03.</li></ul>
 </section>
 <section class="entry" id="c-D0D3">
-<h2>D0D3: Purge coolant minimum</h2>
+<h2>D0D3: Purge coolant minimum <a class="tocode" href="code.html#a-D0D3">full code</a></h2>
 <p>Single value, one byte. Bytes D0D3 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The engine must be warmer than this before the tank is vented (by documents; the code shows only the output). <span class="badge disasm" title="0x8CF6-0x8D03; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The coolant count above which the tank purge is enabled. The enable bit (bit 3 of <a class="addr" href="bits.html#v-18A1">0x18A1</a>) is set only in the on-phase and with the coolant count RD7 above this byte. <span class="badge disasm" title="0x8CF6-0x8D03; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1309,7 +1311,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the coolant temperature of the stock count 154; the temperature formula is unproven. Car check T01.</li></ul>
 </section>
 <section class="entry" id="c-D0D4">
-<h2>D0D4: Purge correction learning rate</h2>
+<h2>D0D4: Purge correction learning rate <a class="tocode" href="code.html#a-D0D4">full code</a></h2>
 <p>Single value, one byte. Bytes D0D4 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How fast the control unit learns how much fuel the vented vapour brings. That the vapour comes from the tank is known from documents. <span class="badge disasm" title="0x8E3C-0x8E9D; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The learning rate of the purge correction. While learning, the correction word <a class="addr" href="../map/#/v/17CC">0x17CC</a> is moved towards (correction plus integrator) by this byte / 256 of the difference in each pass, and the change is taken out of the integrator. The step is skipped while the two high bytes are equal. <span class="badge disasm" title="0x8E3C-0x8E9D; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1339,7 +1341,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>A test finds the correction stepping by 10h for an integrator 1000h above neutral with the stock byte 1. <span class="badge sim" title="tests/test_proof_r7.py, check &#x27;purge: integrator +1000h&#x27;">sim e2</span></p>
 </section>
 <section class="entry" id="c-D105">
-<h2>D105: Minimum purge valve command</h2>
+<h2>D105: Minimum purge valve command <a class="tocode" href="code.html#a-D105">full code</a></h2>
 <p>Single value, one byte. Bytes D105 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The smallest opening of the tank-vent valve (by documents). A smaller one is sent as closed. <span class="badge disasm" title="0x8EBB-0x8EEB, 0x8D3C-0x8DAD; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The smallest purge command that is sent. The command (high byte of ramp x map value) below this byte is replaced by zero and bit 6 of <a class="addr" href="bits.html#v-18A1">0x18A1</a> is set, which at idle makes the code raise the ramp and fade the purge correction out. A command at or above this byte but below 5 is also sent as zero. <span class="badge disasm" title="0x8EBB-0x8EEB, 0x8D3C-0x8DAD; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1368,7 +1370,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the valve duty of one count of the command. Car check L03.</li></ul>
 </section>
 <section class="entry" id="c-D24C">
-<h2>D24C: Lambda integrator raised ceiling (lean check)</h2>
+<h2>D24C: Lambda integrator raised ceiling (lean check) <a class="tocode" href="code.html#a-D24C">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D24C-D24D (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> A wider upper limit of 45875 / 32768 = 1.40 for the case that the oxygen sensor shows lean all the time. If that is not enough either, a fault is stored. <span class="badge disasm" title="0x86DE-0x877F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A raised integrator ceiling for the case of a sensor signal that stays low. When the corrected sensor byte has been below the byte at <a class="addr" href="#c-D272">0xD272</a> for the whole count of its timer, the ceiling cell <a class="addr" href="../map/#/v/12A0">0x12A0</a> takes this word instead of the word at <a class="addr" href="#c-D250">0xD250</a>. Once the integrator has reached it, a second counter runs and at zero a fault is stored and the adaptations of that bank are cleared. Stock B333h is a factor of 1.40. <span class="badge disasm" title="0x86DE-0x877F; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1396,7 +1398,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the sensor voltage of one count of the sensor byte. Car check L01.</li></ul>
 </section>
 <section class="entry" id="c-D24E">
-<h2>D24E: Lambda integrator floor</h2>
+<h2>D24E: Lambda integrator floor <a class="tocode" href="code.html#a-D24E">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D24E-D24F (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How far the lambda control may lean out or enrich the mixture. The stock limits are 24576 / 32768 = 0.75, a quarter less fuel, and 40960 / 32768 = 1.25, a quarter more. If the control sits at a limit for long, a fault is stored. <span class="badge disasm" title="0x866F-0x8674, 0x88FB-0x899B; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The lowest and the highest value the lambda integrator may take. The word at <a class="addr" href="#c-D250">0xD250</a> is copied to the ceiling cell <a class="addr" href="../map/#/v/12A0">0x12A0</a> at the start of every pass and the integrator is held at that cell when it steps up; the word at <a class="addr" href="#c-D24E">0xD24E</a> is the floor when it steps down. While the integrator sits on a limit a counter (<a class="addr" href="../map/#/v/128E">0x128E</a>) runs down, and at zero a fault is stored; inside the limits the counter is loaded again. On the factor scale of <a href="#c-D038">0xD038</a> the stock words 6000h and A000h are 0.75 and 1.25. <span class="badge disasm" title="0x866F-0x8674, 0x88FB-0x899B; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1426,7 +1428,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D250">D250</a>.</p>
 </section>
 <section class="entry" id="c-D250">
-<h2>D250: Lambda integrator ceiling</h2>
+<h2>D250: Lambda integrator ceiling <a class="tocode" href="code.html#a-D250">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D250-D251 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How far the lambda control may lean out or enrich the mixture. The stock limits are 24576 / 32768 = 0.75, a quarter less fuel, and 40960 / 32768 = 1.25, a quarter more. If the control sits at a limit for long, a fault is stored. <span class="badge disasm" title="0x866F-0x8674, 0x88FB-0x899B; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The lowest and the highest value the lambda integrator may take. The word at <a class="addr" href="#c-D250">0xD250</a> is copied to the ceiling cell <a class="addr" href="../map/#/v/12A0">0x12A0</a> at the start of every pass and the integrator is held at that cell when it steps up; the word at <a class="addr" href="#c-D24E">0xD24E</a> is the floor when it steps down. While the integrator sits on a limit a counter (<a class="addr" href="../map/#/v/128E">0x128E</a>) runs down, and at zero a fault is stored; inside the limits the counter is loaded again. On the factor scale of <a href="#c-D038">0xD038</a> the stock words 6000h and A000h are 0.75 and 1.25. <span class="badge disasm" title="0x866F-0x8674, 0x88FB-0x899B; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1456,7 +1458,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D24E">D24E</a>.</p>
 </section>
 <section class="entry" id="c-D270">
-<h2>D270: Engine-speed breakpoint (RD0 count, stock 0x32 = 50 -&gt; 2000 rpm)</h2>
+<h2>D270: Engine-speed breakpoint (RD0 count, stock 0x32 = 50 -&gt; 2000 rpm) <a class="tocode" href="code.html#a-D270">full code</a></h2>
 <p>Single value, one byte. Bytes D270 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Part of the estimate of how hot the oxygen sensor is: above 50 x 40 rpm = 2000 rpm one part of it shrinks. <span class="badge disasm" title="0x55CA-0x560B; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>An engine-speed count in the sensor heat model byte <a class="addr" href="../map/#/v/18B4">0x18B4</a>. One term of the model is added in full while the speed count RD0 is at or below this byte; above it the term is multiplied by this byte and divided by RD0, so it shrinks as the speed rises. It is not a fault threshold. <span class="badge disasm" title="0x55CA-0x560B; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1485,7 +1487,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: what the two terms of the model stand for physically; the model byte is only compared with the byte at <a class="addr" href="#c-D278">0xD278</a>. Car check L02.</li></ul>
 </section>
 <section class="entry" id="c-D271">
-<h2>D271: O2 high limit in raw A/D counts (stock 0xED = 237)</h2>
+<h2>D271: O2 high limit in raw A/D counts (stock 0xED = 237) <a class="tocode" href="code.html#a-D271">full code</a></h2>
 <p>Single value, one byte. Bytes D271 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> What counts as an impossible signal of the oxygen sensor: a signal that is too high for longer than a set time stores a fault. One that is too low for that long first lets the control add more fuel (<a href="#c-D24C">0xD24C</a>); the fault follows only if that is not enough. <span class="badge disasm" title="0x86A9-0x877F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two bytes bound the plausible range of the corrected sensor byte. A byte above the one at <a class="addr" href="#c-D271">0xD271</a> runs a counter down and at zero stores a fault and clears the adaptations of that bank. A byte below the one at <a class="addr" href="#c-D272">0xD272</a> runs a second counter down; when that is at zero the integrator ceiling is raised to the word at <a class="addr" href="#c-D24C">0xD24C</a>. A byte between the two loads the counters again. The low test is skipped, and the counters are loaded, while the start flag or one of three other state bits is set. <span class="badge disasm" title="0x86A9-0x877F; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1515,7 +1517,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D272">D272</a>.</p>
 </section>
 <section class="entry" id="c-D272">
-<h2>D272: O2 low limit in raw A/D counts (stock 0x41 = 65)</h2>
+<h2>D272: O2 low limit in raw A/D counts (stock 0x41 = 65) <a class="tocode" href="code.html#a-D272">full code</a></h2>
 <p>Single value, one byte. Bytes D272 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> What counts as an impossible signal of the oxygen sensor: a signal that is too high for longer than a set time stores a fault. One that is too low for that long first lets the control add more fuel (<a href="#c-D24C">0xD24C</a>); the fault follows only if that is not enough. <span class="badge disasm" title="0x86A9-0x877F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two bytes bound the plausible range of the corrected sensor byte. A byte above the one at <a class="addr" href="#c-D271">0xD271</a> runs a counter down and at zero stores a fault and clears the adaptations of that bank. A byte below the one at <a class="addr" href="#c-D272">0xD272</a> runs a second counter down; when that is at zero the integrator ceiling is raised to the word at <a class="addr" href="#c-D24C">0xD24C</a>. A byte between the two loads the counters again. The low test is skipped, and the counters are loaded, while the start flag or one of three other state bits is set. <span class="badge disasm" title="0x86A9-0x877F; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1545,7 +1547,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D271">D271</a>.</p>
 </section>
 <section class="entry" id="c-D278">
-<h2>D278: O2 model threshold for the no-activity check</h2>
+<h2>D278: O2 model threshold for the no-activity check <a class="tocode" href="code.html#a-D278">full code</a></h2>
 <p>Single value, one byte. Bytes D278 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The program works out how hot the oxygen sensor should be. Only a sensor that should be warm by now can be reported as dead. <span class="badge disasm" title="0x87EF-0x8810, 0x884B-0x8850; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A threshold on the sensor heat model byte <a class="addr" href="../map/#/v/18B4">0x18B4</a>. The counter of the "no activity" fault runs only while the sensor signal is in the dead band and the model byte is above this byte; at or below it the counter is loaded again. So a sensor that the model takes as still cold is not reported. <span class="badge disasm" title="0x87EF-0x8810, 0x884B-0x8850; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1883,7 +1885,12 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
         var wr = bl[k].wrap.getBoundingClientRect();
         it.h += r.top - wr.top;
       }
-      if (/^H[1-6]$/.test(t)) { it.keep = true; prevHead = e.textContent; }
+      if (/^H[1-6]$/.test(t)) {
+        it.keep = true;
+        var hd = e.cloneNode(true), tc = hd.querySelector('a.tocode');     /* the link to the full code is no part of the title */
+        if (tc) tc.remove();
+        prevHead = hd.textContent.trim();
+      }
       else if (t === 'TABLE') {
         var rows = [];
         for (var b = 0; b < e.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(e.tBodies[b].rows));

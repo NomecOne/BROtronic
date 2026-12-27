@@ -14,6 +14,7 @@ a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-
 @media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
 @media screen and (max-width:760px){figure{overflow-x:auto}figure svg{max-width:none}}
 .pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
+a.tocode{font:normal 12px system-ui,sans-serif;margin-left:.6em;white-space:nowrap}
 .rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
 @media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
 </style><style>/* Book reader. Every rule applies only once reader.js has set html.rd, and only on screen:
@@ -100,7 +101,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="cal-idle" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 7. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="cal-idle" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 8. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -160,6 +161,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="prog-9000.html">Program 9000-9FFF</a>
 <a href="prog-a000.html">Program A000-AFFF</a>
 <a href="prog-b000.html">Program B000-D001</a>
+<a href="code.html">The full code: ROM, assembly, readable</a>
 <h2>Part IV: Appendices</h2>
 <a href="appendix-a.html">Appendix A: Table index</a>
 <a href="appendix-b.html">Appendix B: Routines</a>
@@ -174,7 +176,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h1>Calibration reference: idle (part 1 of 3)</h1>
 <p>36 entries in address order, D00D to D490. How to read an entry: <a href="cal-index.html">Calibration reference</a>. Other parts of this subsystem: <a href="cal-idle-2.html">part 2</a>, <a href="cal-idle-3.html">part 3</a>.</p>
 <section class="entry" id="c-D00D">
-<h2>D00D: Switch byte: Input polarity, port 0x0440</h2>
+<h2>D00D: Switch byte: Input polarity, port 0x0440 <a class="tocode" href="code.html#a-D00D">full code</a></h2>
 <p>Switch byte with 1 named switch(es); every bit is in the table below. Bytes D00D (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Tells the program which input lines are active when the port reads 0. What the level on the wire is then was not measured. Each bit turns one of eight input lines round. <span class="badge disasm" title="0x3B2E-0x3B38, 0x3BC8-0x3BD2, 0x4D76-0x4D8A, 0x4DB9-0x4DCD, 0x4E0C-0x4E33, 0x9172-0x9196, 0x93F3-0x9417, 0x94F3-0x9525; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Each set bit of this byte inverts one line of the input port <a class="addr" href="bits.html#v-0440">0x0440</a>: every read of the port in the listing is followed by an exclusive-or with the byte. The reader at 0x94F3 then takes a line into the input byte R9C only when three reads in a row agree. Bits 0 and 3 are set in the stock byte. <span class="badge disasm" title="0x3B2E-0x3B38, 0x3BC8-0x3BD2, 0x4D76-0x4D8A, 0x4DB9-0x4DCD, 0x4E0C-0x4E33, 0x9172-0x9196, 0x93F3-0x9417, 0x94F3-0x9525; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -218,7 +220,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: what each line of port <a class="addr" href="bits.html#v-0440">0x0440</a> is wired to; the code names no device. Car checks G01 (line 0), G02 (lines 3 and 4), P02 (line 5) and G03 (lines 5 to 7).</li></ul>
 </section>
 <section class="entry" id="c-D08F">
-<h2>D08F: Retard on a request (S_9DD5), rpm offset for the fast ramp-out (document-level name: shift retard)</h2>
+<h2>D08F: Retard on a request (S_9DD5), rpm offset for the fast ramp-out (document-level name: shift retard) <a class="tocode" href="code.html#a-D08F">full code</a></h2>
 <p>Single value, one byte. Bytes D08F (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Chooses how fast the spark goes back to normal after a request for later spark (by documents, from the gearbox). <span class="badge disasm" title="0x9DD5-0x9F24; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Chooses between two speeds of the ramp that brings the spark value <a class="addr" href="../map/#/v/189F">0x189F</a> back after input bit R9D.0 has gone. On the first pass after the input clears, the engine speed count RD0 minus this byte is compared with the speed count kept in <a class="addr" href="../map/#/v/15EA">0x15EA</a> when the input came on: if it is lower, bit 1 of RC6 is set and the ramp uses the divisor <a class="addr" href="cal-ignition.html#c-D090">0xD090</a>, otherwise the bit is cleared and the ramp uses <a class="addr" href="cal-ignition.html#c-D091">0xD091</a>. With the stock 0 the present speed is compared with the kept speed as it is. <span class="badge disasm" title="0x9DD5-0x9F24; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -248,7 +250,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: what the input bit R9D.0 is wired to (a gearbox request to cut the spark is a working reading only). Car check G03.</li></ul>
 </section>
 <section class="entry" id="c-D09C">
-<h2>D09C: Valve term 1580 filter rate</h2>
+<h2>D09C: Valve term 1580 filter rate <a class="tocode" href="code.html#a-D09C">full code</a></h2>
 <p>Single value, one byte. Bytes D09C (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How fast the extra idle air for the air conditioning comes and goes. <span class="badge disasm" title="0x62EE-0x6305, 0x360B-0x363C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The rate at which the term word <a class="addr" href="../map/#/v/1580">0x1580</a> of the idle air feed-forward (the term for input bit R9C.4) follows its target: for each count of <a class="addr" href="../map/#/v/1537">0x1537</a> the word moves by this byte / 256 of the remaining gap and is set to the target once the high bytes are equal. The target is zero, the byte <a class="addr" href="#c-D0A0">0xD0A0</a> or <a class="addr" href="#c-D0A1">0xD0A1</a>, or the table <a class="addr" href="cal-idle-2.html#c-E3A8">0xE3A8</a> or <a class="addr" href="cal-idle-2.html#c-E3B2">0xE3B2</a>, by the state. <span class="badge disasm" title="0x62EE-0x6305, 0x360B-0x363C; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -277,7 +279,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A larger byte makes the term come and go in fewer counts; 0 freezes the term unless it is cut by <a class="addr" href="#c-D0A0">0xD0A0</a> or <a class="addr" href="#c-D0A1">0xD0A1</a> or set by <a class="addr" href="#c-D0A2">0xD0A2</a>. <span class="badge disasm" title="0x62EE-0x6305, 0x360B-0x363C; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D09D">
-<h2>D09D: Valve term 157E filter rate</h2>
+<h2>D09D: Valve term 157E filter rate <a class="tocode" href="code.html#a-D09D">full code</a></h2>
 <p>Single value, one byte. Bytes D09D (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Extra idle air while the gearbox input is on, by engine temperature, and how fast it comes and goes. Which wire that input is on the car is not proven. <span class="badge disasm" title="0x612B-0x6142, 0x6214-0x6242; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>An extra part of the idle air feed-forward while flag RBA.2 is set (bit 6 of <a class="addr" href="cal-lambda.html#c-D00B">0xD00B</a> and input bit R9C.0). The term word <a class="addr" href="../map/#/v/157E">0x157E</a> moves toward the value of <a class="addr" href="cal-idle-3.html#c-E436">0xE436</a> (by coolant count RD7) while the flag is set and toward zero while it is clear, by <a class="addr" href="#c-D09D">0xD09D</a> / 256 of the remaining gap for each count of <a class="addr" href="../map/#/v/1537">0x1537</a>. Its high byte is added to the feed-forward sum, in air demand counts. <span class="badge disasm" title="0x612B-0x6142, 0x6214-0x6242; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -308,7 +310,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="cal-idle-3.html#c-E436">E436</a>.</p>
 </section>
 <section class="entry" id="c-D09E">
-<h2>D09E: Base position 157C opening filter rate</h2>
+<h2>D09E: Base position 157C opening filter rate <a class="tocode" href="code.html#a-D09E">full code</a></h2>
 <p>Single value, one byte. Bytes D09E (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How fast the basic opening of the idle valve follows its table. A larger opening is taken over at one rate, a smaller one at another, and the way down after a start has its own table. <span class="badge disasm" title="0x61AF-0x6211, 0x360B-0x363C, 0x5022-0x5037; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The rates at which the base word <a class="addr" href="../map/#/v/157C">0x157C</a> follows its target outside the start phase. For each count of <a class="addr" href="../map/#/v/1537">0x1537</a> the word moves by rate / 256 of the remaining gap, and it is set to the target once the high bytes are equal. <a class="addr" href="#c-D09E">0xD09E</a> is the rate when the target is at or above the base. <a class="addr" href="cal-idle-2.html#c-D931">0xD931</a> (by coolant count RD7) is the rate when the target is below it, except that <a class="addr" href="cal-idle-2.html#c-D925">0xD925</a> (by coolant count RD7) is used while bit 5 of RC1 is set and the base is 4 counts or more above the target. <span class="badge disasm" title="0x61AF-0x6211, 0x360B-0x363C, 0x5022-0x5037; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -339,7 +341,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="cal-idle-2.html#c-D925">D925</a>, <a href="cal-idle-2.html#c-D931">D931</a>.</p>
 </section>
 <section class="entry" id="c-D09F">
-<h2>D09F: 1582 throttle term decay</h2>
+<h2>D09F: 1582 throttle term decay <a class="tocode" href="code.html#a-D09F">full code</a></h2>
 <p>Single value, one byte. Bytes D09F (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Opens the idle valve along with the throttle and closes it slowly after you let go of the pedal. <span class="badge disasm" title="0x612B-0x6142, 0x630D-0x6361; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>An extra part of the idle air feed-forward that follows the throttle. <a class="addr" href="cal-idle-3.html#c-E45C">0xE45C</a> gives the term by the throttle counts above the closed position. When its value is at or above the stored term word <a class="addr" href="../map/#/v/1582">0x1582</a>, the term is set to the value at once; when it is lower, the term falls by 8 times <a class="addr" href="#c-D09F">0xD09F</a> for each count of <a class="addr" href="../map/#/v/1536">0x1536</a> (in 256ths of an air demand count) and never below the table value. So the air added by an open throttle is taken away gradually after the throttle closes. <span class="badge disasm" title="0x612B-0x6142, 0x630D-0x6361; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -371,7 +373,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="cal-idle-3.html#c-E45C">E45C</a>.</p>
 </section>
 <section class="entry" id="c-D0A0">
-<h2>D0A0: Limit of 1580 high byte, RBA.2 clear (document-level name: no drive)</h2>
+<h2>D0A0: Limit of 1580 high byte, RBA.2 clear (document-level name: no drive) <a class="tocode" href="code.html#a-D0A0">full code</a></h2>
 <p>Single value, one byte. Bytes D0A0 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Extra idle air while the air-conditioning input is on but the request for its compressor is not accepted. The names come from documents. <span class="badge disasm" title="0x6242-0x6305; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The size of the extra part of the idle air feed-forward for input bit R9C.4 outside the state of bit 6 of RBC: <a class="addr" href="#c-D0A0">0xD0A0</a> while flag RBA.2 is clear, <a class="addr" href="#c-D0A1">0xD0A1</a> while it is set (bit 6 of <a class="addr" href="cal-lambda.html#c-D00B">0xD00B</a> and input bit R9C.0). With R9C.4 set and bit 6 of RBC clear, the term word <a class="addr" href="../map/#/v/1580">0x1580</a> moves toward the byte (as high byte) at the rate of <a class="addr" href="#c-D09C">0xD09C</a> and its high byte is never left above the byte. With R9C.4 clear the high byte is cut to the byte in the same way and the term then moves toward zero, except in the state that uses the table <a class="addr" href="cal-idle-2.html#c-E3A8">0xE3A8</a> or <a class="addr" href="cal-idle-2.html#c-E3B2">0xE3B2</a> (bit 6 of RBC and bit 2 of RC1 both set). <span class="badge disasm" title="0x6242-0x6305; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -403,7 +405,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0A1">D0A1</a>.</p>
 </section>
 <section class="entry" id="c-D0A1">
-<h2>D0A1: Limit of 1580 high byte, RBA.2 set (document-level name: drive)</h2>
+<h2>D0A1: Limit of 1580 high byte, RBA.2 set (document-level name: drive) <a class="tocode" href="code.html#a-D0A1">full code</a></h2>
 <p>Single value, one byte. Bytes D0A1 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Extra idle air while the air-conditioning input is on but the request for its compressor is not accepted. The names come from documents. <span class="badge disasm" title="0x6242-0x6305; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The size of the extra part of the idle air feed-forward for input bit R9C.4 outside the state of bit 6 of RBC: <a class="addr" href="#c-D0A0">0xD0A0</a> while flag RBA.2 is clear, <a class="addr" href="#c-D0A1">0xD0A1</a> while it is set (bit 6 of <a class="addr" href="cal-lambda.html#c-D00B">0xD00B</a> and input bit R9C.0). With R9C.4 set and bit 6 of RBC clear, the term word <a class="addr" href="../map/#/v/1580">0x1580</a> moves toward the byte (as high byte) at the rate of <a class="addr" href="#c-D09C">0xD09C</a> and its high byte is never left above the byte. With R9C.4 clear the high byte is cut to the byte in the same way and the term then moves toward zero, except in the state that uses the table <a class="addr" href="cal-idle-2.html#c-E3A8">0xE3A8</a> or <a class="addr" href="cal-idle-2.html#c-E3B2">0xE3B2</a> (bit 6 of RBC and bit 2 of RC1 both set). <span class="badge disasm" title="0x6242-0x6305; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -435,7 +437,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0A0">D0A0</a>.</p>
 </section>
 <section class="entry" id="c-D0A2">
-<h2>D0A2: Kick when input R9C.4 is on as the request on input R9C.3 is accepted (document-level name: A/C engage)</h2>
+<h2>D0A2: Kick when input R9C.4 is on as the request on input R9C.3 is accepted (document-level name: A/C engage) <a class="tocode" href="code.html#a-D0A2">full code</a></h2>
 <p>Single value, one byte. Bytes D0A2 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> A short extra push of idle air when the compressor request is accepted and the air-conditioning input is on. The names come from documents. <span class="badge disasm" title="0x6242-0x6305; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A one-pass jump of the term word <a class="addr" href="../map/#/v/1580">0x1580</a> when input bit R9C.4 and bit 6 of RBC first come together. On the first pass with both set (bit 2 of RC1 still clear) the high byte of <a class="addr" href="../map/#/v/1580">0x1580</a> is set to <a class="addr" href="#c-D0A2">0xD0A2</a> at once, with the low byte zero, and <a class="addr" href="#c-D0A2">0xD0A2</a> is added to the feed-forward sum of that pass; from the next pass the term moves toward the table <a class="addr" href="cal-idle-2.html#c-E3A8">0xE3A8</a> or <a class="addr" href="cal-idle-2.html#c-E3B2">0xE3B2</a>. <span class="badge disasm" title="0x6242-0x6305; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -465,7 +467,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0A3">D0A3</a>.</p>
 </section>
 <section class="entry" id="c-D0A3">
-<h2>D0A3: Kick window reload while input R9C.4 is off (document-level name: A/C)</h2>
+<h2>D0A3: Kick window reload while input R9C.4 is off (document-level name: A/C) <a class="tocode" href="code.html#a-D0A3">full code</a></h2>
 <p>Single value, one byte. Bytes D0A3 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> A short extra push of idle air when the compressor request is accepted and the air-conditioning input is on. The names come from documents. <span class="badge disasm" title="0x6242-0x6305; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A one-pass jump of the term word <a class="addr" href="../map/#/v/1580">0x1580</a> when input bit R9C.4 and bit 6 of RBC first come together. On the first pass with both set (bit 2 of RC1 still clear) the high byte of <a class="addr" href="../map/#/v/1580">0x1580</a> is set to <a class="addr" href="#c-D0A2">0xD0A2</a> at once, with the low byte zero, and <a class="addr" href="#c-D0A2">0xD0A2</a> is added to the feed-forward sum of that pass; from the next pass the term moves toward the table <a class="addr" href="cal-idle-2.html#c-E3A8">0xE3A8</a> or <a class="addr" href="cal-idle-2.html#c-E3B2">0xE3B2</a>. <span class="badge disasm" title="0x6242-0x6305; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -497,7 +499,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0A2">D0A2</a>.</p>
 </section>
 <section class="entry" id="c-D0A4">
-<h2>D0A4: Speed error that resets the integrator</h2>
+<h2>D0A4: Speed error that resets the integrator <a class="tocode" href="code.html#a-D0A4">full code</a></h2>
 <p>Single value, one byte. Bytes D0A4 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> When the engine is far too slow, more than 16 x 10 rpm = 160 rpm, and the idle control has closed the valve below its middle position, that closing is thrown away at once. <span class="badge disasm" title="0xA2CB-0xA2E2; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A speed error, in counts of <a class="addr" href="../map/#/v/188B">0x188B</a>, above which a negative integrator is thrown away. When the speed is below the working target by more than this byte and the integrator <a class="addr" href="../map/#/v/157A">0x157A</a> is at or below 8000h, the integrator is set to 8000h, so the controller starts from neutral and not from a value below it. <span class="badge disasm" title="0xA2CB-0xA2E2; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -524,7 +526,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A smaller byte resets a negative integrator at a smaller drop of the speed; FFh never resets it. <span class="badge disasm" title="0xA2CB-0xA2E2; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D0A5">
-<h2>D0A5: Minimum target with input R9C.4 set, RBA.2 clear (document-level name: not in drive)</h2>
+<h2>D0A5: Minimum target with input R9C.4 set, RBA.2 clear (document-level name: not in drive) <a class="tocode" href="code.html#a-D0A5">full code</a></h2>
 <p>Single value, one byte. Bytes D0A5 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The lowest idle speed with the air-conditioning input on and the gearbox input off: 74 x 10 rpm = 740 rpm. The names of the inputs come from documents. <span class="badge disasm" title="0xA171-0xA186; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A lower limit of the idle target in one state only: flag RBA.2 clear, start phase over (bit 2 of RB6 clear) and input bit R9C.4 set. There the target taken from <a class="addr" href="cal-idle-3.html#c-E4A4">0xE4A4</a> is raised to this byte when it is below it; the unit is the count of <a class="addr" href="../map/#/v/188B">0x188B</a>, like the target tables. <span class="badge disasm" title="0xA171-0xA186; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -552,7 +554,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: what the input bit R9C.4 is wired to; only its readers were read. Car check G02.</li></ul>
 </section>
 <section class="entry" id="c-D0A6">
-<h2>D0A6: Cap of the speed-follow floor</h2>
+<h2>D0A6: Cap of the speed-follow floor <a class="tocode" href="code.html#a-D0A6">full code</a></h2>
 <p>Single value, one byte. Bytes D0A6 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Lets the engine come down gently to idle. The target follows just under the falling engine speed, at 237 / 256 = 93 % of it, instead of jumping to the idle speed, and starts at 176 x 10 rpm = 1760 rpm at most. <span class="badge disasm" title="0xA1AB-0xA1F6; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Together they make a floor under the working idle target that follows the engine speed down. The floor is the speed byte <a class="addr" href="../map/#/v/188B">0x188B</a> times <a class="addr" href="#c-D0AA">0xD0AA</a> divided by 256 (whole counts), and never more than <a class="addr" href="#c-D0A6">0xD0A6</a>. Whenever the working target RAB is at or below this floor it is set to the floor, so after a blip of the throttle the target starts just under the speed the engine has and not at the table value. <span class="badge disasm" title="0xA1AB-0xA1F6; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -580,7 +582,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0AA">D0AA</a>.</p>
 </section>
 <section class="entry" id="c-D0A7">
-<h2>D0A7: Integrator relax rate, speed above target</h2>
+<h2>D0A7: Integrator relax rate, speed above target <a class="tocode" href="code.html#a-D0A7">full code</a></h2>
 <p>Single value, one byte. Bytes D0A7 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Brings the idle control back to its middle position while the engine is not idling. <span class="badge disasm" title="0xA25E-0xA2CB, 0x3606-0x363C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>They pull the idle integrator <a class="addr" href="../map/#/v/157A">0x157A</a> back while the engine is not in the plain idle state, that is while bit 5 of RB7 is clear and at least one of these holds: bit 1 of RB6 (the idle flag) clear, bit 1 of RC7 set, bit 3 of RC1 set. With the speed above the working target, each pass moves the integrator toward 8000h by <a class="addr" href="#c-D0A7">0xD0A7</a> / 256 of the gap and makes no step from <a class="addr" href="cal-idle-2.html#c-D578">0xD578</a>. <span class="badge disasm" title="0xA25E-0xA2CB, 0x3606-0x363C; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -612,7 +614,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0A8">D0A8</a>, <a href="#c-D0AD">D0AD</a>.</p>
 </section>
 <section class="entry" id="c-D0A8">
-<h2>D0A8: Integrator relax rate, after the D0AD delay</h2>
+<h2>D0A8: Integrator relax rate, after the D0AD delay <a class="tocode" href="code.html#a-D0A8">full code</a></h2>
 <p>Single value, one byte. Bytes D0A8 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Brings the idle control back to its middle position while the engine is not idling. <span class="badge disasm" title="0xA25E-0xA2CB, 0x3606-0x363C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>They pull the idle integrator <a class="addr" href="../map/#/v/157A">0x157A</a> back while the engine is not in the plain idle state, that is while bit 5 of RB7 is clear and at least one of these holds: bit 1 of RB6 (the idle flag) clear, bit 1 of RC7 set, bit 3 of RC1 set. With the speed above the working target, each pass moves the integrator toward 8000h by <a class="addr" href="#c-D0A7">0xD0A7</a> / 256 of the gap and makes no step from <a class="addr" href="cal-idle-2.html#c-D578">0xD578</a>. <span class="badge disasm" title="0xA25E-0xA2CB, 0x3606-0x363C; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -644,7 +646,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0A7">D0A7</a>, <a href="#c-D0AD">D0AD</a>.</p>
 </section>
 <section class="entry" id="c-D0A9">
-<h2>D0A9: Minimum idle air demand byte</h2>
+<h2>D0A9: Minimum idle air demand byte <a class="tocode" href="code.html#a-D0A9">full code</a></h2>
 <p>Single value, one byte. Bytes D0A9 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The smallest air demand at idle. The stock value of 0 sets no limit. <span class="badge disasm" title="0xA3CD-0xA415; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The lowest value of the air demand count <a class="addr" href="../map/#/v/188C">0x188C</a>. The demand is the high byte of twice (working value minus 8000h plus 128 times the feed-forward <a class="addr" href="../map/#/v/1887">0x1887</a>), zero when that sum is not above 8000h; a result at or below this byte is replaced by the byte. The stock byte is 0, so nothing is raised. <span class="badge disasm" title="0xA3CD-0xA415; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -672,7 +674,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: how much air one air demand count is. Car check I01.</li></ul>
 </section>
 <section class="entry" id="c-D0AA">
-<h2>D0AA: Speed-follow floor factor</h2>
+<h2>D0AA: Speed-follow floor factor <a class="tocode" href="code.html#a-D0AA">full code</a></h2>
 <p>Single value, one byte. Bytes D0AA (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Lets the engine come down gently to idle. The target follows just under the falling engine speed, at 237 / 256 = 93 % of it, instead of jumping to the idle speed, and starts at 176 x 10 rpm = 1760 rpm at most. <span class="badge disasm" title="0xA1AB-0xA1F6; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Together they make a floor under the working idle target that follows the engine speed down. The floor is the speed byte <a class="addr" href="../map/#/v/188B">0x188B</a> times <a class="addr" href="#c-D0AA">0xD0AA</a> divided by 256 (whole counts), and never more than <a class="addr" href="#c-D0A6">0xD0A6</a>. Whenever the working target RAB is at or below this floor it is set to the floor, so after a blip of the throttle the target starts just under the speed the engine has and not at the table value. <span class="badge disasm" title="0xA1AB-0xA1F6; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -700,7 +702,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0A6">D0A6</a>.</p>
 </section>
 <section class="entry" id="c-D0AB">
-<h2>D0AB: Controller authority above neutral</h2>
+<h2>D0AB: Controller authority above neutral <a class="tocode" href="code.html#a-D0AB">full code</a></h2>
 <p>Single value, one byte. Bytes D0AB (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How far the idle control may open or close the valve around the value the tables give. It can add up to 24 counts and take away up to 16. <span class="badge disasm" title="0xA387-0xA3EC; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The band in which the idle controller may move the air demand around the feed-forward <a class="addr" href="../map/#/v/1887">0x1887</a>. The working value (integrator plus the part of <a class="addr" href="cal-idle-2.html#c-D588">0xD588</a>) is cut to 8000h plus half of <a class="addr" href="#c-D0AB">0xD0AB</a> times 256 at the top and to 8000h minus half of <a class="addr" href="#c-D0AC">0xD0AC</a> times 256 at the bottom; the halves are whole numbers. As the output doubles the distance from 8000h, the controller can add about <a class="addr" href="#c-D0AB">0xD0AB</a> air demand counts and take away about <a class="addr" href="#c-D0AC">0xD0AC</a>: stock 25 gives 8C00h or 24 counts up, stock 16 gives 7800h or 16 counts down. <span class="badge disasm" title="0xA387-0xA3EC; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -729,7 +731,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0AC">D0AC</a>.</p>
 </section>
 <section class="entry" id="c-D0AC">
-<h2>D0AC: Controller authority below neutral</h2>
+<h2>D0AC: Controller authority below neutral <a class="tocode" href="code.html#a-D0AC">full code</a></h2>
 <p>Single value, one byte. Bytes D0AC (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How far the idle control may open or close the valve around the value the tables give. It can add up to 24 counts and take away up to 16. <span class="badge disasm" title="0xA387-0xA3EC; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The band in which the idle controller may move the air demand around the feed-forward <a class="addr" href="../map/#/v/1887">0x1887</a>. The working value (integrator plus the part of <a class="addr" href="cal-idle-2.html#c-D588">0xD588</a>) is cut to 8000h plus half of <a class="addr" href="#c-D0AB">0xD0AB</a> times 256 at the top and to 8000h minus half of <a class="addr" href="#c-D0AC">0xD0AC</a> times 256 at the bottom; the halves are whole numbers. As the output doubles the distance from 8000h, the controller can add about <a class="addr" href="#c-D0AB">0xD0AB</a> air demand counts and take away about <a class="addr" href="#c-D0AC">0xD0AC</a>: stock 25 gives 8C00h or 24 counts up, stock 16 gives 7800h or 16 counts down. <span class="badge disasm" title="0xA387-0xA3EC; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -758,7 +760,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0AB">D0AB</a>.</p>
 </section>
 <section class="entry" id="c-D0AD">
-<h2>D0AD: Delay before the integrator relaxes, speed below target</h2>
+<h2>D0AD: Delay before the integrator relaxes, speed below target <a class="tocode" href="code.html#a-D0AD">full code</a></h2>
 <p>Single value, one byte. Bytes D0AD (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Brings the idle control back to its middle position while the engine is not idling. <span class="badge disasm" title="0xA25E-0xA2CB, 0x3606-0x363C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>They pull the idle integrator <a class="addr" href="../map/#/v/157A">0x157A</a> back while the engine is not in the plain idle state, that is while bit 5 of RB7 is clear and at least one of these holds: bit 1 of RB6 (the idle flag) clear, bit 1 of RC7 set, bit 3 of RC1 set. With the speed above the working target, each pass moves the integrator toward 8000h by <a class="addr" href="#c-D0A7">0xD0A7</a> / 256 of the gap and makes no step from <a class="addr" href="cal-idle-2.html#c-D578">0xD578</a>. <span class="badge disasm" title="0xA25E-0xA2CB, 0x3606-0x363C; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -790,7 +792,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0A7">D0A7</a>, <a href="#c-D0A8">D0A8</a>.</p>
 </section>
 <section class="entry" id="c-D0AE">
-<h2>D0AE: Minimum of the high byte of word R22 (document-level name: minimum valve duty)</h2>
+<h2>D0AE: Minimum of the high byte of word R22 (document-level name: minimum valve duty) <a class="tocode" href="code.html#a-D0AE">full code</a></h2>
 <p>Single value, one byte. Bytes D0AE (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The smallest and the largest signal for the idle valve, about 10 % and 90 %. <span class="badge disasm" title="0xA43B-0xA478; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The lower limit (<a class="addr" href="#c-D0AE">0xD0AE</a>) and the upper limit (<a class="addr" href="#c-D0AF">0xD0AF</a>) of the high byte of the idle actuator output after the curve <a class="addr" href="#c-D490">0xD490</a>. A high byte at or below <a class="addr" href="#c-D0AE">0xD0AE</a> is replaced by it, one above <a class="addr" href="#c-D0AF">0xD0AF</a> by <a class="addr" href="#c-D0AF">0xD0AF</a>, and the low byte is cleared in both cases. The word is then multiplied by 5000 / 65536 and held between 500 and 4500 before it is stored to <a class="addr" href="../map/#/v/0084">0x0084</a>; the stock bytes 26 and 230 give 507 and 4492, just inside those fixed limits. <span class="badge disasm" title="0xA43B-0xA478; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -819,7 +821,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0AF">D0AF</a>.</p>
 </section>
 <section class="entry" id="c-D0AF">
-<h2>D0AF: Maximum of the high byte of word R22 (document-level name: maximum valve duty)</h2>
+<h2>D0AF: Maximum of the high byte of word R22 (document-level name: maximum valve duty) <a class="tocode" href="code.html#a-D0AF">full code</a></h2>
 <p>Single value, one byte. Bytes D0AF (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The smallest and the largest signal for the idle valve, about 10 % and 90 %. <span class="badge disasm" title="0xA43B-0xA478; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The lower limit (<a class="addr" href="#c-D0AE">0xD0AE</a>) and the upper limit (<a class="addr" href="#c-D0AF">0xD0AF</a>) of the high byte of the idle actuator output after the curve <a class="addr" href="#c-D490">0xD490</a>. A high byte at or below <a class="addr" href="#c-D0AE">0xD0AE</a> is replaced by it, one above <a class="addr" href="#c-D0AF">0xD0AF</a> by <a class="addr" href="#c-D0AF">0xD0AF</a>, and the low byte is cleared in both cases. The word is then multiplied by 5000 / 65536 and held between 500 and 4500 before it is stored to <a class="addr" href="../map/#/v/0084">0x0084</a>; the stock bytes 26 and 230 give 507 and 4492, just inside those fixed limits. <span class="badge disasm" title="0xA43B-0xA478; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -848,7 +850,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0AE">D0AE</a>.</p>
 </section>
 <section class="entry" id="c-D0B0">
-<h2>D0B0: No read site</h2>
+<h2>D0B0: No read site <a class="tocode" href="code.html#a-D0B0">full code</a></h2>
 <p>Single value, one byte. Bytes D0B0 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> A byte nothing in the program uses. <span class="badge disasm" title="0xA43B, 0x63C6; disasm/413_623_466.29.asm; xref/413_623_466.29_scalars.csv">disasm e1</span></p>
 <p>No instruction of the listing names this byte: there is no operand 00AEh on the base register R68 and no operand with its address, and the cross reference files hold no row for it. The bytes on both sides are read one byte at a time (<a class="addr" href="#c-D0AF">0xD0AF</a> at 0xA43B, <a class="addr" href="#c-D0B1">0xD0B1</a> at 0x63C6), so no word read covers it either. The only reader is the ROM checksum, which sums the byte with the rest of the area; apart from the checksum nothing was found that a change of the byte would alter. <span class="badge disasm" title="0xA43B, 0x63C6; disasm/413_623_466.29.asm; xref/413_623_466.29_scalars.csv">disasm e1</span></p>
@@ -874,7 +876,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: whether the byte is reached through a computed index or was meant for a function this program does not have; the listing and the cross reference were searched for the address and its offset. Register entry X13.</li></ul>
 </section>
 <section class="entry" id="c-D0B1">
-<h2>D0B1: Coolant threshold for idle air adaptation</h2>
+<h2>D0B1: Coolant threshold for idle air adaptation <a class="tocode" href="code.html#a-D0B1">full code</a></h2>
 <p>Single value, one byte. Bytes D0B1 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> When the control unit learns its idle air: only with a warm engine that has idled calmly for a while. <span class="badge disasm" title="0x63C3-0x640D; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The gate of the long-term learning of the idle air. Learning runs only while the coolant count RD7 is above <a class="addr" href="#c-D0B1">0xD0B1</a> and, on the same pass, bit 1 of RB6 (idle flag) is set and bit 5 of RB7, bit 2 of RB6, bit 1 of RC7, bit 0 of RBD and bit 3 of RC1 are all clear. Once all of that holds, the counter <a class="addr" href="../map/#/v/11EA">0x11EA</a> must first run from <a class="addr" href="#c-D0B2">0xD0B2</a> down to zero, counted by <a class="addr" href="../map/#/v/1537">0x1537</a>; any pass that fails a condition reloads the counter. <span class="badge disasm" title="0x63C3-0x640D; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -903,7 +905,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0B2">D0B2</a>.</p>
 </section>
 <section class="entry" id="c-D0B2">
-<h2>D0B2: Adaptation delay</h2>
+<h2>D0B2: Adaptation delay <a class="tocode" href="code.html#a-D0B2">full code</a></h2>
 <p>Single value, one byte. Bytes D0B2 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> When the control unit learns its idle air: only with a warm engine that has idled calmly for a while. <span class="badge disasm" title="0x63C3-0x640D; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The gate of the long-term learning of the idle air. Learning runs only while the coolant count RD7 is above <a class="addr" href="#c-D0B1">0xD0B1</a> and, on the same pass, bit 1 of RB6 (idle flag) is set and bit 5 of RB7, bit 2 of RB6, bit 1 of RC7, bit 0 of RBD and bit 3 of RC1 are all clear. Once all of that holds, the counter <a class="addr" href="../map/#/v/11EA">0x11EA</a> must first run from <a class="addr" href="#c-D0B2">0xD0B2</a> down to zero, counted by <a class="addr" href="../map/#/v/1537">0x1537</a>; any pass that fails a condition reloads the counter. <span class="badge disasm" title="0x63C3-0x640D; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -934,7 +936,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0B1">D0B1</a>.</p>
 </section>
 <section class="entry" id="c-D0B3">
-<h2>D0B3: Adaptation filter rate</h2>
+<h2>D0B3: Adaptation filter rate <a class="tocode" href="code.html#a-D0B3">full code</a></h2>
 <p>Single value, one byte. Bytes D0B3 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How fast the control unit learns its idle air. What it has learned is taken off the idle control, so the valve does not move. <span class="badge disasm" title="0x640D-0x6556, 0x3645-0x3678; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The speed of the long-term learning. While learning runs, the learned word (<a class="addr" href="../map/#/v/11E4">0x11E4</a> with bit 6 of RBC clear, <a class="addr" href="../map/#/v/11E8">0x11E8</a> with it set) moves toward its target by this byte / 65536 of the remaining gap for each count of <a class="addr" href="../map/#/v/1537">0x1537</a>. The target is the learned byte plus the distance of the integrator high byte <a class="addr" href="../map/#/v/157B">0x157B</a> from 80h plus half of <a class="addr" href="#c-D0B9">0xD0B9</a> or <a class="addr" href="#c-D0BA">0xD0BA</a>. What the learned byte gains is taken off the integrator on the same pass, so the air stays the same while the work moves from the controller to the learned value. <span class="badge disasm" title="0x640D-0x6556, 0x3645-0x3678; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -963,7 +965,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A larger byte learns faster. The move per learning run is limited by <a class="addr" href="#c-D0B4">0xD0B4</a> and the total by <a class="addr" href="#c-D0B5">0xD0B5</a> to <a class="addr" href="#c-D0B8">0xD0B8</a>. <span class="badge disasm" title="0x640D-0x6556, 0x3645-0x3678; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D0B4">
-<h2>D0B4: Adaptation step limit</h2>
+<h2>D0B4: Adaptation step limit <a class="tocode" href="code.html#a-D0B4">full code</a></h2>
 <p>Single value, one byte. Bytes D0B4 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How much may be learned in one go: 2 counts up or down. <span class="badge disasm" title="0x63D9-0x63E3, 0x64A5-0x64D4; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The most the learned byte may move in one unbroken learning run: half of this byte (whole number) in either direction from the value it had on the last pass without learning, which is kept in <a class="addr" href="../map/#/v/11EB">0x11EB</a> (for <a class="addr" href="../map/#/v/11E5">0x11E5</a>) or <a class="addr" href="../map/#/v/1891">0x1891</a> (for <a class="addr" href="../map/#/v/11E9">0x11E9</a>). The stock 4 allows 2 counts, which is 4 air demand counts. <span class="badge disasm" title="0x63D9-0x63E3, 0x64A5-0x64D4; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -990,7 +992,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A larger byte lets one stretch of idle change the learned value more. <span class="badge disasm" title="0x63D9-0x63E3, 0x64A5-0x64D4; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D0B5">
-<h2>D0B5: Adaptation limit without that request, positive</h2>
+<h2>D0B5: Adaptation limit without that request, positive <a class="tocode" href="code.html#a-D0B5">full code</a></h2>
 <p>Single value, one byte. Bytes D0B5 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How far the learned idle air may move away from the middle. There are two learned values, one for normal idle and one for idle with the compressor request accepted. <span class="badge disasm" title="0x64D4-0x659F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The limits of the two learned bytes of the idle air. A learned byte may stand at most half the limit (whole number) away from its neutral 80h: <a class="addr" href="#c-D0B5">0xD0B5</a> above and <a class="addr" href="#c-D0B6">0xD0B6</a> below for <a class="addr" href="../map/#/v/11E5">0x11E5</a>, which is learned while bit 6 of RBC is clear, <a class="addr" href="#c-D0B7">0xD0B7</a> above and <a class="addr" href="#c-D0B8">0xD0B8</a> below for <a class="addr" href="../map/#/v/11E9">0x11E9</a>, learned while that bit is set. Twice the distance from 80h is added to the feed-forward <a class="addr" href="../map/#/v/1887">0x1887</a>, so a limit is about its own value in air demand counts: stock 24 allows 12 counts of the byte, stock 30 allows 15. <span class="badge disasm" title="0x64D4-0x659F; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1022,7 +1024,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0B6">D0B6</a>, <a href="#c-D0B7">D0B7</a>, <a href="#c-D0B8">D0B8</a>.</p>
 </section>
 <section class="entry" id="c-D0B6">
-<h2>D0B6: Adaptation limit without that request, negative</h2>
+<h2>D0B6: Adaptation limit without that request, negative <a class="tocode" href="code.html#a-D0B6">full code</a></h2>
 <p>Single value, one byte. Bytes D0B6 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How far the learned idle air may move away from the middle. There are two learned values, one for normal idle and one for idle with the compressor request accepted. <span class="badge disasm" title="0x64D4-0x659F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The limits of the two learned bytes of the idle air. A learned byte may stand at most half the limit (whole number) away from its neutral 80h: <a class="addr" href="#c-D0B5">0xD0B5</a> above and <a class="addr" href="#c-D0B6">0xD0B6</a> below for <a class="addr" href="../map/#/v/11E5">0x11E5</a>, which is learned while bit 6 of RBC is clear, <a class="addr" href="#c-D0B7">0xD0B7</a> above and <a class="addr" href="#c-D0B8">0xD0B8</a> below for <a class="addr" href="../map/#/v/11E9">0x11E9</a>, learned while that bit is set. Twice the distance from 80h is added to the feed-forward <a class="addr" href="../map/#/v/1887">0x1887</a>, so a limit is about its own value in air demand counts: stock 24 allows 12 counts of the byte, stock 30 allows 15. <span class="badge disasm" title="0x64D4-0x659F; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1054,7 +1056,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0B5">D0B5</a>, <a href="#c-D0B7">D0B7</a>, <a href="#c-D0B8">D0B8</a>.</p>
 </section>
 <section class="entry" id="c-D0B7">
-<h2>D0B7: Adaptation limit request accepted positive</h2>
+<h2>D0B7: Adaptation limit request accepted positive <a class="tocode" href="code.html#a-D0B7">full code</a></h2>
 <p>Single value, one byte. Bytes D0B7 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How far the learned idle air may move away from the middle. There are two learned values, one for normal idle and one for idle with the compressor request accepted. <span class="badge disasm" title="0x64D4-0x659F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The limits of the two learned bytes of the idle air. A learned byte may stand at most half the limit (whole number) away from its neutral 80h: <a class="addr" href="#c-D0B5">0xD0B5</a> above and <a class="addr" href="#c-D0B6">0xD0B6</a> below for <a class="addr" href="../map/#/v/11E5">0x11E5</a>, which is learned while bit 6 of RBC is clear, <a class="addr" href="#c-D0B7">0xD0B7</a> above and <a class="addr" href="#c-D0B8">0xD0B8</a> below for <a class="addr" href="../map/#/v/11E9">0x11E9</a>, learned while that bit is set. Twice the distance from 80h is added to the feed-forward <a class="addr" href="../map/#/v/1887">0x1887</a>, so a limit is about its own value in air demand counts: stock 24 allows 12 counts of the byte, stock 30 allows 15. <span class="badge disasm" title="0x64D4-0x659F; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1086,7 +1088,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0B5">D0B5</a>, <a href="#c-D0B6">D0B6</a>, <a href="#c-D0B8">D0B8</a>.</p>
 </section>
 <section class="entry" id="c-D0B8">
-<h2>D0B8: Adaptation limit request accepted negative</h2>
+<h2>D0B8: Adaptation limit request accepted negative <a class="tocode" href="code.html#a-D0B8">full code</a></h2>
 <p>Single value, one byte. Bytes D0B8 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How far the learned idle air may move away from the middle. There are two learned values, one for normal idle and one for idle with the compressor request accepted. <span class="badge disasm" title="0x64D4-0x659F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The limits of the two learned bytes of the idle air. A learned byte may stand at most half the limit (whole number) away from its neutral 80h: <a class="addr" href="#c-D0B5">0xD0B5</a> above and <a class="addr" href="#c-D0B6">0xD0B6</a> below for <a class="addr" href="../map/#/v/11E5">0x11E5</a>, which is learned while bit 6 of RBC is clear, <a class="addr" href="#c-D0B7">0xD0B7</a> above and <a class="addr" href="#c-D0B8">0xD0B8</a> below for <a class="addr" href="../map/#/v/11E9">0x11E9</a>, learned while that bit is set. Twice the distance from 80h is added to the feed-forward <a class="addr" href="../map/#/v/1887">0x1887</a>, so a limit is about its own value in air demand counts: stock 24 allows 12 counts of the byte, stock 30 allows 15. <span class="badge disasm" title="0x64D4-0x659F; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1118,7 +1120,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0B5">D0B5</a>, <a href="#c-D0B6">D0B6</a>, <a href="#c-D0B7">D0B7</a>.</p>
 </section>
 <section class="entry" id="c-D0B9">
-<h2>D0B9: Integrator bias for learning, RBA.2 clear (document-level name: no drive)</h2>
+<h2>D0B9: Integrator bias for learning, RBA.2 clear (document-level name: no drive) <a class="tocode" href="code.html#a-D0B9">full code</a></h2>
 <p>Single value, one byte. Bytes D0B9 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> A small push so that the learned value settles a little too high and the idle control a little below its middle. <span class="badge disasm" title="0x640D-0x644E; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A small bias of the long-term learning: half of the byte (whole number) is added to the integrator high byte <a class="addr" href="../map/#/v/157B">0x157B</a> before the target of the learned byte is made, so the learned value settles that many counts higher and the integrator that much below neutral. <a class="addr" href="#c-D0B9">0xD0B9</a> is used while flag RBA.2 is clear, <a class="addr" href="#c-D0BA">0xD0BA</a> while it is set (bit 6 of <a class="addr" href="cal-lambda.html#c-D00B">0xD00B</a> and input bit R9C.0); the stock 3 and 2 both give 1. <span class="badge disasm" title="0x640D-0x644E; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1147,7 +1149,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0BA">D0BA</a>.</p>
 </section>
 <section class="entry" id="c-D0BA">
-<h2>D0BA: Integrator bias for learning, RBA.2 set (document-level name: drive)</h2>
+<h2>D0BA: Integrator bias for learning, RBA.2 set (document-level name: drive) <a class="tocode" href="code.html#a-D0BA">full code</a></h2>
 <p>Single value, one byte. Bytes D0BA (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> A small push so that the learned value settles a little too high and the idle control a little below its middle. <span class="badge disasm" title="0x640D-0x644E; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A small bias of the long-term learning: half of the byte (whole number) is added to the integrator high byte <a class="addr" href="../map/#/v/157B">0x157B</a> before the target of the learned byte is made, so the learned value settles that many counts higher and the integrator that much below neutral. <a class="addr" href="#c-D0B9">0xD0B9</a> is used while flag RBA.2 is clear, <a class="addr" href="#c-D0BA">0xD0BA</a> while it is set (bit 6 of <a class="addr" href="cal-lambda.html#c-D00B">0xD00B</a> and input bit R9C.0); the stock 3 and 2 both give 1. <span class="badge disasm" title="0x640D-0x644E; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1176,7 +1178,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0B9">D0B9</a>.</p>
 </section>
 <section class="entry" id="c-D103">
-<h2>D103: Minimum target with R9C.0</h2>
+<h2>D103: Minimum target with R9C.0 <a class="tocode" href="code.html#a-D103">full code</a></h2>
 <p>Single value, one byte. Bytes D103 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The lowest idle speed with the gearbox input on: 60 x 10 rpm = 600 rpm. <span class="badge disasm" title="0xA186-0xA1CE; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A lower limit of the idle target while input bit R9C.0 is set, in every state including the start phase: a target below this byte is raised to it. The unit is the count of <a class="addr" href="../map/#/v/188B">0x188B</a>. <span class="badge disasm" title="0xA186-0xA1CE; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1204,7 +1206,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: what the input bit R9C.0 is wired to (a gearbox position is a working reading only). Car check G01.</li></ul>
 </section>
 <section class="entry" id="c-D266">
-<h2>D266: Idle threshold addition in fault mode</h2>
+<h2>D266: Idle threshold addition in fault mode <a class="tocode" href="code.html#a-D266">full code</a></h2>
 <p>Single value, one byte. Bytes D266 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> With a fault of the idle valve stored, the throttle may be open this much further and still count as closed. <span class="badge disasm" title="0x988C-0x989F, 0x6142-0x614A, 0xA0FE-0xA109; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>An addition to the idle threshold of the throttle while bit 2 of <a class="addr" href="bits.html#v-1020">0x1020</a> is set: the threshold becomes the learned closed-throttle count <a class="addr" href="../map/#/v/11E1">0x11E1</a> plus the cell of <a class="addr" href="cal-idle-2.html#c-D53C">0xD53C</a> plus this byte, so the idle flag (bit 1 of RB6) covers a wider throttle opening in that state. <span class="badge disasm" title="0x988C-0x989F, 0x6142-0x614A, 0xA0FE-0xA109; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1232,7 +1234,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A larger byte widens the idle window of the throttle while that bit is set; it has no effect otherwise. <span class="badge disasm" title="0x988C-0x989F, 0x6142-0x614A, 0xA0FE-0xA109; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D490">
-<h2>D490: Idle-valve duty curve</h2>
+<h2>D490: Idle-valve duty curve <a class="tocode" href="code.html#a-D490">full code</a></h2>
 <p>Array of 28 x 1 values, two bytes, low byte first each. Bytes D490-D4C7 (56). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Turns the wanted amount of idle air into the signal for the idle valve. <span class="badge disasm" title="0x35A8-0x3602, 0xA40F-0xA478, 0x411A-0x411F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The curve that turns the air demand into the idle actuator output: 28 words, point k standing for a demand word of 1024 + 2048 x k (the demand word is 256 times <a class="addr" href="../map/#/v/188C">0x188C</a> plus a fraction), with straight lines between the points. A demand word below 1024 gives the first word, one above the last point gives the last word. The stock curve rises from 0 over 8000h at point 6 to FFFFh from point 21 on. <span class="badge disasm" title="0x35A8-0x3602, 0xA40F-0xA478, 0x411A-0x411F; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1576,7 +1578,12 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
         var wr = bl[k].wrap.getBoundingClientRect();
         it.h += r.top - wr.top;
       }
-      if (/^H[1-6]$/.test(t)) { it.keep = true; prevHead = e.textContent; }
+      if (/^H[1-6]$/.test(t)) {
+        it.keep = true;
+        var hd = e.cloneNode(true), tc = hd.querySelector('a.tocode');     /* the link to the full code is no part of the title */
+        if (tc) tc.remove();
+        prevHead = hd.textContent.trim();
+      }
       else if (t === 'TABLE') {
         var rows = [];
         for (var b = 0; b < e.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(e.tBodies[b].rows));

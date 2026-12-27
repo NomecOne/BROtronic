@@ -14,6 +14,7 @@ a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-
 @media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
 @media screen and (max-width:760px){figure{overflow-x:auto}figure svg{max-width:none}}
 .pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
+a.tocode{font:normal 12px system-ui,sans-serif;margin-left:.6em;white-space:nowrap}
 .rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
 @media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
 </style><style>/* Book reader. Every rule applies only once reader.js has set html.rd, and only on screen:
@@ -100,7 +101,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="cal-ignition" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 7. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="cal-ignition" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 8. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -160,6 +161,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="prog-9000.html">Program 9000-9FFF</a>
 <a href="prog-a000.html">Program A000-AFFF</a>
 <a href="prog-b000.html">Program B000-D001</a>
+<a href="code.html">The full code: ROM, assembly, readable</a>
 <h2>Part IV: Appendices</h2>
 <a href="appendix-a.html">Appendix A: Table index</a>
 <a href="appendix-b.html">Appendix B: Routines</a>
@@ -174,7 +176,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h1>Calibration reference: ignition and dwell (part 1 of 3)</h1>
 <p>38 entries in address order, D022 to D4EC. How to read an entry: <a href="cal-index.html">Calibration reference</a>. Other parts of this subsystem: <a href="cal-ignition-2.html">part 2</a>, <a href="cal-ignition-3.html">part 3</a>.</p>
 <section class="entry" id="c-D022">
-<h2>D022: Ign., final angle limit, retard (max RAE count)</h2>
+<h2>D022: Ign., final angle limit, retard (max RAE count) <a class="tocode" href="code.html#a-D022">full code</a></h2>
 <p>Single value, one byte. Bytes D022 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The last word on the spark: whatever the tables add up to, the engine never fires later than the first number and never earlier than the second. The span between them is (118 - 47) x 0.75 = 53.25 degrees. <span class="badge disasm" title="0xB414-0xB5A7; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two ends of the final spark count RAE. After the stepping count, the knock retard, the limit word <a class="addr" href="../map/#/v/1512">0x1512</a> and the idle-speed term have been put together, a result above <a class="addr" href="#c-D022">0xD022</a> is set to <a class="addr" href="#c-D022">0xD022</a> (the latest spark allowed) and a result at or below <a class="addr" href="#c-D023">0xD023</a>, or one that went below zero, is set to <a class="addr" href="#c-D023">0xD023</a> (the earliest spark allowed). <span class="badge disasm" title="0xB414-0xB5A7; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -204,7 +206,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D023">D023</a>.</p>
 </section>
 <section class="entry" id="c-D023">
-<h2>D023: Ign., final angle limit, advance (min RAE count)</h2>
+<h2>D023: Ign., final angle limit, advance (min RAE count) <a class="tocode" href="code.html#a-D023">full code</a></h2>
 <p>Single value, one byte. Bytes D023 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The last word on the spark: whatever the tables add up to, the engine never fires later than the first number and never earlier than the second. The span between them is (118 - 47) x 0.75 = 53.25 degrees. <span class="badge disasm" title="0xB414-0xB5A7; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two ends of the final spark count RAE. After the stepping count, the knock retard, the limit word <a class="addr" href="../map/#/v/1512">0x1512</a> and the idle-speed term have been put together, a result above <a class="addr" href="#c-D022">0xD022</a> is set to <a class="addr" href="#c-D022">0xD022</a> (the latest spark allowed) and a result at or below <a class="addr" href="#c-D023">0xD023</a>, or one that went below zero, is set to <a class="addr" href="#c-D023">0xD023</a> (the earliest spark allowed). <span class="badge disasm" title="0xB414-0xB5A7; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -233,7 +235,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D022">D022</a>.</p>
 </section>
 <section class="entry" id="c-D024">
-<h2>D024: Spark ramp step table, states 1-3 (period / step)</h2>
+<h2>D024: Spark ramp step table, states 1-3 (period / step) <a class="tocode" href="code.html#a-D024">full code</a></h2>
 <p>Array of 3 x 1 values, two bytes, low byte first each. Bytes D024-D029 (6). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The spark does not jump to a new angle, it walks there. For each situation there are two numbers: how many ignitions pass between two steps, and how big a step is. The stock steps are 3 ignitions and 1 count (0.75 degrees) in the slow rest state, and 1 ignition and 6 counts (4.5 degrees) in the fast one. <span class="badge disasm" title="0xB3BC-0xB414; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The count RAF does not jump to the target RAD: it steps toward it. These bytes are pairs, one pair per ramp state RAC: the first byte of a pair is the number of passes of the spark calculation between two steps, the second the size of a step in counts. The pair of state n lies at <a class="addr" href="#c-D022">0xD022</a> + 2 x n, so <a class="addr" href="#c-D024">0xD024</a> holds the pairs of states 1, 2 and 3, <a class="addr" href="#c-D02A">0xD02A</a> / <a class="addr" href="#c-D02B">0xD02B</a> the pair of state 4 and <a class="addr" href="#c-D02C">0xD02C</a> / <a class="addr" href="#c-D02D">0xD02D</a> the pair of state 5. <span class="badge disasm" title="0xB3BC-0xB414; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -269,7 +271,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D02A">D02A</a>, <a href="#c-D02B">D02B</a>, <a href="#c-D02C">D02C</a>, <a href="#c-D02D">D02D</a>.</p>
 </section>
 <section class="entry" id="c-D02A">
-<h2>D02A: Spark ramp state 4, step period (normal fuel resume)</h2>
+<h2>D02A: Spark ramp state 4, step period (normal fuel resume) <a class="tocode" href="code.html#a-D02A">full code</a></h2>
 <p>Single value, one byte. Bytes D02A (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The spark does not jump to a new angle, it walks there. For each situation there are two numbers: how many ignitions pass between two steps, and how big a step is. The stock steps are 3 ignitions and 1 count (0.75 degrees) in the slow rest state, and 1 ignition and 6 counts (4.5 degrees) in the fast one. <span class="badge disasm" title="0xB3BC-0xB414; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The count RAF does not jump to the target RAD: it steps toward it. These bytes are pairs, one pair per ramp state RAC: the first byte of a pair is the number of passes of the spark calculation between two steps, the second the size of a step in counts. The pair of state n lies at <a class="addr" href="#c-D022">0xD022</a> + 2 x n, so <a class="addr" href="#c-D024">0xD024</a> holds the pairs of states 1, 2 and 3, <a class="addr" href="#c-D02A">0xD02A</a> / <a class="addr" href="#c-D02B">0xD02B</a> the pair of state 4 and <a class="addr" href="#c-D02C">0xD02C</a> / <a class="addr" href="#c-D02D">0xD02D</a> the pair of state 5. <span class="badge disasm" title="0xB3BC-0xB414; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -302,7 +304,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D024">D024</a>, <a href="#c-D02B">D02B</a>, <a href="#c-D02C">D02C</a>, <a href="#c-D02D">D02D</a>.</p>
 </section>
 <section class="entry" id="c-D02B">
-<h2>D02B: Spark ramp state 4</h2>
+<h2>D02B: Spark ramp state 4 <a class="tocode" href="code.html#a-D02B">full code</a></h2>
 <p>Single value, one byte. Bytes D02B (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The spark does not jump to a new angle, it walks there. For each situation there are two numbers: how many ignitions pass between two steps, and how big a step is. The stock steps are 3 ignitions and 1 count (0.75 degrees) in the slow rest state, and 1 ignition and 6 counts (4.5 degrees) in the fast one. <span class="badge disasm" title="0xB3BC-0xB414; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The count RAF does not jump to the target RAD: it steps toward it. These bytes are pairs, one pair per ramp state RAC: the first byte of a pair is the number of passes of the spark calculation between two steps, the second the size of a step in counts. The pair of state n lies at <a class="addr" href="#c-D022">0xD022</a> + 2 x n, so <a class="addr" href="#c-D024">0xD024</a> holds the pairs of states 1, 2 and 3, <a class="addr" href="#c-D02A">0xD02A</a> / <a class="addr" href="#c-D02B">0xD02B</a> the pair of state 4 and <a class="addr" href="#c-D02C">0xD02C</a> / <a class="addr" href="#c-D02D">0xD02D</a> the pair of state 5. <span class="badge disasm" title="0xB3BC-0xB414; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -333,7 +335,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D024">D024</a>, <a href="#c-D02A">D02A</a>, <a href="#c-D02C">D02C</a>, <a href="#c-D02D">D02D</a>.</p>
 </section>
 <section class="entry" id="c-D02C">
-<h2>D02C: Spark ramp state 5 step period resume with fast rpm drop</h2>
+<h2>D02C: Spark ramp state 5 step period resume with fast rpm drop <a class="tocode" href="code.html#a-D02C">full code</a></h2>
 <p>Single value, one byte. Bytes D02C (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The spark does not jump to a new angle, it walks there. For each situation there are two numbers: how many ignitions pass between two steps, and how big a step is. The stock steps are 3 ignitions and 1 count (0.75 degrees) in the slow rest state, and 1 ignition and 6 counts (4.5 degrees) in the fast one. <span class="badge disasm" title="0xB3BC-0xB414; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The count RAF does not jump to the target RAD: it steps toward it. These bytes are pairs, one pair per ramp state RAC: the first byte of a pair is the number of passes of the spark calculation between two steps, the second the size of a step in counts. The pair of state n lies at <a class="addr" href="#c-D022">0xD022</a> + 2 x n, so <a class="addr" href="#c-D024">0xD024</a> holds the pairs of states 1, 2 and 3, <a class="addr" href="#c-D02A">0xD02A</a> / <a class="addr" href="#c-D02B">0xD02B</a> the pair of state 4 and <a class="addr" href="#c-D02C">0xD02C</a> / <a class="addr" href="#c-D02D">0xD02D</a> the pair of state 5. <span class="badge disasm" title="0xB3BC-0xB414; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -366,7 +368,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D024">D024</a>, <a href="#c-D02A">D02A</a>, <a href="#c-D02B">D02B</a>, <a href="#c-D02D">D02D</a>.</p>
 </section>
 <section class="entry" id="c-D02D">
-<h2>D02D: Spark ramp state 5</h2>
+<h2>D02D: Spark ramp state 5 <a class="tocode" href="code.html#a-D02D">full code</a></h2>
 <p>Single value, one byte. Bytes D02D (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The spark does not jump to a new angle, it walks there. For each situation there are two numbers: how many ignitions pass between two steps, and how big a step is. The stock steps are 3 ignitions and 1 count (0.75 degrees) in the slow rest state, and 1 ignition and 6 counts (4.5 degrees) in the fast one. <span class="badge disasm" title="0xB3BC-0xB414; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The count RAF does not jump to the target RAD: it steps toward it. These bytes are pairs, one pair per ramp state RAC: the first byte of a pair is the number of passes of the spark calculation between two steps, the second the size of a step in counts. The pair of state n lies at <a class="addr" href="#c-D022">0xD022</a> + 2 x n, so <a class="addr" href="#c-D024">0xD024</a> holds the pairs of states 1, 2 and 3, <a class="addr" href="#c-D02A">0xD02A</a> / <a class="addr" href="#c-D02B">0xD02B</a> the pair of state 4 and <a class="addr" href="#c-D02C">0xD02C</a> / <a class="addr" href="#c-D02D">0xD02D</a> the pair of state 5. <span class="badge disasm" title="0xB3BC-0xB414; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -397,7 +399,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D024">D024</a>, <a href="#c-D02A">D02A</a>, <a href="#c-D02B">D02B</a>, <a href="#c-D02C">D02C</a>.</p>
 </section>
 <section class="entry" id="c-D061">
-<h2>D061: Ign., base offset of the advance sum</h2>
+<h2>D061: Ign., base offset of the advance sum <a class="tocode" href="code.html#a-D061">full code</a></h2>
 <p>Single value, one byte. Bytes D061 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The fixed starting point of every spark calculation. The program begins with this number and then adds or takes away what the tables say. One count is 0.75 degrees of crankshaft. <span class="badge disasm" title="0x6684-0x66A0, 0x690C-0x6927, 0x6995-0x69B6; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The starting value of the spark sum. The ignition task begins with 8000h + this byte + 60, takes off the value of the speed table <a class="addr" href="cal-ignition-2.html#c-DCAF">0xDCAF</a> and then adds 60 minus the value of every table that applies; the low byte of the result, held between 8000h and 80FFh, is the target count RAD. <span class="badge disasm" title="0x6684-0x66A0, 0x690C-0x6927, 0x6995-0x69B6; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -424,7 +426,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> One count more makes every spark one count later, in all operating states alike, because the byte is in the sum on every path. The reference word <a class="addr" href="../map/#/v/1508">0x1508</a> moves with it, and with that the limits built from <a class="addr" href="../map/#/v/1508">0x1508</a> (<a class="addr" href="#c-D0ED">0xD0ED</a>, <a class="addr" href="cal-ignition-3.html#c-E1DC">0xE1DC</a>, <a class="addr" href="cal-ignition-3.html#c-E12E">0xE12E</a>, <a class="addr" href="cal-ignition-3.html#c-E154">0xE154</a>). The final limits <a class="addr" href="#c-D022">0xD022</a> and <a class="addr" href="#c-D023">0xD023</a> still apply. <span class="badge disasm" title="0x6684-0x66A0, 0x690C-0x6927, 0x6995-0x69B6; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D062">
-<h2>D062: Ign., map 80 window, max load (RD5)</h2>
+<h2>D062: Ign., map 80 window, max load (RD5) <a class="tocode" href="code.html#a-D062">full code</a></h2>
 <p>Single value, one byte. Bytes D062 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Up to which load and which engine speed the temperature shift of <a href="cal-ignition-2.html#c-DE0B">0xDE0B</a> is used: 100 load counts and 125 x 40 rpm = 5000 rpm. <span class="badge disasm" title="0x6838-0x6856; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two upper edges of the window in which the part-load coolant term <a class="addr" href="cal-ignition-2.html#c-DE0B">0xDE0B</a> is added: the load count RD5 must be at or below <a class="addr" href="#c-D062">0xD062</a> and the speed count RD0 at or below <a class="addr" href="#c-D063">0xD063</a>. Above either edge the term is left out. <span class="badge disasm" title="0x6838-0x6856; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -452,7 +454,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D063">D063</a>.</p>
 </section>
 <section class="entry" id="c-D063">
-<h2>D063: Ign., map 80 window, max rpm (RD0)</h2>
+<h2>D063: Ign., map 80 window, max rpm (RD0) <a class="tocode" href="code.html#a-D063">full code</a></h2>
 <p>Single value, one byte. Bytes D063 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Up to which load and which engine speed the temperature shift of <a href="cal-ignition-2.html#c-DE0B">0xDE0B</a> is used: 100 load counts and 125 x 40 rpm = 5000 rpm. <span class="badge disasm" title="0x6838-0x6856; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two upper edges of the window in which the part-load coolant term <a class="addr" href="cal-ignition-2.html#c-DE0B">0xDE0B</a> is added: the load count RD5 must be at or below <a class="addr" href="#c-D062">0xD062</a> and the speed count RD0 at or below <a class="addr" href="#c-D063">0xD063</a>. Above either edge the term is left out. <span class="badge disasm" title="0x6838-0x6856; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -480,7 +482,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D062">D062</a>.</p>
 </section>
 <section class="entry" id="c-D064">
-<h2>D064: Ign., load threshold for map 79 and the D066 term</h2>
+<h2>D064: Ign., load threshold for map 79 and the D066 term <a class="tocode" href="code.html#a-D064">full code</a></h2>
 <p>Single value, one byte. Bytes D064 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> One fixed shift of the spark for the loaded engine. The stock value of 60 shifts nothing; it is a ready-made place to move the whole timing under load. <span class="badge disasm" title="0x6725-0x6739, 0x6875-0x6895; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><a class="addr" href="#c-D066">0xD066</a> is a single spark term for the loaded engine: 60 minus the byte is added to the sum when the engine is not in the start phase, the full-load flag RB6.0 is set or the load count RD5 is at or above <a class="addr" href="#c-D064">0xD064</a>, and the speed count RD0 is at or above <a class="addr" href="#c-D065">0xD065</a>. The stock byte is 60, which adds nothing. <span class="badge disasm" title="0x6725-0x6739, 0x6875-0x6895; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -509,7 +511,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D065">D065</a>, <a href="#c-D066">D066</a>.</p>
 </section>
 <section class="entry" id="c-D065">
-<h2>D065: Ign., rpm threshold for the D066 term</h2>
+<h2>D065: Ign., rpm threshold for the D066 term <a class="tocode" href="code.html#a-D065">full code</a></h2>
 <p>Single value, one byte. Bytes D065 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> One fixed shift of the spark for the loaded engine. The stock value of 60 shifts nothing; it is a ready-made place to move the whole timing under load. <span class="badge disasm" title="0x6725-0x6739, 0x6875-0x6895; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><a class="addr" href="#c-D066">0xD066</a> is a single spark term for the loaded engine: 60 minus the byte is added to the sum when the engine is not in the start phase, the full-load flag RB6.0 is set or the load count RD5 is at or above <a class="addr" href="#c-D064">0xD064</a>, and the speed count RD0 is at or above <a class="addr" href="#c-D065">0xD065</a>. The stock byte is 60, which adds nothing. <span class="badge disasm" title="0x6725-0x6739, 0x6875-0x6895; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -538,7 +540,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D064">D064</a>, <a href="#c-D066">D066</a>.</p>
 </section>
 <section class="entry" id="c-D066">
-<h2>D066: Ign., constant spark term in the load region (60 = neutral)</h2>
+<h2>D066: Ign., constant spark term in the load region (60 = neutral) <a class="tocode" href="code.html#a-D066">full code</a></h2>
 <p>Single value, one byte. Bytes D066 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> One fixed shift of the spark for the loaded engine. The stock value of 60 shifts nothing; it is a ready-made place to move the whole timing under load. <span class="badge disasm" title="0x6725-0x6739, 0x6875-0x6895; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><a class="addr" href="#c-D066">0xD066</a> is a single spark term for the loaded engine: 60 minus the byte is added to the sum when the engine is not in the start phase, the full-load flag RB6.0 is set or the load count RD5 is at or above <a class="addr" href="#c-D064">0xD064</a>, and the speed count RD0 is at or above <a class="addr" href="#c-D065">0xD065</a>. The stock byte is 60, which adds nothing. <span class="badge disasm" title="0x6725-0x6739, 0x6875-0x6895; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -567,7 +569,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D064">D064</a>, <a href="#c-D065">D065</a>.</p>
 </section>
 <section class="entry" id="c-D067">
-<h2>D067: Spark ramp rest state, speed margin over idle reference</h2>
+<h2>D067: Spark ramp rest state, speed margin over idle reference <a class="tocode" href="code.html#a-D067">full code</a></h2>
 <p>Single value, one byte. Bytes D067 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Decides whether the spark follows slowly or quickly in normal running. It follows slowly only at low load above idle speed. <span class="badge disasm" title="0x9CF7-0x9D2F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two bytes choose the rest state of the spark ramp, stored in <a class="addr" href="../map/#/v/187F">0x187F</a>. It is state 1 (the slow pair of <a class="addr" href="#c-D024">0xD024</a>) when the load count RD5 is below <a class="addr" href="#c-D068">0xD068</a> and the fine speed count <a class="addr" href="../map/#/v/188B">0x188B</a> is above the idle reference RAB plus <a class="addr" href="#c-D067">0xD067</a>; in every other case it is state 2 (the fast pair). <span class="badge disasm" title="0x9CF7-0x9D2F; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -595,7 +597,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D068">D068</a>.</p>
 </section>
 <section class="entry" id="c-D068">
-<h2>D068: Spark ramp rest state, load threshold</h2>
+<h2>D068: Spark ramp rest state, load threshold <a class="tocode" href="code.html#a-D068">full code</a></h2>
 <p>Single value, one byte. Bytes D068 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Decides whether the spark follows slowly or quickly in normal running. It follows slowly only at low load above idle speed. <span class="badge disasm" title="0x9CF7-0x9D2F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two bytes choose the rest state of the spark ramp, stored in <a class="addr" href="../map/#/v/187F">0x187F</a>. It is state 1 (the slow pair of <a class="addr" href="#c-D024">0xD024</a>) when the load count RD5 is below <a class="addr" href="#c-D068">0xD068</a> and the fine speed count <a class="addr" href="../map/#/v/188B">0x188B</a> is above the idle reference RAB plus <a class="addr" href="#c-D067">0xD067</a>; in every other case it is state 2 (the fast pair). <span class="badge disasm" title="0x9CF7-0x9D2F; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -623,7 +625,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D067">D067</a>.</p>
 </section>
 <section class="entry" id="c-D069">
-<h2>D069: Ign., post-start term, decay rate</h2>
+<h2>D069: Ign., post-start term, decay rate <a class="tocode" href="code.html#a-D069">full code</a></h2>
 <p>Single value, one byte. Bytes D069 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How fast that special timing fades to the normal timing once its time is over. <span class="badge disasm" title="0x6778-0x67C6, 0x6804; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The rate at which the weight of the post-start spark term falls once its hold time (<a class="addr" href="cal-ignition-3.html#c-DE59">0xDE59</a>) is over. On each call of the task the weight word <a class="addr" href="../map/#/v/1506">0x1506</a> is reduced by the tick byte <a class="addr" href="../map/#/v/1536">0x1536</a> times this byte; a byte of 0 counts as 1. When the subtraction would pass zero the weight is set to 0 and RBC.2 ends the term for this run. <span class="badge disasm" title="0x6778-0x67C6, 0x6804; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -653,7 +655,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A larger byte makes the post-start term fade faster; from the full weight 65535 the stock byte 5 needs 13107 counts of <a class="addr" href="../map/#/v/1536">0x1536</a> summed over the calls. <span class="badge disasm" title="0x6778-0x67C6, 0x6804; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D06F">
-<h2>D06F: Overrun resume, throttle-opening threshold</h2>
+<h2>D06F: Overrun resume, throttle-opening threshold <a class="tocode" href="code.html#a-D06F">full code</a></h2>
 <p>Single value, one byte. Bytes D06F (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> What counts as a quick return of the fuel after coasting: the engine speed drops by more than 100 rpm in a tenth of a second, or the throttle opens by more than 10 counts. <span class="badge disasm" title="0x9C64-0x9CCE; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two thresholds that decide which kind of resume follows an overrun cut. When the count RD2 is above <a class="addr" href="#c-D070">0xD070</a>, or the throttle count RCC has risen above the stored count <a class="addr" href="../map/#/v/189D">0x189D</a> by more than <a class="addr" href="#c-D06F">0xD06F</a>, the resume is the fast kind: flag RB8.0 is set, the retard of <a class="addr" href="cal-ignition-2.html#c-DCA5">0xDCA5</a> and ramp state 5 are used. Otherwise the retard of <a class="addr" href="cal-ignition-2.html#c-DC9B">0xDC9B</a> and state 4 are used. <span class="badge disasm" title="0x9C64-0x9CCE; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -685,7 +687,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D070">D070</a>.</p>
 </section>
 <section class="entry" id="c-D070">
-<h2>D070: Overrun resume, rpm-drop threshold</h2>
+<h2>D070: Overrun resume, rpm-drop threshold <a class="tocode" href="code.html#a-D070">full code</a></h2>
 <p>Single value, one byte. Bytes D070 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> What counts as a quick return of the fuel after coasting: the engine speed drops by more than 100 rpm in a tenth of a second, or the throttle opens by more than 10 counts. <span class="badge disasm" title="0x9C64-0x9CCE; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two thresholds that decide which kind of resume follows an overrun cut. When the count RD2 is above <a class="addr" href="#c-D070">0xD070</a>, or the throttle count RCC has risen above the stored count <a class="addr" href="../map/#/v/189D">0x189D</a> by more than <a class="addr" href="#c-D06F">0xD06F</a>, the resume is the fast kind: flag RB8.0 is set, the retard of <a class="addr" href="cal-ignition-2.html#c-DCA5">0xDCA5</a> and ramp state 5 are used. Otherwise the retard of <a class="addr" href="cal-ignition-2.html#c-DC9B">0xDC9B</a> and state 4 are used. <span class="badge disasm" title="0x9C64-0x9CCE; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -717,7 +719,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D06F">D06F</a>.</p>
 </section>
 <section class="entry" id="c-D071">
-<h2>D071: Overrun resume, duration of spark state 5</h2>
+<h2>D071: Overrun resume, duration of spark state 5 <a class="tocode" href="code.html#a-D071">full code</a></h2>
 <p>Single value, one byte. Bytes D071 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How many engine cycles the soft return of the spark may last at most. <span class="badge disasm" title="0x9CD0-0x9CDD, 0xB1DB-0xB1FF; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The length of the resume ramp states. The counter RD9 is set to 255 when the cut ends; once it is at or above <a class="addr" href="#c-D072">0xD072</a> (normal resume, RB8.0 clear) or <a class="addr" href="#c-D071">0xD071</a> (fast resume, RB8.0 set) a ramp state of 4 or 5 is replaced by the rest state <a class="addr" href="../map/#/v/187F">0x187F</a> and the next step follows on the next pass. <span class="badge disasm" title="0x9CD0-0x9CDD, 0xB1DB-0xB1FF; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -748,7 +750,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D072">D072</a>.</p>
 </section>
 <section class="entry" id="c-D072">
-<h2>D072: Overrun resume, duration of spark state 4</h2>
+<h2>D072: Overrun resume, duration of spark state 4 <a class="tocode" href="code.html#a-D072">full code</a></h2>
 <p>Single value, one byte. Bytes D072 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How many engine cycles the soft return of the spark may last at most. <span class="badge disasm" title="0x9CD0-0x9CDD, 0xB1DB-0xB1FF; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The length of the resume ramp states. The counter RD9 is set to 255 when the cut ends; once it is at or above <a class="addr" href="#c-D072">0xD072</a> (normal resume, RB8.0 clear) or <a class="addr" href="#c-D071">0xD071</a> (fast resume, RB8.0 set) a ramp state of 4 or 5 is replaced by the rest state <a class="addr" href="../map/#/v/187F">0x187F</a> and the next step follows on the next pass. <span class="badge disasm" title="0x9CD0-0x9CDD, 0xB1DB-0xB1FF; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -779,7 +781,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D071">D071</a>.</p>
 </section>
 <section class="entry" id="c-D08D">
-<h2>D08D: Retard on a request (S_9DD5), rpm-gradient sampling period (document-level name: shift retard)</h2>
+<h2>D08D: Retard on a request (S_9DD5), rpm-gradient sampling period (document-level name: shift retard) <a class="tocode" href="code.html#a-D08D">full code</a></h2>
 <p>Single value, one byte. Bytes D08D (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Part of the reaction to a request for later spark from outside the control unit (by documents, the gearbox). These bytes say how the program finds out whether the engine speed is rising. <span class="badge disasm" title="0x9DD5-0x9E43, 0x9EC3-0x9EEB; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The sampling of the engine speed trend for the spark intervention that is asked for through input bit R9D.0. Every <a class="addr" href="#c-D08D">0xD08D</a> passes of the routine at <a class="addr" href="prog-9000.html#r-9DD5">0x9DD5</a> the speed count RD0 is compared with the last sample: flag RC6.0 is cleared when RD0 has risen by <a class="addr" href="#c-D08E">0xD08E</a> counts or more, and set otherwise. <span class="badge disasm" title="0x9DD5-0x9E43, 0x9EC3-0x9EEB; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -812,7 +814,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D08E">D08E</a>.</p>
 </section>
 <section class="entry" id="c-D08E">
-<h2>D08E: Retard on a request (S_9DD5), rpm-rise threshold (document-level name: shift retard)</h2>
+<h2>D08E: Retard on a request (S_9DD5), rpm-rise threshold (document-level name: shift retard) <a class="tocode" href="code.html#a-D08E">full code</a></h2>
 <p>Single value, one byte. Bytes D08E (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Part of the reaction to a request for later spark from outside the control unit (by documents, the gearbox). These bytes say how the program finds out whether the engine speed is rising. <span class="badge disasm" title="0x9DD5-0x9E43, 0x9EC3-0x9EEB; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The sampling of the engine speed trend for the spark intervention that is asked for through input bit R9D.0. Every <a class="addr" href="#c-D08D">0xD08D</a> passes of the routine at <a class="addr" href="prog-9000.html#r-9DD5">0x9DD5</a> the speed count RD0 is compared with the last sample: flag RC6.0 is cleared when RD0 has risen by <a class="addr" href="#c-D08E">0xD08E</a> counts or more, and set otherwise. <span class="badge disasm" title="0x9DD5-0x9E43, 0x9EC3-0x9EEB; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -845,7 +847,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D08D">D08D</a>.</p>
 </section>
 <section class="entry" id="c-D090">
-<h2>D090: Retard on a request (S_9DD5), fast ramp-out divisor, rpm dropped (document-level name: shift retard)</h2>
+<h2>D090: Retard on a request (S_9DD5), fast ramp-out divisor, rpm dropped (document-level name: shift retard) <a class="tocode" href="code.html#a-D090">full code</a></h2>
 <p>Single value, one byte. Bytes D090 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How fast the spark goes back to normal after such a request has ended. <span class="badge disasm" title="0x9E52-0x9EC1; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The speed at which the spark limit is let go after the request on input bit R9D.0 has ended. On each pass 255 divided by the byte is added to a fraction, and the limit <a class="addr" href="../map/#/v/189F">0x189F</a> is moved that fraction of the way from its value at the end of the request toward the stepping count RAF. The ramp ends when the fraction passes 255 or the limit is no longer above RAF. <span class="badge disasm" title="0x9E52-0x9EC1; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -876,7 +878,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D091">D091</a>.</p>
 </section>
 <section class="entry" id="c-D091">
-<h2>D091: Retard on a request (S_9DD5), slow ramp-out divisor, rpm not dropped (document-level name: shift retard)</h2>
+<h2>D091: Retard on a request (S_9DD5), slow ramp-out divisor, rpm not dropped (document-level name: shift retard) <a class="tocode" href="code.html#a-D091">full code</a></h2>
 <p>Single value, one byte. Bytes D091 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How fast the spark goes back to normal after such a request has ended. <span class="badge disasm" title="0x9E52-0x9EC1; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The speed at which the spark limit is let go after the request on input bit R9D.0 has ended. On each pass 255 divided by the byte is added to a fraction, and the limit <a class="addr" href="../map/#/v/189F">0x189F</a> is moved that fraction of the way from its value at the end of the request toward the stepping count RAF. The ramp ends when the fraction passes 255 or the limit is no longer above RAF. <span class="badge disasm" title="0x9E52-0x9EC1; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -907,7 +909,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D090">D090</a>.</p>
 </section>
 <section class="entry" id="c-D097">
-<h2>D097: Ign., idle-speed term, coast window, min rpm (RD0)</h2>
+<h2>D097: Ign., idle-speed term, coast window, min rpm (RD0) <a class="tocode" href="code.html#a-D097">full code</a></h2>
 <p>Single value, one byte. Bytes D097 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> When the spark is allowed to steady the engine speed: at idle, and in a window of low speed and low load while the car rolls. <span class="badge disasm" title="0x9471-0x94E4, 0x3603-0x363C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>These bytes decide when the idle-speed spark term (<a class="addr" href="#c-D4C8">0xD4C8</a> to <a class="addr" href="#c-D4EC">0xD4EC</a>) is on and which reference it uses. With the speed count <a class="addr" href="../map/#/v/187B">0x187B</a> at or below <a class="addr" href="#c-D098">0xD098</a> the term is on only with the idle flag RB6.1 set and the flags RC7.1 and RB7.3 clear, and it uses the idle reference RAB. <span class="badge disasm" title="0x9471-0x94E4, 0x3603-0x363C; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -937,7 +939,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D098">D098</a>, <a href="#c-D099">D099</a>, <a href="#c-D09A">D09A</a>, <a href="#c-D09B">D09B</a>.</p>
 </section>
 <section class="entry" id="c-D098">
-<h2>D098: Ign., idle-speed term, vehicle speed count threshold</h2>
+<h2>D098: Ign., idle-speed term, vehicle speed count threshold <a class="tocode" href="code.html#a-D098">full code</a></h2>
 <p>Single value, one byte. Bytes D098 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> When the spark is allowed to steady the engine speed: at idle, and in a window of low speed and low load while the car rolls. <span class="badge disasm" title="0x9471-0x94E4, 0x3603-0x363C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>These bytes decide when the idle-speed spark term (<a class="addr" href="#c-D4C8">0xD4C8</a> to <a class="addr" href="#c-D4EC">0xD4EC</a>) is on and which reference it uses. With the speed count <a class="addr" href="../map/#/v/187B">0x187B</a> at or below <a class="addr" href="#c-D098">0xD098</a> the term is on only with the idle flag RB6.1 set and the flags RC7.1 and RB7.3 clear, and it uses the idle reference RAB. <span class="badge disasm" title="0x9471-0x94E4, 0x3603-0x363C; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -969,7 +971,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D097">D097</a>, <a href="#c-D099">D099</a>, <a href="#c-D09A">D09A</a>, <a href="#c-D09B">D09B</a>.</p>
 </section>
 <section class="entry" id="c-D099">
-<h2>D099: Ign., idle-speed term, coast window, max rpm (RD0)</h2>
+<h2>D099: Ign., idle-speed term, coast window, max rpm (RD0) <a class="tocode" href="code.html#a-D099">full code</a></h2>
 <p>Single value, one byte. Bytes D099 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> When the spark is allowed to steady the engine speed: at idle, and in a window of low speed and low load while the car rolls. <span class="badge disasm" title="0x9471-0x94E4, 0x3603-0x363C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>These bytes decide when the idle-speed spark term (<a class="addr" href="#c-D4C8">0xD4C8</a> to <a class="addr" href="#c-D4EC">0xD4EC</a>) is on and which reference it uses. With the speed count <a class="addr" href="../map/#/v/187B">0x187B</a> at or below <a class="addr" href="#c-D098">0xD098</a> the term is on only with the idle flag RB6.1 set and the flags RC7.1 and RB7.3 clear, and it uses the idle reference RAB. <span class="badge disasm" title="0x9471-0x94E4, 0x3603-0x363C; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -999,7 +1001,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D097">D097</a>, <a href="#c-D098">D098</a>, <a href="#c-D09A">D09A</a>, <a href="#c-D09B">D09B</a>.</p>
 </section>
 <section class="entry" id="c-D09A">
-<h2>D09A: Ign., idle-speed term, coast window, max load (RD5)</h2>
+<h2>D09A: Ign., idle-speed term, coast window, max load (RD5) <a class="tocode" href="code.html#a-D09A">full code</a></h2>
 <p>Single value, one byte. Bytes D09A (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> When the spark is allowed to steady the engine speed: at idle, and in a window of low speed and low load while the car rolls. <span class="badge disasm" title="0x9471-0x94E4, 0x3603-0x363C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>These bytes decide when the idle-speed spark term (<a class="addr" href="#c-D4C8">0xD4C8</a> to <a class="addr" href="#c-D4EC">0xD4EC</a>) is on and which reference it uses. With the speed count <a class="addr" href="../map/#/v/187B">0x187B</a> at or below <a class="addr" href="#c-D098">0xD098</a> the term is on only with the idle flag RB6.1 set and the flags RC7.1 and RB7.3 clear, and it uses the idle reference RAB. <span class="badge disasm" title="0x9471-0x94E4, 0x3603-0x363C; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1029,7 +1031,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D097">D097</a>, <a href="#c-D098">D098</a>, <a href="#c-D099">D099</a>, <a href="#c-D09B">D09B</a>.</p>
 </section>
 <section class="entry" id="c-D09B">
-<h2>D09B: Ign., idle-speed term, coast reference filter gain</h2>
+<h2>D09B: Ign., idle-speed term, coast reference filter gain <a class="tocode" href="code.html#a-D09B">full code</a></h2>
 <p>Single value, one byte. Bytes D09B (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> When the spark is allowed to steady the engine speed: at idle, and in a window of low speed and low load while the car rolls. <span class="badge disasm" title="0x9471-0x94E4, 0x3603-0x363C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>These bytes decide when the idle-speed spark term (<a class="addr" href="#c-D4C8">0xD4C8</a> to <a class="addr" href="#c-D4EC">0xD4EC</a>) is on and which reference it uses. With the speed count <a class="addr" href="../map/#/v/187B">0x187B</a> at or below <a class="addr" href="#c-D098">0xD098</a> the term is on only with the idle flag RB6.1 set and the flags RC7.1 and RB7.3 clear, and it uses the idle reference RAB. <span class="badge disasm" title="0x9471-0x94E4, 0x3603-0x363C; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1061,7 +1063,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D097">D097</a>, <a href="#c-D098">D098</a>, <a href="#c-D099">D099</a>, <a href="#c-D09A">D09A</a>.</p>
 </section>
 <section class="entry" id="c-D0EA">
-<h2>D0EA: Timeout of a request on input R9D.0 (document-level name: gearbox intervention)</h2>
+<h2>D0EA: Timeout of a request on input R9D.0 (document-level name: gearbox intervention) <a class="tocode" href="code.html#a-D0EA">full code</a></h2>
 <p>Single value, one byte. Bytes D0EA (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long such a request may last. If it does not end, the program takes the wire for faulty, stores code 057 and ignores it until the next start. <span class="badge disasm" title="0x9E0B-0x9E19, 0x9E48-0x9E52, 0x9EC3-0x9F24; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The longest time the intervention through input bit R9D.0 may last, in passes of the routine at <a class="addr" href="prog-9000.html#r-9DD5">0x9DD5</a>. The counter <a class="addr" href="../map/#/v/18A0">0x18A0</a> is loaded with the byte when a request starts and counts down one per pass. If it is at zero while the input is still active, a fault is stored, RC6.2 is set and from then on the routine ignores the input. <span class="badge disasm" title="0x9E0B-0x9E19, 0x9E48-0x9E52, 0x9EC3-0x9F24; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1091,7 +1093,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: which unit drives the input. Car check G03.</li></ul>
 </section>
 <section class="entry" id="c-D0EB">
-<h2>D0EB: Spark retard intervention (input mode RBB.4), ramp-in step</h2>
+<h2>D0EB: Spark retard intervention (input mode RBB.4), ramp-in step <a class="tocode" href="code.html#a-D0EB">full code</a></h2>
 <p>Single value, one byte. Bytes D0EB (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How the spark is taken back step by step for one of the requests that come in as a code on three wires, and how it is let go again. <span class="badge disasm" title="0x6995-0x69B6, 0xA041-0xA0F5, 0xB47E-0xB4B5; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The spark retard that is asked for through input mode bit RBB.4. While the bit is set a limit word <a class="addr" href="../map/#/v/1510">0x1510</a> starts from the present final count RAE and rises by <a class="addr" href="#c-D0EB">0xD0EB</a> per pass until it reaches the end value <a class="addr" href="../map/#/v/150C">0x150C</a>, which is the reference word <a class="addr" href="../map/#/v/1508">0x1508</a> less <a class="addr" href="#c-D0ED">0xD0ED</a>. After the bit has cleared the limit falls by <a class="addr" href="#c-D0EC">0xD0EC</a> per pass until it is no longer above the stepping count RAF; then it is switched off (RBB.6 cleared). <span class="badge disasm" title="0x6995-0x69B6, 0xA041-0xA0F5, 0xB47E-0xB4B5; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1123,7 +1125,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0EC">D0EC</a>, <a href="#c-D0ED">D0ED</a>.</p>
 </section>
 <section class="entry" id="c-D0EC">
-<h2>D0EC: Spark retard intervention (input mode RBB.4), ramp-out step</h2>
+<h2>D0EC: Spark retard intervention (input mode RBB.4), ramp-out step <a class="tocode" href="code.html#a-D0EC">full code</a></h2>
 <p>Single value, one byte. Bytes D0EC (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How the spark is taken back step by step for one of the requests that come in as a code on three wires, and how it is let go again. <span class="badge disasm" title="0x6995-0x69B6, 0xA041-0xA0F5, 0xB47E-0xB4B5; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The spark retard that is asked for through input mode bit RBB.4. While the bit is set a limit word <a class="addr" href="../map/#/v/1510">0x1510</a> starts from the present final count RAE and rises by <a class="addr" href="#c-D0EB">0xD0EB</a> per pass until it reaches the end value <a class="addr" href="../map/#/v/150C">0x150C</a>, which is the reference word <a class="addr" href="../map/#/v/1508">0x1508</a> less <a class="addr" href="#c-D0ED">0xD0ED</a>. After the bit has cleared the limit falls by <a class="addr" href="#c-D0EC">0xD0EC</a> per pass until it is no longer above the stepping count RAF; then it is switched off (RBB.6 cleared). <span class="badge disasm" title="0x6995-0x69B6, 0xA041-0xA0F5, 0xB47E-0xB4B5; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1155,7 +1157,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0EB">D0EB</a>, <a href="#c-D0ED">D0ED</a>.</p>
 </section>
 <section class="entry" id="c-D0ED">
-<h2>D0ED: Spark retard intervention (input mode RBB.4), target</h2>
+<h2>D0ED: Spark retard intervention (input mode RBB.4), target <a class="tocode" href="code.html#a-D0ED">full code</a></h2>
 <p>Single value, one byte. Bytes D0ED (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How the spark is taken back step by step for one of the requests that come in as a code on three wires, and how it is let go again. <span class="badge disasm" title="0x6995-0x69B6, 0xA041-0xA0F5, 0xB47E-0xB4B5; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The spark retard that is asked for through input mode bit RBB.4. While the bit is set a limit word <a class="addr" href="../map/#/v/1510">0x1510</a> starts from the present final count RAE and rises by <a class="addr" href="#c-D0EB">0xD0EB</a> per pass until it reaches the end value <a class="addr" href="../map/#/v/150C">0x150C</a>, which is the reference word <a class="addr" href="../map/#/v/1508">0x1508</a> less <a class="addr" href="#c-D0ED">0xD0ED</a>. After the bit has cleared the limit falls by <a class="addr" href="#c-D0EC">0xD0EC</a> per pass until it is no longer above the stepping count RAF; then it is switched off (RBB.6 cleared). <span class="badge disasm" title="0x6995-0x69B6, 0xA041-0xA0F5, 0xB47E-0xB4B5; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1185,7 +1187,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0EB">D0EB</a>, <a href="#c-D0EC">D0EC</a>.</p>
 </section>
 <section class="entry" id="c-D0EF">
-<h2>D0EF: Spark advance-limit intervention (input mode RBB.3), release step</h2>
+<h2>D0EF: Spark advance-limit intervention (input mode RBB.3), release step <a class="tocode" href="code.html#a-D0EF">full code</a></h2>
 <p>Single value, one byte. Bytes D0EF (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How late the spark must be at least, from the first moment on, for another of these requests, by engine speed and load, and how it is let go again. <span class="badge disasm" title="0x6995-0x69A8, 0xA041-0xA0F5, 0xB47E-0xB4B5; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The spark limit that is asked for through input mode bit RBB.3. While the bit is set the limit word <a class="addr" href="../map/#/v/150E">0x150E</a> is the reference word <a class="addr" href="../map/#/v/1508">0x1508</a> less the value of the table <a class="addr" href="cal-ignition-3.html#c-E1DC">0xE1DC</a> by engine speed and load, and the final spark count is not allowed below it. After the bit has cleared the limit falls by <a class="addr" href="#c-D0EF">0xD0EF</a> per pass until it is no longer above the stepping count RAF; then it is switched off (RBB.5 cleared). <span class="badge disasm" title="0x6995-0x69A8, 0xA041-0xA0F5, 0xB47E-0xB4B5; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1216,7 +1218,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="cal-ignition-3.html#c-E1DC">E1DC</a>.</p>
 </section>
 <section class="entry" id="c-D4C8">
-<h2>D4C8: Ign., idle-speed term, advance vs speed deficit (coast reference)</h2>
+<h2>D4C8: Ign., idle-speed term, advance vs speed deficit (coast reference) <a class="tocode" href="code.html#a-D4C8">full code</a></h2>
 <p>Array of 12 x 1 values, one byte each. Bytes D4C8-D4D3 (12). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The spark helps to hold the idle. When the engine turns too slowly it fires earlier; when it turns too fast it fires later. Each cell stands for 20 rpm of difference, and one count is 0.75 degrees. <span class="badge disasm" title="0xB47E-0xB574; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Four rows of twelve steps that move the final spark count against a speed error, to steady the idle. The speed is the word <a class="addr" href="../map/#/v/14CC">0x14CC</a> divided by 40. With the engine below the reference the step is taken OFF the count (earlier spark): <a class="addr" href="#c-D4E0">0xD4E0</a> against the idle reference RAB, <a class="addr" href="#c-D4C8">0xD4C8</a> against the coast reference <a class="addr" href="../map/#/v/14E5">0x14E5</a>. With the engine above the reference the step is ADDED (later spark): <a class="addr" href="#c-D4EC">0xD4EC</a> against RAB, <a class="addr" href="#c-D4D4">0xD4D4</a> against <a class="addr" href="../map/#/v/14E5">0x14E5</a>. <span class="badge disasm" title="0xB47E-0xB574; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1250,7 +1252,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D4D4">D4D4</a>, <a href="#c-D4E0">D4E0</a>, <a href="#c-D4EC">D4EC</a>.</p>
 </section>
 <section class="entry" id="c-D4D4">
-<h2>D4D4: Ign., idle-speed term, retard vs speed excess (coast reference)</h2>
+<h2>D4D4: Ign., idle-speed term, retard vs speed excess (coast reference) <a class="tocode" href="code.html#a-D4D4">full code</a></h2>
 <p>Array of 12 x 1 values, one byte each. Bytes D4D4-D4DF (12). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The spark helps to hold the idle. When the engine turns too slowly it fires earlier; when it turns too fast it fires later. Each cell stands for 20 rpm of difference, and one count is 0.75 degrees. <span class="badge disasm" title="0xB47E-0xB574; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Four rows of twelve steps that move the final spark count against a speed error, to steady the idle. The speed is the word <a class="addr" href="../map/#/v/14CC">0x14CC</a> divided by 40. With the engine below the reference the step is taken OFF the count (earlier spark): <a class="addr" href="#c-D4E0">0xD4E0</a> against the idle reference RAB, <a class="addr" href="#c-D4C8">0xD4C8</a> against the coast reference <a class="addr" href="../map/#/v/14E5">0x14E5</a>. With the engine above the reference the step is ADDED (later spark): <a class="addr" href="#c-D4EC">0xD4EC</a> against RAB, <a class="addr" href="#c-D4D4">0xD4D4</a> against <a class="addr" href="../map/#/v/14E5">0x14E5</a>. <span class="badge disasm" title="0xB47E-0xB574; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1284,7 +1286,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D4C8">D4C8</a>, <a href="#c-D4E0">D4E0</a>, <a href="#c-D4EC">D4EC</a>.</p>
 </section>
 <section class="entry" id="c-D4E0">
-<h2>D4E0: Ign., idle-speed term, advance vs speed deficit (idle reference)</h2>
+<h2>D4E0: Ign., idle-speed term, advance vs speed deficit (idle reference) <a class="tocode" href="code.html#a-D4E0">full code</a></h2>
 <p>Array of 12 x 1 values, one byte each. Bytes D4E0-D4EB (12). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The spark helps to hold the idle. When the engine turns too slowly it fires earlier; when it turns too fast it fires later. Each cell stands for 20 rpm of difference, and one count is 0.75 degrees. <span class="badge disasm" title="0xB47E-0xB574; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Four rows of twelve steps that move the final spark count against a speed error, to steady the idle. The speed is the word <a class="addr" href="../map/#/v/14CC">0x14CC</a> divided by 40. With the engine below the reference the step is taken OFF the count (earlier spark): <a class="addr" href="#c-D4E0">0xD4E0</a> against the idle reference RAB, <a class="addr" href="#c-D4C8">0xD4C8</a> against the coast reference <a class="addr" href="../map/#/v/14E5">0x14E5</a>. With the engine above the reference the step is ADDED (later spark): <a class="addr" href="#c-D4EC">0xD4EC</a> against RAB, <a class="addr" href="#c-D4D4">0xD4D4</a> against <a class="addr" href="../map/#/v/14E5">0x14E5</a>. <span class="badge disasm" title="0xB47E-0xB574; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1318,7 +1320,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D4C8">D4C8</a>, <a href="#c-D4D4">D4D4</a>, <a href="#c-D4EC">D4EC</a>.</p>
 </section>
 <section class="entry" id="c-D4EC">
-<h2>D4EC: Ign., idle-speed term, retard vs speed excess (idle reference)</h2>
+<h2>D4EC: Ign., idle-speed term, retard vs speed excess (idle reference) <a class="tocode" href="code.html#a-D4EC">full code</a></h2>
 <p>Array of 12 x 1 values, one byte each. Bytes D4EC-D4F7 (12). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The spark helps to hold the idle. When the engine turns too slowly it fires earlier; when it turns too fast it fires later. Each cell stands for 20 rpm of difference, and one count is 0.75 degrees. <span class="badge disasm" title="0xB47E-0xB574; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Four rows of twelve steps that move the final spark count against a speed error, to steady the idle. The speed is the word <a class="addr" href="../map/#/v/14CC">0x14CC</a> divided by 40. With the engine below the reference the step is taken OFF the count (earlier spark): <a class="addr" href="#c-D4E0">0xD4E0</a> against the idle reference RAB, <a class="addr" href="#c-D4C8">0xD4C8</a> against the coast reference <a class="addr" href="../map/#/v/14E5">0x14E5</a>. With the engine above the reference the step is ADDED (later spark): <a class="addr" href="#c-D4EC">0xD4EC</a> against RAB, <a class="addr" href="#c-D4D4">0xD4D4</a> against <a class="addr" href="../map/#/v/14E5">0x14E5</a>. <span class="badge disasm" title="0xB47E-0xB574; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1662,7 +1664,12 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
         var wr = bl[k].wrap.getBoundingClientRect();
         it.h += r.top - wr.top;
       }
-      if (/^H[1-6]$/.test(t)) { it.keep = true; prevHead = e.textContent; }
+      if (/^H[1-6]$/.test(t)) {
+        it.keep = true;
+        var hd = e.cloneNode(true), tc = hd.querySelector('a.tocode');     /* the link to the full code is no part of the title */
+        if (tc) tc.remove();
+        prevHead = hd.textContent.trim();
+      }
       else if (t === 'TABLE') {
         var rows = [];
         for (var b = 0; b < e.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(e.tBodies[b].rows));

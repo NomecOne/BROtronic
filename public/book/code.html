@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The full code: ROM, assembly, readable (draft)</title><link rel="prev" href="prog-b000.html"><link rel="next" href="appendix-a.html"><style>body{font:16px/1.5 Georgia,serif;margin:0;color:#1d1d1f;background:#fbfbf8}
+.wrap{display:flex;min-height:100vh}nav.toc{width:17em;flex:none;background:#eeeee6;padding:1em;font:14px/1.4 system-ui,sans-serif;border-right:1px solid #ccc}
+nav.toc h2{font-size:13px;text-transform:uppercase;margin:1em 0 .3em;color:#555}nav.toc a{display:block;color:#1f3a5f;text-decoration:none;padding:1px 0}
+nav.toc a.cur{font-weight:bold}nav.toc a.stub{color:#888}main{max-width:62em;padding:1em 2em 4em;overflow-x:auto}
+nav.tabs{display:flex;flex-wrap:wrap;gap:2px;padding:4px 1em;background:#e2e2d8;font:13px/1.4 system-ui,sans-serif;border-bottom:1px solid #ccc}
+nav.tabs a{padding:2px 8px;color:#1f3a5f;text-decoration:none;border:1px solid #bbb;border-radius:3px;background:#f4f4ee}nav.tabs a.cur{font-weight:bold;background:#fff}
+h1{font-size:1.8em}h2{margin-top:1.8em;border-bottom:1px solid #ccc}code,pre{font:13px/1.4 Consolas,monospace;background:#f0f0ea}pre{padding:.6em;overflow-x:auto}
+table{border-collapse:collapse;margin:1em 0;font:14px/1.35 system-ui,sans-serif}td,th{border:1px solid #bbb;padding:3px 7px;vertical-align:top;text-align:left}th{background:#e8e8e0}
+thead{display:table-header-group}figure{margin:1em 0;break-inside:avoid}figure svg{max-width:100%;height:auto}
+a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-ui,sans-serif;border-radius:3px;padding:0 5px;white-space:nowrap;cursor:help;border:1px solid}
+.badge.car{background:#d6f0d6;border-color:#2e7d32}.badge.sim{background:#d6e6f8;border-color:#1565c0}.badge.disasm{background:#fdf1c7;border-color:#b58900}.badge.unproven{background:#f6d5d5;border-color:#b3261e}
+.foot{margin-top:3em;border-top:1px solid #ccc;font:13px system-ui,sans-serif;color:#555}.stub-note{background:#fff3cd;border:1px solid #e0c36a;padding:.6em 1em}
+@media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
+@media screen and (max-width:760px){figure{overflow-x:auto}figure svg{max-width:none}}
+.pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
+a.tocode{font:normal 12px system-ui,sans-serif;margin-left:.6em;white-space:nowrap}
+.rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
+@media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
+</style><style>/* The full code page. Every rule applies only once code.js has set html.cp, and only on screen: without the script, and in
+   print, the page is the plain introduction of the base style. The --cp-* fonts are also what the script measures with. */
+@media screen {
+html.cp,html.cp body{height:100%;overflow:hidden}
+html.cp body{background:#d8d4c8}
+html.cp body>.wrap{display:none}
+.cp-app{--cp-mono:13px Consolas,"DejaVu Sans Mono",Menlo,"Liberation Mono",monospace;--cp-monos:12px Consolas,"DejaVu Sans Mono",Menlo,"Liberation Mono",monospace;--cp-text:15px system-ui,"Segoe UI",Roboto,sans-serif;
+ position:fixed;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;font:13px/1.3 system-ui,sans-serif;color:#1d1d1f}
+.cp-bar{flex:none;display:flex;align-items:center;gap:10px;padding:5px 12px;background:#e2e2d8;border-bottom:1px solid #c8c4b6}
+.cp-bar button,.cp-tray button{font:inherit;padding:4px 10px;border:1px solid #aaa;border-radius:4px;background:#f6f5ef;color:#1f3a5f;cursor:pointer}
+.cp-bar input{font:inherit;padding:4px 7px;border:1px solid #aaa;border-radius:4px;background:#fff;min-width:0}
+.cp-bar input.bad{border-color:#b3261e;background:#fbeaea}
+.cp-place{flex:1;min-width:0;font:bold 14px Consolas,"DejaVu Sans Mono",monospace;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.cp-cols{display:flex}.cp-cols button{border-radius:0;margin-left:-1px}.cp-cols button:first-child{border-radius:4px 0 0 4px}.cp-cols button:last-child{border-radius:0 4px 4px 0}
+.cp-cols button[aria-pressed=true]{background:#1f3a5f;color:#fff;border-color:#1f3a5f}
+.cp-go{display:flex;gap:4px;margin:0}.cp-find{position:relative}.cp-find input{width:17em}
+.cp-hits{position:absolute;right:0;top:calc(100% + 4px);z-index:8;width:min(46em,94vw);max-height:70vh;overflow:auto;background:#fffefa;border:1px solid #999;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.cp-hits button{display:flex;gap:10px;width:100%;border:0;border-bottom:1px solid #eceadf;border-radius:0;background:none;text-align:left;padding:5px 9px;color:#1d1d1f}
+.cp-hits button:hover,.cp-hits button:focus{background:#e6edf6;outline:none}
+.cp-hits b{font:bold 12px/1.5 Consolas,monospace;color:#1f3a5f}.cp-hits i{flex:none;width:7.5em;color:#6a675e;font-style:normal}.cp-hits span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-none{padding:8px 10px}
+.cp-mid{flex:1;min-height:0;display:flex}
+.cp-view{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;background:#fffefa}
+.cp-heads{flex:none;display:flex;background:#efece0;border-bottom:1px solid #c8c4b6;font:bold 12px/22px system-ui,sans-serif;color:#444}
+.cp-heads>div{box-sizing:border-box;padding:0 8px;white-space:nowrap;overflow:hidden}
+.cp-scroll{flex:1;min-height:0;overflow-y:scroll;overflow-x:hidden;position:relative;outline:none;overflow-anchor:none;-webkit-text-size-adjust:none;text-size-adjust:none}
+.cp-tall{position:relative;overflow:hidden}
+.cp-cb,.cp-heads .cp-cb{width:var(--cp-xb)}.cp-ca,.cp-heads .cp-ca{width:var(--cp-xa)}.cp-cc,.cp-heads .cp-cc{width:var(--cp-xc)}
+.cp-intro{padding:10px 16px 18px;border-bottom:2px solid #c8c4b6}
+html.cp main#content{max-width:52em;padding:0;margin:0;overflow:visible;font:16px/1.5 Georgia,serif}
+html.cp main#content h1{font-size:1.5em;margin:.5em 0}html.cp main#content h2{font-size:1.15em;margin:1em 0 .3em}html.cp main#content p{margin:.5em 0}
+html.cp main#content table{border-collapse:collapse;font:14px/1.4 system-ui,sans-serif}html.cp main#content td,html.cp main#content th{padding:3px 8px;border:1px solid #d8d4c6;text-align:left;vertical-align:top}
+html.cp main#content td:first-child{min-width:9em}html.cp main#content .code-example td{overflow-wrap:anywhere}
+.code-jumps{display:flex;flex-wrap:wrap;gap:6px}.code-jumps a{padding:4px 10px;border:1px solid #9db2c9;border-radius:4px;background:#eef3f9;font:14px/1.4 system-ui,sans-serif;text-decoration:none}
+html.cp main#content .pn,html.cp main#content .foot{display:none}
+html.cp .cp-intro .draft-banner{font-size:13px!important;border-width:1px!important;padding:.4em .8em!important;margin-bottom:6px!important}
+html.cp .cp-intro .rev-stamp{border:0;background:none;padding:0}
+.cp-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0}.cp-legend i{display:inline-block;width:13px;height:13px;margin-right:5px;vertical-align:-2px;border:1px solid #999}
+.cp-tall .r{position:absolute;left:0;right:0;display:flex;flex-wrap:wrap;align-content:flex-start;contain:strict;font:var(--cp-mono);line-height:18px;white-space:pre}
+html.cp-small .cp-tall .r{font:var(--cp-monos);line-height:18px}
+.cp-tall .cp-cb,.cp-tall .cp-ca,.cp-tall .cp-cc{box-sizing:border-box;padding:0 8px;overflow:hidden}
+.cp-tall .cp-ca,.cp-heads .cp-ca{border-left:1px solid #e3dfd2}.cp-tall .cp-cc,.cp-heads .cp-cc{border-left:1px solid #e3dfd2}
+.cp-tall .r>div:first-child:not(.bd),.cp-heads>div:first-child{border-left:0}
+.cp-tall .i{margin:0 -8px;padding:0 8px;cursor:pointer}.cp-tall .i.o{cursor:default}
+.cp-tall .i>div{height:18px}
+.cp-tall .i:not(.o):hover{background:#f1eee1}
+.cp-tall .i.m{background:#ffe79a;box-shadow:inset 3px 0 0 #b07900}
+.cp-tall .i.w{background:#e4e2db;box-shadow:inset 3px 0 0 #8a8a8a}
+.cp-tall .i.nl{color:#77756d}
+.cp-tall .cp-ca,.cp-tall .cp-cc,.cp-tall .cp-cb{position:relative}
+.cp-tall .gp{position:absolute;left:8px;right:8px;height:18px;overflow:hidden;text-overflow:ellipsis;font-style:italic;color:#6f7f90;user-select:none;-webkit-user-select:none}
+.cp-tall .gp a.j{color:#6f7f90}.cp-tall .gp a.j:hover,.cp-tall .gp a.j:focus{color:#0b57a4}
+.only-b .cp-ca,.only-b .cp-cc,.only-b .bd,.only-a .cp-cb,.only-a .cp-cc,.only-a .bd,.only-c .cp-cb,.only-c .cp-ca,.only-c .bd{user-select:none;-webkit-user-select:none}
+.cp-tall .cp-cb{color:#5a4a2c}.cp-tall .cp-cb b{color:#1f3a5f}.cp-tall .cp-cb b.q{font-weight:normal;color:#8a92a0}
+.cp-tall .lb{font-weight:bold;color:#1f3a5f}.cp-tall .lb a{color:inherit;text-decoration:none}
+.cp-tall .c{color:#4f6b45}.cp-tall .g{color:#8a92a0}.cp-tall .mk{color:#96401a}
+.cp-tall .dt{color:#33312b}
+.cp-tall a.j{color:#0b57a4;text-decoration:none}.cp-tall a.j:hover{text-decoration:underline}
+.cp-tall .n{border-bottom:1px dotted #a39f90}
+.cp-tall .bd{flex:0 0 100%;box-sizing:border-box;padding:14px 8px 12px;border-left:8px solid;border-top:1px solid #c8c4b6;border-bottom:1px solid #e3dfd2;background:#f7f5ec;overflow:hidden;margin:0}
+.cp-tall .bn{font:bold 16px/24px Consolas,"DejaVu Sans Mono",Menlo,monospace;color:#1f3a5f}
+.cp-tall .bs{height:18px;line-height:18px;color:#6a675e;font:var(--cp-mono);line-height:18px}html.cp-small .cp-tall .bs{font:var(--cp-monos);line-height:18px}
+.cp-tall .bt{font:var(--cp-text);line-height:20px;height:20px}.cp-tall .bg{height:8px}
+.cp-tall .bl{height:24px;font:13px/24px system-ui,sans-serif}.cp-tall .bl a{margin-right:16px}
+.cp-strip{flex:none;width:52px;height:100%;background:#efece0;cursor:pointer;touch-action:none;border-left:1px solid #c8c4b6;box-sizing:border-box}
+html.cp-small .cp-strip{width:18px}html.cp-small .cp-heads{display:none}
+.cp-tray{position:absolute;bottom:0;z-index:4;box-sizing:border-box;max-height:45%;overflow:auto;padding:6px 8px;background:#fff3c9;border:1px solid #b07900;box-shadow:0 -2px 8px rgba(0,0,0,.18)}
+.cp-tray.near{background:#efeee8;border-color:#8a8a8a}.cp-nearsay{margin-bottom:4px}
+.cp-msg{position:absolute;left:50%;top:34px;transform:translateX(-50%);z-index:6;box-sizing:border-box;width:max-content;max-width:min(38em,94%);padding:8px 12px;background:#fbeaea;border:1px solid #b3261e;box-shadow:0 3px 10px rgba(0,0,0,.25);font:14px/1.4 system-ui,sans-serif}
+.cp-tray[hidden],.cp-note[hidden],.cp-hits[hidden],.cp-msg[hidden]{display:none}
+.cp-tb{left:0;width:var(--cp-xb)}.cp-ta{left:var(--cp-xb);width:var(--cp-xa)}.cp-tc{left:calc(var(--cp-xb) + var(--cp-xa));width:var(--cp-xc)}
+.cp-trayline{font:var(--cp-mono);line-height:17px;margin-top:4px;overflow-wrap:anywhere}
+.cp-note{position:absolute;z-index:5;max-width:min(26em,90%);padding:7px 10px;background:#fffefa;border:1px solid #999;box-shadow:0 3px 10px rgba(0,0,0,.25);font:14px/1.4 system-ui,sans-serif}
+html.cp .cp-mid>nav.tabs{flex:none;width:92px;flex-direction:column;flex-wrap:nowrap;gap:3px;padding:14px 0;border:0;background:none;overflow:hidden auto}
+html.cp .cp-mid>nav.tabs a{padding:6px 6px 6px 8px;border:1px solid #b9b4a4;border-left:0;border-radius:0 7px 7px 0;background:#e8e2cf;font-size:12px;white-space:nowrap;margin-right:6px;box-shadow:1px 1px 2px rgba(0,0,0,.15)}
+html.cp .cp-mid>nav.tabs a.cur{background:#fffefa;font-weight:bold}
+html.cp .cp-app>nav.tabs{flex:none;flex-wrap:nowrap;overflow-x:auto;padding:3px 8px}html.cp .cp-app>nav.tabs a{white-space:nowrap}
+.cp-shade{position:fixed;left:0;top:0;right:0;bottom:0;z-index:10;background:rgba(0,0,0,.45)}
+.cp-shade nav.toc{box-sizing:border-box;width:min(24em,86vw);height:100%;overflow:auto}
+.cp-app :focus-visible,.cp-shade :focus-visible{outline:3px solid #1f3a5f;outline-offset:1px}.cp-scroll:focus-visible{outline:none}
+}
+@media screen and (max-width:1199px){.cp-find input{width:12em}}
+@media screen and (max-width:699px){
+.cp-bar{flex-wrap:wrap;gap:5px;padding:4px 6px}.cp-place{order:-2;flex:1 1 60%;font-size:12px}.cp-tocbtn{order:-1}.cp-cols{flex:1 1 100%}.cp-cols button{flex:1}
+.cp-find{flex:1}.cp-find input{width:100%;box-sizing:border-box}.cp-bar input{font-size:16px;padding:2px 6px}.cp-go input{width:5.2em}
+}
+@media print{.cp-tall .r,.cp-app .cp-bar,.cp-heads,.cp-strip,.cp-tray,.cp-note{display:none}}
+</style></head><body data-page="code" data-part="III" data-kind="generated" data-view="code"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a class="cur" aria-current="true" href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 8. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+<a href="index.html">Title page</a>
+<a href="how-to-read.html">How to read this book</a>
+<a href="proof-levels.html">The four proof levels</a>
+<h2>Part I: How the control unit works</h2>
+<a href="01-hardware-cpu.html">1. Hardware and CPU</a>
+<a href="02-memory-layout-table-index.html">2. Memory layout and the table index</a>
+<a href="03-axis-and-lookup-rule.html">3. The axis and table lookup rule</a>
+<a href="04-air-and-load.html">4. Air mass and load</a>
+<a href="05-fuel.html">5. Fuel: base, start, warm-up, transient, overrun, injection phase</a>
+<a href="06-ignition-dwell.html">6. Ignition and dwell</a>
+<a href="07-knock.html">7. Knock control</a>
+<a href="08-lambda-adaptation.html">8. Lambda control, adaptation, purge</a>
+<a href="09-idle.html">9. Idle</a>
+<a href="10-vanos.html">10. VANOS</a>
+<a href="11-limits.html">11. Limits</a>
+<a href="12-diagnosis-fault-memory.html">12. Diagnosis and fault memory</a>
+<a href="13-serial-protocol.html">13. Serial protocol</a>
+<a href="14-checksums-eprom.html">14. Checksums and EPROM handling</a>
+<a href="15-how-to-tune.html">15. How to tune</a>
+<a href="16-how-the-proofs-were-made.html">16. How the proofs were made</a>
+<a href="17-other-versions.html">17. The other software versions</a>
+<a href="18-open-questions.html">18. Open questions</a>
+<a href="glossary.html">Glossary</a>
+<h2>Part II: Calibration reference</h2>
+<a href="cal-index.html">Calibration reference</a>
+<a href="cal-fuel.html">Calibration reference: fuel (part 1 of 4)</a>
+<a href="cal-fuel-2.html">Calibration reference: fuel (part 2 of 4)</a>
+<a href="cal-fuel-3.html">Calibration reference: fuel (part 3 of 4)</a>
+<a href="cal-fuel-4.html">Calibration reference: fuel (part 4 of 4)</a>
+<a href="cal-start.html">Calibration reference: start</a>
+<a href="cal-lambda.html">Calibration reference: lambda control, adaptation, purge (part 1 of 2)</a>
+<a href="cal-lambda-2.html">Calibration reference: lambda control, adaptation, purge (part 2 of 2)</a>
+<a href="cal-ignition.html">Calibration reference: ignition and dwell (part 1 of 3)</a>
+<a href="cal-ignition-2.html">Calibration reference: ignition and dwell (part 2 of 3)</a>
+<a href="cal-ignition-3.html">Calibration reference: ignition and dwell (part 3 of 3)</a>
+<a href="cal-knock.html">Calibration reference: knock control (part 1 of 2)</a>
+<a href="cal-knock-2.html">Calibration reference: knock control (part 2 of 2)</a>
+<a href="cal-idle.html">Calibration reference: idle (part 1 of 3)</a>
+<a href="cal-idle-2.html">Calibration reference: idle (part 2 of 3)</a>
+<a href="cal-idle-3.html">Calibration reference: idle (part 3 of 3)</a>
+<a href="cal-vanos.html">Calibration reference: VANOS</a>
+<a href="cal-limits.html">Calibration reference: limits</a>
+<a href="cal-diagnosis.html">Calibration reference: diagnosis and fault memory (part 1 of 4)</a>
+<a href="cal-diagnosis-2.html">Calibration reference: diagnosis and fault memory (part 2 of 4)</a>
+<a href="cal-diagnosis-3.html">Calibration reference: diagnosis and fault memory (part 3 of 4)</a>
+<a href="cal-diagnosis-4.html">Calibration reference: diagnosis and fault memory (part 4 of 4)</a>
+<a href="cal-core.html">Calibration reference: core</a>
+<a href="cal-other.html">Calibration reference: structure, checksum and everything else</a>
+<h2>Part III: Program reference</h2>
+<a href="prog-2000.html">Program 2000-2FFF</a>
+<a href="prog-3000.html">Program 3000-3FFF</a>
+<a href="prog-4000.html">Program 4000-4FFF</a>
+<a href="prog-5000.html">Program 5000-5FFF</a>
+<a href="prog-6000.html">Program 6000-6FFF</a>
+<a href="prog-7000.html">Program 7000-7FFF</a>
+<a href="prog-8000.html">Program 8000-8FFF</a>
+<a href="prog-9000.html">Program 9000-9FFF</a>
+<a href="prog-a000.html">Program A000-AFFF</a>
+<a href="prog-b000.html">Program B000-D001</a>
+<a class="cur" href="code.html">The full code: ROM, assembly, readable</a>
+<h2>Part IV: Appendices</h2>
+<a href="appendix-a.html">Appendix A: Table index</a>
+<a href="appendix-b.html">Appendix B: Routines</a>
+<a href="appendix-c.html">Appendix C: Constants and switches</a>
+<a href="appendix-d.html">Appendix D: RAM cells and flags</a>
+<a href="appendix-e.html">Appendix E: Car checks</a>
+<a href="atlas.html">Appendix F: ROM atlas</a>
+<a href="bits.html">Appendix G: Bit tables</a>
+<a href="pinouts.html">Appendix H: Connector pinouts</a>
+<a href="revision-history.html">Revision history</a>
+<h2>Site</h2><a href="../">BROtronic app</a><a href="../map/">System map</a></nav><main id="content">
+<h1>The full code: ROM, assembly, readable</h1>
+<p>This page shows the whole program memory of the control unit, from the first byte 0x0000 to the last byte 0xFFFF, with nothing left out.</p>
+<h2>Go straight to</h2>
+<p class="code-jumps"><a href="code.html#a-2080" data-a="8320">first program line, 0x2080</a> <a href="code.html#a-5C46" data-a="23622">fuel</a> <a href="code.html#a-B37F" data-a="45951">ignition</a> <a href="code.html#a-A0F6" data-a="41206">idle</a> <a href="code.html#a-9F25" data-a="40741">knock control</a> <a href="code.html#a-84C3" data-a="33987">lambda control</a> <a href="code.html#a-5885" data-a="22661">VANOS</a> <a href="code.html#a-9BDF" data-a="39903">overrun fuel cut</a> <a href="code.html#a-9308" data-a="37640">speed limiter</a> <a href="code.html#a-D002" data-a="53250">tables and stored values</a> <a href="code.html#a-3FDF" data-a="16351">text of the makers</a></p>
+<p>The page starts at 0x0000, and the first 8 KB of the chip are blank. That is why these links stand first.</p>
+<h2>The three columns</h2>
+<p>They say the same thing in three ways and always stand at the same place:</p>
+<ul>
+<li><b>ROM</b>: the address and the bytes of the original chip, unchanged.</li>
+<li><b>Assembly</b>: the same bytes as single commands of the processor, with names instead of numbers.</li>
+<li><b>Readable code</b>: what those commands do together, written almost like formulas. Beside a table or a stored value it gives the real value, the unit and the formula where they are known, otherwise the raw count, the plain number in the chip.</li>
+</ul>
+<h2>How to use the page</h2>
+<p>Click any byte, command or line: the matching parts light up in all three columns. Click a blue name to go there; the Back button of the browser returns. The strip at the side is the whole ROM, with your place in it.</p>
+<p>To search, use the search box at the top of this page. The search of the browser itself (Ctrl+F) finds only the lines near the screen, because the page holds only those at a time.</p>
+<h2>One line as an example</h2>
+<p>This is the place where the speed limiter fetches its limit, <a href="code.html#a-9308" data-a="37640">0x9308</a>:</p>
+<table class="code-example"><thead><tr><th>ROM</th><th>Assembly</th><th>Readable code</th></tr></thead><tbody>
+<tr><td><code>9308 B3 69 92 00 1C</code></td><td><code>LDB R1C, speed_limit[R68]</code></td><td><code>R1C = cal.speed_limit; speed_limit = 175 (175 pulses / 0.65536 s = 267 pulses per second)</code></td></tr></tbody></table>
+<ul>
+<li><b>ROM</b>: at address 0x9308 stand 5 bytes. They are the command as the processor reads it.</li>
+<li><b>Assembly</b>: LDB means: fetch one byte. It goes into R1C, a working cell of the processor. The byte comes from <code>speed_limit</code>, our name for the stored value; <code>[R68]</code> tells the processor in which block of values it stands.</li>
+<li><b>Readable code</b>: the same as a formula. <code>cal.</code> says that it is a stored value, and the end of the line gives its number in this chip: 175. It is a count of pulses from the speed signal in a fixed time, not km/h. How many pulses come per kilometre is not known to us.</li>
+</ul>
+<h2>Where the text comes from, and how far it is checked</h2>
+<p>The original source text of Bosch is not known to us. All names, comments and the layout are ours. Only the texts marked as text of the makers were put there by them.</p>
+<p>The readable code was run in a simulator beside the original bytes and gave the same results on all starting values we compared. Where a line has a mark in square brackets, the comparison did not cover that line completely, so check it against the assembly before you rely on it. One routine is given as assembly only and was not compared: <code>register_ram_test</code>. The names and the comments were not checked by that run: they come from reading the program, and each says how sure it is.</p>
+<h2>What the marks mean</h2>
+<table class="code-marks"><thead><tr><th>Mark</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>name?</code></td><td>A name that ends with a question mark is not proven yet.</td></tr>
+<tr><td>(shown by the code)</td><td>How sure the sentence before it is: read from the commands of the program.</td></tr>
+<tr><td>(shown in the simulator)</td><td>The program was run in our simulator and did it.</td></tr>
+<tr><td>(seen on the car)</td><td>Measured on a real car.</td></tr>
+<tr><td>(NOT PROVEN)</td><td>Our best reading, not shown yet.</td></tr>
+<tr><td><code>[never reached]</code></td><td>No test came to this line.</td></tr>
+<tr><td><code>[never true]</code>, <code>[never false]</code></td><td>The condition was tested one way only.</td></tr>
+<tr><td><code>[never run]</code></td><td>This part of the condition was never looked at.</td></tr>
+<tr><td><code>[equal not compared]</code></td><td>Never tested with both sides equal, the case that tells <code>&lt;</code> from <code>&lt;=</code>.</td></tr>
+<tr><td><code>[next value not compared]</code></td><td>Never tested one step beyond the limit.</td></tr>
+<tr><td><code>[never limited]</code>, <code>[always limited]</code></td><td><code>min</code>, <code>max</code> or <code>div_limited</code> gave only one of its two results.</td></tr>
+<tr><td><code>[high byte never changed]</code></td><td>A two-byte counter never ran over from the low to the high byte.</td></tr>
+<tr><td><code>[one way not compared]</code></td><td>A jump of the machine code behind this line went one way only.</td></tr>
+<tr><td><code>[change not noticed]</code></td><td>We planted a small error in this line on purpose and the test gave the same result: either it makes no difference here (a waiting loop, two cells that hold the same value, a limit that gives the same number), or the test cannot see it.</td></tr>
+<tr><td>part 2</td><td>In such a mark: the second condition of the line, counted from the left.</td></tr>
+<tr><td>raw count</td><td>The plain number in the chip, before any formula. In a formula it is the x.</td></tr>
+<tr><td><code>cal.name</code></td><td>A stored value, kept apart from the program: one of the numbers a tuner would change. Its number in this chip stands at the end of the line.</td></tr>
+<tr><td><code>R1C</code>, <code>RW1C</code>, <code>RL1C</code></td><td>A small memory cell of the processor without a name: one, two or four bytes long. <code>R27.2</code> is bit 2, one single on/off switch, of such a cell.</td></tr>
+<tr><td><code>S_9F25</code>, <code>L_9308</code>, <code>ram_18B9</code></td><td>A routine, a place that is jumped to, or a memory cell that has no name yet. The number is its address.</td></tr>
+<tr><td>grey command</td><td>This command has no line of its own in the readable code, for example a jump that became the end of a block. A click shows the nearest line in grey: a neighbour, not a match.</td></tr>
+<tr><td>readable code for these commands: 45 lines down, at 0x9308</td><td>A column is empty here because its matching part stands somewhere else. Click the line to go there.</td></tr>
+<tr><td>Car check S01</td><td>An entry of our public list of measurements still to be made on a car.</td></tr>
+<tr><td>Register entry X10</td><td>An entry of our list of open points.</td></tr>
+<tr><td>M155</td><td>A row number of our reference definition, the list of tables and values we compared with.</td></tr>
+</tbody></table>
+<p class="code-wait" data-code="code-data.js" data-stamp="7b4a565d6761">The code itself needs JavaScript. It is loading, or JavaScript is switched off in this browser.</p>
+
+<div class="pn"><span><a rel="prev" href="prog-b000.html">&larr; Program B000-D001</a></span><span><a rel="next" href="appendix-a.html">Appendix A: Table index &rarr;</a></span></div></main></div><script>/* The full code page of the book: the whole ROM in three linked columns (bytes, assembly, readable code) as one long page.
+   Every row holds what belongs together, so the columns cannot drift apart; heights are worked out from the text alone, and
+   only the rows near the screen exist in the page. The only file it loads is the data file named by the page itself, from
+   the same folder. Data format: tools/bookgen/codepage.py. */
+(function () {
+  'use strict';
+  var D = document, W = window, root = D.documentElement;
+  var LH = 18, BP = 20, PAD = 8, TOP = 0.22;          /* line of code, line of description, padding, where a jump lands */
+
+  /* == pure text logic (tested in Node) */
+
+  /* [start, end) of the visual lines of s in `cols` characters; lines after the first are indented by `hang`. */
+  function wrap(s, cols, hang) {
+    if (s.length <= cols) return [[0, s.length]];
+    var out = [], a = 0, w = cols;
+    while (s.length - a > w) {
+      var b = s.lastIndexOf(' ', a + w);
+      var lead = out.length ? 0 : s.length - s.trimStart().length;
+      if (b <= a + lead) b = a + w;
+      out.push([a, b]);
+      a = b;
+      while (s.charAt(a) === ' ') a++;
+      w = Math.max(8, cols - hang);
+    }
+    if (a < s.length) out.push([a, s.length]);
+    return out;
+  }
+
+  function hang(s, cols) {
+    return Math.min(s.length - s.trimStart().length + 4, cols >> 1);
+  }
+
+  /* "text\t9308\tcomment" -> {s: the whole line as shown, cut: where the comment begins, at: '9308'} */
+  function codeLine(raw, half) {
+    var p = raw.split('\t'), t = p[0];
+    if (half) t = t.replace(/^ +/, function (m) { return m.slice(m.length >> 1); });
+    return {s: t + (p[2] ? '  ' + p[2] : ''), cut: t.length, at: p[1] || ''};
+  }
+  function asmLine(raw) {
+    var k = raw.indexOf('\t');
+    if (k < 0) return {s: raw, cut: raw.length};
+    return {s: (k ? raw.slice(0, k) + '  ' : '') + raw.slice(k + 1), cut: k};
+  }
+
+  function parseAddress(q) {
+    var m = /^\s*(?:0x|\$)?([0-9a-f]{1,4})h?\s*$/i.exec(q);
+    return m ? parseInt(m[1], 16) : -1;
+  }
+  /* 'RB6.1' or 'flags_b6.1', 'RD0', 'R1C': the names that cell or bit has. names: {name: [address or bit, ...]} */
+  function aliases(q, names) {
+    var bit = /^(\w+\??)\.([0-7])$/.exec(q), base = (bit ? bit[1] : q).toLowerCase(), reg = /^r([0-9a-f]{2})$/.exec(base), out = [], cells = {}, n;
+    cells[base] = 1;
+    if (reg || bit) for (n in names) if (reg && names[n][0].toLowerCase() === '0x' + reg[1]) { cells[n.toLowerCase()] = 1; if (!bit) out.push(n); }
+    if (bit) for (n in names) { var m = /^bit (\d) of (\S+)$/.exec(names[n][0]); if (m && m[1] === bit[2] && cells[m[2].toLowerCase()]) out.push(n); }
+    return out;
+  }
+  function h4(a) { return ('000' + a.toString(16).toUpperCase()).slice(-4); }
+
+  /* last place in the ascending list xs whose value is <= v */
+  function at(xs, v, n) {
+    var lo = 0, hi = (n === undefined ? xs.length : n) - 1;
+    while (lo < hi) { var m = (lo + hi + 1) >> 1; if (xs[m] <= v) lo = m; else hi = m - 1; }
+    return lo;
+  }
+
+  /* The data file as arrays the page works with. */
+  function unpack(d) {
+    var m = {d: d, n: d.items.length, start: [], asmItem: [], rowItem: [], rowAsm: [], rowCode: [], rowBand: [], codeItems: [],
+             itemCode: [], itemRow: [], itemAsm: [], labels: {}, codeRow: [], asmRow: []};
+    var a = 0, i;
+    for (i = 0; i < m.n; i++) { m.start.push(a); a += d.items[i]; m.itemCode.push([]); }
+    var ri = 0, ra = 0, rc = 0;
+    for (var r = 0; r < d.rows.length; r += 4) {
+      var k = r / 4, base = ri;
+      m.rowItem.push(ri); m.rowAsm.push(ra); m.rowCode.push(rc); m.rowBand.push(d.rows[r + 3]);
+      for (i = 0; i < d.rows[r]; i++) m.itemRow.push(k);
+      var q = ri;
+      for (i = 0; i < d.rows[r + 1]; i++) {
+        m.asmRow.push(k);
+        m.asmItem.push(q);
+        var t = d.asm[ra + i];
+        if (!d.asmItems[ra + i] && t.charAt(t.length - 1) === ':' && t.indexOf('\t') < 0) m.labels[t.slice(0, -1)] = m.start[q];
+        for (var z = 0; z < d.asmItems[ra + i]; z++) m.itemAsm[q++] = ra + i;
+      }
+      ri += d.rows[r]; ra += d.rows[r + 1];
+      for (i = 0; i < d.rows[r + 2]; i++, rc++) {
+        var last = base, lst = d.codeItems[rc].map(function (x) { last += x; return last; });
+        m.codeRow.push(k);
+        m.codeItems.push(lst);
+        lst.forEach(function (x) { m.itemCode[x].push(rc); });
+      }
+    }
+    m.near = {};                                         /* items without a line of their own in the readable code */
+    (d.near || []).forEach(function (x) { m.near[x] = 1; });
+    m.rows = m.rowItem.length;
+    m.rowItem.push(ri); m.rowAsm.push(ra); m.rowCode.push(rc);
+    return m;
+  }
+
+  /* The gaps of a row: where one side is empty beside the other, what stands beside the gap and where its match is.
+     lines: [[first line of the gap or later, target]] of the longer side; target: a number elsewhere, or null for a match
+     in this row. -> [[line, target]]: a remark at the start of a gap, again when the target moves on, and every 24 lines. */
+  function remarks(lines, end) {
+    var out = [], last = null, at0 = 0;
+    lines.forEach(function (x, k) {
+      var room = (k + 1 < lines.length ? lines[k + 1][0] : end) - x[0], far = x[1] !== null && (last === null || Math.abs(x[1] - last) > 12);
+      if (x[1] === null || room < 1) return;
+      if (!out.length || far && x[0] - at0 >= 3 || x[0] - at0 >= 24) { out.push([x[0], x[1]]); at0 = x[0]; last = x[1]; }
+    });
+    return out;
+  }
+
+  var api = {wrap: wrap, aliases: aliases, remarks: remarks, codeLine: codeLine, asmLine: asmLine, parseAddress: parseAddress, unpack: unpack, at: at, h4: h4};
+  W.fullCode = api;
+  if (!D.querySelector) return;                        /* Node */
+
+  /* == start */
+
+  var main = D.getElementById('content'), wait = main && main.querySelector('.code-wait');
+  if (!wait) return;
+  var M, bytes, S = {ready: false, show: null, sel: null}, box = {};
+
+  function el(tag, cls, text) {
+    var x = D.createElement(tag);
+    if (cls) x.className = cls;
+    if (text !== undefined) x.textContent = text;
+    return x;
+  }
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+  wait.textContent = 'Loading the code ...';
+  var js = D.createElement('script');
+  js.onload = function () { try { begin(W.FULL_CODE); } catch (e) { fail(e); throw e; } };
+  js.onerror = function () { fail(); };
+  js.setAttribute('src', wait.getAttribute('data-code') + '?v=' + wait.getAttribute('data-stamp'));
+  D.head.appendChild(js);
+  function fail() { root.classList.remove('cp'); wait.textContent = 'The code could not be loaded. Reload the page to try again.'; }
+
+  /* == the frame of the page */
+
+  function begin(d) {
+    M = unpack(d);
+    var bin = W.atob(d.rom);
+    bytes = new Uint8Array(65536);
+    for (var i = 0; i < 65536; i++) bytes[i] = bin.charCodeAt(i);
+    root.classList.add('cp');
+    var app = el('div', 'cp-app'), bar = el('div', 'cp-bar'), mid = el('div', 'cp-mid'), view = el('div', 'cp-view');
+    box.app = app;
+    box.toc = D.querySelector('nav.toc');
+    box.tabs = D.querySelector('nav.tabs');
+    var tocBtn = button('Contents', 'cp-tocbtn', function () { drawer(true); });
+    box.place = el('div', 'cp-place');
+    box.place.setAttribute('aria-live', 'off');
+    var go = el('form', 'cp-go'), gi = el('input');
+    gi.type = 'text'; gi.placeholder = 'Address'; gi.size = 7; gi.setAttribute('aria-label', 'Go to address, for example 9308'); gi.autocomplete = 'off';
+    go.appendChild(gi); go.appendChild(button('Go', '', null, 'submit'));
+    go.onsubmit = function (e) {
+      e.preventDefault();
+      var a = parseAddress(gi.value);
+      gi.classList.toggle('bad', a < 0);
+      if (a >= 0) { jump(a); box.scroll.focus({preventScroll: true}); } else say(noAddress(gi.value));
+    };
+    var find = el('div', 'cp-find'), fi = el('input');
+    fi.type = 'search'; fi.placeholder = 'Search names, code, text'; fi.setAttribute('aria-label', 'Search'); fi.autocomplete = 'off';
+    box.find = fi;
+    box.hits = el('div', 'cp-hits'); box.hits.hidden = true;
+    find.appendChild(fi); find.appendChild(box.hits);
+    var ft = null;
+    fi.oninput = function () { clearTimeout(ft); ft = setTimeout(search, 120); };
+    fi.onkeydown = function (e) {
+      if (e.key === 'Escape') { closeHits(); return; }
+      if (e.key === 'Enter') { e.preventDefault(); search(); var f = box.hits.querySelector('button'); if (f) f.click(); }
+      if (e.key === 'ArrowDown') { var g = box.hits.querySelector('button'); if (g) { e.preventDefault(); g.focus(); } }
+    };
+    box.hits.onkeydown = function (e) {
+      var x = D.activeElement, s = e.key === 'ArrowDown' ? 'nextElementSibling' : e.key === 'ArrowUp' ? 'previousElementSibling' : '', n = s ? x[s] : null;
+      while (n && n.tagName !== 'BUTTON') n = n[s];
+      if (e.key === 'Escape') { closeHits(); fi.focus(); }
+      if (n && n.focus) { e.preventDefault(); n.focus(); }
+    };
+    box.cols = el('div', 'cp-cols');
+    box.cols.setAttribute('role', 'group');
+    box.cols.setAttribute('aria-label', 'Columns shown');
+    [['b', 'ROM'], ['a', 'Assembly'], ['c', 'Readable']].forEach(function (x) {
+      var b = button(x[1], '', function () { toggle(x[0]); });
+      b.setAttribute('data-col', x[0]);
+      box.cols.appendChild(b);
+    });
+    [tocBtn, box.place, box.cols, go, find].forEach(function (x) { bar.appendChild(x); });
+    box.heads = el('div', 'cp-heads');
+    box.scroll = el('div', 'cp-scroll'); box.scroll.tabIndex = 0;
+    box.scroll.setAttribute('role', 'region');
+    box.scroll.setAttribute('aria-label', 'The full code');
+    box.tall = el('div', 'cp-tall');
+    box.intro = el('div', 'cp-intro');
+    box.scroll.appendChild(box.tall);
+    box.trays = {};
+    view.appendChild(box.heads); view.appendChild(box.scroll);
+    ['b', 'a', 'c'].forEach(function (k) { var t = box.trays[k] = el('div', 'cp-tray'); t.hidden = true; view.appendChild(t); });
+    box.note = el('div', 'cp-note'); box.note.hidden = true; view.appendChild(box.note);
+    box.msg = el('div', 'cp-msg'); box.msg.hidden = true; box.msg.setAttribute('role', 'status'); view.appendChild(box.msg);
+    box.strip = el('canvas', 'cp-strip');
+    box.strip.setAttribute('role', 'img');
+    box.strip.setAttribute('aria-label', 'The whole ROM from 0000 at the top to FFFF at the bottom, with the present place');
+    box.view = view;
+    mid.appendChild(view); mid.appendChild(box.strip);
+    box.mid = mid;
+    app.appendChild(bar); app.appendChild(mid);
+    D.body.insertBefore(app, D.body.firstChild);
+    [D.querySelector('.draft-banner'), D.querySelector('.rev-stamp')].forEach(function (x) { if (x) box.intro.appendChild(x); });
+    wait.remove();
+    box.intro.appendChild(main);
+    box.intro.appendChild(legend());
+    box.tall.appendChild(box.intro);
+    box.live = {};
+    S.show = width() >= 1000 ? {b: 1, a: 1, c: 1} : width() >= 700 ? {b: 0, a: 1, c: 1} : {b: 0, a: 0, c: 1};
+    S.order = [];
+    box.scroll.addEventListener('scroll', onScroll, {passive: true});
+    box.tall.addEventListener('click', onClick);
+    box.tall.addEventListener('mousedown', function (e) {        /* text is marked for copying in one column only */
+      var c = e.target.closest ? e.target.closest('.cp-cb, .cp-ca, .cp-cc') : null;
+      ['b', 'a', 'c'].forEach(function (k) { box.tall.classList.toggle('only-' + k, !!c && c.classList.contains('cp-c' + k)); });
+    });
+    D.addEventListener('keydown', function (e) { if (e.key === 'Escape') { drawer(false); select(null); note(null); closeHits(); say(''); } });
+    D.addEventListener('mousedown', function (e) { if (!find.contains(e.target)) closeHits(); });
+    W.addEventListener('popstate', onPop);
+    var rt = null;
+    W.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { layout(); }, 120); });
+    stripEvents();
+    var st = null;
+    try { st = history.state; history.scrollRestoration = 'manual'; } catch (e) { /* not allowed on file: */ }
+    layout(true);
+    S.ready = true;
+    if (st && st.cp) restore(st); else fromHash();
+    if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { if (charWidth() !== S.cw) layout(); });
+    box.scroll.focus({preventScroll: true});
+  }
+
+  function noAddress(q) { return '\u201c' + q.trim().slice(0, 24) + '\u201d is no address of this chip. Addresses run from 0000 to FFFF, for example 9308. For a name, use the search box.'; }
+  var gone = null;
+  function say(t) {
+    clearTimeout(gone);
+    box.msg.textContent = t;
+    box.msg.hidden = !t;
+    if (t) gone = setTimeout(function () { box.msg.hidden = true; }, 9000);
+  }
+
+  function button(text, cls, fn, type) {
+    var b = el('button', cls, text);
+    b.type = type || 'button';
+    if (fn) b.onclick = fn;
+    return b;
+  }
+
+  var COLORS = ['#7d9cc0', '#d8a13c', '#a9762a', '#c2566b', '#6a4ea0', '#ebe7da', '#3b3b3b', '#8a8a8a'];
+  var WORDS = ['program', 'table', 'stored value', 'text of the makers', 'interrupt vectors', 'blank', 'unknown', 'never reached'];
+  function legend() {
+    var p = el('p', 'cp-legend');
+    WORDS.forEach(function (w, k) {
+      var s = el('span'), i = el('i');
+      i.style.background = COLORS[k];
+      s.appendChild(i);
+      s.appendChild(D.createTextNode(w));
+      p.appendChild(s);
+    });
+    return p;
+  }
+
+  function drawer(open) {
+    var t = box.toc;
+    if (!t) return;
+    if (!open) { if (box.shade) { box.shade.remove(); box.shade = null; } return; }
+    box.shade = el('div', 'cp-shade');
+    box.shade.onclick = function (e) { if (e.target === box.shade) drawer(false); };
+    box.shade.appendChild(t);
+    D.body.appendChild(box.shade);
+    var c = t.querySelector('a.cur');
+    if (c) { c.scrollIntoView({block: 'center'}); c.focus({preventScroll: true}); }
+  }
+
+  /* == layout: heights of all rows from the text */
+
+  function width() { return W.innerWidth; }
+  var measure = D.createElement('canvas').getContext('2d');
+  function css(name) { return W.getComputedStyle(box.app).getPropertyValue(name).trim(); }
+  function charWidth() { measure.font = S.small ? css('--cp-monos') : css('--cp-mono'); return measure.measureText('0000000000').width / 10; }
+
+  function layout(first) {
+    var keep = first ? null : anchor(), w = width();
+    S.small = w < 700;
+    root.classList.toggle('cp-small', S.small);
+    if (box.tabs) (w >= 1000 ? box.mid : box.app).insertBefore(box.tabs, w >= 1000 ? null : box.app.firstChild);
+    if (box.tabs && w < 1000) { var cur = box.tabs.querySelector('a.cur'); if (cur) box.tabs.scrollLeft = cur.offsetLeft - w / 3; }
+    if (w < 1000 && S.show.b + S.show.a + S.show.c === 3) S.show.b = 0;
+    var keys = ['b', 'a', 'c'].filter(function (k) { return S.show[k]; });
+    Array.prototype.forEach.call(box.cols.children, function (b) { b.setAttribute('aria-pressed', S.show[b.getAttribute('data-col')] ? 'true' : 'false'); });
+    S.cw = charWidth();
+    var W0 = box.scroll.clientWidth, cw = S.cw, left = W0;
+    S.bpl = S.small && keys.length === 2 ? 3 : 8;
+    S.gut = S.small && keys.length > 1 ? 0 : 5;
+    S.guta = S.show.b ? 0 : 5;
+    var x = {b: 0, a: 0, c: 0};
+    if (S.show.b) { x.b = Math.min(W0, Math.ceil((5 + 3 * S.bpl) * cw + 2 * PAD)); left -= x.b; }
+    if (S.show.a && S.show.c) { x.a = Math.floor(left * (S.small ? 0.5 : 0.43)); x.c = left - x.a; } else if (S.show.a) x.a = left; else if (S.show.c) x.c = left; else x.b = W0;
+    S.x = x;
+    S.colsA = Math.max(12, Math.floor((x.a - 2 * PAD) / cw) - S.guta);
+    S.colsC = Math.max(12, Math.floor((x.c - 2 * PAD) / cw) - S.gut);
+    var d = M.d, na = d.asm.length, nc = d.code.length, k;
+    S.ha = new Uint16Array(na); S.hc = new Uint16Array(nc);
+    if (S.show.a) for (k = 0; k < na; k++) { var s = asmLine(d.asm[k]).s; S.ha[k] = s.length <= S.colsA ? 1 : wrap(s, S.colsA, 4).length; }
+    if (S.show.c) for (k = 0; k < nc; k++) { var c = codeLine(d.code[k], S.small).s; S.hc[k] = c.length <= S.colsC ? 1 : wrap(c, S.colsC, hang(c, S.colsC)).length; }
+    /* rows */
+    S.wordw = {};
+    S.bandw = Math.min(W0 - 2 * PAD - 8, 980);
+    S.pad = new Uint16Array(M.rows);
+    S.Y = new Float64Array(M.rows + 1); S.B = new Float64Array(M.rows);
+    box.tall.style.height = '';
+    clear();
+    var y = box.intro.offsetHeight;
+    for (var r = 0; r < M.rows; r++) {
+      S.Y[r] = y;
+      S.B[r] = M.rowBand[r] ? bandLines(M.rowBand[r] - 1).h : 0;
+      var h = 0, i;
+      if (S.show.a || S.show.b) h = leftLines(r, null);
+      if (S.show.c) { var n = S.pad[r] = h ? pad(r) : 0; for (i = M.rowCode[r]; i < M.rowCode[r + 1]; i++) n += S.hc[i]; if (n > h) h = n; }
+      y += S.B[r] + h * LH;
+    }
+    S.Y[M.rows] = y;
+    S.end = Math.max(60, Math.floor(box.scroll.clientHeight * (1 - TOP)) - 40);
+    box.tall.style.height = (y + S.end) + 'px';
+    ['b', 'a', 'c'].forEach(function (q) { root.style.setProperty('--cp-x' + q, x[q] + 'px'); });
+    heads(keys);
+    drawStrip();
+    if (keep) { box.scroll.scrollTop = itemY(keep.i) - keep.d; }
+    S.from = S.to = -1;
+    draw();
+    trays();
+  }
+
+  /* A line of readable code stands beside its instruction, not beside the label above it: empty lines before the first one.
+     The heading of a function, a label and the top line of a table do belong beside the label. */
+  function pad(r) {
+    var t = M.d.code[M.rowCode[r]], n = 0;
+    if (t === undefined || /^at |^ {6}/.test(t) && M.d.kinds.charAt(M.rowItem[r]) !== '0' || t.indexOf('\t') < 0 && M.d.kinds.charAt(M.rowItem[r]) === '0') return 0;
+    for (var j = M.rowAsm[r]; j < M.rowAsm[r + 1] && !M.d.asmItems[j]; j++) n += S.show.a ? S.ha[j] : 0;
+    return n;
+  }
+
+  /* visual lines of the left half of a row; f(asm line or -1, first item, items, height) for each piece */
+  function leftLines(r, f) {
+    var q = M.rowItem[r], n = 0, h, d = M.d, lo = M.rowAsm[r], hi = M.rowAsm[r + 1], j, z, b;
+    for (j = lo; j < hi; j++) {
+      z = d.asmItems[j]; b = 0;
+      if (S.show.b) for (var k = 0; k < z; k++) b += Math.ceil(d.items[q + k] / S.bpl);
+      h = Math.max(S.show.a ? S.ha[j] : 0, b);
+      if (!S.show.a && !z) h = 0;
+      if (f) f(j, q, z, h, n);
+      q += z; n += h;
+    }
+    for (; q < M.rowItem[r + 1]; q++) {
+      h = S.show.b ? Math.ceil(d.items[q] / S.bpl) : 1;
+      if (f) f(-1, q, 1, h, n);
+      n += h;
+    }
+    return n;
+  }
+
+  function wordWidth(w) {
+    var v = S.wordw[w];
+    if (v === undefined) v = S.wordw[w] = measure.measureText(w).width;
+    return v;
+  }
+  function bandLines(k) {
+    var b = M.d.bands[k], out = [], max = S.bandw;
+    measure.font = css('--cp-text');
+    var sp = wordWidth(' ');
+    b.p.forEach(function (p) {
+      var ws = p.split(' '), cur = '', w = 0;
+      ws.forEach(function (x) {
+        var ww = wordWidth(x), n = x.length;
+        while (ww > max && n > 1) {                       /* a name longer than a phone is wide: cut it */
+          if (cur) { out.push(cur); cur = ''; w = 0; }
+          for (n = x.length - 1; n > 1 && measure.measureText(x.slice(0, n)).width > max; n--);
+          out.push(x.slice(0, n)); x = x.slice(n); ww = wordWidth(x);
+        }
+        if (cur && w + sp + ww > max) { out.push(cur); cur = x; w = ww; } else { w += (cur ? sp : 0) + ww; cur = cur ? cur + ' ' + x : x; }
+      });
+      if (cur) out.push(cur);
+      out.push(null);
+    });
+    if (b.p.length) out.pop();
+    var nm = wrap(b.n || M.d.kindNames[b.k], Math.max(10, Math.floor(max / (S.cw * (S.small ? 1.37 : 1.27)))), 0), gaps = out.filter(function (x) { return x === null; }).length;
+    var sub = wrap(subline(b), Math.max(20, Math.floor(max / (S.cw * 1.02))), 0);
+    return {name: nm, sub: sub, text: out, h: 14 + nm.length * 24 + sub.length * LH + (out.length - gaps) * BP + gaps * 8 + (b.l.length ? 24 : 0) + 12};
+  }
+  function subline(b) {
+    return '0x' + h4(b.a) + (b.e > b.a ? '-0x' + h4(b.e) : '') + '  ' + WORDS[b.k] + (b.s ? ', ' + b.s : '');
+  }
+
+  function heads(keys) {
+    box.heads.textContent = '';
+    var t = {b: 'ROM: address and bytes', a: 'Assembly', c: 'Readable code'};
+    keys.forEach(function (k) { box.heads.appendChild(el('div', 'cp-c' + k, t[k])); });
+  }
+
+  /* == where things are */
+
+  function itemY(i) {
+    var r = M.itemRow[i], y = S.Y[r] + S.B[r], got = 0, j, n = S.pad[r];
+    if (S.show.a || S.show.b) {
+      leftLines(r, function (_j, q, z, _h, n0) { if (i >= q && i < q + z) got = n0; });
+      return y + got * LH;
+    }
+    var c = M.itemCode[i][0];
+    if (c === undefined || M.codeRow[c] !== r) return y;
+    for (j = M.rowCode[r]; j < c; j++) n += S.hc[j];
+    return y + n * LH;
+  }
+  function codeY(c) {
+    var r = M.codeRow[c], n = S.pad[r];
+    for (var j = M.rowCode[r]; j < c; j++) n += S.hc[j];
+    return S.Y[r] + S.B[r] + n * LH;
+  }
+  function itemAt(a) { return at(M.start, a); }
+
+  /* the item at the reading line, and how far below the upper edge it stands */
+  function anchor() {
+    var top = box.scroll.scrollTop, y = top + box.scroll.clientHeight * TOP + 2, r = Math.min(at(S.Y, y, M.rows + 1), M.rows - 1), best = M.rowItem[r];
+    for (var i = best; i < M.rowItem[r + 1] && (S.show.a || S.show.b || i < best + 60); i++) { if (itemY(i) <= y) best = i; else break; }
+    return {i: best, d: itemY(best) - top};
+  }
+
+  /* == drawing */
+
+  function clear() { for (var k in box.live) box.live[k].remove(); box.live = {}; S.from = S.to = -1; }
+
+  function draw() {
+    var top = box.scroll.scrollTop, vh = box.scroll.clientHeight, more = Math.max(600, vh);
+    var from = at(S.Y, Math.max(0, top - more), M.rows), to = Math.min(M.rows - 1, at(S.Y, top + vh + more, M.rows));
+    if (from !== S.from || to !== S.to) {
+      var r, html = [];
+      for (r in box.live) if (+r < from || +r > to) { box.live[r].remove(); delete box.live[r]; }
+      for (r = from; r <= to; r++) if (!box.live[r]) html.push(rowHtml(r));
+      if (html.length) {
+        var t = el('div');
+        t.innerHTML = html.join('');
+        var f = D.createDocumentFragment();
+        var kept = Object.keys(box.live).map(Number);        /* in page order, so that copied text comes in order */
+        while (t.firstChild) {
+          var no = +t.firstChild.getAttribute('data-r');
+          if (kept.length && no > kept[0] && f.firstChild && +f.firstChild.getAttribute('data-r') < kept[0]) box.tall.insertBefore(f, box.live[kept[0]]);
+          box.live[no] = t.firstChild;
+          f.appendChild(t.firstChild);
+        }
+        if (f.firstChild) box.tall.insertBefore(f, kept.length && +f.firstChild.getAttribute('data-r') < kept[0] ? box.live[kept[0]] : null);
+      }
+      S.from = from; S.to = to;
+      S.drawn = (S.drawn || 0) + html.length;
+    }
+  }
+
+  var TOKEN = /0x[0-9A-F]{4}\b|[A-Za-z_][A-Za-z0-9_]*\??|\[[a-z][a-z0-9 ,]*\]/g;
+  function addressOf(name) {
+    var a = M.labels[name];
+    if (a === undefined && /^[LS]_[0-9A-F]{4}$/.test(name)) a = parseInt(name.slice(2), 16);
+    return a;
+  }
+  /* prose: a name that is also a plain word (load, idle) is left alone */
+  function tokens(s, prose) {
+    var out = '', p = 0;
+    s.replace(TOKEN, function (t, k) {
+      var x = null, a;
+      if (t.charAt(0) === '[') x = '<span class="mk">' + esc(t) + '</span>';
+      else if (/^0x/.test(t)) { a = parseInt(t, 16); if (a >= 0x2000) x = link(a, t); } else {
+        var tail = '', name = t;
+        if (prose && !/[_0-9]/.test(t)) return t;
+        a = addressOf(name);
+        if (a === undefined && !has(name) && name.slice(-1) === '?') { name = name.slice(0, -1); tail = '?'; a = addressOf(name); }
+        if (a !== undefined) x = link(a, name) + tail;
+        else if (has(name)) x = '<span class="n" data-n="' + esc(name) + '" title="' + esc(M.d.names[name][0] + (M.d.names[name][1] ? ': ' + M.d.names[name][1] : '')) + '">' + esc(name) + '</span>' + tail;
+      }
+      if (x !== null) { out += esc(s.slice(p, k)) + x; p = k + t.length; }
+      return t;
+    });
+    return out + esc(s.slice(p));
+  }
+  function has(n) { return Object.prototype.hasOwnProperty.call(M.d.names, n); }
+  var NEAR = 'This command has no line of its own in the readable code';
+  function link(a, t) { return '<a class="j" href="#a-' + h4(a) + '" data-a="' + a + '">' + esc(t) + '</a>'; }
+
+  function lineHtml(x, seg, k, hangBy, gut) {
+    var a = seg[0], b = seg[1], s = x.s, out = '';
+    if (a < x.cut) out += tokens(s.slice(a, Math.min(b, x.cut)));
+    if (b > x.cut) out += '<span class="c">' + tokens(s.slice(Math.max(a, x.cut), b), true) + '</span>';
+    return '<div>' + (gut ? '<span class="g">' + (k ? '     ' : (x.at || '    ') + ' ') + '</span>' : '') + (k ? ' '.repeat(hangBy) : '') + out + '</div>';
+  }
+
+  function rowHtml(r) {
+    var d = M.d, out = ['<div class="r' + (M.rowBand[r] ? ' f' : '') + '" data-r="' + r + '" style="top:' + S.Y[r] + 'px;height:' + (S.Y[r + 1] - S.Y[r]) + 'px">'];
+    if (M.rowBand[r]) out.push(bandHtml(M.rowBand[r] - 1, S.B[r]));
+    var bs = [], as = [], cs = [], sel = S.sel;
+    if (S.show.a || S.show.b) leftLines(r, function (j, q, z, h) {
+      var used = 0, k, m;
+      if (S.show.b) {
+        for (k = 0; k < z; k++) {
+          var a = M.start[q + k], n = d.items[q + k], rows = Math.ceil(n / S.bpl);
+          bs.push('<div class="i' + (sel && sel.items[q + k] ? sel.items[q + k] === 2 ? ' w' : ' m' : '') + '" data-i="' + (q + k) + '">');
+          for (m = 0; m < rows; m++) {
+            var t = [];
+            for (var y = m * S.bpl; y < Math.min(n, (m + 1) * S.bpl); y++) t.push((bytes[a + y] < 16 ? '0' : '') + bytes[a + y].toString(16).toUpperCase());
+            bs.push('<div><b' + (m ? ' class="q"' : '') + '>' + h4(a + m * S.bpl) + '</b> ' + t.join(' ') + '</div>');
+          }
+          bs.push('</div>');
+          used += rows;
+        }
+        if (h > used) bs.push('<div class="s" style="height:' + (h - used) * LH + 'px"></div>');
+      }
+      if (S.show.a) {
+        if (j < 0) { as.push('<div class="s" style="height:' + h * LH + 'px"></div>'); return; }
+        var x = asmLine(d.asm[j]), on = false, weak = false;
+        for (k = 0; k < z; k++) if (sel && sel.items[q + k]) { on = true; if (sel.items[q + k] === 2) weak = true; }
+        if (z) x.at = h4(M.start[q]);
+        as.push('<div class="i' + (z ? '' : ' o') + (on ? weak ? ' w' : ' m' : '') + (z && M.near[q] ? ' nl" title="' + NEAR + '' : '') + (!z && x.s.slice(-1) === ':' ? ' lb' : '') + '"' + (z ? ' data-i="' + q + '"' : '') + '>');
+        wrap(x.s, S.colsA, 4).forEach(function (seg, k2) { as.push(lineHtml(x, seg, k2, 4, S.guta)); });
+        as.push('</div>');
+        if (h > S.ha[j]) as.push('<div class="s" style="height:' + (h - S.ha[j]) * LH + 'px"></div>');
+      }
+    });
+    if (S.pad[r]) cs.push('<div class="s" style="height:' + S.pad[r] * LH + 'px"></div>');
+    if (S.show.c) for (var c = M.rowCode[r]; c < M.rowCode[r + 1]; c++) {
+      var y2 = codeLine(d.code[c], S.small), hg = hang(y2.s, S.colsC), data = d.kinds.charAt(M.rowItem[r]) !== '0';
+      cs.push('<div class="i' + (sel && sel.code[c] ? sel.code[c] === 2 ? ' w' : ' m' : '') + (data ? ' dt' : '') + '" data-c="' + c + '">');
+      wrap(y2.s, S.colsC, hg).forEach(function (seg, k3) { cs.push(lineHtml(y2, seg, k3, hg, S.gut)); });
+      cs.push('</div>');
+    }
+    var g = gaps(r);
+    cs.push(g.c); (S.show.a ? as : bs).push(g.a);
+    if (S.show.b) out.push('<div class="cp-cb">' + bs.join('') + '</div>');
+    if (S.show.a) out.push('<div class="cp-ca">' + as.join('') + '</div>');
+    if (S.show.c) out.push('<div class="cp-cc">' + cs.join('') + '</div>');
+    out.push('</div>');
+    return out.join('');
+  }
+
+  /* What a long empty place in a column says: where the match of the lines beside it stands. */
+  function gaps(r) {
+    var none = {a: '', c: ''};
+    if (!S.show.c || !(S.show.a || S.show.b) || M.d.kinds.charAt(M.rowItem[r]) !== '0') return none;
+    var hl = 0, hc = S.pad[r], lines = [], c;
+    for (c = M.rowCode[r]; c < M.rowCode[r + 1]; c++) hc += S.hc[c];
+    leftLines(r, function (j, q, z, h, n) { hl = n + h; if (z) lines.push([n, q]); });
+    function put(xs, end, make) {
+      return remarks(xs, end).map(function (x) { return '<div class="gp" style="top:' + x[0] * LH + 'px">' + make(x[1], S.Y[r] + S.B[r] + x[0] * LH) + '</div>'; }).join('');
+    }
+    if (hl - hc >= 2) {
+      none.c = put(lines.filter(function (x) { return x[0] >= hc; }).map(function (x) {
+        var cs = M.itemCode[x[1]], here = M.near[x[1]] || cs.some(function (k) { return M.codeRow[k] === r; });
+        return [x[0], here ? null : cs[0]];
+      }), hl, function (k, y) {
+        var t = addressOfLine(k);
+        return '<a class="j" href="#a-' + h4(t) + '" data-a="' + t + '" data-s="c' + k + '">' + (S.x.c > 330 ? 'readable code for these commands: ' : 'code: ') + away(codeY(k), y) + (S.x.c > 330 ? ', at 0x' + h4(t) : '') + '</a>';
+      });
+      if (!none.c && hl - hc >= 8) {                      /* the match stands in this row, above the empty place */
+        var open = lines.filter(function (x) { return x[0] >= hc && !M.near[x[1]]; })[0];
+        if (open) none.c = '<div class="gp" style="top:' + open[0] * LH + 'px">' + (S.x.c > 330 ? 'the readable lines above stand for these commands too' : 'code: above') + '</div>';
+      }
+    } else if (hc - hl >= 2) {
+      var n = S.pad[r], ys = [];
+      for (c = M.rowCode[r]; c < M.rowCode[r + 1]; c++) {
+        var its = M.codeItems[c].filter(function (i) { return !M.near[i]; }), at = its.some(function (i) { return M.itemRow[i] === r; });
+        if (n >= hl) ys.push([n, at || !its.length ? null : its[0]]);
+        n += S.hc[c];
+      }
+      none.a = put(ys, hc, function (i, y) {
+        var t = M.start[i], wide = (S.show.a ? S.x.a : S.x.b) > 330;
+        return '<a class="j" href="#a-' + h4(t) + '" data-a="' + t + '">' + (wide ? 'commands of this readable code: ' : 'commands: ') + away(itemY(i), y) + (wide ? ', at 0x' + h4(t) : '') + '</a>';
+      });
+    }
+    return none;
+  }
+  function away(to, y) { var n = Math.max(1, Math.round(Math.abs(to - y) / LH)); return n + (n === 1 ? ' line ' : ' lines ') + (to < y ? 'up' : 'down'); }
+  /* the address that stands before a line of readable code, else that of its first command */
+  function addressOfLine(k) {
+    var a = codeLine(M.d.code[k]).at;
+    return a ? parseInt(a, 16) : M.start[M.codeItems[k][0]];
+  }
+
+  function bandHtml(k, h) {
+    var b = M.d.bands[k], x = bandLines(k), nm = b.n || M.d.kindNames[b.k], out = ['<div class="bd" style="height:' + h + 'px;border-left-color:' + COLORS[b.k] + '">'];
+    x.name.forEach(function (s) { out.push('<div class="bn">' + esc(nm.slice(s[0], s[1])) + '</div>'); });
+    var sl = subline(b);
+    x.sub.forEach(function (s) { out.push('<div class="bs">' + tokens(sl.slice(s[0], s[1]), true) + '</div>'); });
+    x.text.forEach(function (t) {
+      if (t === null) { out.push('<div class="bg"></div>'); return; }
+      var t2 = tokens(t, true).replace(/^(In short:|What it does:|When:)/, '<b>$1</b>');
+      out.push('<div class="bt">' + t2 + '</div>');
+    });
+    if (b.l.length) out.push('<div class="bl">' + b.l.map(function (l) { return '<a href="' + esc(l[1]) + '">' + esc(l[0]) + '</a>'; }).join('') + '</div>');
+    return out.join('') + '</div>';
+  }
+
+  /* == scrolling */
+
+  var frame = 0, idle = null;
+  function onScroll() {
+    if (!frame) frame = W.requestAnimationFrame(function () { frame = 0; draw(); place(); trays(); marker(); });
+    clearTimeout(idle);
+    idle = setTimeout(save, 250);
+  }
+  function place() {
+    var a = anchor(), i = a.i, r = M.itemRow[i], k = r;
+    while (k > 0 && !M.rowBand[k]) k--;
+    var b = M.rowBand[k] ? M.d.bands[M.rowBand[k] - 1] : null, own = b && b.n && M.start[i] <= b.e;
+    var atTop = box.scroll.scrollTop < box.intro.offsetHeight / 2;
+    S.addr = atTop ? 0 : M.start[i];
+    var t = '0x' + h4(S.addr) + (own && !atTop ? '  ' + b.n : '');
+    if (box.place.textContent !== t) box.place.textContent = t;
+  }
+
+  function scrollToY(y) {
+    note(null);
+    box.scroll.scrollTop = Math.max(0, y - Math.round(box.scroll.clientHeight * TOP));
+    draw(); place(); trays(); marker();
+  }
+
+  /* == links, history */
+
+  function state() { var a = anchor(); return {cp: 1, a: M.start[a.i], d: Math.round(a.d), top: box.scroll.scrollTop < 40 ? 1 : 0, s: S.sel ? S.sel.id : null}; }
+  function save() {
+    if (!S.ready || S.nosave) return;
+    try { history.replaceState(state(), '', S.addr || box.scroll.scrollTop > 40 ? '#a-' + h4(S.addr) : W.location.pathname + W.location.search); } catch (e) { /* file: */ }
+  }
+  function restore(st) {
+    box.scroll.scrollTop = st.top ? 0 : itemY(itemAt(st.a)) - st.d;
+    draw(); place(); marker();
+    if (st.s) select(st.s); else select(null);
+  }
+  function jump(a, sel) {
+    a = Math.max(0, Math.min(65535, a));
+    clearTimeout(idle);
+    save();
+    try { history.pushState(null, '', '#a-' + h4(a)); } catch (e) { /* file: */ }
+    arrive(a, sel);
+    save2(a);
+  }
+  function save2(a) { try { history.replaceState(state(), '', '#a-' + h4(a)); } catch (e) { /* file: */ } }
+  function arrive(a, sel) {
+    var i = itemAt(a), y = sel && sel.charAt(0) === 'c' ? codeY(+sel.slice(1)) : itemY(i), r = M.itemRow[i];
+    if (S.show.b && y !== undefined && !sel) y += Math.floor((a - M.start[i]) / S.bpl) * LH;
+    select(sel || 'i' + i);
+    scrollToY(y);
+    /* the start of a routine or table: show its heading too when it is short enough */
+    if (!sel && i === M.rowItem[r] && S.B[r] && S.B[r] < box.scroll.clientHeight * 0.55) { box.scroll.scrollTop = S.Y[r] - 6; draw(); place(); trays(); marker(); }
+    idleStop();
+  }
+  function idleStop() { S.nosave = 1; setTimeout(function () { S.nosave = 0; }, 400); }
+  function fromHash() {
+    var m = /^#a-([0-9A-Fa-f]{4})$/.exec(W.location.hash);
+    if (m) { arrive(parseInt(m[1], 16)); return; }
+    place(); marker();
+    var h = W.location.hash.replace(/^#(a-)?/, '');
+    if (h) say(noAddress(h));
+  }
+  function onPop(e) {
+    if (!S.ready) return;
+    clearTimeout(idle);
+    if (e.state && e.state.cp) restore(e.state); else if (W.location.hash) fromHash(); else { box.scroll.scrollTop = 0; select(null); }
+  }
+
+  function onClick(e) {
+    var t = e.target.closest ? e.target.closest('a, .n, .i') : null;
+    if (!t) return;
+    if (t.tagName === 'A') {
+      var a = t.getAttribute('data-a');
+      if (a === null) return;                            /* a link out of this page */
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;  /* a new tab opens it by its address */
+      e.preventDefault();
+      jump(+a, t.getAttribute('data-s') || undefined);
+      return;
+    }
+    if (String(W.getSelection && W.getSelection())) return;       /* somebody marks text to copy */
+    if (t.classList.contains('n')) { note(t.getAttribute('data-n'), t); t = t.closest('.i'); if (!t) return; } else note(null);
+    var c = t.getAttribute('data-c'), i = t.getAttribute('data-i');
+    if (c !== null) select('c' + c); else if (i !== null) select('i' + i);
+    save();
+  }
+
+  /* == marking what belongs together */
+
+  /* id: 'i12' an item, 'c34' a line of readable code. */
+  function parts(id) {
+    var k = +id.slice(1), s = {id: id, items: {}, code: {}, col: id.charAt(0)};
+    if (s.col === 'c') { s.code[k] = 1; M.codeItems[k].forEach(function (i) { s.items[i] = M.near[i] ? 2 : 1; }); } else {
+      s.items[k] = 1;
+      var a = M.itemAsm[k];                              /* two pieces on one line of assembly belong together */
+      for (var q = k - 1; q >= 0 && a !== undefined && M.itemAsm[q] === a; q--) s.items[q] = 1;
+      for (q = k + 1; q < M.n && a !== undefined && M.itemAsm[q] === a; q++) s.items[q] = 1;
+      s.near = !!M.near[k];                              /* 2: only the nearest line, not a match */
+      M.itemCode[k].forEach(function (c) { s.code[c] = s.near ? 2 : 1; });
+    }
+    return s;
+  }
+  function select(id) {
+    S.sel = id ? parts(id) : null;
+    var xs = box.tall.querySelectorAll('.i');
+    for (var k = 0; k < xs.length; k++) {
+      var x = xs[k], c = x.getAttribute('data-c'), i = x.getAttribute('data-i'), on = 0;
+      if (S.sel) {
+        if (c !== null) on = S.sel.code[c] || 0;
+        else if (i !== null) {
+          on = S.sel.items[i] || 0;
+          if (!on && x.parentNode.className === 'cp-ca') for (var z = 1, j = M.itemAsm[i]; z < M.d.asmItems[j]; z++) if (S.sel.items[+i + z]) on = 1;
+        }
+      }
+      if ((on === 1) !== x.classList.contains('m')) x.classList.toggle('m', on === 1);
+      if ((on === 2) !== x.classList.contains('w')) x.classList.toggle('w', on === 2);
+    }
+    trays();
+  }
+
+  /* A column whose matching part is off the screen shows it in a small tray at its lower edge. */
+  function trays() {
+    var s = S.sel, top = box.scroll.scrollTop, bot = top + box.scroll.clientHeight, seen = {}, need = {};
+    ['b', 'a', 'c'].forEach(function (k) {
+      if (!s || !S.show[k]) return;
+      var ys = k === 'c' ? Object.keys(s.code).map(function (c) { return [codeY(+c), 'c' + c]; }) : Object.keys(s.items).map(function (i) { return [itemY(+i), 'i' + i]; });
+      seen[k] = ys.some(function (y) { return y[0] > top - LH && y[0] < bot - LH; });
+      ys.sort(function (p, q) { return p[0] - q[0]; });
+      need[k] = ys;
+    });
+    var any = seen.b || seen.a || seen.c;
+    ['b', 'a', 'c'].forEach(function (k) {
+      var t = box.trays[k], near = k === 'c' && s && s.near && need.c, on = !!(any && need[k] && need[k].length && (!seen[k] || near));
+      if (!on) { if (!t.hidden) t.hidden = true; return; }
+      var ys = need[k], to = ys.reduce(function (p, q) { return Math.abs(q[0] - top) < Math.abs(p[0] - top) ? q : p; }), key = s.id + ':' + to[1] + (seen[k] ? 's' : to[0] < top ? 'u' : 'd');
+      if (t.getAttribute('data-key') !== key || t.hidden) {
+        t.setAttribute('data-key', key);
+        t.textContent = '';
+        if (near) t.appendChild(el('div', 'cp-nearsay', NEAR + '. ' + (seen[k] ? 'The nearest line is grey.' : 'The nearest line:')));
+        var up = to[0] < top;
+        if (!seen[k]) t.appendChild(button((up ? '▲ ' : '▼ ') + Math.max(1, Math.round((up ? top - to[0] : to[0] - bot) / LH)) + ' lines ' + (up ? 'up' : 'down') + ': go there', 'cp-traygo', function () {
+          clearTimeout(idle); save();
+          var a = to[1].charAt(0) === 'c' ? M.start[M.codeItems[+to[1].slice(1)][0]] : M.start[+to[1].slice(1)];
+          try { history.pushState(null, '', '#a-' + h4(a)); } catch (e) { /* file: */ }
+          scrollToY(to[0]); save2(a); idleStop();
+        }));
+        if (!seen[k]) ys.slice(0, 5).forEach(function (y) { t.appendChild(el('div', 'cp-trayline', trayText(y[1]))); });
+        if (!seen[k] && ys.length > 5) t.appendChild(el('div', 'cp-trayline', '... and ' + (ys.length - 5) + ' more'));
+      }
+      t.className = 'cp-tray cp-t' + k + (near ? ' near' : '');
+      t.hidden = false;
+    });
+  }
+  function trayText(id) {
+    var k = +id.slice(1);
+    if (id.charAt(0) === 'c') { var c = codeLine(M.d.code[k]); return (c.at ? c.at + ' ' : '') + c.s.trim(); }
+    var a = M.start[k], n = M.d.items[k], t = [];
+    for (var y = 0; y < Math.min(n, 8); y++) t.push((bytes[a + y] < 16 ? '0' : '') + bytes[a + y].toString(16).toUpperCase());
+    return h4(a) + ' ' + (S.show.b && !S.show.a ? t.join(' ') : asmLine(M.d.asm[M.itemAsm[k]] || '').s || t.join(' '));
+  }
+
+  function note(name, where) {
+    var n = box.note;
+    if (!name) { n.hidden = true; return; }
+    var x = M.d.names[name], p = box.view.getBoundingClientRect(), q = where.getBoundingClientRect();
+    n.textContent = '';
+    n.appendChild(el('b', '', name));
+    n.appendChild(el('span', '', ' ' + x[0]));
+    if (x[1]) n.appendChild(el('div', '', x[1]));
+    if (x[2]) { var a = el('a', '', 'in the system map'); a.href = x[2]; n.appendChild(a); }
+    n.hidden = false;
+    var w = n.offsetWidth, h = n.offsetHeight, up = q.bottom - p.top + h + 6 > p.height;
+    n.style.left = Math.max(4, Math.min(q.left - p.left, p.width - w - 6)) + 'px';
+    n.style.top = (up ? Math.max(4, q.top - p.top - h - 6) : q.bottom - p.top + 6) + 'px';
+  }
+
+  /* == columns */
+
+  function toggle(k) {
+    var max = width() >= 1000 ? 3 : 2, s = S.show;
+    if (s[k]) { if (s.b + s.a + s.c === 1) return; s[k] = 0; } else {
+      s[k] = 1;
+      S.order.push(k);
+      if (s.b + s.a + s.c > max) {
+        var off = ['b', 'a', 'c'].filter(function (q) { return s[q] && q !== k; });
+        off.sort(function (p, q) { return S.order.lastIndexOf(p) - S.order.lastIndexOf(q); });
+        s[off[0]] = 0;
+      }
+    }
+    note(null);
+    layout();
+    place(); marker();
+  }
+
+  /* == search */
+
+  var HITS = 60;
+  function search() {
+    var q = box.find.value.trim(), low = q.toLowerCase(), d = M.d, k, groups = [];
+    box.hits.textContent = '';
+    if (q.length < 2) { closeHits(); return; }
+    var also = aliases(q, d.names), words = [low].concat(also.map(function (x) { return x.toLowerCase(); }));
+    /* where one of the words stands in the text, -1 = nowhere */
+    function where(t) { t = t.toLowerCase(); for (var i = 0; i < words.length; i++) { var z = t.indexOf(words[i]); if (z >= 0) return z; } return -1; }
+    function group(what) { var g = {what: what, hits: [], more: 0}; groups.push(g); return g; }
+    function add(g, h) { if (g.hits.length < HITS) g.hits.push(h); else g.more++; }
+    var a = /^(0x[0-9a-f]{1,4}|[0-9a-f]{4}h?)$/i.test(q) ? parseAddress(q) : -1, g = group('addresses');
+    if (a >= 0) add(g, [a, 'address', '0x' + h4(a), null]);
+    /* names: the exact one first, then those that begin with the word, then the rest */
+    var named = [];
+    d.bands.forEach(function (b, i) {
+      var n = b.n.toLowerCase(), bare = n.replace(/\?$/, ''), z = n.indexOf(low);
+      if (n && z >= 0) named.push([n === low || bare === low ? 0 : z === 0 ? 1 : 2, i]);
+    });
+    named.sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; });
+    g = group('names');
+    named.forEach(function (x) { var b = d.bands[x[1]]; add(g, [b.a, WORDS[b.k], b.n, null]); });
+    g = group('lines of readable code');
+    for (k = 0; k < d.code.length; k++) if (where(d.code[k]) >= 0) add(g, [M.start[M.codeItems[k][0]], 'readable', codeLine(d.code[k]).s.trim(), 'c' + k]);
+    g = group('lines of assembly');
+    for (k = 0; k < d.asm.length; k++) if (where(d.asm[k]) >= 0) add(g, [M.start[Math.min(M.asmItem[k], M.n - 1)], 'assembly', asmLine(d.asm[k]).s, null]);
+    g = group('descriptions');
+    d.bands.forEach(function (b) {
+      var p = b.p.join(' '), z = where(p);
+      if (z >= 0) add(g, [b.a, 'description', (z > 40 ? '... ' : '') + p.slice(Math.max(0, z - 40), z + 90), null]);
+    });
+    var f = D.createDocumentFragment();
+    also.slice(0, 8).forEach(function (n) { f.appendChild(el('div', 'cp-none', q + ' has the name ' + n + (d.names[n][1] ? ': ' + d.names[n][1] : ''))); });
+    if (!groups.some(function (x) { return x.hits.length; })) f.appendChild(el('div', 'cp-none', 'Nothing found.'));
+    groups.forEach(function (x) {
+      x.hits.forEach(function (h) {
+        var b = button('', '', function () { closeHits(); jump(h[0], h[3]); box.scroll.focus({preventScroll: true}); });
+        b.appendChild(el('b', '', h4(h[0])));
+        b.appendChild(el('i', '', h[1]));
+        b.appendChild(el('span', '', h[2]));
+        f.appendChild(b);
+      });
+      if (x.more) f.appendChild(el('div', 'cp-none', 'The first ' + HITS + ' of ' + (HITS + x.more) + ' ' + x.what + '. Type more letters to see fewer.'));
+    });
+    box.hits.appendChild(f);
+    box.hits.hidden = false;
+    box.hits.scrollTop = 0;
+  }
+  function closeHits() { box.hits.hidden = true; }
+
+  /* == the strip: the whole ROM by address */
+
+  function drawStrip() {
+    var c = box.strip, r = c.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height), px = W.devicePixelRatio || 1;
+    if (!w || !h) return;
+    c.width = Math.round(w * px); c.height = Math.round(h * px);
+    var g = c.getContext('2d'), cnt = [], y, k;
+    g.scale(px, px);
+    for (y = 0; y < h; y++) cnt.push([0, 0, 0, 0, 0, 0, 0, 0]);
+    for (k = 0; k < M.n; k++) {
+      var kd = +M.d.kinds.charAt(k), a = M.start[k], e = a + M.d.items[k];
+      while (a < e) { y = Math.floor(a * h / 65536); var z = Math.min(e, Math.max(a + 1, Math.ceil((y + 1) * 65536 / h))); cnt[Math.min(y, h - 1)][kd] += z - a; a = z; }
+    }
+    var x0 = S.small ? 0 : 30;
+    for (y = 0; y < h; y++) { g.fillStyle = COLORS[cnt[y].indexOf(Math.max.apply(null, cnt[y]))]; g.fillRect(x0, y, w - x0, 1.05); }
+    if (!S.small) {
+      g.fillStyle = '#55524a'; g.font = '10px system-ui,sans-serif'; g.textBaseline = 'middle';
+      for (k = 0; k < 16; k++) { y = k * h / 16; g.fillText(h4(k * 4096), 2, Math.max(6, y + (k ? 0 : 6))); g.fillRect(x0 - 3, Math.round(y), 3, 1); }
+    }
+    S.stripImg = g.getImageData(0, 0, c.width, c.height);
+    S.stripW = w; S.stripH = h; S.mark = '';
+    marker();
+  }
+  function marker() {
+    if (!S.stripImg) return;
+    var top = box.scroll.scrollTop, r = at(S.Y, top, M.rows), q = Math.min(at(S.Y, top + box.scroll.clientHeight, M.rows), M.rows - 1);
+    var a = M.start[Math.min(M.rowItem[r], M.n - 1)], b = M.start[Math.min(M.rowItem[q + 1], M.n) - 1], h = S.stripH, key = a + ':' + b;
+    if (key === S.mark) return;
+    S.mark = key;
+    var g = box.strip.getContext('2d'), y = a * h / 65536, z = Math.max(4, (b - a) * h / 65536);
+    g.putImageData(S.stripImg, 0, 0);
+    y = Math.min(y, h - z);
+    g.strokeStyle = '#b3261e'; g.lineWidth = 2;
+    g.strokeRect(S.small ? 1 : 29, Math.max(1, y - 1), S.stripW - (S.small ? 2 : 30), Math.min(z + 2, h - 2));
+  }
+  function stripEvents() {
+    var c = box.strip, down = false;
+    function to(e) {
+      var r = c.getBoundingClientRect(), a = Math.max(0, Math.min(65535, Math.floor((e.clientY - r.top) * 65536 / r.height)));
+      var i = itemAt(a);
+      box.scroll.scrollTop = Math.max(0, itemY(i) - 40);
+      onScroll();
+    }
+    c.addEventListener('pointerdown', function (e) {
+      clearTimeout(idle); save();
+      try { history.pushState(state(), '', W.location.hash || W.location.pathname); } catch (x) { /* file: */ }
+      down = true; try { c.setPointerCapture(e.pointerId); } catch (x) { /* a made-up event */ }
+      to(e); e.preventDefault();
+    });
+    c.addEventListener('pointermove', function (e) { if (down) to(e); });
+    ['pointerup', 'pointercancel'].forEach(function (n) { c.addEventListener(n, function () { down = false; }); });
+  }
+
+  /* == for the tests */
+  api.state = function () {
+    return {ready: S.ready, addr: S.addr, sel: S.sel ? S.sel.id : null, items: S.sel ? Object.keys(S.sel.items).map(Number) : [], code: S.sel ? Object.keys(S.sel.code).map(Number) : [],
+            show: S.show, rows: M ? M.rows : 0, live: Object.keys(box.live || {}).length, height: S.Y ? S.Y[M.rows] : 0, top: box.scroll ? box.scroll.scrollTop : 0, cols: [S.colsA, S.colsC]};
+  };
+  api.model = function () { return M; };
+  api.go = jump;
+  api.select = select;
+  api.itemY = itemY;
+  api.codeY = codeY;
+  api.scroller = function () { return box.scroll; };
+})();
+</script></body></html>

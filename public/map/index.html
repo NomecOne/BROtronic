@@ -352,7 +352,7 @@ function viewRoutine(a, hl) {
   html += '<h2>Neighbourhood: who calls it, what it calls</h2>' + neighbourhood(r);
   html += '<h2>What it uses</h2>' + usesHtml(r);
   html += timesHtml(r);
-  html += '<h2>Annotated disassembly</h2><div class="toolbar small mute">bytes &middot; instruction &middot; plain-language comment (auto-generated). Click addresses, labels and chips to follow them.</div>' + listing(r, hl);
+  html += '<h2>Annotated disassembly</h2><div class="toolbar small mute">bytes &middot; instruction &middot; plain-language comment (auto-generated). Click addresses, labels and chips to follow them. ' + fullCode(R[a] && hl ? hl : r.a) + '</div>' + listing(r, hl);
   main.innerHTML = html;
   setCrumbs([[(SYS[r.system] || {}).name || r.system, '#/sys/' + r.system], [r.name]], r.name);
   setWhy('<p>Status ' + badge(routineStatus(r)) + ' – ' + esc(STATUS_TXT[routineStatus(r)] || '') + '</p>' +
@@ -414,6 +414,8 @@ function notesAt(a) {
   var out = NOTES.filter(function (n) { return h4(String(n.address).replace(/^0x/i, '').split('-')[0]) === a; });
   return out.map(function (n) { return '<div class="card">' + badge(n.status) + ' ' + txt(n.text) + srcList(n.sources) + '</div>'; }).join('');
 }
+// the same address in the full code of the book: ROM bytes, assembly and readable code side by side
+function fullCode(a) { return '<a class="fullcode" href="../book/code.html#a-' + esc(a) + '">Full code in the book</a>'; }
 function listing(r, hl) {
   var body = arr(r.body), targets = {}, noteAt = {};
   body.forEach(function (a) { var v = INS[a]; if (v && /^[LS]_[0-9A-F]{4}/.test(String(v[3]).split(', ').pop())) { var t = String(v[3]).split(', ').pop().slice(2); targets[t] = 1; } });

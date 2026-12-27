@@ -14,6 +14,7 @@ a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-
 @media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
 @media screen and (max-width:760px){figure{overflow-x:auto}figure svg{max-width:none}}
 .pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
+a.tocode{font:normal 12px system-ui,sans-serif;margin-left:.6em;white-space:nowrap}
 .rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
 @media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
 </style><style>/* Book reader. Every rule applies only once reader.js has set html.rd, and only on screen:
@@ -100,7 +101,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="prog-a000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 7. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="prog-a000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 8. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -160,6 +161,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="prog-9000.html">Program 9000-9FFF</a>
 <a class="cur" href="prog-a000.html">Program A000-AFFF</a>
 <a href="prog-b000.html">Program B000-D001</a>
+<a href="code.html">The full code: ROM, assembly, readable</a>
 <h2>Part IV: Appendices</h2>
 <a href="appendix-a.html">Appendix A: Table index</a>
 <a href="appendix-b.html">Appendix B: Routines</a>
@@ -196,7 +198,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </tbody></table>
 <h2 id="entries-a000">Entries</h2>
 <section class="entry" id="r-A041">
-<h3>A041 spark_event_ramp_update</h3>
+<h3>A041 spark_event_ramp_update <a class="tocode" href="code.html#a-A041">full code</a></h3>
 <p><b>What it does.</b> Sets the spark later while one of two codes comes in on three input wires: one at once, the other step by
 step. Afterwards the spark returns gradually. <span class="badge disasm" title="0xA041 JBS RB7, 5, L_A040; 0xA044 LDB R1E, RAF; 0xA047 LDB R1F, #80h; 0xA040 RET">disasm e1</span></p>
 <p>Keeps two limits for the earliest spark allowed (RAM <a class="addr" href="../map/#/v/150E">0x150E</a>, <a class="addr" href="../map/#/v/1510">0x1510</a>) while a code on lines 5 to 7 of port <a class="addr" href="bits.html#v-0440">0x0440</a> asks for a later spark. The code 60h takes its limit at once, the code A0h step by step, and both fade out after the code goes; the flags RBB.3-RBB.6 say which one is active. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -261,7 +263,7 @@ the spark back to its limit at once, A0h step by step, and both limits fade out 
 <ul><li>Which unit drives the three lines is unknown; car check G03.</li></ul>
 </section>
 <section class="entry" id="r-A0BB">
-<h3>A0BB spark_limit_collect</h3>
+<h3>A0BB spark_limit_collect <a class="tocode" href="code.html#a-A0BB">full code</a></h3>
 <p>Collects the spark limit used by the ignition: the highest of 0x8000 (or the ramp <a class="addr" href="../map/#/v/189F">0x189F</a> in one coding state), the ramp <a class="addr" href="../map/#/v/150E">0x150E</a> while RBB.5 is set and the ramp <a class="addr" href="../map/#/v/1510">0x1510</a> while RBB.6 is set; the result goes to <a class="addr" href="../map/#/v/1512">0x1512</a>. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Builds the word <a class="addr" href="../map/#/v/1512">0x1512</a> as the largest of up to three words. It starts at 8000h. When bit 5 of the byte <a class="addr" href="cal-lambda.html#c-D00B">0xD00B</a> is clear, bit 6 is set and bit 3 of RC6 is set, the low byte is replaced by the byte <a class="addr" href="../map/#/v/189F">0x189F</a> (the high byte stays 80h). When bit 5 of RBB is set, the word <a class="addr" href="../map/#/v/150E">0x150E</a> is taken if the value so far is below it; when bit 6 of RBB is set, the word <a class="addr" href="../map/#/v/1510">0x1510</a> is taken if the value so far is below it. <span class="badge disasm" title="0xA0BB LD R1C, #8000h; 0xA0BF LDB R1E, 0009h[R68]; 0xA0C4 JBS R1E, 5, L_A0D2; 0xA0C7 JBC R1E, 6, L_A0D2; 0xA0CA JBC RC6, 3, L_A0D2; 0xA0CD LDB R1C, 189Fh; 0xA0D2 JBC RBB, 5, L_A0E1; 0xA0D5 CMP R1C, 150Eh; 0xA0DA JC L_A0E1; 0xA0DC LD R1C, 150Eh; 0xA0E1 JBC RBB, 6, L_A0F0; 0xA0E4 CMP R1C, 1510h; 0xA0E9 JC L_A0F0; 0xA0EB LD R1C, 1510h; 0xA0F0 ST R1C, 1512h">disasm e1</span></p>
 <p><a class="addr" href="../map/#/v/1512">0x1512</a> is a floor for the spark count, and a larger count is a later spark: a count below it is raised to it, so
@@ -305,7 +307,7 @@ the spark may not come earlier than this limit. Without a request it is 8000h, w
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-A0F6">
-<h3>A0F6 idle_speed_control</h3>
+<h3>A0F6 idle_speed_control <a class="tocode" href="code.html#a-A0F6">full code</a></h3>
 <p>Idle speed control, run every 20 ms: picks the idle target from the temperature maps (manual or automatic gearbox, A/C), compares it with engine speed, runs an integrator (<a class="addr" href="../map/#/v/157A">0x157A</a>) with ramps, adds the long-term idle adaptation and writes the drive word R84, limited to 01F4h-1194h. While cranking it uses a start target and can hold the integrator. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> One pass of a controller that compares the byte <a class="addr" href="../map/#/v/188B">0x188B</a> (<a class="addr" href="../map/#/v/14CC">0x14CC</a> divided by 40, at most FFh, stored at 0x93D9) with a target byte. It keeps a word integrator at <a class="addr" href="../map/#/v/157A">0x157A</a> (neutral value 8000h) and the working target in RAB (with a fraction byte RAA), and ends by writing a word to <a class="addr" href="../map/#/v/0084">0x0084</a>, held between 01F4h and 1194h. <span class="badge disasm" title="0x93B9 DIVU R1C, #0028h; 0x93D9 STB R1C, 188Bh; 0xA0F6 LDB R27, 101Ah; 0xA246 SUBB R1F, RAB, 188Bh; 0xA400 ST R22, 157Ah; 0xA45F CMP R1C, #01F4h; 0xA469 CMP R1C, #1194h; 0xA473 ST R1C, 0084h">disasm e1</span></p>
@@ -465,7 +467,7 @@ the spark may not come earlier than this limit. Without a request it is 8000h, w
 <ul><li>Cells reached through a pointer register (3 operands): not derived.</li><li>That this routine is the idle-speed control is a document-level name. Which device the word at <a class="addr" href="../map/#/v/0084">0x0084</a> moves on the car and the unit of the cell <a class="addr" href="../map/#/v/188C">0x188C</a> are unknown; car check I01.</li></ul>
 </section>
 <section class="entry" id="r-A479">
-<h3>A479 timer_overflow_isr</h3>
+<h3>A479 timer_overflow_isr <a class="tocode" href="code.html#a-A479">full code</a></h3>
 <p>Timer 1 overflow interrupt: counts overflows (R7A) and on every fifth one latches the vehicle-speed pulse count into <a class="addr" href="../map/#/v/187B">0x187B</a> and flags a new speed value (RB7.7). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Counts its calls and, on every fifth counted call, copies the counter byte RDB to the byte <a class="addr" href="../map/#/v/187B">0x187B</a>. It forms the exclusive-or of register 9Eh (the last copy of IOS0) and IOS0. If bit 3 of RA8 is set and bit 0 of that difference is set, it sets bit 0 of INT_PENDING and leaves without counting. Otherwise it increases the word R7A and counts RDC down; when RDC reaches zero it is reloaded with 5, RDB is copied to <a class="addr" href="../map/#/v/187B">0x187B</a>, RDB is cleared and bit 7 of RB7 is set. It ends with POPF and RET. <span class="badge disasm" title="0xA479 LDB R5C, R9E; 0xA47C XORB R5C, IOS0; 0xA47F JBC RA8, 3, L_A48A; 0xA482 JBC R5C, 0, L_A48A; 0xA485 ORB INT_PENDING, #01h; 0xA488 SJMP L_A49C; 0xA48A INC R7A; 0xA48C DJNZ RDC, L_A49C; 0xA48F LDB RDC, #05h; 0xA492 STB RDB, 187Bh; 0xA497 CLRB RDB; 0xA499 ORB RB7, #80h; 0xA49C POPF; 0xA49D RET">disasm e1</span></p>
 <p><b>When it runs.</b> Entered by the jump at 0x4179, which follows the PUSHF at <a class="addr" href="prog-4000.html#r-4178">0x4178</a>; the first word of the vector table at <a class="addr" href="prog-2000.html#d-2000">0x2000</a> (the timer-overflow vector of the processor) points there. So it runs once per interrupt of that vector, every 65536 counts of 2 microseconds = 131.072 ms, and the window of five calls lasts 655.36 ms. <span class="badge disasm" title="0x4178 PUSHF; 0x4179 LJMP L_A479">disasm e2</span></p>
@@ -521,7 +523,7 @@ the spark may not come earlier than this limit. Without a request it is 8000h, w
 <ul><li>That the byte RDB counts road-speed pulses is a document-level name; in the code it is unknown; car check S01.</li></ul>
 </section>
 <section class="entry" id="r-A49E">
-<h3>A49E speed_pulse_isr</h3>
+<h3>A49E speed_pulse_isr <a class="tocode" href="code.html#a-A49E">full code</a></h3>
 <p><b>What it does.</b> Adds one to the byte RDB. When the increase carries (the byte was FFh) RDB is set back to FFh, so it stops at 255. It ends with POPF and RET. <span class="badge disasm" title="0xA49E INCB RDB; 0xA4A0 JC L_A4A4; 0xA4A2 POPF; 0xA4A3 RET; 0xA4A4 LDB RDB, #FFh; 0xA4A7 POPF; 0xA4A8 RET">disasm e1</span></p>
 <p>External-interrupt handler that counts one pulse of the vehicle-speed input (RDB), saturating at 255. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
@@ -555,7 +557,7 @@ the spark may not come earlier than this limit. Without a request it is 8000h, w
 <ul><li>Which input line raises this interrupt is unknown in the code. That it is the road-speed pulse is a document-level name; car check S01.</li></ul>
 </section>
 <section class="entry" id="r-A4A9">
-<h3>A4A9 isr_return_only</h3>
+<h3>A4A9 isr_return_only <a class="tocode" href="code.html#a-A4A9">full code</a></h3>
 <p><b>What it does.</b> One instruction: a bare return, without POPF. <span class="badge disasm" title="0xA4A9 RET">disasm e1</span></p>
 <p>Interrupt entry that does nothing: the A/D-done and HSI.0 vectors both end in this bare return. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Neither interrupt is ever let through: the only value loaded into the interrupt mask, ADh at 0x4874, has bits 1 and 4 clear, and later changes touch other bits. The program looks at the converter and at the spark feedback itself, by polling. <span class="badge disasm" title="0x4874 LDB INT_MASK, #ADh; 0x80D4 ANDB INT_MASK, #C1h; 0x80D7 ORB INT_MASK, #81h; 0xA527 JBS AD_RESULT, 3, L_A527">disasm e3</span></p>
@@ -587,7 +589,7 @@ the spark may not come earlier than this limit. Without a request it is 8000h, w
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-A4AA">
-<h3>A4AA software_timer_isr</h3>
+<h3>A4AA software_timer_isr <a class="tocode" href="code.html#a-A4AA">full code</a></h3>
 <p>The software-timer interrupt: re-arms itself, starts the A/D conversion of the first channel, counts consecutive low samples on four input lines, and runs the A/D scan list. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> The first half of the interrupt routine of the sixth vector. It ORs IOS1 into register 9Fh and goes on only when bit 0 of that register is set; otherwise it jumps to <a class="addr" href="#r-A55A">0xA55A</a>. <span class="badge disasm" title="0xA4AA ORB R9F, IOS1; 0xA4AD JBS R9F, 0, L_A4B2; 0xA4B0 SJMP L_A55A">disasm e1</span></p>
 <p>With bit 0 set it writes the A/D command 08h, adds 01F4h to register 86h and writes HSO command 18h with that time, 500 counts after the time written the last time. <span class="badge disasm" title="0xA4B2 LDB AD_RESULT, #08h; 0xA4B5 LDB HSO_TIME, #18h; 0xA4B8 ADD R86, #01F4h; 0xA4BC LD HSI_TIME, R86">disasm e2</span></p>
@@ -650,7 +652,7 @@ the spark may not come earlier than this limit. Without a request it is 8000h, w
 <ul><li>Cells reached through a pointer register (1 operands): not derived.</li><li>Which signal each of the four counted lines carries on the car is unknown. Register entry X11.</li></ul>
 </section>
 <section class="entry" id="r-A527">
-<h3>A527 maf_sampling</h3>
+<h3>A527 maf_sampling <a class="tocode" href="code.html#a-A527">full code</a></h3>
 <p>A/D scan step inside the software-timer interrupt: waits for the running conversion, adds the linearised air-mass sample to a running sum, stores the result byte at the address from the scan list and starts the next listed channel. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One step of the A/D scan. It waits while bit 3 of AD_RESULT is set, reads the result byte R03, writes the low byte of R44 as the next A/D command, and stores the result byte at <a class="addr" href="../map/#/v/187C">0x187C</a>. It then adds the word found at <a class="addr" href="cal-fuel.html#c-D290">0xD290</a> + 2 x result (a 256-word table at R6C + 2) to the 32-bit sum in R64 and R66 and increases the sample count R88. <span class="badge disasm" title="0xA527 JBS AD_RESULT, 3, L_A527; 0xA52A LDBZE R46, R03; 0xA52D LDB AD_RESULT, R44; 0xA530 STB R46, 187Ch; 0xA535 ADD R46, R46; 0xA538 ADD R46, R6C; 0xA53B ADD R64, 02h[R46]; 0xA53F ADDC R66, ZERO_REG; 0xA542 INC R88">disasm e1</span></p>
 <p>It then takes the next list word into R44 (the pointer R70 goes back to <a class="addr" href="prog-4000.html#d-427A">0x427A</a> when it is at or above 0x42A0 after that). Unless bit 7 of RBC is set it waits again while bit 3 of AD_RESULT is set and writes the result byte R03 to the address held in R44. It then runs on into <a class="addr" href="#r-A55A">0xA55A</a>. <span class="badge disasm" title="0xA544 LD R44, [R70]+; 0xA547 CMP R70, #42A0h; 0xA54B JNC L_A551; 0xA54D LD R70, #427Ah; 0xA551 JBS RBC, 7, L_A55A; 0xA554 JBS AD_RESULT, 3, L_A554; 0xA557 STB R03, [R44]">disasm e2</span></p>
@@ -697,7 +699,7 @@ sensor), 3 to <a class="addr" href="../map/#/v/1453">0x1453</a> (the supply), 2 
 <ul><li>Cells reached through a pointer register (3 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-A55A">
-<h3>A55A swtimer_tick_and_hso_schedule</h3>
+<h3>A55A swtimer_tick_and_hso_schedule <a class="tocode" href="code.html#a-A55A">full code</a></h3>
 <p><b>What it does.</b> The second half of the interrupt routine of the sixth vector. It goes on only when bit 2 of R9F is set (it clears it); otherwise it ends with POPF and RET. <span class="badge disasm" title="0xA55A JBS R9F, 2, L_A55F; 0xA55D SJMP L_A63E; 0xA55F ANDB R9F, #FBh; 0xA63E POPF; 0xA63F RET">disasm e1</span></p>
 <p>Second half of the software-timer interrupt: on every pass it samples two port-2 inputs into bit histories; on the 10 ms tick it advances the tick base, raises the 10 ms flag for the main loop and schedules timed pulses (including the one set by R84) on the high-speed outputs. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>It reads the byte <a class="addr" href="bits.html#v-101E">0x101E</a> into R5E and flips bit 7. With bit 6 of R5E clear it shifts two eight-sample histories left by one: the low byte of the word <a class="addr" href="../map/#/v/1600">0x1600</a> takes PORT2 bit 6 and its high byte takes PORT2 bit 7, each as a 1 in bit 0 when the line is low. <span class="badge disasm" title="0xA562 LDB R5E, 101Eh; 0xA567 XORB R5E, #80h; 0xA56A JBS R5E, 6, L_A589; 0xA56D LD R5C, 1600h; 0xA572 ADDB R5C, R5C; 0xA575 ADDB R5D, R5D; 0xA578 JBS PORT2, 7, L_A57E; 0xA57B ORB R5D, #01h; 0xA57E JBS PORT2, 6, L_A584; 0xA581 ORB R5C, #01h; 0xA584 ST R5C, 1600h">disasm e2</span></p>
@@ -771,7 +773,7 @@ commands (the word <a class="addr" href="../map/#/v/1602">0x1602</a>). <span cla
 <ul><li>Which electrical fault pulls a status line low is unknown; car check I01.</li></ul>
 </section>
 <section class="entry" id="r-A640">
-<h3>A640 hso_isr</h3>
+<h3>A640 hso_isr <a class="tocode" href="code.html#a-A640">full code</a></h3>
 <p>Recorded, not proven: High-speed-output interrupt: finds which output pin changed and, for the pin that carries the knock timing, converts a crank-angle value to a time with the last tooth period and re-schedules the next timed event, then jumps to the knock-channel sampling steps at <a class="addr" href="#r-A7E7">0xA7E7</a> or <a class="addr" href="#r-A821">0xA821</a>. <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> The listing shows an interrupt routine that looks at which bits of IOS0 changed since the last copy (register 9Eh) and keeps the changed bits in RA1. With bit 0 changed it clears the byte <a class="addr" href="../map/#/v/18A6">0x18A6</a> and jumps to <a class="addr" href="atlas.html#a-4145">0x4145</a> (a jump on to <a class="addr" href="prog-2000.html#r-209D">0x209D</a>). With bit 0 and bit 4 unchanged it goes to the common end 0xA73B. With bit 4 changed it clears the byte <a class="addr" href="../map/#/v/18A4">0x18A4</a> and prepares one of two follow-up steps. <span class="badge unproven" title="0xA640 LDB RA1, R9E; 0xA643 LDB R9E, IOS0; 0xA646 XORB RA1, R9E; 0xA649 JBC RA1, 0, L_A654; 0xA64C STB ZERO_REG, 18A6h; 0xA651 LJMP L_4145; 0x4145 LJMP L_209D; 0xA654 JBS RA1, 4, L_A659; 0xA657 SJMP L_A73B; 0xA659 STB ZERO_REG, 18A4h">unproven e1</span></p>
 <p>Bit 4 of IOS0 now set: register 60h is loaded with <a class="addr" href="#r-A7E7">0xA7E7</a>, the command word R62 with 0054h, R90 with R8E AND 7, the word R7E is copied to <a class="addr" href="../map/#/v/17AC">0x17AC</a> and R5C is the byte R9B. Bit 4 now clear: the word <a class="addr" href="../map/#/v/17A4">0x17A4</a> is loaded into R9A, register 60h with <a class="addr" href="#r-A821">0xA821</a>, R62 with 0074h, and R5C is the low byte of R9A plus 28h; R90 and <a class="addr" href="../map/#/v/17AC">0x17AC</a> are left as they were. <span class="badge unproven" title="0xA65E JBC R9E, 4, L_A678; 0xA661 AND R90, R8E, #0007h; 0xA666 ST R7E, 17ACh; 0xA66B LD R60, #A7E7h; 0xA66F LD R62, #0054h; 0xA673 LDBZE R5C, R9B; 0xA678 LD R9A, 17A4h; 0xA67D LD R60, #A821h; 0xA681 LD R62, #0074h; 0xA685 ADDB R5C, R9A, #28h; 0xA689 CLRB R5D">unproven e2</span></p>
@@ -872,7 +874,7 @@ commands (the word <a class="addr" href="../map/#/v/1602">0x1602</a>). <span cla
 <ul><li>Cells reached through a pointer register (9 operands): not derived.</li><li>The description is recorded as unproven.</li></ul>
 </section>
 <section class="entry" id="r-A7E7">
-<h3>A7E7 knock_window_reference_sample</h3>
+<h3>A7E7 knock_window_reference_sample <a class="tocode" href="code.html#a-A7E7">full code</a></h3>
 <p><b>What it does.</b> Runs at the start of each listening window for knock. Every so often it also stores the zero reading of the
 knock chip and asks for its self-test. <span class="badge disasm" title="0xA7E7 LDB AD_RESULT, #0Fh; 0xA7EA ADD R5E, ZERO_REG, 1758h; 0xA7F0 JE L_A80A; 0xA7F2 DEC R5E; 0xA7F4 ST R5E, 1758h; 0xA7F9 JNE L_A81E; 0xA7FB ANDB RA5, #8Fh; 0xA7FE ORB RA5, 4271h; 0xA803 STB RA5, 08FFh; 0xA80A LD R5E, #03DEh; 0xA80E ST R5E, 1758h; 0xA813 ORB RC5, #40h; 0xA816 JBS AD_RESULT, 3, L_A816; 0xA819 STB R03, 17A2h; 0xA81E LJMP L_A73B">disasm e1</span></p>
 <p>Starts the knock-channel measurement of a window (A/D channel 7) and stores the first sample as the reference <a class="addr" href="../map/#/v/17A2">0x17A2</a>; also counts down the periodic reload of the gain-select latch. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -916,7 +918,7 @@ knock chip and asks for its self-test. <span class="badge disasm" title="0xA7E7 
 <ul><li>What the bits written to <a class="addr" href="../map/#/v/08FF">0x08FF</a> select on the car is unknown. Car check K02.</li></ul>
 </section>
 <section class="entry" id="r-A821">
-<h3>A821 knock_window_sample</h3>
+<h3>A821 knock_window_sample <a class="tocode" href="code.html#a-A821">full code</a></h3>
 <p><b>What it does.</b> Ends the listening for one cylinder and stores how loud it was. <span class="badge disasm" title="0xA821 LDB AD_RESULT, #0Fh; 0xA824 ADD R5E, R90, R90; 0xA828 ANDB R63, RA5, #8Dh; 0xA82C JBC RA5, 0, L_A83C; 0xA82F ORB R63, #40h; 0xA832 ANDB RA5, #02h; 0xA835 ORB RA5, 4270h; 0xA83C ADD R5C, R5E, #0002h; 0xA841 CMPB R5C, #0Ah; 0xA844 JNH L_A848; 0xA846 CLR R5C; 0xA848 ANDB RA5, #02h; 0xA84B ORB RA5, 4260h[R5C]; 0xA850 LDBZE R5C, 178Ah[R5C]; 0xA855 ORB RA5, 4271h[R5C]; 0xA85A JBS AD_RESULT, 3, L_A85A; 0xA886 STB RA5, 08FFh">disasm e1</span></p>
 <p>Takes the second knock-channel sample of the window (A/D channel 7), forms the difference to the reference sample and stores it (floored at zero) as the raw knock value <a class="addr" href="../map/#/v/175A">0x175A</a> of this cylinder slot; selects the gain setting for the next window. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
@@ -973,7 +975,7 @@ knock chip and asks for its self-test. <span class="badge disasm" title="0xA7E7 
 <ul><li>Cells reached through a pointer register (4 operands): not derived.</li><li>Which cylinder slot the cell <a class="addr" href="../map/#/v/175A">0x175A</a> + 2 x register 90h belongs to is unknown (document-level only); car check C01.</li></ul>
 </section>
 <section class="entry" id="r-A88E">
-<h3>A88E hsi_tooth_isr_start</h3>
+<h3>A88E hsi_tooth_isr_start <a class="tocode" href="code.html#a-A88E">full code</a></h3>
 <p><b>What it does.</b> Entry of the interrupt routine of the third vector: it takes the capture time of a new event and turns it into the period R92 and a count of timer overflows. It ORs IOS1 into register 9Fh and returns at once when bit 7 of R9F is clear. <span class="badge disasm" title="0xA88E ORB R9F, IOS1; 0xA891 JBC R9F, 7, L_A8CB; 0xA8CB POPF; 0xA8CC RET">disasm e1</span></p>
 <p>Entry of the crank-tooth (HSI data) interrupt: reads the time of the tooth edge, takes the difference to the previous edge as the tooth period (R92), keeps the timer-overflow count in step and resets the CPU when the period is out of range. The same interrupt carries on through the following blocks up to 0xB93A. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>With bit 3 of RA8 clear: with bit 1 of RBF set it returns. With bit 1 clear it only empties the capture queue: it reads HSI_TIME four times into R92, a fifth time into R28, and then at least once more, until bit 7 of R9F (IOS1 ORed in) stays clear. Each of these last reads moves R28 to R92, takes the new time into R28, sets TIMER2 from R80 and leaves the difference in R92. <span class="badge disasm" title="0xA894 JBS RA8, 3, L_A8CD; 0xA897 JBS RBF, 1, L_A8CB; 0xA89A LD R92, HSI_TIME; 0xA8A0 LD R92, HSI_TIME; 0xA8A6 LD R92, HSI_TIME; 0xA8AC LD R92, HSI_TIME; 0xA8B2 LD R28, HSI_TIME; 0xA8B5 LD R92, R28; 0xA8B8 LD R28, HSI_TIME; 0xA8BB ST TIMER2, R80; 0xA8BE SUB R92, R28, R92; 0xA8C2 ANDB R9F, #3Fh; 0xA8C5 ORB R9F, IOS1; 0xA8C8 JBS R9F, 7, L_A8B5">disasm e2</span></p>
@@ -1055,7 +1057,7 @@ knock chip and asks for its self-test. <span class="badge disasm" title="0xA7E7 
 <ul><li>Cells reached through a pointer register (1 operands): not derived.</li><li>That each interrupt of this vector is one tooth edge of the crankshaft sensor is a document-level name; in the code it is unknown. Register entry X11.</li></ul>
 </section>
 <section class="entry" id="r-A9D2">
-<h3>A9D2 hsi_tooth_sync_and_speed</h3>
+<h3>A9D2 hsi_tooth_sync_and_speed <a class="tocode" href="code.html#a-A9D2">full code</a></h3>
 <p>Second part of the tooth interrupt: resets the per-segment sums, sends the injection co-processor its frame for the tooth, and computes engine speed (RAM <a class="addr" href="../map/#/v/14CC">0x14CC</a> = rpm x 4) from the tooth period. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> Second part of the interrupt routine of the third vector. It sets all bits of RA3 except bit 0 and writes RA3 to PORT2 (bit 5 of RA3 is cleared and RA3 written again at the end). It clears R8E, RD9 and RB5. When bit 3 of RBF is set it clears bit 2 of RC7 and restarts the step counter: R8E and RB5 become 3 and register A9h 2Ah; but when PORT2 bit 3 is clear and either the word <a class="addr" href="../map/#/v/14CA">0x14CA</a> is zero or R7E minus <a class="addr" href="../map/#/v/14CA">0x14CA</a> is at most 74h, R8E and RB5 become 0 and register A9h D5h. In both cases bit 3 of RA4 is set and RA4 is written to <a class="addr" href="../map/#/v/08FE">0x08FE</a>. <span class="badge disasm" title="0xA9D2 ORB RA3, #FEh; 0xA9D5 STB RA3, PORT2; 0xA9D8 CLR R8E; 0xA9DA CLRB RD9; 0xA9DC LDB RB5, #00h; 0xA9DF JBC RBF, 3, L_AA16; 0xA9E2 ANDB RC7, #FBh; 0xA9E5 LD R8E, #0003h; 0xA9E9 LDB RB5, #03h; 0xA9EC LDB RA9, #2Ah; 0xA9EF JBS PORT2, 3, L_AA0E; 0xA9F2 ADD R38, ZERO_REG, 14CAh; 0xA9F8 JE L_AA04; 0xA9FA SUB R38, R7E, R38; 0xA9FE CMP R38, #0074h; 0xAA02 JH L_AA0E; 0xAA04 LD R8E, #0000h; 0xAA08 LDB RB5, #00h; 0xAA0B LDB RA9, #D5h; 0xAA0E ORB RA4, #08h; 0xAA11 STB RA4, 08FEh; 0xAB08 ANDB RA3, #DFh; 0xAB0B STB RA3, PORT2">disasm e1</span></p>
@@ -1142,7 +1144,7 @@ knock chip and asks for its self-test. <span class="badge disasm" title="0xA7E7 
 <ul><li>Cells reached through a pointer register (9 operands): not derived.</li><li>Which chip sits at the address held in register 74h is unknown in the code (the injection co-processor is a document-level name); car check F06.</li></ul>
 </section>
 <section class="entry" id="r-AB11">
-<h3>AB11 hsi_cylinder_step</h3>
+<h3>AB11 hsi_cylinder_step <a class="tocode" href="code.html#a-AB11">full code</a></h3>
 <p>Recorded, not proven: Steps to the next cylinder of the six-cylinder cycle (counter R8E, wraps at 6), updates the per-cylinder counters at <a class="addr" href="../map/#/v/1272">0x1272</a> that mask a cylinder's output, and writes the next co-processor frame bytes. The rest of the block handles the other tooth-edge case. Only the structure is read. While cranking no cylinder is masked. <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> The listing shows a block that steps the counter R8E from 0 to 5 and does the per-step bookkeeping. With bit 0 of RB7 set (cleared here) it updates the byte at <a class="addr" href="../map/#/v/1272">0x1272</a> + R8E: with bit 4 of INT_PENDING set the byte is counted down by one (a byte already zero stays zero); with that bit clear the byte is raised by <a class="addr" href="cal-diagnosis-4.html#c-D27F">0xD27F</a>. The result is held at or below <a class="addr" href="cal-diagnosis-4.html#c-D280">0xD280</a>. Above <a class="addr" href="cal-diagnosis-4.html#c-D281">0xD281</a> the byte at <a class="addr" href="prog-4000.html#d-40E7">0x40E7</a> + R8E is ORed into RE1; otherwise, and for a byte that was already zero, RE1 is ANDed with the byte at <a class="addr" href="prog-4000.html#d-40EF">0x40EF</a> + R8E. <span class="badge unproven" title="0xAB11 JBC RB7, 0, L_AB56; 0xAB14 JBC INT_PENDING, 4, L_AB23; 0xAB17 ADDB R38, ZERO_REG, 1272h[R8E]; 0xAB1D JE L_AB49; 0xAB1F DECB R38; 0xAB23 LDB R38, 0179h[R6A]; 0xAB28 ADDB R38, 1272h[R8E]; 0xAB2D JC L_AB36; 0xAB2F CMPB R38, 017Ah[R6A]; 0xAB34 JNH L_AB3B; 0xAB36 LDB R38, 017Ah[R6A]; 0xAB3B CMPB R38, 017Bh[R6A]; 0xAB40 JNH L_AB49; 0xAB42 ORB RE1, 40E7h[R8E]; 0xAB49 ANDB RE1, 40EFh[R8E]; 0xAB4E STB R38, 1272h[R8E]; 0xAB53 ANDB RB7, #FEh">unproven e1</span></p>
@@ -1279,7 +1281,7 @@ monitoring itself and cuts nothing. <span class="badge sim" title="tests/test_op
 F06.</li></ul>
 </section>
 <section class="entry" id="r-ADBE">
-<h3>ADBE hsi_segment_speed_airmass</h3>
+<h3>ADBE hsi_segment_speed_airmass <a class="tocode" href="code.html#a-ADBE">full code</a></h3>
 <p>Once per crank segment: recomputes engine speed <a class="addr" href="../map/#/v/14CC">0x14CC</a> from the segment time, sets the over-speed bit RC7.6 from the rev limit D032, forms the averaged air mass (<a class="addr" href="../map/#/v/153C">0x153C</a> and R8A) from the accumulated MAF samples, derives an air-mass-rise value (RCD) and checks the tooth spacing for plausibility. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Per segment, it turns the constant in R40 and R42 and the segment time R3C left by <a class="addr" href="#r-AB11">0xAB11</a> into the word <a class="addr" href="../map/#/v/14CC">0x14CC</a>: 02625A00h divided by the segment time (both were halved alike in <a class="addr" href="#r-AB11">0xAB11</a> when the time did not fit a word), FFFFh when the division overflows. Bit 4 of RBA is set. <span class="badge disasm" title="0xACD7 LD R40, #5A00h; 0xACDB LD R42, #0262h; 0xADBE DIVU R40, R3C; 0xADC1 JNV L_ADC7; 0xADC3 LD R40, #FFFFh; 0xADC7 ST R40, 14CCh; 0xADCC ORB RBA, #10h">disasm e1</span></p>
 <p>Bit 6 of RC7 is cleared and then set again when bit 1 of RBC is set or the new <a class="addr" href="../map/#/v/14CC">0x14CC</a> is above the word <a class="addr" href="cal-limits.html#c-D032">0xD032</a>. The decision is made again at every segment. <span class="badge disasm" title="0xADCF ANDB RC7, #BFh; 0xADD2 JBS RBC, 1, L_ADDC; 0xADD5 CMP R40, 0030h[R68]; 0xADDA JNH L_ADDF; 0xADDC ORB RC7, #40h">disasm e2</span></p>
@@ -1380,7 +1382,7 @@ F06.</li></ul>
 <ul><li>Cells reached through a pointer register (9 operands): not derived.</li><li>Which of the shifts and the period check are tied to a real crank segment is unknown; car check C01. That the samples summed in register 64h are the air-mass signal is a document-level name; in the code it is unknown; car check F05. Register entry X11.</li></ul>
 </section>
 <section class="entry" id="r-AEE4">
-<h3>AEE4 cam_sync_pattern_and_next_event</h3>
+<h3>AEE4 cam_sync_pattern_and_next_event <a class="tocode" href="code.html#a-AEE4">full code</a></h3>
 <p>Follows the cam-sensor input over successive teeth to find the cylinder-1 segment (patterns 55h and AAh in a history byte set the sync flag RA8.6 and the cylinder counter), then schedules the next HSO event and sends the lambda factor to the injection co-processor. After every start this is what finds cam sync; while cranking it also fixes the load at the start value. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> With bit 3 of RBF clear it skips to 0xAF41. With bit 3 set and bit 2 of RC7 set it clears bit 2 of RC7 and restarts the step counter: R8E and RB5 become 3 and register A9h 2Ah, or 0 and D5h when PORT2 bit 3 is clear and either the word <a class="addr" href="../map/#/v/14CA">0x14CA</a> is zero or R7E minus <a class="addr" href="../map/#/v/14CA">0x14CA</a> is at most 74h (the same rule as in <a class="addr" href="#r-A9D2">0xA9D2</a>). <span class="badge disasm" title="0xAEE4 JBC RBF, 3, L_AF41; 0xAEE7 JBC RC7, 2, L_AF18; 0xAEEA ANDB RC7, #FBh; 0xAEED LD R8E, #0003h; 0xAEF1 LDB RB5, #03h; 0xAEF4 LDB RA9, #2Ah; 0xAEF7 JBS PORT2, 3, L_AF39; 0xAEFA ADD R38, ZERO_REG, 14CAh; 0xAF00 JE L_AF0C; 0xAF02 SUB R38, R7E, R38; 0xAF06 CMP R38, #0074h; 0xAF0A JH L_AF39; 0xAF0C LD R8E, #0000h; 0xAF10 LDB RB5, #00h; 0xAF13 LDB RA9, #D5h">disasm e1</span></p>
@@ -1457,7 +1459,7 @@ F06.</li></ul>
 <ul><li>Cells reached through a pointer register (5 operands): not derived.</li><li>That PORT2 bit 3 carries the camshaft signal, and that the two patterns mark a particular cylinder, are document-level names; in the code this is unknown; car check C01.</li><li>Which chip takes the bytes written through register 74h is unknown; car check F06.</li></ul>
 </section>
 <section class="entry" id="r-AFC7">
-<h3>AFC7 engine_load_calc</h3>
+<h3>AFC7 engine_load_calc <a class="tocode" href="code.html#a-AFC7">full code</a></h3>
 <p><b>What it does.</b> Works out the load: air mass divided by engine speed, times a fixed constant. Then it smooths the load and
 limits it. Nearly every table of fuel and spark uses this number. <span class="badge disasm" title="0xAFC7 LD R40, 2Eh[R68]; 0xAFCB MULU R40, R8A; 0xAFCE SHLL R40, #1; 0xAFD1 DIVU R40, 14CCh; 0xAFD6 JNV L_AFDC; 0xAFD8 LD R40, #FFFFh; 0xAFDF ST R40, 1540h">disasm e1</span></p>
 <p>Computes engine load from the air mass and engine speed (<a class="addr" href="../map/#/v/1540">0x1540</a> = D030 x air mass x 2 / (rpm x 4)), smooths it into <a class="addr" href="../map/#/v/153E">0x153E</a> with separate weights for rising and falling load, limits it by the ceiling <a class="addr" href="../map/#/v/1542">0x1542</a> and shapes the transient (RCD) part; then sends the status frame to the co-processor. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -1869,7 +1871,12 @@ limits it. Nearly every table of fuel and spark uses this number. <span class="b
         var wr = bl[k].wrap.getBoundingClientRect();
         it.h += r.top - wr.top;
       }
-      if (/^H[1-6]$/.test(t)) { it.keep = true; prevHead = e.textContent; }
+      if (/^H[1-6]$/.test(t)) {
+        it.keep = true;
+        var hd = e.cloneNode(true), tc = hd.querySelector('a.tocode');     /* the link to the full code is no part of the title */
+        if (tc) tc.remove();
+        prevHead = hd.textContent.trim();
+      }
       else if (t === 'TABLE') {
         var rows = [];
         for (var b = 0; b < e.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(e.tBodies[b].rows));

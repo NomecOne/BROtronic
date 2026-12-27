@@ -14,6 +14,7 @@ a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-
 @media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
 @media screen and (max-width:760px){figure{overflow-x:auto}figure svg{max-width:none}}
 .pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
+a.tocode{font:normal 12px system-ui,sans-serif;margin-left:.6em;white-space:nowrap}
 .rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
 @media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
 </style><style>/* Book reader. Every rule applies only once reader.js has set html.rd, and only on screen:
@@ -100,7 +101,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="cal-core" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 7. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="cal-core" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 8. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -160,6 +161,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="prog-9000.html">Program 9000-9FFF</a>
 <a href="prog-a000.html">Program A000-AFFF</a>
 <a href="prog-b000.html">Program B000-D001</a>
+<a href="code.html">The full code: ROM, assembly, readable</a>
 <h2>Part IV: Appendices</h2>
 <a href="appendix-a.html">Appendix A: Table index</a>
 <a href="appendix-b.html">Appendix B: Routines</a>
@@ -174,7 +176,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h1>Calibration reference: core</h1>
 <p>17 entries in address order, D00E to E67E. How to read an entry: <a href="cal-index.html">Calibration reference</a>.</p>
 <section class="entry" id="c-D00E">
-<h2>D00E: Switch byte: Input polarity, port 0x0441</h2>
+<h2>D00E: Switch byte: Input polarity, port 0x0441 <a class="tocode" href="code.html#a-D00E">full code</a></h2>
 <p>Switch byte with 1 named switch(es); every bit is in the table below. Bytes D00E (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Tells the program which lines of the second input port are active when the port reads 0. What the level on the wire is then was not measured. <span class="badge disasm" title="0x94F3-0x9502; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The byte is a mask of eight polarity switches, one for each line of the second on/off input port <a class="addr" href="bits.html#v-0441">0x0441</a>. A set bit turns the level read from that line upside down before the program looks at it, so that 1 always means active in the debounced input byte R9D. Stock 01h: only line 0 is inverted. <span class="badge disasm" title="0x94F3-0x9502; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -220,7 +222,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: which signal is wired to line 0 of port <a class="addr" href="bits.html#v-0441">0x0441</a>, and whether lines 1 to 7 are wired at all. The code shows only the port address and the bit; the board was not traced for this text. Car check G03.</li></ul>
 </section>
 <section class="entry" id="c-D078">
-<h2>D078: Output-control window 1</h2>
+<h2>D078: Output-control window 1 <a class="tocode" href="code.html#a-D078">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D078-D079 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long one output (by documents, the air-conditioning compressor) stays off after full throttle or a quick rise of the air mass. <span class="badge disasm" title="0x5758-0x5765; 0x578B-0x579D; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A time, in ticks of the main-loop clock, for which one switched output is kept in its rest state after a trigger. The output is bit 2 of the latch 0x0421 (RAM image <a class="addr" href="bits.html#v-1886">0x1886</a>); the rest state is the bit set. Stock 1000 ticks. <span class="badge disasm" title="0x5758-0x5765; 0x578B-0x579D; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -254,7 +256,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: which device the output line switches and which switch drives input R9C bit 3. Document-level only: air-conditioning compressor (not shown by the code; car check G02).</li></ul>
 </section>
 <section class="entry" id="c-D07A">
-<h2>D07A: Output-control window 2</h2>
+<h2>D07A: Output-control window 2 <a class="tocode" href="code.html#a-D07A">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D07A-D07B (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long the program waits before it may switch that output off for this reason again. <span class="badge disasm" title="0x5691-0x56B2; 0x571A-0x5720; 0x57A2; 0x4A90; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The second time of the same output block, in ticks: a quiet period after window 1 (<a class="addr" href="#c-D078">0xD078</a>) has run out. A trigger that arrives while it runs does not start window 1 again and does not set the output bit; the block goes on as if there were no trigger. Stock 3000 ticks. <span class="badge disasm" title="0x5691-0x56B2; 0x571A-0x5720; 0x57A2; 0x4A90; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -284,7 +286,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the device behind the output; see <a class="addr" href="#c-D078">0xD078</a>. Car check G02.</li></ul>
 </section>
 <section class="entry" id="c-D07C">
-<h2>D07C: Throttle closed position, cold value and ceiling</h2>
+<h2>D07C: Throttle closed position, cold value and ceiling <a class="tocode" href="code.html#a-D07C">full code</a></h2>
 <p>Single value, one byte. Bytes D07C (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Where the program assumes the closed throttle to be until it has learned the real position. <span class="badge disasm" title="0x4731-0x473D; 0x4C62-0x4C67; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The start value of the learned closed-throttle position, in counts of the throttle A/D reading. After a cold initialisation the learned value (whole part in <a class="addr" href="../map/#/v/11E1">0x11E1</a>) and its ceiling <a class="addr" href="../map/#/v/189E">0x189E</a> both start at this byte. Stock 48. <span class="badge disasm" title="0x4731-0x473D; 0x4C62-0x4C67; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -314,7 +316,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the voltage or the throttle angle one A/D count stands for; only the count is in the code. Car check P01.</li></ul>
 </section>
 <section class="entry" id="c-D07D">
-<h2>D07D: Throttle closed position, ceiling margin</h2>
+<h2>D07D: Throttle closed position, ceiling margin <a class="tocode" href="code.html#a-D07D">full code</a></h2>
 <p>Single value, one byte. Bytes D07D (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Keeps the learned closed position of the throttle from creeping up: it can rise only this far above the lowest value found. <span class="badge disasm" title="0x999F-0x99CA; 0x4C62-0x4C67; 0x9753; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The margin, in A/D counts, by which the ceiling <a class="addr" href="../map/#/v/189E">0x189E</a> sits above the learned closed-throttle position. After every learning pass the ceiling becomes the smaller of its old value and the learned whole part plus this byte. The learned value is cut back to the ceiling in the same pass, so in normal running it can rise again only up to the ceiling (it is cut only above it). Stock 1. <span class="badge disasm" title="0x999F-0x99CA; 0x4C62-0x4C67; 0x9753; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -341,7 +343,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A larger byte leaves more room for the learned value to rise again after it has fallen. The ceiling goes back up only where the code stores <a class="addr" href="#c-D07C">0xD07C</a> into <a class="addr" href="../map/#/v/189E">0x189E</a> (0x4C62, 0x9753). <span class="badge disasm" title="0x999F-0x99CA; 0x4C62-0x4C67; 0x9753; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D07E">
-<h2>D07E: Throttle closed position, slow learning weight</h2>
+<h2>D07E: Throttle closed position, slow learning weight <a class="tocode" href="code.html#a-D07E">full code</a></h2>
 <p>Single value, one byte. Bytes D07E (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How fast the program learns where the throttle is closed: quickly at first, slowly later. <span class="badge disasm" title="0x9965-0x999C; 0x363D-0x3678; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two bytes set how fast the learned closed-throttle position follows the throttle A/D reading while the idle flag is held. On each learning pass the learned 32-bit value moves toward the reading (reading x 256 + 128 in its upper word) by the difference times the weight / 65536. <a class="addr" href="#c-D07F">0xD07F</a> is the weight while the pass counter <a class="addr" href="../map/#/v/17FE">0x17FE</a> is not zero (the fast phase after a reset, its length set by <a class="addr" href="#c-D080">0xD080</a>); <a class="addr" href="#c-D07E">0xD07E</a> is the weight once the counter is zero. Stock 252 (about 1/260 of the difference per pass) and 64 (1/1024 per pass). <span class="badge disasm" title="0x9965-0x999C; 0x363D-0x3678; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -373,7 +375,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D07F">D07F</a>.</p>
 </section>
 <section class="entry" id="c-D07F">
-<h2>D07F: Throttle closed position, fast learning weight</h2>
+<h2>D07F: Throttle closed position, fast learning weight <a class="tocode" href="code.html#a-D07F">full code</a></h2>
 <p>Single value, one byte. Bytes D07F (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How fast the program learns where the throttle is closed: quickly at first, slowly later. <span class="badge disasm" title="0x9965-0x999C; 0x363D-0x3678; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two bytes set how fast the learned closed-throttle position follows the throttle A/D reading while the idle flag is held. On each learning pass the learned 32-bit value moves toward the reading (reading x 256 + 128 in its upper word) by the difference times the weight / 65536. <a class="addr" href="#c-D07F">0xD07F</a> is the weight while the pass counter <a class="addr" href="../map/#/v/17FE">0x17FE</a> is not zero (the fast phase after a reset, its length set by <a class="addr" href="#c-D080">0xD080</a>); <a class="addr" href="#c-D07E">0xD07E</a> is the weight once the counter is zero. Stock 252 (about 1/260 of the difference per pass) and 64 (1/1024 per pass). <span class="badge disasm" title="0x9965-0x999C; 0x363D-0x3678; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -405,7 +407,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D07E">D07E</a>.</p>
 </section>
 <section class="entry" id="c-D080">
-<h2>D080: Throttle closed position, fast-phase length</h2>
+<h2>D080: Throttle closed position, fast-phase length <a class="tocode" href="code.html#a-D080">full code</a></h2>
 <p>Single value, one byte. Bytes D080 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long the quick learning of the closed throttle lasts after a reset. <span class="badge disasm" title="0x9758-0x975D; 0x9B66-0x9B86; 0x9965-0x9979; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The length of the fast learning phase of the closed-throttle position. After a reset of the learning the pass counter <a class="addr" href="../map/#/v/17FE">0x17FE</a> is set to this byte x 256; while the counter is not zero each learning pass uses the fast weight <a class="addr" href="#c-D07F">0xD07F</a> and counts it down by one. Stock 8, so 2048 passes. <span class="badge disasm" title="0x9758-0x975D; 0x9B66-0x9B86; 0x9965-0x9979; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -434,7 +436,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A larger byte keeps the fast weight for more learning passes after a reset; zero goes straight to the slow weight <a class="addr" href="#c-D07E">0xD07E</a>. <span class="badge disasm" title="0x9758-0x975D; 0x9B66-0x9B86; 0x9965-0x9979; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D0BB">
-<h2>D0BB: After-run minimum time before the final store</h2>
+<h2>D0BB: After-run minimum time before the final store <a class="tocode" href="code.html#a-D0BB">full code</a></h2>
 <p>Single value, one byte. Bytes D0BB (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long the control unit stays awake at least after its shut-down input has gone off. That this input is the ignition switch is likely, not proven. <span class="badge disasm" title="0x814B; 0x81E2-0x820F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The shortest time the after-run loop runs before it leaves for its final steps, counted in overflows of TIMER1 (the count R7A). The loop notes R7A at its entry in <a class="addr" href="../map/#/v/17B2">0x17B2</a>. It leaves at 0x81FD only when the counter <a class="addr" href="../map/#/v/18C5">0x18C5</a> is above 1 and more than this many overflows have gone by since the entry. Stock 34. <span class="badge disasm" title="0x814B; 0x81E2-0x820F; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -466,7 +468,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: which signal is on PORT2 bit 4. Car check H06.</li></ul>
 </section>
 <section class="entry" id="c-D0EE">
-<h2>D0EE: Input-code monitor, line 7 hold time</h2>
+<h2>D0EE: Input-code monitor, line 7 hold time <a class="tocode" href="code.html#a-D0EE">full code</a></h2>
 <p>Single value, one byte. Bytes D0EE (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long one of the coded input wires may be active before the program takes it for faulty. Stock: 254 x 10 ms = 2.54 s. <span class="badge sim" title="tests/test_proof_r8_slow.py: d28b_d0ee, d0f0, d0ee_patched; R8-vanos-limits-diag.md">sim e3</span></p>
 <p>Each byte is the number of passes in a row that one of the coded input lines may be active before a fault is stored: <a class="addr" href="#c-D0EE">0xD0EE</a> for R9C bit 7, <a class="addr" href="#c-D0F0">0xD0F0</a> for R9C bit 6. Stock 254 passes each. A pass with the line not active puts the counter back to the byte. <span class="badge sim" title="tests/test_proof_r8_slow.py: d28b_d0ee, d0f0, d0ee_patched; R8-vanos-limits-diag.md">sim e3</span></p>
@@ -499,7 +501,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0F0">D0F0</a>.</p>
 </section>
 <section class="entry" id="c-D0F0">
-<h2>D0F0: Input-code monitor, line 6 hold time</h2>
+<h2>D0F0: Input-code monitor, line 6 hold time <a class="tocode" href="code.html#a-D0F0">full code</a></h2>
 <p>Single value, one byte. Bytes D0F0 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long one of the coded input wires may be active before the program takes it for faulty. Stock: 254 x 10 ms = 2.54 s. <span class="badge sim" title="tests/test_proof_r8_slow.py: d28b_d0ee, d0f0, d0ee_patched; R8-vanos-limits-diag.md">sim e3</span></p>
 <p>Each byte is the number of passes in a row that one of the coded input lines may be active before a fault is stored: <a class="addr" href="#c-D0EE">0xD0EE</a> for R9C bit 7, <a class="addr" href="#c-D0F0">0xD0F0</a> for R9C bit 6. Stock 254 passes each. A pass with the line not active puts the counter back to the byte. <span class="badge sim" title="tests/test_proof_r8_slow.py: d28b_d0ee, d0f0, d0ee_patched; R8-vanos-limits-diag.md">sim e3</span></p>
@@ -532,7 +534,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0EE">D0EE</a>.</p>
 </section>
 <section class="entry" id="c-D0F1">
-<h2>D0F1: Output hold time after release</h2>
+<h2>D0F1: Output hold time after release <a class="tocode" href="code.html#a-D0F1">full code</a></h2>
 <p>Single value, one byte. Bytes D0F1 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long that output stays on at least once it has been switched on. Full throttle or a quick rise of the air mass can end it earlier. <span class="badge disasm" title="0x572E; 0x5739-0x5749; 0x5771-0x579D; 0x57AC; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The shortest time, in ticks, that the output bit of the block at 0x568C stays cleared once the block has cleared it. When the request goes away the bit is set again only after this timer has run out. A trigger does not wait: it clears the timer at 0x572E first. Stock 38 ticks. <span class="badge disasm" title="0x572E; 0x5739-0x5749; 0x5771-0x579D; 0x57AC; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -562,7 +564,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the device behind the output; see <a class="addr" href="#c-D078">0xD078</a>. Car check G02.</li></ul>
 </section>
 <section class="entry" id="c-D0F2">
-<h2>D0F2: Output request delay</h2>
+<h2>D0F2: Output request delay <a class="tocode" href="code.html#a-D0F2">full code</a></h2>
 <p>Single value, one byte. Bytes D0F2 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long the program waits between the request and switching that output on. In this time the idle control can add air. <span class="badge disasm" title="0x5758-0x576F; 0x5771-0x5784; 0x57AC; 0x4A95; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The delay, in ticks, between the request and the switching of the output of the block at 0x568C. While the output bit is set the timer <a class="addr" href="../map/#/v/1592">0x1592</a> is reloaded with this byte on every pass without a request; once the request is there (RBC bit 6 set) the timer counts down and the bit is cleared when it has run out. Stock 48 ticks. <span class="badge disasm" title="0x5758-0x576F; 0x5771-0x5784; 0x57AC; 0x4A95; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -592,7 +594,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the device behind the output; see <a class="addr" href="#c-D078">0xD078</a>. Car check G02.</li></ul>
 </section>
 <section class="entry" id="c-D0F3">
-<h2>D0F3: Tip-in rate trigger</h2>
+<h2>D0F3: Tip-in rate trigger <a class="tocode" href="code.html#a-D0F3">full code</a></h2>
 <p>Single value, one byte. Bytes D0F3 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How quickly the air mass must rise before that output is switched off for a while. <span class="badge disasm" title="0x56B6-0x570E; 0xAE25-0xAE5A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The threshold of trigger (b) of the output block at 0x568C, on the rate byte RCD. RCD grows with how fast the air-mass sum R3C rises from one visit of a segment slot to the next, divided by the air mass itself (0xAE25-0xAE5A). With RCD at or above this byte, the engine speed count RD0 below the byte at <a class="addr" href="cal-limits.html#c-D0F6">0xD0F6</a> and the road-speed count <a class="addr" href="../map/#/v/187B">0x187B</a> below the byte at <a class="addr" href="cal-limits.html#c-D0F5">0xD0F5</a>, the block treats the pass as a trigger. Stock 128. <span class="badge disasm" title="0x56B6-0x570E; 0xAE25-0xAE5A; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -621,7 +623,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the device behind the output; see <a class="addr" href="#c-D078">0xD078</a>. Car check G02.</li><li>unknown: the road speed in km/h that a count of <a class="addr" href="../map/#/v/187B">0x187B</a> stands for. Car check S01.</li></ul>
 </section>
 <section class="entry" id="c-D28B">
-<h2>D28B: Input-code monitor, invalid-code hold time</h2>
+<h2>D28B: Input-code monitor, invalid-code hold time <a class="tocode" href="code.html#a-D28B">full code</a></h2>
 <p>Single value, one byte. Bytes D28B (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long an impossible combination of the three coded input wires may last before a fault is stored. Stock: 20 x 10 ms = 0.2 s. <span class="badge sim" title="tests/test_proof_r8_slow.py: d28b_d0ee, d28b_zero; R8-vanos-limits-diag.md">sim e3</span></p>
 <p>The governing byte of the monitor of the three coded input lines (R9C bits 7 to 5), and the hold time of its invalid-code check. The codes 100 and 111 are the two that the decoder at 0x965A does not know. One of them present for this many passes in a row stores a fault through the descriptor word at <a class="addr" href="cal-diagnosis-2.html#c-D158">0xD158</a> (store type 8) and sets bit 6 of <a class="addr" href="bits.html#v-1021">0x1021</a>. Stock 20 passes. <span class="badge sim" title="tests/test_proof_r8_slow.py: d28b_d0ee, d28b_zero; R8-vanos-limits-diag.md">sim e3</span></p>
@@ -653,7 +655,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: which unit drives the three lines and what the modes do on a car. Car check G03.</li></ul>
 </section>
 <section class="entry" id="c-D28C">
-<h2>D28C: Input-code monitor, line 5 hold time</h2>
+<h2>D28C: Input-code monitor, line 5 hold time <a class="tocode" href="code.html#a-D28C">full code</a></h2>
 <p>Single value, one byte. Bytes D28C (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The same for the third coded input wire. Stock: 2 x 256 x 10 ms = 5.12 s. <span class="badge sim" title="tests/test_proof_r8_slow.py: d28c; R8-vanos-limits-diag.md">sim e2</span></p>
 <p>The hold time of the third coded input line, R9C bit 5, in units of 256 passes. The line held active for this byte x 256 passes in a row stores a fault through the descriptor word at <a class="addr" href="cal-diagnosis-3.html#c-D15E">0xD15E</a> (store type 1) and sets bit 5 of <a class="addr" href="bits.html#v-1021">0x1021</a>; from then on bits 7 to 5 of R9C are forced to zero. Stock 2, so 512 passes. <span class="badge sim" title="tests/test_proof_r8_slow.py: d28c; R8-vanos-limits-diag.md">sim e2</span></p>
@@ -684,7 +686,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: which unit drives the line. Car check G03.</li></ul>
 </section>
 <section class="entry" id="c-E67E">
-<h2>E67E: First word of the table of tables</h2>
+<h2>E67E: First word of the table of tables <a class="tocode" href="code.html#a-E67E">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes E67E-E67F (2). Lowest level of the data files: <span class="badge unproven" title="lowest of the definition file, the ROM item record and the symbols file">unproven</span>.</p>
 <p><b>What it does.</b> The start of the list that says where each table lies. <span class="badge disasm" title="0x33C2-0x33C5; 0x343C-0x343F; 0x2F2F-0x2F33; P15-eprom-ident.md">disasm e1</span></p>
 <p>The word in front of the table index. It holds its own address, which is also the value of the base register R6E. Every table lookup adds a byte offset to R6E and fetches the table's address from the word it finds there; the first table has offset 2, so this word is not the address of any table. <span class="badge disasm" title="0x33C2-0x33C5; 0x343C-0x343F; 0x2F2F-0x2F33; P15-eprom-ident.md">disasm e1</span></p>
@@ -1020,7 +1022,12 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
         var wr = bl[k].wrap.getBoundingClientRect();
         it.h += r.top - wr.top;
       }
-      if (/^H[1-6]$/.test(t)) { it.keep = true; prevHead = e.textContent; }
+      if (/^H[1-6]$/.test(t)) {
+        it.keep = true;
+        var hd = e.cloneNode(true), tc = hd.querySelector('a.tocode');     /* the link to the full code is no part of the title */
+        if (tc) tc.remove();
+        prevHead = hd.textContent.trim();
+      }
       else if (t === 'TABLE') {
         var rows = [];
         for (var b = 0; b < e.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(e.tBodies[b].rows));

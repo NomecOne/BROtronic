@@ -14,6 +14,7 @@ a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-
 @media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
 @media screen and (max-width:760px){figure{overflow-x:auto}figure svg{max-width:none}}
 .pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
+a.tocode{font:normal 12px system-ui,sans-serif;margin-left:.6em;white-space:nowrap}
 .rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
 @media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
 </style><style>/* Book reader. Every rule applies only once reader.js has set html.rd, and only on screen:
@@ -100,7 +101,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="prog-8000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 7. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="prog-8000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 8. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -160,6 +161,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="prog-9000.html">Program 9000-9FFF</a>
 <a href="prog-a000.html">Program A000-AFFF</a>
 <a href="prog-b000.html">Program B000-D001</a>
+<a href="code.html">The full code: ROM, assembly, readable</a>
 <h2>Part IV: Appendices</h2>
 <a href="appendix-a.html">Appendix A: Table index</a>
 <a href="appendix-b.html">Appendix B: Routines</a>
@@ -204,7 +206,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </tbody></table>
 <h2 id="entries-8000">Entries</h2>
 <section class="entry" id="r-8086">
-<h3>8086 ignition_off_afterrun</h3>
+<h3>8086 ignition_off_afterrun <a class="tocode" href="code.html#a-8086">full code</a></h3>
 <p><b>What it does.</b> Looks after switching the ignition off. As long as the ignition is on it does almost nothing. Afterwards it tests an
 output, waits until the engine stands and puts the fault memory in order. That the input is the ignition switch is
 likely, not proven. <span class="badge disasm" title="0x8086 JBC PORT2, 4, L_8090; 0x8089 ANDB RA2, #FBh; 0x808C STB RA2, PORT1; 0x808F RET">disasm e1</span></p>
@@ -329,7 +331,7 @@ likely, not proven. <span class="badge disasm" title="0x8086 JBC PORT2, 4, L_809
 <ul><li>Cells reached through a pointer register (4 operands): not derived.</li><li>Which signal is on bit 4 of port 2 is unknown; the name of this routine, ignition-off after-run, is document-level and read from this behaviour only; car check H06.</li></ul>
 </section>
 <section class="entry" id="r-8274">
-<h3>8274 fault_flag_array_resync</h3>
+<h3>8274 fault_flag_array_resync <a class="tocode" href="code.html#a-8274">full code</a></h3>
 <p>At after-run, goes through all 54 fault codes and makes the per-code 'fault seen' bits (RAM <a class="addr" href="bits.html#v-1018">0x1018</a> and up) agree with the fault memory: a code whose bit is clear is cleared out of the fault memory, a code whose bit is set but which has no present record loses its bit. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Fault flag array resync, run once from 0x8206 in the after-run. For each of 54 codes (index 0 to 35h) a table byte at <a class="addr" href="prog-4000.html#d-42A2">0x42A2</a> + index gives the byte (high nibble) and bit (low nibble) of the flag array starting at <a class="addr" href="bits.html#v-1018">0x1018</a>. A clear flag: the record of the descriptor at <a class="addr" href="cal-other.html#c-D106">0xD106</a> + 2 x index + 8 is healed (<a class="addr" href="prog-6000.html#r-6F69">0x6F69</a>). A set flag: the fault memory <a class="addr" href="../map/#/v/1038">0x1038</a> up to the end pointer <a class="addr" href="../map/#/v/11DC">0x11DC</a> is searched for a record with that code; if there is none, or its flags bit 6 is clear, the flag is cleared. <span class="badge disasm" title="0x8274 CLR R24; 0x8276 ADD R26, R24, R24; 0x827D LDBZE R1E, 42A2h[R24]; 0x8284 SHRL R1C, #4; 0x8287 SHRB R1D, #4; 0x828D SHLB R1C, R1D; 0x8290 ANDB ZERO_REG, R1C, 1018h[R1E]; 0x8298 LDBZE R54, 08h[R26]; 0x829C LCALL S_6F69; 0x82B8 JBS R23, 6, L_82CF; 0x82CA STB R1C, 1018h[R1E]; 0x82D1 CMP R24, #0036h">disasm e1</span></p>
 <p>Then the three low bits of <a class="addr" href="bits.html#v-1018">0x1018</a> are treated alike: if all three are clear the record of descriptor <a class="addr" href="cal-diagnosis.html#c-D108">0xD108</a> is healed, else it is searched and a missing or not-present record clears the three bits of R1C. Finally the records of <a class="addr" href="cal-diagnosis.html#c-D10A">0xD10A</a> and <a class="addr" href="cal-diagnosis.html#c-D10C">0xD10C</a> are healed, bit 7 of R1C is cleared into <a class="addr" href="bits.html#v-1018">0x1018</a> and <a class="addr" href="bits.html#v-101B">0x101B</a> is ANDed with 3Dh. <span class="badge disasm" title="0x82DC ANDB ZERO_REG, R1C, #07h; 0x82E2 LDBZE R54, 02h[R6A]; 0x830F ANDB R1C, #F8h; 0x8312 LDBZE R54, 04h[R6A]; 0x8319 ANDB R1C, #7Fh; 0x831C STB R1C, 1018h; 0x8321 LDBZE R54, 06h[R6A]; 0x832D ANDB R1C, #3Dh; 0x8330 STB R1C, 101Bh">disasm e2</span></p>
@@ -394,7 +396,7 @@ likely, not proven. <span class="badge disasm" title="0x8086 JBC PORT2, 4, L_809
 <ul><li>Cells reached through a pointer register (8 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-8336">
-<h3>8336 injection_phase</h3>
+<h3>8336 injection_phase <a class="tocode" href="code.html#a-8336">full code</a></h3>
 <p><b>What it does.</b> Works out when in the engine cycle the fuel is injected: a table for a cold engine, others for a warm one, a
 shift by engine temperature, and a limit so that it changes only gradually. <span class="badge disasm" title="0x8336 JBS RB6, 2, L_834E; 0x8339 LDB R1C, 0002h[R68]; 0x833E JBS RB9, 6, L_8346; 0x8341 ADDB R1C, 0003h[R68]; 0x8346 CMPB RD7, R1C; 0x8349 JH L_8357; 0x834B ANDB RB9, #BFh; 0x834E LD R1A, #0004h; 0x8357 ORB RB9, #40h">disasm e1</span></p>
 <p>Works out the injection phase byte (when in the engine cycle the injectors open) from maps indexed by rpm, load and coolant, limits how fast it may change from pass to pass, and fills the message bytes that the tooth interrupt sends to the injection co-processor. While cranking it always uses the start / cold map. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -481,7 +483,7 @@ shift by engine temperature, and a limit so that it changes only gradually. <spa
 <ul><li>Whether <a class="addr" href="../map/#/v/1464">0x1464</a> is an angle or a time is unknown; the name injection phase for it is document-level; car check F07.</li></ul>
 </section>
 <section class="entry" id="r-8452">
-<h3>8452 fault_record_delete_if_count_zero</h3>
+<h3>8452 fault_record_delete_if_count_zero <a class="tocode" href="code.html#a-8452">full code</a></h3>
 <p>Removes one record from the fault memory when its occurrence count has run down to zero, and moves all later records down by one slot. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Deletes one fault record whose count byte is zero. R54 is the record address; an address below <a class="addr" href="../map/#/v/1038">0x1038</a> or at or above the end pointer <a class="addr" href="../map/#/v/11DC">0x11DC</a> returns at once. It saves the code byte and clears it. If byte 4 (the count) is not zero it puts the code byte back and returns. If it is zero it moves every later record down by 6 bytes, lowers the end pointer <a class="addr" href="../map/#/v/11DC">0x11DC</a> by 6 and zeroes the last six bytes. <span class="badge disasm" title="0x8452 CMP R54, #1038h; 0x8458 CMP R54, 11DCh; 0x845F LDB R5A, [R54]; 0x8462 STB ZERO_REG, [R54]; 0x8465 CMPB ZERO_REG, 04h[R54]; 0x8472 CMP R58, 11DCh; 0x848C LD R5A, 02h[R58]; 0x8490 ST R5A, -04h[R58]; 0x847D ST R58, 11DCh; 0x84A8 STB R5A, [R54]">disasm e1</span></p>
 <p><b>When it runs.</b> Called from the fault-memory task <a class="addr" href="prog-6000.html#r-6C79">0x6C79</a> (at 0x6CC4 and 0x6D2D). <span class="badge disasm" title="0x6CC4 LCALL S_8452; 0x6D2D LCALL S_8452">disasm e2</span></p>
@@ -520,7 +522,7 @@ shift by engine temperature, and a limit so that it changes only gradually. <spa
 <ul><li>Cells reached through a pointer register (14 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-84AC">
-<h3>84AC fault_memory_clear_tail</h3>
+<h3>84AC fault_memory_clear_tail <a class="tocode" href="code.html#a-84AC">full code</a></h3>
 <p>Clears the unused part of the fault memory, from the end pointer up to the end of the area. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Clears the tail of the fault memory. It reads the end pointer <a class="addr" href="../map/#/v/11DC">0x11DC</a> and returns if it is below <a class="addr" href="../map/#/v/1038">0x1038</a>. Otherwise it zeroes words from that pointer up to, not including, <a class="addr" href="../map/#/v/11DC">0x11DC</a>. <span class="badge disasm" title="0x84AC LD R58, 11DCh; 0x84B1 CMP R58, #1038h; 0x84B5 JNC L_84C2; 0x84B7 CMP R58, #11DCh; 0x84BB JC L_84C2; 0x84BD ST ZERO_REG, [R58]+">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -552,7 +554,7 @@ shift by engine temperature, and a limit so that it changes only gradually. <spa
 <ul><li>Cells reached through a pointer register (1 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-84C3">
-<h3>84C3 lambda_control</h3>
+<h3>84C3 lambda_control <a class="tocode" href="code.html#a-84C3">full code</a></h3>
 <p><b>What it does.</b> The lambda control. When the oxygen sensor is ready it keeps correcting the fuel between a little rich and a
 little lean. The result is one factor: the present correction, plus what has been learned, plus the correction
 for the fuel vapour from the tank. <span class="badge disasm" title="0x84C3 LDB R25, 1283h; 0x84C8 LDB R1C, 0009h[R68]; 0x84CD JBS R1C, 2, L_850B; 0x84D0 LD R1C, 0036h[R68]; 0x84D5 ST R1C, 1288h; 0x84DA ST R1C, 12ACh; 0x84DF ST R1C, 155Eh; 0x84E4 ST R1C, 1560h; 0x84E9 ST ZERO_REG, 154Eh; 0x84F8 ST ZERO_REG, 1554h; 0x84FD ANDB R25, #F7h; 0x8500 ORB R25, #01h; 0x8503 STB R25, 1283h; 0x8508 LJMP S_8C79">disasm e1</span></p>
@@ -647,7 +649,7 @@ pass, and nothing clears it. <span class="badge disasm" title="0x4A16 ORB RE2, #
 are unknown; car check L01.</li></ul>
 </section>
 <section class="entry" id="r-8629">
-<h3>8629 lambda_bank_step</h3>
+<h3>8629 lambda_bank_step <a class="tocode" href="code.html#a-8629">full code</a></h3>
 <p><b>What it does.</b> One round of the lambda control for one oxygen sensor: read the sensor, check whether the control may run,
 then correct. If it may not run, the correction goes back to 1.0. <span class="badge disasm" title="0x8629 LDB R24, 129Bh[R26]; 0x862E JBS RB7, 5, L_864D; 0x8631 SCALL S_866F; 0x8633 JBC R25, 3, L_864D; 0x8636 JBC R24, 0, L_864D; 0x8639 JBC R24, 1, L_864D; 0x863C JBS RC2, 7, L_864D; 0x863F JBC R25, 2, L_864D; 0x8642 ORB RBC, #01h; 0x8645 JBC RC2, 5, L_864D; 0x8648 SCALL S_88B7">disasm e1</span></p>
 <p>Runs the lambda control once for one cylinder bank: conditions the O2 signal, and only if every condition for closed loop is met steps the integrator; otherwise holds the factor at 1.0. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -692,7 +694,7 @@ then correct. If it may not run, the correction goes back to 1.0. <span class="b
 <ul><li>Cells reached through a pointer register (3 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-866F">
-<h3>866F lambda_o2_signal_state</h3>
+<h3>866F lambda_o2_signal_state <a class="tocode" href="code.html#a-866F">full code</a></h3>
 <p><b>What it does.</b> Reads the oxygen sensor and says rich or lean. It also watches the sensor: a signal that is too high or does not
 move for too long stores a fault. One that stays too low first lets the control add more fuel, and stores a fault
 only if that is not enough. <span class="badge disasm" title="0x866F LD R1E, 014Ah[R6A]; 0x8674 ST R1E, 12A0h[R26]; 0x8679 LDB R52, 12A7h[R26]; 0x867E LDB R1D, FE85h; 0x8683 JBC RB8, 6, L_868B; 0x8686 LDB R1D, FE87h; 0x868B CMPB R1D, #FFh; 0x8690 LDB R1D, #80h; 0x8693 LDB R1C, 129Ah[R26]; 0x869B SHRB R1E, #1; 0x869E MULUB R1C, R1D; 0x86A1 ADDB R1C, R1D, R1E; 0x86A5 JNC L_86A9; 0x86A7 SJMP L_86FC; 0x86FC LDB R1C, #FFh; 0x8782 STB R1C, 12A8h[R26]">disasm e1</span></p>
@@ -811,7 +813,7 @@ only if that is not enough. <span class="badge disasm" title="0x866F LD R1E, 014
 <ul><li>Cells reached through a pointer register (32 operands): not derived.</li><li>What the sample byte <a class="addr" href="../map/#/v/129A">0x129A</a> and the factor bytes at <a class="addr" href="../map/#/c/FE85">0xFE85</a> and <a class="addr" href="../map/#/c/FE87">0xFE87</a> stand for is unknown; car check L01.</li></ul>
 </section>
 <section class="entry" id="r-88B7">
-<h3>88B7 lambda_integrator_step</h3>
+<h3>88B7 lambda_integrator_step <a class="tocode" href="code.html#a-88B7">full code</a></h3>
 <p><b>What it does.</b> Changes the fuel by one step: more while the sensor shows lean, less while it shows rich, and a larger jump
 each time the sensor changes over. At the limit it stops, and if it stays there a fault is stored. <span class="badge disasm" title="0x88B7 LDB R52, 12A7h[R26]; 0x88BC LD R22, 1288h[R26]; 0x88C1 ADDB R1C, ZERO_REG, 1298h[R26]; 0x88C7 JE L_88D0; 0x88C9 DECB R1C; 0x88CB STB R1C, 1298h[R26]; 0x88D0 JBC R25, 5, L_88F3; 0x88D3 LDB R1C, 1284h; 0x88D8 STB R1C, 1298h[R26]; 0x88DD LDB R1F, #10h; 0x88E0 LDB R1E, 1286h; 0x88E5 JBC R25, 4, L_88FB; 0x88E8 JNE L_88FB; 0x88EA SUBB R1E, 1287h; 0x88EF JC L_88FB; 0x88F1 SJMP L_8956; 0x88F3 LDB R1F, #01h; 0x88F6 LDB R1E, 1285h; 0x88FB MULUB R1C, R1E, R1F">disasm e1</span></p>
 <p>One step of the lambda integrator: moves the correction factor up or down by an amount derived from the controller cells, limits it, and raises a fault when it sits against its limit for too long. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -897,7 +899,7 @@ each time the sensor changes over. At the limit it stops, and if it stays there 
 <ul><li>Cells reached through a pointer register (15 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-89D4">
-<h3>89D4 lambda_closed_loop_release</h3>
+<h3>89D4 lambda_closed_loop_release <a class="tocode" href="code.html#a-89D4">full code</a></h3>
 <p><b>What it does.</b> Decides whether the lambda control may run at all: engine warm, not being started, fuel not cut, no fault that
 forbids it, and the load not too high. <span class="badge disasm" title="0x89D4 CMP ZERO_REG, 127Ch; 0x8A3F ANDB R25, #F7h; 0x8A3A ORB R25, #08h; 0x8A83 ORB R25, #01h; 0x84C3 LDB R25, 1283h">disasm e1</span></p>
 <p>Decides whether closed-loop lambda control may run: engine warm enough, not starting, no fuel cut, no throttle-fault state, plus a load ceiling with a delay. The result is kept in status bits (RAM <a class="addr" href="bits.html#v-1283">0x1283</a> via R25) that the controller tests. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -963,7 +965,7 @@ forbids it, and the load not too high. <span class="badge disasm" title="0x89D4 
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-8A87">
-<h3>8A87 lambda_adaptation_driver</h3>
+<h3>8A87 lambda_adaptation_driver <a class="tocode" href="code.html#a-8A87">full code</a></h3>
 <p><b>What it does.</b> Decides whether the control unit may learn. It learns from what the lambda control has to correct again and
 again. <span class="badge disasm" title="0x8A87 JBC RB7, 5, L_8A8C; 0x8A8A SCALL S_8C09; 0x8A8C LDB R1C, 1283h; 0x8A91 JBS R1C, 0, L_8A9F; 0x8A94 JBS RBD, 0, L_8A9F; 0x8A97 SCALL S_8BB0; 0x8A99 ANDB ZERO_REG, RC4, #F8h; 0x8A9D JE L_8AAE; 0x8AA1 JBC RE2, 6, L_8AA6; 0x8AA6 SCALL S_8B83; 0x8AA8 LD R26, #0024h; 0x8AAE CLR R26; 0x8AB5 SCALL S_8ABD">disasm e1</span></p>
 <p>Runs the long-term lambda learning for both banks when its conditions allow, otherwise only refreshes the idle-adaptation fuel term. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -1016,7 +1018,7 @@ again. <span class="badge disasm" title="0x8A87 JBC RB7, 5, L_8A8C; 0x8A8A SCALL
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-8ABD">
-<h3>8ABD lambda_adapt_learn_step</h3>
+<h3>8ABD lambda_adapt_learn_step <a class="tocode" href="code.html#a-8ABD">full code</a></h3>
 <p><b>What it does.</b> Learns a little: part of the present lambda correction moves into the memory, so that the control returns to
 its middle. <span class="badge disasm" title="0x8ABD JBS RC4, 1, L_8AD4; 0x8AC0 LD R24, 1290h[R26]; 0x8AC5 LD R22, 1292h[R26]; 0x8ACA LDB R21, 00C6h[R68]; 0x8ACF SHRB R21, #1; 0x8AD4 LD R24, 128Ah[R26]; 0x8AD9 LD R22, 1294h[R26]; 0x8ADE LDB R21, 00C7h[R68]; 0x8AE3 SHRB R21, #1; 0x8AE6 LD R1C, 1288h[R26]; 0x8AEB SUB R1C, 0036h[R68]; 0x8AF0 ADD R1C, 128Ah[R26]; 0x8AF5 SUB R1C, R24; 0x8AF8 MULB R1C, R1D, R21; 0x8AFD ADD R22, R1C">disasm e1</span></p>
 <p>One learning step of the lambda adaptation for one bank: in the part-load range it moves the integrator's offset into the multiplicative correction (<a class="addr" href="../map/#/v/128A">0x128A</a>); in the idle range into the additive idle correction (<a class="addr" href="../map/#/v/1296">0x1296</a>). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -1093,7 +1095,7 @@ injection co-processor with every ignition: an amount per time, large at idle an
 <ul><li>Cells reached through a pointer register (20 operands): not derived.</li><li>How the injection co-processor applies the byte of <a class="addr" href="../map/#/v/128C">0x128C</a> is unknown; car check F06.</li></ul>
 </section>
 <section class="entry" id="r-8B83">
-<h3>8B83 idle_adapt_fuel_term</h3>
+<h3>8B83 idle_adapt_fuel_term <a class="tocode" href="code.html#a-8B83">full code</a></h3>
 <p><b>What it does.</b> Turns the learned idle correction into fuel per injection. It is divided by the engine speed, so it counts
 much at idle and little at high speed. <span class="badge disasm" title="0x8B83 LD R1C, 1296h[R26]; 0x8B88 MUL R1C, R1C, #03E8h; 0x8B8E LD R20, 14CCh; 0x8B93 SHR R20, #2; 0x8B97 DIV R1C, R20; 0x8B9B JNVT L_8BAA; 0x8BA2 LD R1C, #7FFFh; 0x8BA8 INC R1C; 0x8BAA ST R1C, 128Ch[R26]">disasm e1</span></p>
 <p>Converts the learned additive idle correction into the per-injection fuel term used in the injection time: the correction times 1000 divided by engine speed. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -1136,7 +1138,7 @@ much at idle and little at high speed. <span class="badge disasm" title="0x8B83 
 <ul><li>Cells reached through a pointer register (3 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-8BB0">
-<h3>8BB0 lambda_adapt_range_select</h3>
+<h3>8BB0 lambda_adapt_range_select <a class="tocode" href="code.html#a-8BB0">full code</a></h3>
 <p><b>What it does.</b> Sorts the present driving state: learn for idle, learn for driving, or do not learn at all, for example
 because the engine is too cold or the intake air too hot. <span class="badge disasm" title="0x8BB0 CLRB RC4; 0x8BB2 CMP R8A, 0042h[R68]; 0x8BB9 CMPB RD5, 00C9h[R68]; 0x8BC0 ORB RC4, #02h; 0x8BC5 CMPB RD0, 00CAh[R68]; 0x8BCC CMP R8A, 0040h[R68]; 0x8BD3 ORB RC4, #01h; 0x8BD6 ANDB R1C, RC4, #07h; 0x8BDF CMPB RD7, 00CBh[R68]; 0x8BE9 CMPB RD3, 00CCh[R68]; 0x8BF8 JBS R1C, 3, L_8BFE; 0x8BFE CMPB RD5, 1281h; 0x8C05 ORB RC4, #80h">disasm e1</span></p>
 <p>Sorts the current operating point into the part-load range or the idle range for lambda learning and sets inhibit bits (RC4) when the engine is too cold, the intake air too hot, closed loop is not released or the load is above the learning ceiling. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -1186,7 +1188,7 @@ because the engine is too cold or the intake air too hot. <span class="badge dis
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-8C09">
-<h3>8C09 lambda_adapt_limit_check</h3>
+<h3>8C09 lambda_adapt_limit_check <a class="tocode" href="code.html#a-8C09">full code</a></h3>
 <p><b>What it does.</b> After power-up, checks whether the learned mixture value for driving is believable. If it is outside its limits,
 everything learned about the mixture is erased. <span class="badge disasm" title="0x8C09 CLR R26; 0x8C0B LD R1C, 128Ah[R26]; 0x8C10 CMP R1C, 003Ch[R68]; 0x8C15 JGT S_8C36; 0x8C17 CMP R1C, 003Eh[R68]; 0x8C1C JLT S_8C36; 0x8C1E LD R26, #0024h; 0x8C35 RET">disasm e1</span></p>
 <p>After a reset, checks that the learned part-load correction of both banks is inside its limits; if not, all lambda learning is erased. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -1225,7 +1227,7 @@ everything learned about the mixture is erased. <span class="badge disasm" title
 <ul><li>Cells reached through a pointer register (2 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-8C36">
-<h3>8C36 lambda_adapt_clear</h3>
+<h3>8C36 lambda_adapt_clear <a class="tocode" href="code.html#a-8C36">full code</a></h3>
 <p><b>What it does.</b> Erases everything the control unit has learned about the mixture. <span class="badge disasm" title="0x8C36 CLR R26; 0x8C38 ST ZERO_REG, 128Ah[R26]; 0x8C42 ST ZERO_REG, 1296h[R26]; 0x8C51 STB ZERO_REG, 129Ch[R26]; 0x8C56 LD R26, #0024h; 0x8C73 STB ZERO_REG, 129Ch[R26]">disasm e1</span></p>
 <p>Erases all learned lambda adaptation values of both banks. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Clears the learned state of both banks: the words <a class="addr" href="../map/#/v/128A">0x128A</a>, <a class="addr" href="../map/#/v/1290">0x1290</a>, <a class="addr" href="../map/#/v/1296">0x1296</a>, <a class="addr" href="../map/#/v/1292">0x1292</a>, <a class="addr" href="../map/#/v/1294">0x1294</a> and the byte <a class="addr" href="../map/#/v/129C">0x129C</a>, for offsets 0 and 24h. <span class="badge disasm" title="0x8C36 CLR R26; 0x8C38 ST ZERO_REG, 128Ah[R26]; 0x8C42 ST ZERO_REG, 1296h[R26]; 0x8C51 STB ZERO_REG, 129Ch[R26]; 0x8C56 LD R26, #0024h; 0x8C73 STB ZERO_REG, 129Ch[R26]">disasm e1</span></p>
@@ -1269,7 +1271,7 @@ everything learned about the mixture is erased. <span class="badge disasm" title
 <ul><li>Cells reached through a pointer register (12 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-8C79">
-<h3>8C79 purge_valve_control</h3>
+<h3>8C79 purge_valve_control <a class="tocode" href="code.html#a-8C79">full code</a></h3>
 <p><b>What it does.</b> Controls one pulsed output and the fuel correction that goes with it. By documents it is the valve that lets
 fuel vapour from the tank into the engine; the code alone does not show which part hangs on the output. All of
 this entry is marked unproven for that reason; how sure the single steps are, stands in chapter 8. <span class="badge unproven" title="0x8C79 LDB R25, 18A1h; 0x8C7E CLR R26; 0x8C80 JBS RE2, 6, L_8C94; 0x8C86 ANDB R1C, 129Bh; 0x8C8B CMPB R1C, #03h; 0x8C8E JE L_8C94; 0x8C90 LD R26, #0024h; 0x8C94 JBS RB6, 2, L_8C9A; 0x8C97 JBC RB7, 5, L_8CB2; 0x8C9A CLRB R25; 0x8C9C ST ZERO_REG, 1578h; 0x8CA1 ST ZERO_REG, 1576h; 0x8CA6 ST ZERO_REG, 17CCh; 0x8CAB ST ZERO_REG, 1572h; 0x8CB0 SJMP L_8CD9">unproven e1</span></p>
@@ -1408,7 +1410,7 @@ this entry is marked unproven for that reason; how sure the single steps are, st
 <ul><li>Cells reached through a pointer register (4 operands): not derived.</li><li>The description is recorded as unproven.</li><li>Which valve 0x0402 drives, and what <a class="addr" href="../map/#/v/1882">0x1882</a> means in duty, is unknown; the name purge valve control for this routine is document-level; car check L03.</li></ul>
 </section>
 <section class="entry" id="r-8F08">
-<h3>8F08 purge_ramp_sub_1576</h3>
+<h3>8F08 purge_ramp_sub_1576 <a class="tocode" href="code.html#a-8F08">full code</a></h3>
 <p>Small helper for the purge ramp: subtracts R1C from the ramp accumulator <a class="addr" href="../map/#/v/1576">0x1576</a>, stopping at zero. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> Subtracts R1C from the word <a class="addr" href="../map/#/v/1576">0x1576</a>, with a floor of zero, and stores the result. All its calls are in <a class="addr" href="#r-8C79">0x8C79</a>. <span class="badge disasm" title="0x8F08 NEG R1C; 0x8F0A ADD R1C, 1576h; 0x8F0F JC L_8F13; 0x8F11 CLR R1C; 0x8F13 ST R1C, 1576h; 0x8D4E SCALL S_8F08; 0x8D5C SCALL S_8F08; 0x8D81 SCALL S_8F08; 0x8D8F SCALL S_8F08; 0x8DA0 SCALL S_8F08; 0x8DB9 SCALL S_8F08">disasm e1</span></p>
@@ -1449,7 +1451,7 @@ this entry is marked unproven for that reason; how sure the single steps are, st
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-8F19">
-<h3>8F19 purge_ramp_add_1578</h3>
+<h3>8F19 purge_ramp_add_1578 <a class="tocode" href="code.html#a-8F19">full code</a></h3>
 <p>Small helper for the purge ramp: adds R1C to the ramp accumulator <a class="addr" href="../map/#/v/1578">0x1578</a>, stopping at FFFF. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> Adds R1C to the word <a class="addr" href="../map/#/v/1578">0x1578</a>, with a ceiling of FFFFh, and stores the result. All its calls are in <a class="addr" href="#r-8C79">0x8C79</a>. <span class="badge disasm" title="0x8F19 ADD R1C, 1578h; 0x8F1E JNC L_8F24; 0x8F20 LD R1C, #FFFFh; 0x8F24 ST R1C, 1578h; 0x8DAB SCALL S_8F19; 0x8DBF SCALL S_8F19; 0x8E32 SCALL S_8F19">disasm e1</span></p>
@@ -1488,7 +1490,7 @@ this entry is marked unproven for that reason; how sure the single steps are, st
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-8F2A">
-<h3>8F2A purge_ramp_sub_1578</h3>
+<h3>8F2A purge_ramp_sub_1578 <a class="tocode" href="code.html#a-8F2A">full code</a></h3>
 <p>Small helper for the purge ramp: subtracts R1C from the ramp accumulator <a class="addr" href="../map/#/v/1578">0x1578</a>, stopping at zero. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> Subtracts R1C from the word <a class="addr" href="../map/#/v/1578">0x1578</a>, with a floor of zero, and stores the result. All its calls are in <a class="addr" href="#r-8C79">0x8C79</a>. <span class="badge disasm" title="0x8F2A NEG R1C; 0x8F2C ADD R1C, 1578h; 0x8F31 JC L_8F35; 0x8F33 CLR R1C; 0x8F35 ST R1C, 1578h; 0x8D87 SCALL S_8F2A; 0x8D95 SCALL S_8F2A; 0x8E3A SCALL S_8F2A">disasm e1</span></p>
@@ -1523,7 +1525,7 @@ this entry is marked unproven for that reason; how sure the single steps are, st
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-8F3B">
-<h3>8F3B purge_duty_target</h3>
+<h3>8F3B purge_duty_target <a class="tocode" href="code.html#a-8F3B">full code</a></h3>
 <p><b>What it does.</b> Looks up how far the tank-vent output is to open, by engine speed and load, or takes a fixed value at idle.
 <span class="badge disasm" title="0x8F3B JBS RB6, 1, L_8F47; 0x8F3E LD R1A, #00BAh; 0x8F42 LCALL S_20CD; 0x8F47 LDB R49, 00D0h[R68]; 0x8F4C STB R49, 18A2h; 0x8F56 ANDB R25, #EFh; 0x8F59 LD R1A, #00BCh; 0x8F5D LCALL S_20C7; 0x8F60 CMPB RD5, R49; 0x8F63 JH L_8F68; 0x8F65 ORB R25, #10h">disasm e1</span></p>
 <p>Looks up the target duty for the purge output (RAM <a class="addr" href="../map/#/v/18A2">0x18A2</a>) from a rpm x load map, or uses a fixed scalar while the throttle is closed, and sets a status bit when the load is at or below a second map's value. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -1566,7 +1568,7 @@ this entry is marked unproven for that reason; how sure the single steps are, st
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-8F6E">
-<h3>8F6E output_port_refresh_08fd_0800</h3>
+<h3>8F6E output_port_refresh_08fd_0800 <a class="tocode" href="code.html#a-8F6E">full code</a></h3>
 <p>Recorded, not proven: Rewrites two fixed values to external addresses <a class="addr" href="../map/#/v/08FD">0x08FD</a> (05h) and <a class="addr" href="../map/#/v/0800">0x0800</a> (13h); called from several places in the main loop, so the external chip is reprogrammed over and over. <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> The listing shows two byte writes: 05h to the address <a class="addr" href="../map/#/v/08FD">0x08FD</a> and 13h to the address <a class="addr" href="../map/#/v/0800">0x0800</a>. <span class="badge unproven" title="0x8F6E LDB R1E, #05h; 0x8F71 STB R1E, 08FDh; 0x8F76 LDB R1E, #13h; 0x8F79 STB R1E, 0800h">unproven e1</span></p>
 <p><b>When it runs.</b> Called at 0x8177 in the loop of <a class="addr" href="#r-8086">0x8086</a>; at 0x96C2 in the long part of the service pass <a class="addr" href="prog-9000.html#r-916C">0x916C</a>, only on a pass where bit 1 of RB9 was set; and through the stub <a class="addr" href="prog-4000.html#r-4160">0x4160</a>, which is called at 0x3C51. <span class="badge unproven" title="0x8177 LCALL S_8F6E; 0x96C2 LCALL S_8F6E; 0x93EA JBS RB9, 1, L_93F0; 0x4160 LJMP S_8F6E; 0x3C51 LCALL S_4160">unproven e2</span></p>
@@ -1597,7 +1599,7 @@ this entry is marked unproven for that reason; how sure the single steps are, st
 <ul><li>The description is recorded as unproven.</li><li>What sits at those two addresses is unknown. Register entry X10.</li></ul>
 </section>
 <section class="entry" id="r-8F7F">
-<h3>8F7F auto_gearbox_flag</h3>
+<h3>8F7F auto_gearbox_flag <a class="tocode" href="code.html#a-8F7F">full code</a></h3>
 <p><b>What it does.</b> Notes whether the input is on that, by documents, reports an automatic gearbox in gear. The idle speed and the
 idle ignition depend on it. <span class="badge disasm" title="0x8F7F ANDB RBA, #FBh; 0x8F82 LDB R1C, 0009h[R68]; 0x8F87 JBC R1C, 6, L_8F90; 0x8F8A JBC R9C, 0, L_8F90; 0x8F8D ORB RBA, #04h">disasm e1</span></p>
 <p>Sets flag RBA.2 when the car is coded for an automatic gearbox and the gearbox input is active; the idle target and the ignition maps use it. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -1634,7 +1636,7 @@ idle ignition depend on it. <span class="badge disasm" title="0x8F7F ANDB RBA, #
 <ul><li>Which input bit 0 of R9C is wired to on the car is unknown; car check G01.</li></ul>
 </section>
 <section class="entry" id="r-8F91">
-<h3>8F91 output_0421_bit1_off</h3>
+<h3>8F91 output_0421_bit1_off <a class="tocode" href="code.html#a-8F91">full code</a></h3>
 <p>Recorded, not proven: Switches one output bit off: clears bit 1 of the output latch copy <a class="addr" href="bits.html#v-1886">0x1886</a> and of the external latch 0x0421 and writes zero to 0x0403. <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> The listing shows: clears bit 1 of the latch copy <a class="addr" href="bits.html#v-1886">0x1886</a> and of the latch 0x0421, and writes zero to 0x0403. <span class="badge unproven" title="0x8F91 LDB R1C, #FDh; 0x8F94 ANDB R1C, 1886h; 0x8F9E STB R1C, 0421h; 0x8FA3 STB ZERO_REG, 0403h">unproven e1</span></p>
 <p><b>When it runs.</b> Reached by the jump at <a class="addr" href="prog-4000.html#r-412F">0x412F</a>, which is called from 0x31CF, 0x320B, 0x3231 and 0x3332. <span class="badge unproven" title="0x412F LJMP L_8F91; 0x31CF LCALL S_412F">unproven e2</span></p>
@@ -1665,7 +1667,7 @@ idle ignition depend on it. <span class="badge disasm" title="0x8F7F ANDB RBA, #
 <ul><li>The description is recorded as unproven.</li></ul>
 </section>
 <section class="entry" id="r-8FA9">
-<h3>8FA9 output_0421_bit1_on</h3>
+<h3>8FA9 output_0421_bit1_on <a class="tocode" href="code.html#a-8FA9">full code</a></h3>
 <p>Recorded, not proven: Switches one output bit on: sets bit 1 of the output latch copy <a class="addr" href="bits.html#v-1886">0x1886</a> and of the external latch 0x0421. <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> The listing shows: sets bit 1 of the latch copy <a class="addr" href="bits.html#v-1886">0x1886</a> and of the latch 0x0421. It is the pair of <a class="addr" href="#r-8F91">0x8F91</a>. <span class="badge unproven" title="0x8FA9 LDB R1C, #02h; 0x8FAC ORB R1C, 1886h; 0x8FB6 STB R1C, 0421h">unproven e1</span></p>
 <p><b>When it runs.</b> Reached by the jump at <a class="addr" href="prog-4000.html#r-413A">0x413A</a>. <span class="badge unproven" title="0x413A LJMP L_8FA9">unproven e2</span></p>
@@ -1698,7 +1700,7 @@ idle ignition depend on it. <span class="badge disasm" title="0x8F7F ANDB RBA, #
 <ul><li>The description is recorded as unproven.</li></ul>
 </section>
 <section class="entry" id="r-8FBC">
-<h3>8FBC actuator_test_dispatch</h3>
+<h3>8FBC actuator_test_dispatch <a class="tocode" href="code.html#a-8FBC">full code</a></h3>
 <p>Runs the output tests ordered from the diagnostic tester: the command code (RAM <a class="addr" href="../map/#/v/1446">0x1446</a>) selects one output, which is switched on and off in 100-pass steps; a code from a list in the EPROM starts the injection co-processor test message. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> Output test dispatch. With bit 6 of RCA set it first calls <a class="addr" href="prog-9000.html#r-9137">0x9137</a>, which clears bit 0 of the latch 0x0421 (copy <a class="addr" href="bits.html#v-1886">0x1886</a>), writes zero to 0x0402, sets R84 to 09C4h, sets bit 1 of RA4 (written to <a class="addr" href="../map/#/v/08FE">0x08FE</a>), writes port 1 with bits 0, 1 and 4 to 7 of RA2 set, reads 0x0480 and writes port 1 again with bit 0 cleared. It then reads the command byte <a class="addr" href="../map/#/v/1446">0x1446</a> and the step counter <a class="addr" href="../map/#/v/1447">0x1447</a>. Command zero clears RCA bit 6 and returns. <span class="badge disasm" title="0x8FBC JBC RCA, 6, L_8FC2; 0x8FBF LCALL S_9137; 0x8FC2 LDB R1D, 1447h; 0x8FC7 LDB R1C, 1446h; 0x8FCC CMPB ZERO_REG, R1C; 0x8FCF JNE L_8FD5; 0x8FD1 ANDB RCA, #BFh; 0x913A ANDB R1C, 1886h; 0x9144 STB R1C, 0421h; 0x9149 STB ZERO_REG, 0402h; 0x914E LD R84, #09C4h; 0x9152 ORB RA4, #02h; 0x9155 STB RA4, 08FEh; 0x915A ORB RA2, #F3h; 0x9160 LDB R1C, 0480h; 0x9165 ANDB RA2, #FEh; 0x9168 STB RA2, PORT1">disasm e1</span></p>
@@ -2076,7 +2078,12 @@ idle ignition depend on it. <span class="badge disasm" title="0x8F7F ANDB RBA, #
         var wr = bl[k].wrap.getBoundingClientRect();
         it.h += r.top - wr.top;
       }
-      if (/^H[1-6]$/.test(t)) { it.keep = true; prevHead = e.textContent; }
+      if (/^H[1-6]$/.test(t)) {
+        it.keep = true;
+        var hd = e.cloneNode(true), tc = hd.querySelector('a.tocode');     /* the link to the full code is no part of the title */
+        if (tc) tc.remove();
+        prevHead = hd.textContent.trim();
+      }
       else if (t === 'TABLE') {
         var rows = [];
         for (var b = 0; b < e.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(e.tBodies[b].rows));

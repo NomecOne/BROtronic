@@ -14,6 +14,7 @@ a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-
 @media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
 @media screen and (max-width:760px){figure{overflow-x:auto}figure svg{max-width:none}}
 .pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
+a.tocode{font:normal 12px system-ui,sans-serif;margin-left:.6em;white-space:nowrap}
 .rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
 @media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
 </style><style>/* Book reader. Every rule applies only once reader.js has set html.rd, and only on screen:
@@ -100,7 +101,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="cal-knock-2" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 7. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="cal-knock-2" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 8. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -160,6 +161,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="prog-9000.html">Program 9000-9FFF</a>
 <a href="prog-a000.html">Program A000-AFFF</a>
 <a href="prog-b000.html">Program B000-D001</a>
+<a href="code.html">The full code: ROM, assembly, readable</a>
 <h2>Part IV: Appendices</h2>
 <a href="appendix-a.html">Appendix A: Table index</a>
 <a href="appendix-b.html">Appendix B: Routines</a>
@@ -174,7 +176,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h1>Calibration reference: knock control (part 2 of 2)</h1>
 <p>18 entries in address order, E4DC to E624. How to read an entry: <a href="cal-index.html">Calibration reference</a>. Other parts of this subsystem: <a href="cal-knock.html">part 1</a>.</p>
 <section class="entry" id="c-E4DC">
-<h2>E4DC: Axis only: engine speed /40, shared by data-only maps 129-135</h2>
+<h2>E4DC: Axis only: engine speed /40, shared by data-only maps 129-135 <a class="tocode" href="code.html#a-E4DC">full code</a></h2>
 <p>Map 128 of the table index, an axis without data of its own. Bytes E4DC-E4E7 (12). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> unknown: no meaning of this axis is proven in the data files; what the code does with it is under the next heading. <span class="badge unproven">unproven</span></p>
 <p>As the definition file records it: Axis without data of its own. The code finds the position on this axis, then reads the data-only maps 129-135 at that position. <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
@@ -206,7 +208,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> By the code a changed breakpoint would move all seven curves at once; the data files hold the meaning of this item as unproven, so this is not printed as a proven effect. <span class="badge unproven">unproven</span></p>
 </section>
 <section class="entry" id="c-E4E8">
-<h2>E4E8: Curve 129 (data only, 10 points on rpm)</h2>
+<h2>E4E8: Curve 129 (data only, 10 points on rpm) <a class="tocode" href="code.html#a-E4E8">full code</a></h2>
 <p>Map 129 of the table index, 10 x 1 values of one byte. Bytes E4E8-E4F1 (10). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How fast the throttle must be opened before the program takes the engine as accelerating. <span class="badge disasm" title="0x6A07-0x6A0E, 0xB37F-0xB3A6, 0x4AF4-0x4AF7; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The threshold for a sudden opening of the throttle, by engine speed. When the load that belongs to the throttle opening rises by more than this value within two passes, the program takes the engine as accelerating: it moves the spark later at once and puts further knock retard into a fast store instead of the learned one. <span class="badge disasm" title="0x6A07-0x6A0E, 0xB37F-0xB3A6, 0x4AF4-0x4AF7; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -376,7 +378,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A larger cell needs a larger rise of <a class="addr" href="../map/#/v/1898">0x1898</a> before the tip-in branch runs. <span class="badge disasm" title="0x6A07-0x6A0E, 0xB37F-0xB3A6, 0x4AF4-0x4AF7; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-E4F2">
-<h2>E4F2: Knock window length offset</h2>
+<h2>E4F2: Knock window length offset <a class="tocode" href="code.html#a-E4F2">full code</a></h2>
 <p>Map 130 of the table index, 10 x 1 values of one byte. Bytes E4F2-E4FB (10). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long the control unit listens for knock in each cylinder. One count is 3 degrees of crankshaft. <span class="badge disasm" title="0x6A13-0x6A54, 0xA65E-0xA68B; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The length of the high phase of the knock window pin HSO.4, in counts of TIMER2. The value looked up here is held between the byte <a class="addr" href="../map/#/v/14FF">0x14FF</a> and 40 minus that byte and added to the window position (<a class="addr" href="cal-knock.html#c-E4B8">0xE4B8</a>); the sum is the count at which the pin is cleared and the knock number of the slot is read. <span class="badge disasm" title="0x6A13-0x6A54, 0xA65E-0xA68B; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -548,7 +550,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: whether the knock chip measures while the pin is high or while it is low; the program shows only the pin times. Car check K02.</li></ul>
 </section>
 <section class="entry" id="c-E4FC">
-<h2>E4FC: Curve 131 (data only, 10 points on rpm)</h2>
+<h2>E4FC: Curve 131 (data only, 10 points on rpm) <a class="tocode" href="code.html#a-E4FC">full code</a></h2>
 <p>Map 131 of the table index, 10 x 1 values of one byte. Bytes E4FC-E505 (10). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Knock control works only above this load, by engine speed. <span class="badge disasm" title="0x6A59-0x6A60, 0x9F25-0x9F2A, 0x4AE4-0x4AE7; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The load limit of knock control: the load count RD5 must be above the value looked up here (kept in <a class="addr" href="../map/#/v/186F">0x186F</a>) for knock control to be on; the other conditions are <a class="addr" href="cal-knock.html#c-D0D5">0xD0D5</a>, <a class="addr" href="cal-knock.html#c-D0D6">0xD0D6</a> and bit 2 of RB6. <span class="badge disasm" title="0x6A59-0x6A60, 0x9F25-0x9F2A, 0x4AE4-0x4AE7; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -720,7 +722,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A larger cell starts knock control at a higher load at that engine speed. Below the limit no knock retard is added; with 255 the retard of <a class="addr" href="cal-knock.html#c-E039">0xE039</a> times <a class="addr" href="cal-knock.html#c-E050">0xE050</a> or <a class="addr" href="cal-knock.html#c-E0A1">0xE0A1</a> is added instead. <span class="badge disasm" title="0x6A8F-0x6A9E, 0x9FF6-0xA020; disasm/413_623_466.29.asm">disasm e2</span></p>
 </section>
 <section class="entry" id="c-E506">
-<h2>E506: Knock-free combustions per adaptation step back</h2>
+<h2>E506: Knock-free combustions per adaptation step back <a class="tocode" href="code.html#a-E506">full code</a></h2>
 <p>Map 132 of the table index, 10 x 1 values of one byte. Bytes E506-E50F (10). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> What happens after a knock, by engine speed: how much later that cylinder fires at once (3 to 5 counts x 0.75 = 2.25 to 3.75 degrees), how much at most (19 to 27 counts, 14.25 to 20.25 degrees), and how many quiet ignitions of that cylinder pass before one count is given back. <span class="badge disasm" title="0x6A65-0x6A8A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Three curves that set the knock retard rules for the current engine speed: <a class="addr" href="#c-E51A">0xE51A</a> is the step added at each knock, <a class="addr" href="#c-E510">0xE510</a> the largest retard allowed, <a class="addr" href="#c-E506">0xE506</a> the number of knock-free evaluations of a slot before its learned retard comes back by one count. <span class="badge disasm" title="0x6A65-0x6A8A; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -894,7 +896,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-E510">E510</a>, <a href="#c-E51A">E51A</a>.</p>
 </section>
 <section class="entry" id="c-E510">
-<h2>E510: Maximum knock retard per cylinder</h2>
+<h2>E510: Maximum knock retard per cylinder <a class="tocode" href="code.html#a-E510">full code</a></h2>
 <p>Map 133 of the table index, 10 x 1 values of one byte. Bytes E510-E519 (10). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> What happens after a knock, by engine speed: how much later that cylinder fires at once (3 to 5 counts x 0.75 = 2.25 to 3.75 degrees), how much at most (19 to 27 counts, 14.25 to 20.25 degrees), and how many quiet ignitions of that cylinder pass before one count is given back. <span class="badge disasm" title="0x6A65-0x6A8A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Three curves that set the knock retard rules for the current engine speed: <a class="addr" href="#c-E51A">0xE51A</a> is the step added at each knock, <a class="addr" href="#c-E510">0xE510</a> the largest retard allowed, <a class="addr" href="#c-E506">0xE506</a> the number of knock-free evaluations of a slot before its learned retard comes back by one count. <span class="badge disasm" title="0x6A65-0x6A8A; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1068,7 +1070,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-E506">E506</a>, <a href="#c-E51A">E51A</a>.</p>
 </section>
 <section class="entry" id="c-E51A">
-<h2>E51A: Knock retard step per knock event</h2>
+<h2>E51A: Knock retard step per knock event <a class="tocode" href="code.html#a-E51A">full code</a></h2>
 <p>Map 134 of the table index, 10 x 1 values of one byte. Bytes E51A-E523 (10). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> What happens after a knock, by engine speed: how much later that cylinder fires at once (3 to 5 counts x 0.75 = 2.25 to 3.75 degrees), how much at most (19 to 27 counts, 14.25 to 20.25 degrees), and how many quiet ignitions of that cylinder pass before one count is given back. <span class="badge disasm" title="0x6A65-0x6A8A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Three curves that set the knock retard rules for the current engine speed: <a class="addr" href="#c-E51A">0xE51A</a> is the step added at each knock, <a class="addr" href="#c-E510">0xE510</a> the largest retard allowed, <a class="addr" href="#c-E506">0xE506</a> the number of knock-free evaluations of a slot before its learned retard comes back by one count. <span class="badge disasm" title="0x6A65-0x6A8A; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1240,7 +1242,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-E506">E506</a>, <a href="#c-E510">E510</a>.</p>
 </section>
 <section class="entry" id="c-E524">
-<h2>E524: Knock sensor diagnosis gain-index limit</h2>
+<h2>E524: Knock sensor diagnosis gain-index limit <a class="tocode" href="code.html#a-E524">full code</a></h2>
 <p>Map 135 of the table index, 10 x 1 values of one byte. Bytes E524-E52D (10). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How the program finds a suspect knock sensor: if the amplifier has to be turned up further than this, the sensor counts as too quiet. <span class="badge disasm" title="0x6AC6-0x6AEF, 0x4261-0x426B; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The limit of the sensor check on the step byte of each slot (<a class="addr" href="../map/#/v/178A">0x178A</a> + 2 x slot). A slot whose step byte is above the cell for the current engine speed gives a hit for its sensor group: slots 0, 2, 4 for one group, slots 1, 3, 5 for the other. A cell of 7 or more skips the check at that speed. <span class="badge disasm" title="0x6AC6-0x6AEF, 0x4261-0x426B; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1411,7 +1413,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: what the step byte changes in the knock chip, and so which sensor signal gives a hit on the car; the program shows only the port value. Car check K01.</li><li>unknown: which cylinders the two groups of slots are; the code shows only slot numbers. Car check C01.</li></ul>
 </section>
 <section class="entry" id="c-E52E">
-<h2>E52E: Axis only: engine speed /40, shared by data-only maps 138-145</h2>
+<h2>E52E: Axis only: engine speed /40, shared by data-only maps 138-145 <a class="tocode" href="code.html#a-E52E">full code</a></h2>
 <p>Map 136 of the table index, an axis without data of its own. Bytes E52E-E53F (18). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> unknown: no meaning of these two axes is proven in the data files; what the code does with them is under the next heading. <span class="badge unproven">unproven</span></p>
 <p>As the definition file records it: Axis without data of its own. The code finds the position on this axis, then reads the data-only maps 138-145 at that position. <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
@@ -1444,7 +1446,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-E540">E540</a>.</p>
 </section>
 <section class="entry" id="c-E540">
-<h2>E540: Axis only: engine load, shared by data-only maps 138-145</h2>
+<h2>E540: Axis only: engine load, shared by data-only maps 138-145 <a class="tocode" href="code.html#a-E540">full code</a></h2>
 <p>Map 137 of the table index, an axis without data of its own. Bytes E540-E543 (4). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> unknown: no meaning of these two axes is proven in the data files; what the code does with them is under the next heading. <span class="badge unproven">unproven</span></p>
 <p>As the definition file records it: Axis without data of its own. The code finds the position on this axis, then reads the data-only maps 138-145 at that position. <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
@@ -1477,7 +1479,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-E52E">E52E</a>.</p>
 </section>
 <section class="entry" id="c-E544">
-<h2>E544: Map 138 (data only, 16 rpm rows x 2 load columns, row-major)</h2>
+<h2>E544: Map 138 (data only, 16 rpm rows x 2 load columns, row-major) <a class="tocode" href="code.html#a-E544">full code</a></h2>
 <p>Map 138 of the table index, 16 x 2 values of one byte. Bytes E544-E563 (32). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How loud a cylinder must be, compared with its own normal noise, before it counts as knocking. Each of the six ignition slots has a table. A larger number makes the control less sensitive. <span class="badge disasm" title="0xB6E9-0xB7E4; disasm/413_623_466.29.asm">disasm e2</span></p>
 <p>The knock threshold factor T of one ignition slot: <a class="addr" href="#c-E544">0xE544</a> serves slot 0, <a class="addr" href="#c-E564">0xE564</a> slot 1, <a class="addr" href="#c-E584">0xE584</a> slot 2, <a class="addr" href="#c-E5A4">0xE5A4</a> slot 3, <a class="addr" href="#c-E5C4">0xE5C4</a> slot 4 and <a class="addr" href="#c-E5E4">0xE5E4</a> slot 5. With K the knock number of the slot and R its reference level, the slot counts as knocking when K minus the whole part of K x T / 256 is above R, which is about K above R x 256 / (256 - T). A larger T therefore needs a knock number that is a larger multiple of the reference. <span class="badge disasm" title="0xB6E9-0xB7E4; disasm/413_623_466.29.asm">disasm e2</span></p>
@@ -1549,7 +1551,7 @@ E562: 95 93</pre>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-E564">E564</a>, <a href="#c-E584">E584</a>, <a href="#c-E5A4">E5A4</a>, <a href="#c-E5C4">E5C4</a>, <a href="#c-E5E4">E5E4</a>.</p>
 </section>
 <section class="entry" id="c-E564">
-<h2>E564: Map 139 (data only, 16 rpm rows x 2 load columns, row-major)</h2>
+<h2>E564: Map 139 (data only, 16 rpm rows x 2 load columns, row-major) <a class="tocode" href="code.html#a-E564">full code</a></h2>
 <p>Map 139 of the table index, 16 x 2 values of one byte. Bytes E564-E583 (32). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How loud a cylinder must be, compared with its own normal noise, before it counts as knocking. Each of the six ignition slots has a table. A larger number makes the control less sensitive. <span class="badge disasm" title="0xB6E9-0xB7E4; disasm/413_623_466.29.asm">disasm e2</span></p>
 <p>The knock threshold factor T of one ignition slot: <a class="addr" href="#c-E544">0xE544</a> serves slot 0, <a class="addr" href="#c-E564">0xE564</a> slot 1, <a class="addr" href="#c-E584">0xE584</a> slot 2, <a class="addr" href="#c-E5A4">0xE5A4</a> slot 3, <a class="addr" href="#c-E5C4">0xE5C4</a> slot 4 and <a class="addr" href="#c-E5E4">0xE5E4</a> slot 5. With K the knock number of the slot and R its reference level, the slot counts as knocking when K minus the whole part of K x T / 256 is above R, which is about K above R x 256 / (256 - T). A larger T therefore needs a knock number that is a larger multiple of the reference. <span class="badge disasm" title="0xB6E9-0xB7E4; disasm/413_623_466.29.asm">disasm e2</span></p>
@@ -1621,7 +1623,7 @@ E582: 6E 6E</pre>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-E544">E544</a>, <a href="#c-E584">E584</a>, <a href="#c-E5A4">E5A4</a>, <a href="#c-E5C4">E5C4</a>, <a href="#c-E5E4">E5E4</a>.</p>
 </section>
 <section class="entry" id="c-E584">
-<h2>E584: Map 140 (data only, 16 rpm rows x 2 load columns, row-major)</h2>
+<h2>E584: Map 140 (data only, 16 rpm rows x 2 load columns, row-major) <a class="tocode" href="code.html#a-E584">full code</a></h2>
 <p>Map 140 of the table index, 16 x 2 values of one byte. Bytes E584-E5A3 (32). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How loud a cylinder must be, compared with its own normal noise, before it counts as knocking. Each of the six ignition slots has a table. A larger number makes the control less sensitive. <span class="badge disasm" title="0xB6E9-0xB7E4; disasm/413_623_466.29.asm">disasm e2</span></p>
 <p>The knock threshold factor T of one ignition slot: <a class="addr" href="#c-E544">0xE544</a> serves slot 0, <a class="addr" href="#c-E564">0xE564</a> slot 1, <a class="addr" href="#c-E584">0xE584</a> slot 2, <a class="addr" href="#c-E5A4">0xE5A4</a> slot 3, <a class="addr" href="#c-E5C4">0xE5C4</a> slot 4 and <a class="addr" href="#c-E5E4">0xE5E4</a> slot 5. With K the knock number of the slot and R its reference level, the slot counts as knocking when K minus the whole part of K x T / 256 is above R, which is about K above R x 256 / (256 - T). A larger T therefore needs a knock number that is a larger multiple of the reference. <span class="badge disasm" title="0xB6E9-0xB7E4; disasm/413_623_466.29.asm">disasm e2</span></p>
@@ -1693,7 +1695,7 @@ E5A2: 89 8E</pre>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-E544">E544</a>, <a href="#c-E564">E564</a>, <a href="#c-E5A4">E5A4</a>, <a href="#c-E5C4">E5C4</a>, <a href="#c-E5E4">E5E4</a>.</p>
 </section>
 <section class="entry" id="c-E5A4">
-<h2>E5A4: Map 141 (data only, 16 rpm rows x 2 load columns, row-major)</h2>
+<h2>E5A4: Map 141 (data only, 16 rpm rows x 2 load columns, row-major) <a class="tocode" href="code.html#a-E5A4">full code</a></h2>
 <p>Map 141 of the table index, 16 x 2 values of one byte. Bytes E5A4-E5C3 (32). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How loud a cylinder must be, compared with its own normal noise, before it counts as knocking. Each of the six ignition slots has a table. A larger number makes the control less sensitive. <span class="badge disasm" title="0xB6E9-0xB7E4; disasm/413_623_466.29.asm">disasm e2</span></p>
 <p>The knock threshold factor T of one ignition slot: <a class="addr" href="#c-E544">0xE544</a> serves slot 0, <a class="addr" href="#c-E564">0xE564</a> slot 1, <a class="addr" href="#c-E584">0xE584</a> slot 2, <a class="addr" href="#c-E5A4">0xE5A4</a> slot 3, <a class="addr" href="#c-E5C4">0xE5C4</a> slot 4 and <a class="addr" href="#c-E5E4">0xE5E4</a> slot 5. With K the knock number of the slot and R its reference level, the slot counts as knocking when K minus the whole part of K x T / 256 is above R, which is about K above R x 256 / (256 - T). A larger T therefore needs a knock number that is a larger multiple of the reference. <span class="badge disasm" title="0xB6E9-0xB7E4; disasm/413_623_466.29.asm">disasm e2</span></p>
@@ -1765,7 +1767,7 @@ E5C2: 86 8B</pre>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-E544">E544</a>, <a href="#c-E564">E564</a>, <a href="#c-E584">E584</a>, <a href="#c-E5C4">E5C4</a>, <a href="#c-E5E4">E5E4</a>.</p>
 </section>
 <section class="entry" id="c-E5C4">
-<h2>E5C4: Map 142 (data only, 16 rpm rows x 2 load columns, row-major)</h2>
+<h2>E5C4: Map 142 (data only, 16 rpm rows x 2 load columns, row-major) <a class="tocode" href="code.html#a-E5C4">full code</a></h2>
 <p>Map 142 of the table index, 16 x 2 values of one byte. Bytes E5C4-E5E3 (32). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How loud a cylinder must be, compared with its own normal noise, before it counts as knocking. Each of the six ignition slots has a table. A larger number makes the control less sensitive. <span class="badge disasm" title="0xB6E9-0xB7E4; disasm/413_623_466.29.asm">disasm e2</span></p>
 <p>The knock threshold factor T of one ignition slot: <a class="addr" href="#c-E544">0xE544</a> serves slot 0, <a class="addr" href="#c-E564">0xE564</a> slot 1, <a class="addr" href="#c-E584">0xE584</a> slot 2, <a class="addr" href="#c-E5A4">0xE5A4</a> slot 3, <a class="addr" href="#c-E5C4">0xE5C4</a> slot 4 and <a class="addr" href="#c-E5E4">0xE5E4</a> slot 5. With K the knock number of the slot and R its reference level, the slot counts as knocking when K minus the whole part of K x T / 256 is above R, which is about K above R x 256 / (256 - T). A larger T therefore needs a knock number that is a larger multiple of the reference. <span class="badge disasm" title="0xB6E9-0xB7E4; disasm/413_623_466.29.asm">disasm e2</span></p>
@@ -1837,7 +1839,7 @@ E5E2: 6F 71</pre>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-E544">E544</a>, <a href="#c-E564">E564</a>, <a href="#c-E584">E584</a>, <a href="#c-E5A4">E5A4</a>, <a href="#c-E5E4">E5E4</a>.</p>
 </section>
 <section class="entry" id="c-E5E4">
-<h2>E5E4: Map 143 (data only, 16 rpm rows x 2 load columns, row-major)</h2>
+<h2>E5E4: Map 143 (data only, 16 rpm rows x 2 load columns, row-major) <a class="tocode" href="code.html#a-E5E4">full code</a></h2>
 <p>Map 143 of the table index, 16 x 2 values of one byte. Bytes E5E4-E603 (32). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How loud a cylinder must be, compared with its own normal noise, before it counts as knocking. Each of the six ignition slots has a table. A larger number makes the control less sensitive. <span class="badge disasm" title="0xB6E9-0xB7E4; disasm/413_623_466.29.asm">disasm e2</span></p>
 <p>The knock threshold factor T of one ignition slot: <a class="addr" href="#c-E544">0xE544</a> serves slot 0, <a class="addr" href="#c-E564">0xE564</a> slot 1, <a class="addr" href="#c-E584">0xE584</a> slot 2, <a class="addr" href="#c-E5A4">0xE5A4</a> slot 3, <a class="addr" href="#c-E5C4">0xE5C4</a> slot 4 and <a class="addr" href="#c-E5E4">0xE5E4</a> slot 5. With K the knock number of the slot and R its reference level, the slot counts as knocking when K minus the whole part of K x T / 256 is above R, which is about K above R x 256 / (256 - T). A larger T therefore needs a knock number that is a larger multiple of the reference. <span class="badge disasm" title="0xB6E9-0xB7E4; disasm/413_623_466.29.asm">disasm e2</span></p>
@@ -1909,7 +1911,7 @@ E602: 78 7A</pre>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-E544">E544</a>, <a href="#c-E564">E564</a>, <a href="#c-E584">E584</a>, <a href="#c-E5A4">E5A4</a>, <a href="#c-E5C4">E5C4</a>.</p>
 </section>
 <section class="entry" id="c-E604">
-<h2>E604: Unused on 623, knock threshold slot 7 of the 8-cylinder layout</h2>
+<h2>E604: Unused on 623, knock threshold slot 7 of the 8-cylinder layout <a class="tocode" href="code.html#a-E604">full code</a></h2>
 <p>Map 144 of the table index, 16 x 2 values of one byte. Bytes E604-E623 (32). Lowest level of the data files: <span class="badge unproven" title="lowest of the definition file, the ROM item record and the symbols file">unproven</span>.</p>
 <p><b>What it does.</b> Tables for a seventh and an eighth cylinder. This engine has six, and the program never reads them. <span class="badge disasm" title="0x6BD8-0x6BF2; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Not read by this software. The lookup loop at 0x6BD8 to 0x6BF2 runs six times, for the table offsets 114h to 11Eh; the offsets 120h and 122h of these two tables appear in no instruction of the listing. They are the seventh and eighth table of a layout for eight slots. <span class="badge disasm" title="0x6BD8-0x6BF2; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1978,7 +1980,7 @@ E622: 80 80</pre>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-E624">E624</a>.</p>
 </section>
 <section class="entry" id="c-E624">
-<h2>E624: Unused on 623, knock threshold slot 8 of the 8-cylinder layout</h2>
+<h2>E624: Unused on 623, knock threshold slot 8 of the 8-cylinder layout <a class="tocode" href="code.html#a-E624">full code</a></h2>
 <p>Map 145 of the table index, 16 x 2 values of one byte. Bytes E624-E643 (32). Lowest level of the data files: <span class="badge unproven" title="lowest of the definition file, the ROM item record and the symbols file">unproven</span>.</p>
 <p><b>What it does.</b> Tables for a seventh and an eighth cylinder. This engine has six, and the program never reads them. <span class="badge disasm" title="0x6BD8-0x6BF2; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Not read by this software. The lookup loop at 0x6BD8 to 0x6BF2 runs six times, for the table offsets 114h to 11Eh; the offsets 120h and 122h of these two tables appear in no instruction of the listing. They are the seventh and eighth table of a layout for eight slots. <span class="badge disasm" title="0x6BD8-0x6BF2; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -2357,7 +2359,12 @@ E642: 80 80</pre>
         var wr = bl[k].wrap.getBoundingClientRect();
         it.h += r.top - wr.top;
       }
-      if (/^H[1-6]$/.test(t)) { it.keep = true; prevHead = e.textContent; }
+      if (/^H[1-6]$/.test(t)) {
+        it.keep = true;
+        var hd = e.cloneNode(true), tc = hd.querySelector('a.tocode');     /* the link to the full code is no part of the title */
+        if (tc) tc.remove();
+        prevHead = hd.textContent.trim();
+      }
       else if (t === 'TABLE') {
         var rows = [];
         for (var b = 0; b < e.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(e.tBodies[b].rows));
