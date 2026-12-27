@@ -14,6 +14,7 @@ a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-
 @media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
 @media screen and (max-width:760px){figure{overflow-x:auto}figure svg{max-width:none}}
 .pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
+a.tocode{font:normal 12px system-ui,sans-serif;margin-left:.6em;white-space:nowrap}
 .rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
 @media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
 </style><style>/* Book reader. Every rule applies only once reader.js has set html.rd, and only on screen:
@@ -100,7 +101,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="cal-start" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 7. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="cal-start" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 8. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -160,6 +161,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="prog-9000.html">Program 9000-9FFF</a>
 <a href="prog-a000.html">Program A000-AFFF</a>
 <a href="prog-b000.html">Program B000-D001</a>
+<a href="code.html">The full code: ROM, assembly, readable</a>
 <h2>Part IV: Appendices</h2>
 <a href="appendix-a.html">Appendix A: Table index</a>
 <a href="appendix-b.html">Appendix B: Routines</a>
@@ -174,7 +176,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h1>Calibration reference: start</h1>
 <p>26 entries in address order, D012 to DCC1. How to read an entry: <a href="cal-index.html">Calibration reference</a>.</p>
 <section class="entry" id="c-D012">
-<h2>D012: Start-up phase length of the wait loop</h2>
+<h2>D012: Start-up phase length of the wait loop <a class="tocode" href="code.html#a-D012">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D012-D013 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> For this long after power-up the program keeps starting its wait for the crankshaft from the beginning. <span class="badge disasm" title="0x3B0D, 0x3B75-0x3B9A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Sets how long after power-up the wait loop keeps pushing its crank deadline forward. The loop divides the 32-bit running time (R7A and TIMER1) by 150 and, while the result is at or below this word, sets the deadline again to "TIMER2 now plus the word at <a class="addr" href="#c-D01A">0xD01A</a>". Once the result is above the word the deadline is left alone and the loop waits for it. <span class="badge disasm" title="0x3B0D, 0x3B75-0x3B9A; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -203,7 +205,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A larger word keeps the deadline moving for longer after power-up, so the loop cannot end earlier than that. Stock 100: the quotient has to reach 101, (100 + 1) x 150 = 15150 counts of TIMER1, 30.3 ms. <span class="badge disasm" title="0x3B0D, 0x3B75-0x3B9A; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D014">
-<h2>D014: Hot-soak correction, pre-start passes before it acts</h2>
+<h2>D014: Hot-soak correction, pre-start passes before it acts <a class="tocode" href="code.html#a-D014">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D014-D015 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Holds back the extra fuel after a hot stop for the first passes after power-up. <span class="badge disasm" title="0x4F08-0x4F0F, 0x4FA2-0x4FD4; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A count of passes of the pre-start loop before the hot-soak air-mass gain is allowed to act. The loop counts its passes in the RAM word <a class="addr" href="../map/#/v/1546">0x1546</a>. While the count is at or below this word the gain word <a class="addr" href="../map/#/v/12EC">0x12EC</a> is written as 0100h (no correction); once the count is above it, the gain is 0100h plus the multiplier byte RCF. <span class="badge disasm" title="0x4F08-0x4F0F, 0x4FA2-0x4FD4; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -235,7 +237,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: how the multiplier RCF behaves on a car after a hot soak. Car check L04.</li></ul>
 </section>
 <section class="entry" id="c-D018">
-<h2>D018: Slowest accepted crank step in the wait loop</h2>
+<h2>D018: Slowest accepted crank step in the wait loop <a class="tocode" href="code.html#a-D018">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D018-D019 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The slowest turning that counts as cranking. It is the time for 3 degrees of crankshaft, half a tooth step: 12500 x 2 microseconds = 25 ms, and with 120 such steps per turn that is 20 rpm. <span class="badge disasm" title="0x3B9C-0x3BAB, 0xA930-0xA936; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The slowest crank step the wait loop accepts. After the deadline the loop compares the crank period word R2A with this word: a period above it sends the loop back to wait, a period at or below it lets the program go on. R2A is the period word R5C halved. <span class="badge disasm" title="0x3B9C-0x3BAB, 0xA930-0xA936; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -264,7 +266,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A smaller word demands a faster-turning crank before the program leaves the wait loop; a larger word accepts a slower one. Stock 12500 counts. <span class="badge disasm" title="0x3B9C-0x3BAB, 0xA930-0xA936; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D01A">
-<h2>D01A: Crank deadline of the wait loop</h2>
+<h2>D01A: Crank deadline of the wait loop <a class="tocode" href="code.html#a-D01A">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D01A-D01B (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How far the crankshaft must turn before the program believes that the engine really turns: 40 counts x 3 degrees = 120 degrees. <span class="badge disasm" title="0x3B0D, 0x3B95-0x3B9C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The crank deadline of the wait loop, in counts of TIMER2 (the crank tooth counter). The loop sets its deadline to TIMER2 plus this word and leaves the waiting part when TIMER2 has reached the deadline. <span class="badge disasm" title="0x3B0D, 0x3B95-0x3B9C; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -294,7 +296,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A larger word makes the loop wait for more crank teeth after the power-up phase of <a class="addr" href="#c-D012">0xD012</a> before it goes on. <span class="badge disasm" title="0x3B0D, 0x3B95-0x3B9C; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D058">
-<h2>D058: Start load scalar</h2>
+<h2>D058: Start load scalar <a class="tocode" href="code.html#a-D058">full code</a></h2>
 <p>Single value, one byte. Bytes D058 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The load the program assumes while the engine is being started; the air meter is not used then. The starting fuel is worked out from this fixed load of 60 x 50 counts. <span class="badge disasm" title="0x498E-0x49B0, 0xAFA7-0xAFB6; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The load the control unit uses while it has no real one. At power-up the load bytes RD5 and RD6 are set to this byte and the two load words <a class="addr" href="../map/#/v/153E">0x153E</a> and <a class="addr" href="../map/#/v/1540">0x1540</a> to 50 times it; while the start flag (bit 2 of RB6) is set, the two load words are written again with 50 times the byte in every pass of the load routine. The cranking injection time is this load times the cranking factor. <span class="badge disasm" title="0x498E-0x49B0, 0xAFA7-0xAFB6; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -323,7 +325,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the injected fuel mass per count of the injection-time word during cranking. Car check F03.</li></ul>
 </section>
 <section class="entry" id="c-D05B">
-<h2>D05B: Hot-start threshold</h2>
+<h2>D05B: Hot-start threshold <a class="tocode" href="code.html#a-D05B">full code</a></h2>
 <p>Single value, one byte. Bytes D05B (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How hot the engine must be for the start to count as a hot start, which has its own fuel table. <span class="badge disasm" title="0x5C58-0x5C7D, 0x5D7E; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Decides whether a start counts as hot. At the entry to the start phase the hot bit (bit 0 of RC0) is set; it stays set only when the coolant count RD7 is above this byte. A hot start takes its cranking fuel from <a href="#c-DBA8">the table at 0xDBA8</a> instead of <a href="#c-DB8C">the table at 0xDB8C</a>. <span class="badge disasm" title="0x5C58-0x5C7D, 0x5D7E; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -351,7 +353,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the coolant temperature of the stock count 231; the temperature formula is unproven. Car check T01.</li></ul>
 </section>
 <section class="entry" id="c-D05C">
-<h2>D05C: Cold-start threshold</h2>
+<h2>D05C: Cold-start threshold <a class="tocode" href="code.html#a-D05C">full code</a></h2>
 <p>Single value, one byte. Bytes D05C (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How cold the engine must be for the start to count as a cold start. <span class="badge disasm" title="0x5C66-0x5C7D; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Decides whether a start that is not hot counts as cold. When the coolant count RD7 is at or below this byte at the entry to the start phase, the cold bit (bit 1 of RC0) is set. The cold bit is one condition of the reduced cranking fuel of <a href="#c-D06B">0xD06B</a> and of the restart window of <a href="#c-D05F">0xD05F</a> and <a href="#c-D060">0xD060</a>. <span class="badge disasm" title="0x5C66-0x5C7D; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -379,7 +381,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the coolant temperature of the stock count 144; the temperature formula is unproven. Car check T01.</li></ul>
 </section>
 <section class="entry" id="c-D05D">
-<h2>D05D: Start cycles before first firing</h2>
+<h2>D05D: Start cycles before first firing <a class="tocode" href="code.html#a-D05D">full code</a></h2>
 <p>Single value, one byte. Bytes D05D (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long the program waits at most for the first firing: after this many engine cycles it takes the engine as firing whatever the speed. Stock: 1 cycle, two turns of the crankshaft. <span class="badge disasm" title="0x5C5B, 0x5CE3-0x5D0C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The count of the cycle counter RD9 at which first firing is assumed even though the engine speed has not passed <a href="#c-D6E0">the table at 0xD6E0</a>. RD9 is cleared at the entry to the start phase. <span class="badge disasm" title="0x5C5B, 0x5CE3-0x5D0C; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -409,7 +411,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A larger byte holds the full cranking fuel of before first firing for more counts of RD9, unless the speed test passes first. <span class="badge disasm" title="0x5C5B, 0x5CE3-0x5D0C; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D05E">
-<h2>D05E: Restart-flag window</h2>
+<h2>D05E: Restart-flag window <a class="tocode" href="code.html#a-D05E">full code</a></h2>
 <p>Single value, one byte. Bytes D05E (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long an engine must have run before the next start no longer counts as a repeated one. <span class="badge disasm" title="0x5BC0-0x5BD3, 0x5C80, 0x5D11-0x5D25; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Ends the restart flag. Bit 0 of the RAM byte <a class="addr" href="bits.html#v-13E9">0x13E9</a> is set at first firing; it is cleared as soon as the byte <a class="addr" href="../map/#/v/151D">0x151D</a> (the high byte of a counter that runs from the end of the start phase) is above this byte. While the bit is set, a new cold start gets the reduced cranking fuel of <a href="#c-D06B">0xD06B</a>. <span class="badge disasm" title="0x5BC0-0x5BD3, 0x5C80, 0x5D11-0x5D25; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -438,7 +440,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A larger byte keeps the restart flag for longer after the end of a start, so a restart later than before still gets the reduced cranking fuel. <span class="badge disasm" title="0x5BC0-0x5BD3, 0x5C80, 0x5D11-0x5D25; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D05F">
-<h2>D05F: Lower bound of 13E9.1 window</h2>
+<h2>D05F: Lower bound of 13E9.1 window <a class="tocode" href="code.html#a-D05F">full code</a></h2>
 <p>Single value, one byte. Bytes D05F (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The program remembers over ignition off that a cold engine ran only for a while. If it is started again after a run that was neither very short nor long, it gets less extra fuel after the start. <span class="badge disasm" title="0x5D2A-0x5D52, 0x4AB3-0x4ABB, 0x5F0B-0x5F16; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two bytes are the lower and the upper bound of a window on the byte <a class="addr" href="../map/#/v/151D">0x151D</a>, the high byte of the counter that runs from the end of the start phase. Bit 1 of the RAM byte <a class="addr" href="bits.html#v-13E9">0x13E9</a> is set while the start was a cold one (bit 1 of RC0) and <a class="addr" href="../map/#/v/151D">0x151D</a> is above the byte at <a class="addr" href="#c-D05F">0xD05F</a> and below the byte at <a class="addr" href="#c-D060">0xD060</a>; in every other case it is cleared. At the next reset a set bit is copied into bit 5 of RC0, and bits 1 and 5 of RC0 together scale the after-start table by the byte at <a class="addr" href="cal-fuel.html#c-D06C">0xD06C</a>. <span class="badge disasm" title="0x5D2A-0x5D52, 0x4AB3-0x4ABB, 0x5F0B-0x5F16; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -470,7 +472,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D060">D060</a>.</p>
 </section>
 <section class="entry" id="c-D060">
-<h2>D060: Upper bound of 13E9.1 window</h2>
+<h2>D060: Upper bound of 13E9.1 window <a class="tocode" href="code.html#a-D060">full code</a></h2>
 <p>Single value, one byte. Bytes D060 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The program remembers over ignition off that a cold engine ran only for a while. If it is started again after a run that was neither very short nor long, it gets less extra fuel after the start. <span class="badge disasm" title="0x5D2A-0x5D52, 0x4AB3-0x4ABB, 0x5F0B-0x5F16; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two bytes are the lower and the upper bound of a window on the byte <a class="addr" href="../map/#/v/151D">0x151D</a>, the high byte of the counter that runs from the end of the start phase. Bit 1 of the RAM byte <a class="addr" href="bits.html#v-13E9">0x13E9</a> is set while the start was a cold one (bit 1 of RC0) and <a class="addr" href="../map/#/v/151D">0x151D</a> is above the byte at <a class="addr" href="#c-D05F">0xD05F</a> and below the byte at <a class="addr" href="#c-D060">0xD060</a>; in every other case it is cleared. At the next reset a set bit is copied into bit 5 of RC0, and bits 1 and 5 of RC0 together scale the after-start table by the byte at <a class="addr" href="cal-fuel.html#c-D06C">0xD06C</a>. <span class="badge disasm" title="0x5D2A-0x5D52, 0x4AB3-0x4ABB, 0x5F0B-0x5F16; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -504,7 +506,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D05F">D05F</a>.</p>
 </section>
 <section class="entry" id="c-D06B">
-<h2>D06B: Start cold restart factor</h2>
+<h2>D06B: Start cold restart factor <a class="tocode" href="code.html#a-D06B">full code</a></h2>
 <p>Single value, one byte. Bytes D06B (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Less starting fuel when a cold engine is started again and its last run ended within about 20 s ((80 + 1) x 256 x 1 ms = 20.74 s) after the start was over: 179 / 256 = 0.70 of the normal amount. The length of the pause is not measured. <span class="badge disasm" title="0x5D7E-0x5DBE; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A reduction of the cranking fuel for a cold start after a run that fired and then ended before the time of <a href="#c-D05E">0xD05E</a> had passed. The program keeps how long the last run lasted, not how long the engine stood. Before first firing, when the cold bit (bit 1 of RC0) and the restart bit 0 of <a class="addr" href="bits.html#v-13E9">0x13E9</a> are both set, the cranking factor is multiplied by this byte / 256. The value prepared for the injection co-processor is multiplied by the same byte / 256 when the restart bit alone is set. <span class="badge disasm" title="0x5D7E-0x5DBE; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -533,7 +535,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the effect on a real restart; no recording from inside a start exists. Car check E01. Register entry X03.</li></ul>
 </section>
 <section class="entry" id="c-D081">
-<h2>D081: Start phase, engine-speed gate</h2>
+<h2>D081: Start phase, engine-speed gate <a class="tocode" href="code.html#a-D081">full code</a></h2>
 <p>Single value, one byte. Bytes D081 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Holds a start-up state, in which one output byte depends on the engine temperature, until the engine turns faster than 13 counts x 40 rpm = 520 rpm. What that output does is not known. <span class="badge disasm" title="0x4C76, 0x99E6-0x9A42; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>An engine-speed gate of a start-phase bit. Bit 7 of RE2 is set at initialisation. While it is set and the speed count RD0 is at or below this byte, the pass counter <a class="addr" href="../map/#/v/187E">0x187E</a> is loaded again with the byte at <a class="addr" href="#c-D082">0xD082</a> in every pass; with RD0 above the byte the counter counts down, and when it is found at zero the bit is cleared. While the bit is set the byte written to the output address 0x0408 is the inverse of half the coolant count plus 4Ch. <span class="badge disasm" title="0x4C76, 0x99E6-0x9A42; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -561,7 +563,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: what the outputs at 0x0408 and 0x0411 drive. Register entry X10.</li></ul>
 </section>
 <section class="entry" id="c-D082">
-<h2>D082: Start phase, passes above the gate</h2>
+<h2>D082: Start phase, passes above the gate <a class="tocode" href="code.html#a-D082">full code</a></h2>
 <p>Single value, one byte. Bytes D082 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long the start-up state of <a href="#c-D081">0xD081</a> goes on after that speed has been passed. <span class="badge disasm" title="0x99E6-0x9A42; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The number of passes the start-phase bit (bit 7 of RE2) outlives the engine-speed gate of <a href="#c-D081">0xD081</a>. It is the reload value of the pass counter <a class="addr" href="../map/#/v/187E">0x187E</a>: once RD0 is above the gate, the counter counts down by one per pass and the bit is cleared in the pass that finds it at zero. <span class="badge disasm" title="0x99E6-0x9A42; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -591,7 +593,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: what the outputs at 0x0408 and 0x0411 drive. Register entry X10.</li></ul>
 </section>
 <section class="entry" id="c-D243">
-<h2>D243: MAF check enable delay</h2>
+<h2>D243: MAF check enable delay <a class="tocode" href="code.html#a-D243">full code</a></h2>
 <p>Single value, one byte. Bytes D243 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> A pause after the start before the program begins to check the air meter for faults. <span class="badge disasm" title="0x5CCC-0x5CD9, 0x53EE-0x540F, 0x9A97-0x9AA2; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A delay after the end of the start phase. At the end of start the byte is copied to the RAM counter <a class="addr" href="../map/#/v/1570">0x1570</a>; outside the start phase the counter is lowered by the tick byte <a class="addr" href="../map/#/v/1536">0x1536</a> in each pass, and the pass in which the subtraction would go below zero sets bit 5 of the RAM byte <a class="addr" href="bits.html#v-101A">0x101A</a>. That bit lets the code at 0x9A9A go on to its compare of an air-mass word; while it is clear that block is skipped. <span class="badge disasm" title="0x5CCC-0x5CD9, 0x53EE-0x540F, 0x9A97-0x9AA2; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -620,7 +622,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A larger byte keeps that check off for longer after each start. <span class="badge disasm" title="0x5CCC-0x5CD9, 0x53EE-0x540F, 0x9A97-0x9AA2; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D598">
-<h2>D598: Co-processor init value by coolant</h2>
+<h2>D598: Co-processor init value by coolant <a class="tocode" href="code.html#a-D598">full code</a></h2>
 <p>Map 1 of the table index, 5 x 1 values of one byte. Bytes D598-D5A3 (12). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> A table by engine temperature that is sent once to the injection processor when the control unit wakes up. What that processor does with it is not known. <span class="badge disasm" title="0x5162-0x518D; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Gives one word of the start-up message to the injection co-processor. The word is the table value, looked up by the coolant count RD7, times 375 with the stock start load (the product of 50, the byte at <a class="addr" href="#c-D058">0xD058</a>, the value and 32 / 256), limited to FFFFh. It is sent as bytes 12 and 13 of the byte sequence that the code writes to the port at <a class="addr" href="bits.html#v-0440">0x0440</a> after power-up. <span class="badge disasm" title="0x5162-0x518D; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -749,7 +751,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: what the co-processor does with the word; its program has not been read. Car check F06.</li></ul>
 </section>
 <section class="entry" id="c-D6CC">
-<h2>D6CC: Start re-entry speed by intake air</h2>
+<h2>D6CC: Start re-entry speed by intake air <a class="tocode" href="code.html#a-D6CC">full code</a></h2>
 <p>Map 9 of the table index, 4 x 1 values of one byte. Bytes D6CC-D6D5 (10). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The engine speed at or below which the program decides that the engine has stalled and starts the starting procedure again. The stock cells are 5 to 7 counts x 40 rpm = 200 to 280 rpm, by intake air temperature. <span class="badge disasm" title="0x5C46-0x5C85; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The engine-speed count below which a running engine is treated as stalled and the start phase begins again. When the start flag is clear and the speed count RD0 is at or below the table value, the code sets the start flag, clears the cycle counter RD9 and classifies the start anew. The value is looked up by the intake-air count RD3. <span class="badge disasm" title="0x5C46-0x5C85; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -865,7 +867,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the intake-air temperatures of the axis counts 90 to 144; the temperature formula is unproven. Car check T01.</li></ul>
 </section>
 <section class="entry" id="c-D6D6">
-<h2>D6D6: Map 10 (header D6D6, axis D6D8 by coolant RD7 23 51 104 171)</h2>
+<h2>D6D6: Map 10 (header D6D6, axis D6D8 by coolant RD7 23 51 104 171) <a class="tocode" href="code.html#a-D6D6">full code</a></h2>
 <p>Map 10 of the table index, 4 x 1 values of one byte. Bytes D6D6-D6DF (10). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The engine speed above which the start is over and the normal programs for fuel, spark and idle take over. The stock cells are 23 to 16 counts x 40 rpm = 920 to 640 rpm, higher when cold. <span class="badge disasm" title="0x5C85-0x5CE1; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The engine-speed count that ends the start phase. While the start flag is set and the speed count RD0 is above the table value, the code clears the start flag, sets bit 2 of RC0 (start over) and loads the delay of <a href="#c-D243">0xD243</a>. The value is looked up by the coolant count RD7. <span class="badge disasm" title="0x5C85-0x5CE1; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -982,7 +984,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the coolant temperatures of the axis counts 23 to 171; the temperature formula is unproven. Car check T01.</li></ul>
 </section>
 <section class="entry" id="c-D6E0">
-<h2>D6E0: Map 11 (header D6E0, axis D6E2 by coolant RD7 50 104)</h2>
+<h2>D6E0: Map 11 (header D6E0, axis D6E2 by coolant RD7 50 104) <a class="tocode" href="code.html#a-D6E0">full code</a></h2>
 <p>Map 11 of the table index, 2 x 1 values of one byte. Bytes D6E0-D6E5 (6). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The engine speed above which the program decides that the engine has fired for the first time. From then on the starting fuel is reduced step by step. <span class="badge disasm" title="0x5CE3-0x5D0C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The engine-speed count above which the code assumes the engine has fired for the first time while cranking. First firing (bit 6 of RC0) is set when the speed count RD0 is above the table value, or when the cycle counter RD9 has reached the byte at <a class="addr" href="#c-D05D">0xD05D</a>, whichever comes first. First firing switches the cranking fuel to its decaying form and sets the restart bit 0 of <a class="addr" href="bits.html#v-13E9">0x13E9</a>. The value is looked up by the coolant count RD7. <span class="badge disasm" title="0x5CE3-0x5D0C; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1085,7 +1087,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: which of the two conditions comes first on a car; no recording from inside a start exists. Register entry X03.</li></ul>
 </section>
 <section class="entry" id="c-D8D5">
-<h2>D8D5: Post start time</h2>
+<h2>D8D5: Post start time <a class="tocode" href="code.html#a-D8D5">full code</a></h2>
 <p>Map 34 of the table index, 8 x 1 values of one byte. Bytes D8D5-D8E6 (18). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long the special warm-up fuel after a start lasts, by engine temperature. <span class="badge disasm" title="0x53C4-0x53E9; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The start value of the down-counter <a class="addr" href="../map/#/v/14EA">0x14EA</a>. While bit 5 of RB7 is set the counter word is loaded with the result word of this table, looked up by the coolant count RD7: 256 times the cell, plus the interpolation fraction. Afterwards it is lowered by the tick byte <a class="addr" href="../map/#/v/1536">0x1536</a> in each pass until it is zero. While the counter is not zero the warm-up factor is taken from the tables with index offsets 0040h, 003Eh and 0042h instead of the normal pairs. <span class="badge disasm" title="0x53C4-0x53E9; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1241,7 +1243,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the coolant temperatures of the axis counts; the temperature formula is unproven. Car check T01.</li></ul>
 </section>
 <section class="entry" id="c-DB8C">
-<h2>DB8C: Crank fuel coolant</h2>
+<h2>DB8C: Crank fuel coolant <a class="tocode" href="code.html#a-DB8C">full code</a></h2>
 <p>Map 52 of the table index, 5 x 1 values of one byte. Bytes DB8C-DB97 (12). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The main table of the starting fuel, by engine temperature. The colder the engine, the more fuel. <span class="badge disasm" title="0x5D57-0x5DA5, 0x60D4-0x60E1; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The main cranking fuel factor of a start that is not hot. While the start flag is set, the injection time is the start load (50 times the byte at <a class="addr" href="#c-D058">0xD058</a>) times the table value / 16, on top of the two factors that are always applied (<a href="cal-fuel.html#c-D06A">0xD06A</a> and <a href="cal-fuel-2.html#c-D7D4">the table at 0xD7D4</a>). The value is looked up by the coolant count RD7. After first firing the two decay tables at <a class="addr" href="#c-DB98">0xDB98</a> and <a class="addr" href="#c-DBA0">0xDBA0</a> multiply it. <span class="badge disasm" title="0x5D57-0x5DA5, 0x60D4-0x60E1; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1365,7 +1367,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the injection time the engine really gets while cranking; no recording from inside a start exists and the co-processor's part is not known. Car check F06. Register entry X03.</li><li>unknown: the coolant temperatures of the axis counts; the temperature formula is unproven. Car check T01.</li></ul>
 </section>
 <section class="entry" id="c-DB98">
-<h2>DB98: Crank fuel decay by cycles</h2>
+<h2>DB98: Crank fuel decay by cycles <a class="tocode" href="code.html#a-DB98">full code</a></h2>
 <p>Map 53 of the table index, 3 x 1 values of one byte. Bytes DB98-DB9F (8). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Takes the starting fuel back, engine cycle by engine cycle, once the engine has fired for the first time. A hot start does not use this table. <span class="badge disasm" title="0x5D8D-0x5DA5; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Lowers the cranking fuel after first firing as the cycle counter RD9 runs up. On a start that is not hot, once bit 6 of RC0 is set, the cranking factor is multiplied by the table value / 256. <span class="badge disasm" title="0x5D8D-0x5DA5; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1478,7 +1480,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A smaller cell takes more fuel away at that count of RD9. Stock cells 218, 166 and 102 are factors of 0.85, 0.65 and 0.40 at counts 1, 5 and 30. <span class="badge disasm" title="0x5D8D-0x5DA5; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-DBA0">
-<h2>DBA0: Crank fuel decay by speed</h2>
+<h2>DBA0: Crank fuel decay by speed <a class="tocode" href="code.html#a-DBA0">full code</a></h2>
 <p>Map 54 of the table index, 3 x 1 values of one byte. Bytes DBA0-DBA7 (8). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Takes the starting fuel back as the engine speeds up after the first firing. <span class="badge disasm" title="0x5D8D-0x5DA5, 0x5DCC-0x5DDB; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Lowers the cranking fuel after first firing as the engine speed rises. Once bit 6 of RC0 is set, the cranking factor is multiplied by the table value / 256, on a hot start and on a start that is not hot. The value is looked up by the speed count RD0. <span class="badge disasm" title="0x5D8D-0x5DA5, 0x5DCC-0x5DDB; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1589,7 +1591,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the behaviour on a real start; no recording from inside a start exists. Register entry X03.</li></ul>
 </section>
 <section class="entry" id="c-DBA8">
-<h2>DBA8: Hot start crank fuel by intake air</h2>
+<h2>DBA8: Hot start crank fuel by intake air <a class="tocode" href="code.html#a-DBA8">full code</a></h2>
 <p>Map 55 of the table index, 4 x 1 values of one byte. Bytes DBA8-DBB1 (10). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The starting fuel of a hot engine, by intake air temperature. <span class="badge disasm" title="0x5D7E, 0x5DC0-0x5DDB; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The cranking fuel factor of a hot start (coolant count above the byte at <a class="addr" href="#c-D05B">0xD05B</a>). It takes the place of <a href="#c-DB8C">the table at 0xDB8C</a>: injection time = start load times the table value / 16. The value is looked up by the intake-air count RD3. After first firing only the speed decay table at <a class="addr" href="#c-DBA0">0xDBA0</a> multiplies it. <span class="badge disasm" title="0x5D7E, 0x5DC0-0x5DDB; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1710,7 +1712,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the intake-air temperatures of the axis counts; the temperature formula is unproven. Car check T01.</li></ul>
 </section>
 <section class="entry" id="c-DCB9">
-<h2>DCB9: Ign., cranking advance vs rpm</h2>
+<h2>DCB9: Ign., cranking advance vs rpm <a class="tocode" href="code.html#a-DCB9">full code</a></h2>
 <p>Map 70 of the table index, 3 x 1 values of one byte. Bytes DCB9-DCC0 (8). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The ignition timing while the engine is being started. One table goes by engine speed, one by engine temperature, and the two are added. <span class="badge disasm" title="0x66A5-0x66B4, 0x6979-0x6986; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two tables give the spark timing while the start flag (bit 2 of RB6) is set; the base spark maps are not used then. Each lookup adds 60 minus the table value to the running spark sum, so the two tables act together as one sum. The table at <a class="addr" href="#c-DCB9">0xDCB9</a> is looked up by the speed count RD0, the table at <a class="addr" href="#c-DCC1">0xDCC1</a> by the coolant count RD7. <span class="badge disasm" title="0x66A5-0x66B4, 0x6979-0x6986; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1822,7 +1824,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-DCC1">DCC1</a>.</p>
 </section>
 <section class="entry" id="c-DCC1">
-<h2>DCC1: Ign., cranking advance vs coolant</h2>
+<h2>DCC1: Ign., cranking advance vs coolant <a class="tocode" href="code.html#a-DCC1">full code</a></h2>
 <p>Map 71 of the table index, 3 x 1 values of one byte. Bytes DCC1-DCC8 (8). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The ignition timing while the engine is being started. One table goes by engine speed, one by engine temperature, and the two are added. <span class="badge disasm" title="0x66A5-0x66B4, 0x6979-0x6986; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two tables give the spark timing while the start flag (bit 2 of RB6) is set; the base spark maps are not used then. Each lookup adds 60 minus the table value to the running spark sum, so the two tables act together as one sum. The table at <a class="addr" href="#c-DCB9">0xDCB9</a> is looked up by the speed count RD0, the table at <a class="addr" href="#c-DCC1">0xDCC1</a> by the coolant count RD7. <span class="badge disasm" title="0x66A5-0x66B4, 0x6979-0x6986; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -2244,7 +2246,12 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
         var wr = bl[k].wrap.getBoundingClientRect();
         it.h += r.top - wr.top;
       }
-      if (/^H[1-6]$/.test(t)) { it.keep = true; prevHead = e.textContent; }
+      if (/^H[1-6]$/.test(t)) {
+        it.keep = true;
+        var hd = e.cloneNode(true), tc = hd.querySelector('a.tocode');     /* the link to the full code is no part of the title */
+        if (tc) tc.remove();
+        prevHead = hd.textContent.trim();
+      }
       else if (t === 'TABLE') {
         var rows = [];
         for (var b = 0; b < e.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(e.tBodies[b].rows));

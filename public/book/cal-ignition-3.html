@@ -14,6 +14,7 @@ a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-
 @media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
 @media screen and (max-width:760px){figure{overflow-x:auto}figure svg{max-width:none}}
 .pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
+a.tocode{font:normal 12px system-ui,sans-serif;margin-left:.6em;white-space:nowrap}
 .rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
 @media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
 </style><style>/* Book reader. Every rule applies only once reader.js has set html.rd, and only on screen:
@@ -100,7 +101,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="cal-ignition-3" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 7. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="cal-ignition-3" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 8. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -160,6 +161,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="prog-9000.html">Program 9000-9FFF</a>
 <a href="prog-a000.html">Program A000-AFFF</a>
 <a href="prog-b000.html">Program B000-D001</a>
+<a href="code.html">The full code: ROM, assembly, readable</a>
 <h2>Part IV: Appendices</h2>
 <a href="appendix-a.html">Appendix A: Table index</a>
 <a href="appendix-b.html">Appendix B: Routines</a>
@@ -174,7 +176,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h1>Calibration reference: ignition and dwell (part 3 of 3)</h1>
 <p>9 entries in address order, DE25 to E65A. How to read an entry: <a href="cal-index.html">Calibration reference</a>. Other parts of this subsystem: <a href="cal-ignition.html">part 1</a>, <a href="cal-ignition-2.html">part 2</a>.</p>
 <section class="entry" id="c-DE25">
-<h2>DE25: Ign., post-start term, part-load weight (rpm x load)</h2>
+<h2>DE25: Ign., post-start term, part-load weight (rpm x load) <a class="tocode" href="code.html#a-DE25">full code</a></h2>
 <p>Map 82 of the table index, 6 x 6 values of one byte. Bytes DE25-DE58 (52). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> For a while after the start the engine fires at another angle than normal. One table gives the angle for idle and coasting (<a href="cal-ignition-2.html#c-DCDD">0xDCDD</a>), one the angle for driving (<a href="cal-ignition-2.html#c-DE19">0xDE19</a>): a value below 60 fires later, 60 changes nothing. The third says how much of the driving value counts at each engine speed and load. <span class="badge disasm" title="0x6778-0x6821; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The three tables that size the post-start spark term. The term is worked out while it has not ended (RBC.2 clear), the full-load flag RB6.0 is clear and neither sensor fault bit of <a class="addr" href="bits.html#v-1019">0x1019</a> is set. It adds the part (weight x 60 / 256) and takes off the part (weight x target / 256), each rounded down, so a target below 60 makes the spark later and a target of 60 changes nothing. <span class="badge disasm" title="0x6778-0x6821; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -444,7 +446,7 @@ DE53: 40 6D 66 5A 40 2D</pre>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="cal-ignition-2.html#c-DCDD">DCDD</a>, <a href="cal-ignition-2.html#c-DE19">DE19</a>.</p>
 </section>
 <section class="entry" id="c-DE59">
-<h2>DE59: Ign., post-start term, hold time vs coolant</h2>
+<h2>DE59: Ign., post-start term, hold time vs coolant <a class="tocode" href="code.html#a-DE59">full code</a></h2>
 <p>Map 83 of the table index, 8 x 1 values of one byte. Bytes DE59-DE6A (18). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long the special spark timing after a start is held in full, by engine temperature. A value of 0 leaves it out. <span class="badge disasm" title="0x6739-0x6798; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The time, by coolant count, for which the post-start spark term keeps its full weight. In the start phase (RB6.2 set) and on the first pass (RB7.5 set) the task sets the weight word <a class="addr" href="../map/#/v/1506">0x1506</a> to FFFFh, notes the tick word R7C in <a class="addr" href="../map/#/v/1504">0x1504</a> and stores the table value as the high byte of the hold word <a class="addr" href="../map/#/v/14EC">0x14EC</a>. A value of 0 switches the term off for this run at once (RBC.2 set). <span class="badge disasm" title="0x6739-0x6798; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -599,7 +601,7 @@ DE53: 40 6D 66 5A 40 2D</pre>
 <ul><li>unknown: whether the term moves the real spark as computed, and for how long. Car check E01.</li><li>unknown: the temperatures in degrees of the coolant breakpoints. Car check T01.</li></ul>
 </section>
 <section class="entry" id="c-DE6B">
-<h2>DE6B: Map 0xA8</h2>
+<h2>DE6B: Map 0xA8 <a class="tocode" href="code.html#a-DE6B">full code</a></h2>
 <p>Map 84 of the table index, 16 x 12 values of one byte. Bytes DE6B-DF4A (224). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The main ignition tables: engine speed one way, load the other. Two are for part throttle and two for full throttle, one of each pair for either position of the camshaft adjuster (VANOS). A cell of 60 adds nothing; each count above 60 fires 0.75 degrees earlier. <span class="badge disasm" title="0x66B6-0x6723, 0x6987-0x6994; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The four main spark tables by engine speed and load. One of them is in the sum whenever the engine is not in the start phase (RB6.2 clear) and the idle tables are not chosen: with the full-load flag RB6.0 set the pair <a class="addr" href="cal-ignition-2.html#c-DD0D">0xDD0D</a> / <a class="addr" href="cal-ignition-2.html#c-DD87">0xDD87</a>, with it clear the pair <a class="addr" href="#c-DE6B">0xDE6B</a> / <a class="addr" href="#c-DF4B">0xDF4B</a>. <span class="badge disasm" title="0x66B6-0x6723, 0x6987-0x6994; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1437,7 +1439,7 @@ DF3F: 5E 64 6B 6A 66 65 5E 5B 5A 58 54 54</pre>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="cal-ignition-2.html#c-DD0D">DD0D</a>, <a href="cal-ignition-2.html#c-DD87">DD87</a>, <a href="#c-DF4B">DF4B</a>.</p>
 </section>
 <section class="entry" id="c-DF4B">
-<h2>DF4B: Map 0xAA</h2>
+<h2>DF4B: Map 0xAA <a class="tocode" href="code.html#a-DF4B">full code</a></h2>
 <p>Map 85 of the table index, 16 x 12 values of one byte. Bytes DF4B-E02A (224). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The main ignition tables: engine speed one way, load the other. Two are for part throttle and two for full throttle, one of each pair for either position of the camshaft adjuster (VANOS). A cell of 60 adds nothing; each count above 60 fires 0.75 degrees earlier. <span class="badge disasm" title="0x66B6-0x6723, 0x6987-0x6994; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The four main spark tables by engine speed and load. One of them is in the sum whenever the engine is not in the start phase (RB6.2 clear) and the idle tables are not chosen: with the full-load flag RB6.0 set the pair <a class="addr" href="cal-ignition-2.html#c-DD0D">0xDD0D</a> / <a class="addr" href="cal-ignition-2.html#c-DD87">0xDD87</a>, with it clear the pair <a class="addr" href="#c-DE6B">0xDE6B</a> / <a class="addr" href="#c-DF4B">0xDF4B</a>. <span class="badge disasm" title="0x66B6-0x6723, 0x6987-0x6994; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -2277,7 +2279,7 @@ E01F: 5E 64 6B 6B 6A 67 61 5D 5C 5C 5B 5B</pre>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="cal-ignition-2.html#c-DD0D">DD0D</a>, <a href="cal-ignition-2.html#c-DD87">DD87</a>, <a href="#c-DE6B">DE6B</a>.</p>
 </section>
 <section class="entry" id="c-E0C3">
-<h2>E0C3: Coil dwell angle by engine speed and battery voltage</h2>
+<h2>E0C3: Coil dwell angle by engine speed and battery voltage <a class="tocode" href="code.html#a-E0C3">full code</a></h2>
 <p>Map 90 of the table index, 12 x 7 values of one byte. Bytes E0C3-E12D (107). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How long the ignition coil is charged before each spark, as an angle of the crankshaft. More speed needs more angle for the same time; a weak battery needs more, a strong one less. <span class="badge disasm" title="0x692A-0x6978; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The coil charging angle by engine speed and battery count, in the same counts as the spark. The ignition task looks it up on every call. A result below the byte <a class="addr" href="../map/#/v/1880">0x1880</a>, which the task works out just before from the byte <a class="addr" href="../map/#/v/14CD">0x14CD</a> (one eighth of it, plus 2), is raised to that byte; the result is stored as the word <a class="addr" href="../map/#/v/1502">0x1502</a>. <span class="badge disasm" title="0x692A-0x6978; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -2742,7 +2744,7 @@ E127: 98 98 98 98 98 97 76</pre>
 <ul><li>unknown: the coil current reached; it was not measured. Register entry X15.</li><li>unknown: the battery voltage of the column breakpoints. Car check B01.</li></ul>
 </section>
 <section class="entry" id="c-E12E">
-<h2>E12E: Advance limit during a request on input R9D.0, rpm not rising at the start (document-level name: gearbox intervention)</h2>
+<h2>E12E: Advance limit during a request on input R9D.0, rpm not rising at the start (document-level name: gearbox intervention) <a class="tocode" href="code.html#a-E12E">full code</a></h2>
 <p>Map 91 of the table index, 4 x 6 values of one byte. Bytes E12E-E153 (38). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How late the spark must be at least when another control unit asks for it (by documents, the gearbox during a shift), by engine speed and load. One table is for a steady or falling engine speed, the other for a rising one. <span class="badge disasm" title="0x6BF5-0x6C46, 0x9EC3-0x9EF3, 0xA0BB-0xA0F5, 0xB47E-0xB4B5; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The spark limit during the intervention asked for through input bit R9D.0, by engine speed and load. For each table the code keeps a limit byte: the reference word <a class="addr" href="../map/#/v/1508">0x1508</a> less the table value, held between 0 and 255 (<a class="addr" href="../map/#/v/15E7">0x15E7</a> from <a class="addr" href="#c-E12E">0xE12E</a>, <a class="addr" href="../map/#/v/15E6">0x15E6</a> from <a class="addr" href="#c-E154">0xE154</a>). While the input is active the chosen byte is copied to <a class="addr" href="../map/#/v/189F">0x189F</a>, and the final spark count is not allowed below it: the spark is no earlier than the limit. <span class="badge disasm" title="0x6BF5-0x6C46, 0x9EC3-0x9EF3, 0xA0BB-0xA0F5, 0xB47E-0xB4B5; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -2959,7 +2961,7 @@ E14E: 4F 4F 43 3C 37 37</pre>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-E154">E154</a>.</p>
 </section>
 <section class="entry" id="c-E154">
-<h2>E154: Advance limit during a request on input R9D.0, rpm rising at the start (document-level name: gearbox intervention)</h2>
+<h2>E154: Advance limit during a request on input R9D.0, rpm rising at the start (document-level name: gearbox intervention) <a class="tocode" href="code.html#a-E154">full code</a></h2>
 <p>Map 92 of the table index, 4 x 6 values of one byte. Bytes E154-E179 (38). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How late the spark must be at least when another control unit asks for it (by documents, the gearbox during a shift), by engine speed and load. One table is for a steady or falling engine speed, the other for a rising one. <span class="badge disasm" title="0x6BF5-0x6C46, 0x9EC3-0x9EF3, 0xA0BB-0xA0F5, 0xB47E-0xB4B5; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The spark limit during the intervention asked for through input bit R9D.0, by engine speed and load. For each table the code keeps a limit byte: the reference word <a class="addr" href="../map/#/v/1508">0x1508</a> less the table value, held between 0 and 255 (<a class="addr" href="../map/#/v/15E7">0x15E7</a> from <a class="addr" href="#c-E12E">0xE12E</a>, <a class="addr" href="../map/#/v/15E6">0x15E6</a> from <a class="addr" href="#c-E154">0xE154</a>). While the input is active the chosen byte is copied to <a class="addr" href="../map/#/v/189F">0x189F</a>, and the final spark count is not allowed below it: the spark is no earlier than the limit. <span class="badge disasm" title="0x6BF5-0x6C46, 0x9EC3-0x9EF3, 0xA0BB-0xA0F5, 0xB47E-0xB4B5; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -3178,7 +3180,7 @@ E174: 51 51 46 3F 39 39</pre>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-E12E">E12E</a>.</p>
 </section>
 <section class="entry" id="c-E1DC">
-<h2>E1DC: Advance-limit intervention (input mode RBB.3), spark limit</h2>
+<h2>E1DC: Advance-limit intervention (input mode RBB.3), spark limit <a class="tocode" href="code.html#a-E1DC">full code</a></h2>
 <p>Map 95 of the table index, 4 x 4 values of one byte. Bytes E1DC-E1F7 (28). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How late the spark must be at least, from the first moment on, for another of these requests, by engine speed and load, and how it is let go again. <span class="badge disasm" title="0x6995-0x69A8, 0xA041-0xA0F5, 0xB47E-0xB4B5; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The spark limit that is asked for through input mode bit RBB.3. While the bit is set the limit word <a class="addr" href="../map/#/v/150E">0x150E</a> is the reference word <a class="addr" href="../map/#/v/1508">0x1508</a> less the value of the table <a class="addr" href="#c-E1DC">0xE1DC</a> by engine speed and load, and the final spark count is not allowed below it. After the bit has cleared the limit falls by <a class="addr" href="cal-ignition.html#c-D0EF">0xD0EF</a> per pass until it is no longer above the stepping count RAF; then it is switched off (RBB.5 cleared). <span class="badge disasm" title="0x6995-0x69A8, 0xA041-0xA0F5, 0xB47E-0xB4B5; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -3358,7 +3360,7 @@ E1F4: 62 5A 52 4D</pre>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="cal-ignition.html#c-D0EF">D0EF</a>.</p>
 </section>
 <section class="entry" id="c-E65A">
-<h2>E65A: Ign., idle advance with an idle-valve fault</h2>
+<h2>E65A: Ign., idle advance with an idle-valve fault <a class="tocode" href="code.html#a-E65A">full code</a></h2>
 <p>Map 148 of the table index, 8 x 1 values of one byte. Bytes E65A-E66B (18). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The idle ignition timing when the control unit has found a fault of the idle valve. It is the same at every speed: (73 - 60) x 0.75 = 9.75 degrees go into the sum. <span class="badge disasm" title="0x66C5-0x66E3; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The idle spark table that is used in place of <a class="addr" href="cal-ignition-2.html#c-DCE9">0xDCE9</a> and <a class="addr" href="cal-ignition-2.html#c-DCFB">0xDCFB</a> while bit 2 of the byte <a class="addr" href="bits.html#v-1020">0x1020</a> is set. It is looked up on the fine speed count <a class="addr" href="../map/#/v/188B">0x188B</a>, not on RD0. All eight stock cells hold 73, so in this state the idle spark term does not change with speed. <span class="badge disasm" title="0x66C5-0x66E3; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -3823,7 +3825,12 @@ E1F4: 62 5A 52 4D</pre>
         var wr = bl[k].wrap.getBoundingClientRect();
         it.h += r.top - wr.top;
       }
-      if (/^H[1-6]$/.test(t)) { it.keep = true; prevHead = e.textContent; }
+      if (/^H[1-6]$/.test(t)) {
+        it.keep = true;
+        var hd = e.cloneNode(true), tc = hd.querySelector('a.tocode');     /* the link to the full code is no part of the title */
+        if (tc) tc.remove();
+        prevHead = hd.textContent.trim();
+      }
       else if (t === 'TABLE') {
         var rows = [];
         for (var b = 0; b < e.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(e.tBodies[b].rows));

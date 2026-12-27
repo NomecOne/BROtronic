@@ -14,6 +14,7 @@ a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-
 @media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
 @media screen and (max-width:760px){figure{overflow-x:auto}figure svg{max-width:none}}
 .pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
+a.tocode{font:normal 12px system-ui,sans-serif;margin-left:.6em;white-space:nowrap}
 .rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
 @media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
 </style><style>/* Book reader. Every rule applies only once reader.js has set html.rd, and only on screen:
@@ -100,7 +101,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="cal-knock" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 7. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="cal-knock" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 8. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -160,6 +161,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="prog-9000.html">Program 9000-9FFF</a>
 <a href="prog-a000.html">Program A000-AFFF</a>
 <a href="prog-b000.html">Program B000-D001</a>
+<a href="code.html">The full code: ROM, assembly, readable</a>
 <h2>Part IV: Appendices</h2>
 <a href="appendix-a.html">Appendix A: Table index</a>
 <a href="appendix-b.html">Appendix B: Routines</a>
@@ -174,7 +176,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h1>Calibration reference: knock control (part 1 of 2)</h1>
 <p>35 entries in address order, D00A to E4B8. How to read an entry: <a href="cal-index.html">Calibration reference</a>. Other parts of this subsystem: <a href="cal-knock-2.html">part 2</a>.</p>
 <section class="entry" id="c-D00A">
-<h2>D00A: Knock enrichment factor, part load</h2>
+<h2>D00A: Knock enrichment factor, part load <a class="tocode" href="code.html#a-D00A">full code</a></h2>
 <p>Single value, one byte. Bytes D00A (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Extra fuel when the engine knocks a lot. If the ignition of all cylinders together has been taken back far enough, the mixture becomes richer; these bytes say how much, one for part throttle and one for full throttle. <span class="badge disasm" title="0x5FCB-0x6092, 0x60BF-0x60E1; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A multiplier for extra fuel when the learned knock retard of the six slots together is large. The code adds up the six learned retard cells of the group in use (or takes six times the fallback retard <a class="addr" href="../map/#/v/1878">0x1878</a> while bit 7 of RC5 is set), subtracts a threshold, holds the excess at 255 and stores 4 x excess x factor in <a class="addr" href="../map/#/v/156E">0x156E</a>; when excess x factor is 16384 or more it stores 65532. <a class="addr" href="#c-D00A">0xD00A</a> is the factor while bit 0 of RB6 is clear, <a class="addr" href="#c-D01E">0xD01E</a> while it is set. <span class="badge disasm" title="0x5FCB-0x6092, 0x60BF-0x60E1; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -204,7 +206,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D01E">D01E</a>.</p>
 </section>
 <section class="entry" id="c-D01E">
-<h2>D01E: Knock enrichment factor WOT</h2>
+<h2>D01E: Knock enrichment factor WOT <a class="tocode" href="code.html#a-D01E">full code</a></h2>
 <p>Single value, one byte. Bytes D01E (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Extra fuel when the engine knocks a lot. If the ignition of all cylinders together has been taken back far enough, the mixture becomes richer; these bytes say how much, one for part throttle and one for full throttle. <span class="badge disasm" title="0x5FCB-0x6092, 0x60BF-0x60E1; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A multiplier for extra fuel when the learned knock retard of the six slots together is large. The code adds up the six learned retard cells of the group in use (or takes six times the fallback retard <a class="addr" href="../map/#/v/1878">0x1878</a> while bit 7 of RC5 is set), subtracts a threshold, holds the excess at 255 and stores 4 x excess x factor in <a class="addr" href="../map/#/v/156E">0x156E</a>; when excess x factor is 16384 or more it stores 65532. <a class="addr" href="#c-D00A">0xD00A</a> is the factor while bit 0 of RB6 is clear, <a class="addr" href="#c-D01E">0xD01E</a> while it is set. <span class="badge disasm" title="0x5FCB-0x6092, 0x60BF-0x60E1; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -234,7 +236,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D00A">D00A</a>.</p>
 </section>
 <section class="entry" id="c-D02E">
-<h2>D02E: Tip-in spark ramp, segments per step (ramp-table entry 6, low byte)</h2>
+<h2>D02E: Tip-in spark ramp, segments per step (ramp-table entry 6, low byte) <a class="tocode" href="code.html#a-D02E">full code</a></h2>
 <p>Single value, one byte. Bytes D02E (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> After the throttle has been opened suddenly the spark is set later at once and then walks back. This byte says how many ignitions pass between two steps. <span class="badge disasm" title="0xB37F-0xB414; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Sets how fast the spark value walks back after a tip-in. When the byte <a class="addr" href="../map/#/v/1899">0x1899</a> is above <a class="addr" href="../map/#/v/1871">0x1871</a> the working spark value RAF is set to the target RAD plus the value of <a class="addr" href="#c-E1F8">0xE1F8</a>; afterwards RAF moves back toward RAD in steps of <a class="addr" href="#c-D02F">0xD02F</a> counts. This byte is the number of passes of the routine at <a class="addr" href="prog-b000.html#r-B37F">0xB37F</a> between two steps. <span class="badge disasm" title="0xB37F-0xB414; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -264,7 +266,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: whether a real throttle opening reaches this path on the car; the listing was read, no log holds <a class="addr" href="../map/#/v/1899">0x1899</a> during a throttle opening. Register entry X01.</li></ul>
 </section>
 <section class="entry" id="c-D02F">
-<h2>D02F: Tip-in spark ramp, step per update (ramp-table entry 6, high byte)</h2>
+<h2>D02F: Tip-in spark ramp, step per update (ramp-table entry 6, high byte) <a class="tocode" href="code.html#a-D02F">full code</a></h2>
 <p>Single value, one byte. Bytes D02F (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The size of these steps back to the normal spark: 19 x 0.75 = 14.25 degrees. <span class="badge disasm" title="0xB396-0xB414; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The size of one step of the walk back after a tip-in: RAF moves toward the target RAD by this many counts each time the pass counter of <a class="addr" href="#c-D02E">0xD02E</a> runs out, and never past RAD. It is the high byte of the table word at <a class="addr" href="#c-D02E">0xD02E</a>, which the indexed loads at 0xB3DA (RAF below RAD) and 0xB3FE (RAF above RAD) fetch while the low three bits of RAC are 6. <span class="badge disasm" title="0xB396-0xB414; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -292,7 +294,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A larger byte brings RAF back to RAD in fewer steps; with zero the subtraction at 0xB405 leaves RAF where it is. The passes between two steps are <a class="addr" href="#c-D02E">0xD02E</a>. <span class="badge disasm" title="0xB396-0xB414; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D0D5">
-<h2>D0D5: Knock control enable, minimum engine speed</h2>
+<h2>D0D5: Knock control enable, minimum engine speed <a class="tocode" href="code.html#a-D0D5">full code</a></h2>
 <p>Single value, one byte. Bytes D0D5 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Knock control works only above 38 x 10 rpm = 380 rpm and only with a warm enough engine. <span class="badge disasm" title="0x9F25-0x9F5E; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Two of the four conditions for knock control. Bit 7 of RB6 (knock control on) is set only while all of these hold: the load count RD5 is above <a class="addr" href="../map/#/v/186F">0x186F</a> (the value of <a class="addr" href="cal-knock-2.html#c-E4FC">0xE4FC</a>), the coolant count RD7 is above <a class="addr" href="#c-D0D6">0xD0D6</a>, bit 2 of RB6 is clear, and the engine speed byte <a class="addr" href="../map/#/v/188B">0x188B</a> is above <a class="addr" href="#c-D0D5">0xD0D5</a>. As soon as one fails the bit is cleared. <span class="badge disasm" title="0x9F25-0x9F5E; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -323,7 +325,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0D6">D0D6</a>.</p>
 </section>
 <section class="entry" id="c-D0D6">
-<h2>D0D6: Knock control enable, minimum coolant temperature</h2>
+<h2>D0D6: Knock control enable, minimum coolant temperature <a class="tocode" href="code.html#a-D0D6">full code</a></h2>
 <p>Single value, one byte. Bytes D0D6 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Knock control works only above 38 x 10 rpm = 380 rpm and only with a warm enough engine. <span class="badge disasm" title="0x9F25-0x9F5E; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Two of the four conditions for knock control. Bit 7 of RB6 (knock control on) is set only while all of these hold: the load count RD5 is above <a class="addr" href="../map/#/v/186F">0x186F</a> (the value of <a class="addr" href="cal-knock-2.html#c-E4FC">0xE4FC</a>), the coolant count RD7 is above <a class="addr" href="#c-D0D6">0xD0D6</a>, bit 2 of RB6 is clear, and the engine speed byte <a class="addr" href="../map/#/v/188B">0x188B</a> is above <a class="addr" href="#c-D0D5">0xD0D5</a>. As soon as one fails the bit is cleared. <span class="badge disasm" title="0x9F25-0x9F5E; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -354,7 +356,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0D5">D0D5</a>.</p>
 </section>
 <section class="entry" id="c-D0D7">
-<h2>D0D7: Knock adaptation, coolant threshold for the rpm/load band cells</h2>
+<h2>D0D7: Knock adaptation, coolant threshold for the rpm/load band cells <a class="tocode" href="code.html#a-D0D7">full code</a></h2>
 <p>Single value, one byte. Bytes D0D7 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Up to this engine temperature the learned knock retard is kept in one common place. Above it every range of engine speed and load has its own, once the special spark timing after the start is over. <span class="badge disasm" title="0xA00D-0xA03F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Chooses where the learned knock retard is kept while knock control works normally (bit 7 of RC5 clear). With the coolant count RD7 above this byte, bit 4 of <a class="addr" href="bits.html#v-101C">0x101C</a> clear and bit 2 of RBC set, the group of six cells of the current speed and load band is used. Otherwise one shared group of six cells from <a class="addr" href="../map/#/v/1264">0x1264</a> serves every speed and load. <span class="badge disasm" title="0xA00D-0xA03F; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -382,7 +384,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the temperature in degrees that this coolant count stands for; the temperature formula is unproven as a whole. Car check T01.</li></ul>
 </section>
 <section class="entry" id="c-D0D8">
-<h2>D0D8: Knock reference level floor at maximum amplifier gain</h2>
+<h2>D0D8: Knock reference level floor at maximum amplifier gain <a class="tocode" href="code.html#a-D0D8">full code</a></h2>
 <p>Single value, one byte. Bytes D0D8 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Keeps the normal noise of a very quiet cylinder from being taken as zero while the amplifier is at its highest gain. <span class="badge disasm" title="0xB898-0xB8E0; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A lower limit for the reference level R of a slot while its step byte (<a class="addr" href="../map/#/v/178A">0x178A</a> + 2 x slot) stands at its top value 7. The step byte goes up by one and R is doubled when R is below 15; when R is above 51 and the step byte is above 1 it goes down by one and R is halved; at 1 or 0 the step byte is set to 1 and R is left as it is. Whenever R is 51 or less and the step byte is 7 (or would pass 7), R is raised to this byte if it is below it. <span class="badge disasm" title="0xB898-0xB8E0; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -411,7 +413,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: what the code written to the port <a class="addr" href="../map/#/v/08FF">0x08FF</a> changes in the knock chip, and so what the step byte stands for; the program shows only the port value. Car check K01.</li></ul>
 </section>
 <section class="entry" id="c-D0D9">
-<h2>D0D9: Knock retard recovery delay (dynamic retard)</h2>
+<h2>D0D9: Knock retard recovery delay (dynamic retard) <a class="tocode" href="code.html#a-D0D9">full code</a></h2>
 <p>Single value, one byte. Bytes D0D9 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How many quiet ignitions pass before the short-term knock retard of a cylinder goes down by one count: this byte plus one. <span class="badge disasm" title="0xB7E4-0xB844; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The delay of the return of the fast retard, the per-slot retard used in dynamic mode (<a class="addr" href="../map/#/v/177A">0x177A</a> + 2 x slot): one count comes off after this byte plus one knock-free evaluations of the slot. <span class="badge disasm" title="0xB7E4-0xB844; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -440,7 +442,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A larger byte holds the fast retard longer. While the fast retard of a slot is not zero its learned cell is not stepped back (the jump at 0xB80A passes the countdown of <a class="addr" href="cal-knock-2.html#c-E506">0xE506</a>), so a larger byte also delays that. <span class="badge disasm" title="0xB7E4-0xB844; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D0DA">
-<h2>D0DA: Dynamic (tip-in) knock mode duration</h2>
+<h2>D0DA: Dynamic (tip-in) knock mode duration <a class="tocode" href="code.html#a-D0DA">full code</a></h2>
 <p>Single value, one byte. Bytes D0DA (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How many ignitions the state "accelerating" lasts. In this time a knock is not learned. <span class="badge disasm" title="0xB37F-0xB3BC; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The length of dynamic mode. Every pass of the routine at <a class="addr" href="prog-b000.html#r-B37F">0xB37F</a> that finds the byte <a class="addr" href="../map/#/v/1899">0x1899</a> above <a class="addr" href="../map/#/v/1871">0x1871</a> sets bit 5 of RC5 and loads the counter <a class="addr" href="../map/#/v/1877">0x1877</a> with this byte; every other pass counts <a class="addr" href="../map/#/v/1877">0x1877</a> down, and the pass that finds it at zero clears the bit. <span class="badge disasm" title="0xB37F-0xB3BC; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -471,7 +473,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: whether a real throttle opening starts dynamic mode on the car; the listing was read, no log holds <a class="addr" href="../map/#/v/1899">0x1899</a> and <a class="addr" href="../map/#/v/1877">0x1877</a> during a throttle opening. Register entry X01.</li></ul>
 </section>
 <section class="entry" id="c-D0DB">
-<h2>D0DB: Knock IC band-pass filter selection index</h2>
+<h2>D0DB: Knock IC band-pass filter selection index <a class="tocode" href="code.html#a-D0DB">full code</a></h2>
 <p>Single value, one byte. Bytes D0DB (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> A setting for the knock chip, sent to it as it is. <span class="badge disasm" title="0x4B6C-0x4B7C, 0x69D4-0x69E5, 0x4256-0x425F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Picks one byte of the code table at <a class="addr" href="prog-4000.html#d-4256">0x4256</a>. That byte replaces the upper four bits of RA4, and RA4 is written to the port <a class="addr" href="../map/#/v/08FE">0x08FE</a>, which goes to the knock chip. The stock index picks the code 40h. <span class="badge disasm" title="0x4B6C-0x4B7C, 0x69D4-0x69E5, 0x4256-0x425F; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -499,7 +501,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: which filter frequency each code selects in the knock chip; the program shows only the port value. Car check K02.</li></ul>
 </section>
 <section class="entry" id="c-D0DC">
-<h2>D0DC: Absolute knock limit</h2>
+<h2>D0DC: Absolute knock limit <a class="tocode" href="code.html#a-D0DC">full code</a></h2>
 <p>Single value, one byte. Bytes D0DC (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> A noise above this value always counts as knock, whatever the normal noise is. <span class="badge disasm" title="0xB7B4-0xB7E4; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>An absolute limit on the knock number K of a slot (<a class="addr" href="../map/#/v/175A">0x175A</a> + 2 x slot). When the test against the threshold factor of the slot does not find a knock, a K above this byte still counts as a knock and gets the same retard step. <span class="badge disasm" title="0xB7B4-0xB7E4; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -527,7 +529,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the knock number a real knock produces, since the knock chip is not in the program. Car check K01.</li></ul>
 </section>
 <section class="entry" id="c-D0DD">
-<h2>D0DD: Knock reference tracking, lower ratio threshold</h2>
+<h2>D0DD: Knock reference tracking, lower ratio threshold <a class="tocode" href="code.html#a-D0DD">full code</a></h2>
 <p>Single value, one byte. Bytes D0DD (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How fast the program adapts its idea of the normal engine noise. <span class="badge disasm" title="0xB855-0xB898; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Two limits that choose how fast the reference level R of a slot follows its knock number K. The code forms q = 64 x K / R (held at 255) and moves R by the distance to its aim, shifted right by 3 places when q is below <a class="addr" href="#c-D0DD">0xD0DD</a>, by 4 places from <a class="addr" href="#c-D0DD">0xD0DD</a> up to <a class="addr" href="#c-D0DE">0xD0DE</a>, and by 5 places above <a class="addr" href="#c-D0DE">0xD0DE</a>; a step of zero becomes one count up. The aim is K, or K less the whole part of K x T / 256 after a knock found by the threshold factor T. <span class="badge disasm" title="0xB855-0xB898; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -558,7 +560,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0DE">D0DE</a>.</p>
 </section>
 <section class="entry" id="c-D0DE">
-<h2>D0DE: Knock reference tracking, upper ratio threshold</h2>
+<h2>D0DE: Knock reference tracking, upper ratio threshold <a class="tocode" href="code.html#a-D0DE">full code</a></h2>
 <p>Single value, one byte. Bytes D0DE (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How fast the program adapts its idea of the normal engine noise. <span class="badge disasm" title="0xB855-0xB898; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Two limits that choose how fast the reference level R of a slot follows its knock number K. The code forms q = 64 x K / R (held at 255) and moves R by the distance to its aim, shifted right by 3 places when q is below <a class="addr" href="#c-D0DD">0xD0DD</a>, by 4 places from <a class="addr" href="#c-D0DD">0xD0DD</a> up to <a class="addr" href="#c-D0DE">0xD0DE</a>, and by 5 places above <a class="addr" href="#c-D0DE">0xD0DE</a>; a step of zero becomes one count up. The aim is K, or K less the whole part of K x T / 256 after a knock found by the threshold factor T. <span class="badge disasm" title="0xB855-0xB898; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -589,7 +591,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0DD">D0DD</a>.</p>
 </section>
 <section class="entry" id="c-D0DF">
-<h2>D0DF: Knock adaptation rpm band limit 1</h2>
+<h2>D0DF: Knock adaptation rpm band limit 1 <a class="tocode" href="code.html#a-D0DF">full code</a></h2>
 <p>Single value, one byte. Bytes D0DF (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The control unit learns the knock retard separately for five ranges of engine speed. The limits are 50, 80, 98 and 124 x 40 rpm = 2000, 3200, 3920 and 4960 rpm. <span class="badge disasm" title="0x9F61-0x9FF1, 0xA022-0xA03F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The four bytes cut the engine speed count RD0 (40 rpm per count) into five bands: band 0 up to <a class="addr" href="#c-D0DF">0xD0DF</a>, band 1 up to <a class="addr" href="#c-D0E0">0xD0E0</a>, band 2 up to <a class="addr" href="#c-D0E1">0xD0E1</a>, band 3 up to <a class="addr" href="#c-D0E2">0xD0E2</a>, band 4 above <a class="addr" href="#c-D0E2">0xD0E2</a>. The speed band and the load band (<a class="addr" href="#c-D0E4">0xD0E4</a>, <a class="addr" href="#c-D0E5">0xD0E5</a>) pick the group of six learned retard cells: the offset load band x 30 + speed band x 6 is stored in <a class="addr" href="../map/#/v/1875">0x1875</a> and counted from <a class="addr" href="../map/#/v/11EC">0x11EC</a>. <span class="badge disasm" title="0x9F61-0x9FF1, 0xA022-0xA03F; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -618,7 +620,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0E0">D0E0</a>, <a href="#c-D0E1">D0E1</a>, <a href="#c-D0E2">D0E2</a>.</p>
 </section>
 <section class="entry" id="c-D0E0">
-<h2>D0E0: Knock adaptation rpm band limit 2</h2>
+<h2>D0E0: Knock adaptation rpm band limit 2 <a class="tocode" href="code.html#a-D0E0">full code</a></h2>
 <p>Single value, one byte. Bytes D0E0 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The control unit learns the knock retard separately for five ranges of engine speed. The limits are 50, 80, 98 and 124 x 40 rpm = 2000, 3200, 3920 and 4960 rpm. <span class="badge disasm" title="0x9F61-0x9FF1, 0xA022-0xA03F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The four bytes cut the engine speed count RD0 (40 rpm per count) into five bands: band 0 up to <a class="addr" href="#c-D0DF">0xD0DF</a>, band 1 up to <a class="addr" href="#c-D0E0">0xD0E0</a>, band 2 up to <a class="addr" href="#c-D0E1">0xD0E1</a>, band 3 up to <a class="addr" href="#c-D0E2">0xD0E2</a>, band 4 above <a class="addr" href="#c-D0E2">0xD0E2</a>. The speed band and the load band (<a class="addr" href="#c-D0E4">0xD0E4</a>, <a class="addr" href="#c-D0E5">0xD0E5</a>) pick the group of six learned retard cells: the offset load band x 30 + speed band x 6 is stored in <a class="addr" href="../map/#/v/1875">0x1875</a> and counted from <a class="addr" href="../map/#/v/11EC">0x11EC</a>. <span class="badge disasm" title="0x9F61-0x9FF1, 0xA022-0xA03F; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -647,7 +649,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0DF">D0DF</a>, <a href="#c-D0E1">D0E1</a>, <a href="#c-D0E2">D0E2</a>.</p>
 </section>
 <section class="entry" id="c-D0E1">
-<h2>D0E1: Knock adaptation rpm band limit 3</h2>
+<h2>D0E1: Knock adaptation rpm band limit 3 <a class="tocode" href="code.html#a-D0E1">full code</a></h2>
 <p>Single value, one byte. Bytes D0E1 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The control unit learns the knock retard separately for five ranges of engine speed. The limits are 50, 80, 98 and 124 x 40 rpm = 2000, 3200, 3920 and 4960 rpm. <span class="badge disasm" title="0x9F61-0x9FF1, 0xA022-0xA03F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The four bytes cut the engine speed count RD0 (40 rpm per count) into five bands: band 0 up to <a class="addr" href="#c-D0DF">0xD0DF</a>, band 1 up to <a class="addr" href="#c-D0E0">0xD0E0</a>, band 2 up to <a class="addr" href="#c-D0E1">0xD0E1</a>, band 3 up to <a class="addr" href="#c-D0E2">0xD0E2</a>, band 4 above <a class="addr" href="#c-D0E2">0xD0E2</a>. The speed band and the load band (<a class="addr" href="#c-D0E4">0xD0E4</a>, <a class="addr" href="#c-D0E5">0xD0E5</a>) pick the group of six learned retard cells: the offset load band x 30 + speed band x 6 is stored in <a class="addr" href="../map/#/v/1875">0x1875</a> and counted from <a class="addr" href="../map/#/v/11EC">0x11EC</a>. <span class="badge disasm" title="0x9F61-0x9FF1, 0xA022-0xA03F; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -676,7 +678,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0DF">D0DF</a>, <a href="#c-D0E0">D0E0</a>, <a href="#c-D0E2">D0E2</a>.</p>
 </section>
 <section class="entry" id="c-D0E2">
-<h2>D0E2: Knock adaptation rpm band limit 4</h2>
+<h2>D0E2: Knock adaptation rpm band limit 4 <a class="tocode" href="code.html#a-D0E2">full code</a></h2>
 <p>Single value, one byte. Bytes D0E2 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The control unit learns the knock retard separately for five ranges of engine speed. The limits are 50, 80, 98 and 124 x 40 rpm = 2000, 3200, 3920 and 4960 rpm. <span class="badge disasm" title="0x9F61-0x9FF1, 0xA022-0xA03F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The four bytes cut the engine speed count RD0 (40 rpm per count) into five bands: band 0 up to <a class="addr" href="#c-D0DF">0xD0DF</a>, band 1 up to <a class="addr" href="#c-D0E0">0xD0E0</a>, band 2 up to <a class="addr" href="#c-D0E1">0xD0E1</a>, band 3 up to <a class="addr" href="#c-D0E2">0xD0E2</a>, band 4 above <a class="addr" href="#c-D0E2">0xD0E2</a>. The speed band and the load band (<a class="addr" href="#c-D0E4">0xD0E4</a>, <a class="addr" href="#c-D0E5">0xD0E5</a>) pick the group of six learned retard cells: the offset load band x 30 + speed band x 6 is stored in <a class="addr" href="../map/#/v/1875">0x1875</a> and counted from <a class="addr" href="../map/#/v/11EC">0x11EC</a>. <span class="badge disasm" title="0x9F61-0x9FF1, 0xA022-0xA03F; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -705,7 +707,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0DF">D0DF</a>, <a href="#c-D0E0">D0E0</a>, <a href="#c-D0E1">D0E1</a>.</p>
 </section>
 <section class="entry" id="c-D0E3">
-<h2>D0E3: Knock adaptation rpm band hysteresis</h2>
+<h2>D0E3: Knock adaptation rpm band hysteresis <a class="tocode" href="code.html#a-D0E3">full code</a></h2>
 <p>Single value, one byte. Bytes D0E3 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Keeps the program from jumping to and fro between two of these ranges. <span class="badge disasm" title="0x9F8F-0x9FA9, 0x9FC4-0x9FDE; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The step back that a falling input needs before the lower band of learned cells is used. The code subtracts the byte from the limit between the two bands and leaves the upper band only when the input is at or below the result. <a class="addr" href="#c-D0E3">0xD0E3</a> works on the engine speed count RD0 with the limits <a class="addr" href="#c-D0DF">0xD0DF</a> to <a class="addr" href="#c-D0E2">0xD0E2</a>, <a class="addr" href="#c-D0E6">0xD0E6</a> on the load count RD5 with the limits <a class="addr" href="#c-D0E4">0xD0E4</a> and <a class="addr" href="#c-D0E5">0xD0E5</a>. A rising input changes band at the limit itself. <span class="badge disasm" title="0x9F8F-0x9FA9, 0x9FC4-0x9FDE; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -733,7 +735,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0E6">D0E6</a>.</p>
 </section>
 <section class="entry" id="c-D0E4">
-<h2>D0E4: Knock adaptation load band limit 1</h2>
+<h2>D0E4: Knock adaptation load band limit 1 <a class="tocode" href="code.html#a-D0E4">full code</a></h2>
 <p>Single value, one byte. Bytes D0E4 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The control unit learns the knock retard separately for three ranges of load. These are the two limits. <span class="badge disasm" title="0x9FAB-0x9FF1, 0xA022-0xA03F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two bytes cut the load count RD5 into three bands: band 0 up to <a class="addr" href="#c-D0E4">0xD0E4</a>, band 1 up to <a class="addr" href="#c-D0E5">0xD0E5</a>, band 2 above <a class="addr" href="#c-D0E5">0xD0E5</a>. The load band and the speed band (<a class="addr" href="#c-D0DF">0xD0DF</a> to <a class="addr" href="#c-D0E2">0xD0E2</a>) pick the group of six learned retard cells: the offset load band x 30 + speed band x 6 is stored in <a class="addr" href="../map/#/v/1875">0x1875</a> and counted from <a class="addr" href="../map/#/v/11EC">0x11EC</a>. <span class="badge disasm" title="0x9FAB-0x9FF1, 0xA022-0xA03F; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -762,7 +764,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0E5">D0E5</a>.</p>
 </section>
 <section class="entry" id="c-D0E5">
-<h2>D0E5: Knock adaptation load band limit 2</h2>
+<h2>D0E5: Knock adaptation load band limit 2 <a class="tocode" href="code.html#a-D0E5">full code</a></h2>
 <p>Single value, one byte. Bytes D0E5 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The control unit learns the knock retard separately for three ranges of load. These are the two limits. <span class="badge disasm" title="0x9FAB-0x9FF1, 0xA022-0xA03F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two bytes cut the load count RD5 into three bands: band 0 up to <a class="addr" href="#c-D0E4">0xD0E4</a>, band 1 up to <a class="addr" href="#c-D0E5">0xD0E5</a>, band 2 above <a class="addr" href="#c-D0E5">0xD0E5</a>. The load band and the speed band (<a class="addr" href="#c-D0DF">0xD0DF</a> to <a class="addr" href="#c-D0E2">0xD0E2</a>) pick the group of six learned retard cells: the offset load band x 30 + speed band x 6 is stored in <a class="addr" href="../map/#/v/1875">0x1875</a> and counted from <a class="addr" href="../map/#/v/11EC">0x11EC</a>. <span class="badge disasm" title="0x9FAB-0x9FF1, 0xA022-0xA03F; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -791,7 +793,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0E4">D0E4</a>.</p>
 </section>
 <section class="entry" id="c-D0E6">
-<h2>D0E6: Knock adaptation load band hysteresis</h2>
+<h2>D0E6: Knock adaptation load band hysteresis <a class="tocode" href="code.html#a-D0E6">full code</a></h2>
 <p>Single value, one byte. Bytes D0E6 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Keeps the program from jumping to and fro between two of these ranges. <span class="badge disasm" title="0x9F8F-0x9FA9, 0x9FC4-0x9FDE; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The step back that a falling input needs before the lower band of learned cells is used. The code subtracts the byte from the limit between the two bands and leaves the upper band only when the input is at or below the result. <a class="addr" href="#c-D0E3">0xD0E3</a> works on the engine speed count RD0 with the limits <a class="addr" href="#c-D0DF">0xD0DF</a> to <a class="addr" href="#c-D0E2">0xD0E2</a>, <a class="addr" href="#c-D0E6">0xD0E6</a> on the load count RD5 with the limits <a class="addr" href="#c-D0E4">0xD0E4</a> and <a class="addr" href="#c-D0E5">0xD0E5</a>. A rising input changes band at the limit itself. <span class="badge disasm" title="0x9F8F-0x9FA9, 0x9FC4-0x9FDE; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -819,7 +821,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D0E3">D0E3</a>.</p>
 </section>
 <section class="entry" id="c-D283">
-<h2>D283: Knock IC self-test, minimum test-pulse response</h2>
+<h2>D283: Knock IC self-test, minimum test-pulse response <a class="tocode" href="code.html#a-D283">full code</a></h2>
 <p>Single value, one byte. Bytes D283 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The limits of the self-test of the knock input. Now and then the control unit sends itself a test signal. If it comes back too weak, or if the zero line or the quiet reading is wrong, and that more often than not, a fault is stored and all cylinders fire later. <span class="badge disasm" title="0xB708-0xB7B4; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The limits of the self-test of the knock input. It runs in the evaluations whose stored knock word (<a class="addr" href="../map/#/v/175A">0x175A</a> + 2 x slot) has bit 6 of its high byte set, and the knock test is skipped in them. With bit 0 of that byte set, a knock number below <a class="addr" href="#c-D283">0xD283</a> is a failure. With bit 0 clear, it is a failure when the byte <a class="addr" href="../map/#/v/17A2">0x17A2</a> differs from 36 by more than <a class="addr" href="#c-D284">0xD284</a> or when the knock number is above <a class="addr" href="#c-D285">0xD285</a>. <span class="badge disasm" title="0xB708-0xB7B4; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -851,7 +853,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D284">D284</a>, <a href="#c-D285">D285</a>, <a href="#c-D286">D286</a>.</p>
 </section>
 <section class="entry" id="c-D284">
-<h2>D284: Knock IC self-test, maximum offset deviation</h2>
+<h2>D284: Knock IC self-test, maximum offset deviation <a class="tocode" href="code.html#a-D284">full code</a></h2>
 <p>Single value, one byte. Bytes D284 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The limits of the self-test of the knock input. Now and then the control unit sends itself a test signal. If it comes back too weak, or if the zero line or the quiet reading is wrong, and that more often than not, a fault is stored and all cylinders fire later. <span class="badge disasm" title="0xB708-0xB7B4; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The limits of the self-test of the knock input. It runs in the evaluations whose stored knock word (<a class="addr" href="../map/#/v/175A">0x175A</a> + 2 x slot) has bit 6 of its high byte set, and the knock test is skipped in them. With bit 0 of that byte set, a knock number below <a class="addr" href="#c-D283">0xD283</a> is a failure. With bit 0 clear, it is a failure when the byte <a class="addr" href="../map/#/v/17A2">0x17A2</a> differs from 36 by more than <a class="addr" href="#c-D284">0xD284</a> or when the knock number is above <a class="addr" href="#c-D285">0xD285</a>. <span class="badge disasm" title="0xB708-0xB7B4; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -883,7 +885,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D283">D283</a>, <a href="#c-D285">D285</a>, <a href="#c-D286">D286</a>.</p>
 </section>
 <section class="entry" id="c-D285">
-<h2>D285: Knock IC self-test, maximum integral without test pulse</h2>
+<h2>D285: Knock IC self-test, maximum integral without test pulse <a class="tocode" href="code.html#a-D285">full code</a></h2>
 <p>Single value, one byte. Bytes D285 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The limits of the self-test of the knock input. Now and then the control unit sends itself a test signal. If it comes back too weak, or if the zero line or the quiet reading is wrong, and that more often than not, a fault is stored and all cylinders fire later. <span class="badge disasm" title="0xB708-0xB7B4; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The limits of the self-test of the knock input. It runs in the evaluations whose stored knock word (<a class="addr" href="../map/#/v/175A">0x175A</a> + 2 x slot) has bit 6 of its high byte set, and the knock test is skipped in them. With bit 0 of that byte set, a knock number below <a class="addr" href="#c-D283">0xD283</a> is a failure. With bit 0 clear, it is a failure when the byte <a class="addr" href="../map/#/v/17A2">0x17A2</a> differs from 36 by more than <a class="addr" href="#c-D284">0xD284</a> or when the knock number is above <a class="addr" href="#c-D285">0xD285</a>. <span class="badge disasm" title="0xB708-0xB7B4; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -915,7 +917,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D283">D283</a>, <a href="#c-D284">D284</a>, <a href="#c-D286">D286</a>.</p>
 </section>
 <section class="entry" id="c-D286">
-<h2>D286: Knock IC self-test, failure count limit</h2>
+<h2>D286: Knock IC self-test, failure count limit <a class="tocode" href="code.html#a-D286">full code</a></h2>
 <p>Single value, one byte. Bytes D286 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The limits of the self-test of the knock input. Now and then the control unit sends itself a test signal. If it comes back too weak, or if the zero line or the quiet reading is wrong, and that more often than not, a fault is stored and all cylinders fire later. <span class="badge disasm" title="0xB708-0xB7B4; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The limits of the self-test of the knock input. It runs in the evaluations whose stored knock word (<a class="addr" href="../map/#/v/175A">0x175A</a> + 2 x slot) has bit 6 of its high byte set, and the knock test is skipped in them. With bit 0 of that byte set, a knock number below <a class="addr" href="#c-D283">0xD283</a> is a failure. With bit 0 clear, it is a failure when the byte <a class="addr" href="../map/#/v/17A2">0x17A2</a> differs from 36 by more than <a class="addr" href="#c-D284">0xD284</a> or when the knock number is above <a class="addr" href="#c-D285">0xD285</a>. <span class="badge disasm" title="0xB708-0xB7B4; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -948,7 +950,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D283">D283</a>, <a href="#c-D284">D284</a>, <a href="#c-D285">D285</a>.</p>
 </section>
 <section class="entry" id="c-D287">
-<h2>D287: Knock sensor diagnosis debounce (DTC 069/070)</h2>
+<h2>D287: Knock sensor diagnosis debounce (DTC 069/070) <a class="tocode" href="code.html#a-D287">full code</a></h2>
 <p>Single value, one byte. Bytes D287 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How many more suspect than good readings a knock sensor may collect. Each suspect reading adds one, each good one takes one off; the next suspect reading after the count has reached 10 stores the fault. <span class="badge disasm" title="0x6AEF-0x6B6A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The number of hits the knock sensor check needs before it stores a fault. Each of the two sensor groups has a hit counter (<a class="addr" href="../map/#/v/126C">0x126C</a> and the byte after it). A pass of the check with a hit counts up while the counter is below this byte; a hit that finds the counter at or above the byte stores the fault and sets the bit of the group in <a class="addr" href="bits.html#v-1024">0x1024</a>. A pass without a hit counts down, and at zero a stored fault bit is cleared again. <span class="badge disasm" title="0x6AEF-0x6B6A; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -979,7 +981,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: how long a real sensor fault takes to be stored, since the answer of the knock chip is not in the program. Car check D03.</li></ul>
 </section>
 <section class="entry" id="c-D288">
-<h2>D288: Knock sensor check minimum engine speed</h2>
+<h2>D288: Knock sensor check minimum engine speed <a class="tocode" href="code.html#a-D288">full code</a></h2>
 <p>Single value, one byte. Bytes D288 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The knock sensors are checked only above 45 x 40 rpm = 1800 rpm. <span class="badge disasm" title="0x6AA0-0x6AD6, 0x6B6A; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The lowest engine speed for the knock sensor check. The check runs only while the engine speed count RD0 (40 rpm per count) is above this byte, bit 2 of RB6 is clear, more than 232 counts of TIMER2 have passed since its last pass, and the cell of <a class="addr" href="cal-knock-2.html#c-E524">0xE524</a> at this speed is below 7. <span class="badge disasm" title="0x6AA0-0x6AD6, 0x6B6A; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1007,7 +1009,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A larger byte starts the check at a higher engine speed. A byte of 255 can never be exceeded, so the check then never runs and sets no fault bit in <a class="addr" href="bits.html#v-1024">0x1024</a>. <span class="badge disasm" title="0x6AA0-0x6AD6, 0x6B6A; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-D544">
-<h2>D544: Knock enrichment threshold, part load</h2>
+<h2>D544: Knock enrichment threshold, part load <a class="tocode" href="code.html#a-D544">full code</a></h2>
 <p>Array of 36 x 1 values, one byte each. Bytes D544-D567 (36). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How much knock retard, added up over the six cylinders, is accepted at part throttle before extra fuel is given. <span class="badge disasm" title="0x5FCB-0x6092; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Threshold of the knock enrichment while bit 0 of RB6 is clear: the sum of the six learned retard cells must be above the cell before <a class="addr" href="#c-D00A">0xD00A</a> adds fuel. The table has no axis bytes; the code works out the cell itself: row 0 up to RD0 127, then one row per 8 counts, row 5 from RD0 160; column 0 up to RD5 91, then one column per 16 counts, column 5 from RD5 156; cell = row x 6 + column. <span class="badge disasm" title="0x5FCB-0x6092; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1039,7 +1041,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p><b>Tuning.</b> A larger cell needs more summed retard before the enrichment starts. The sum is six cells that <a class="addr" href="cal-knock-2.html#c-E510">0xE510</a> limits each, or six times <a class="addr" href="../map/#/v/1878">0x1878</a> in fallback. <span class="badge disasm" title="0x5FCB-0x6092; disasm/413_623_466.29.asm">disasm e1</span></p>
 </section>
 <section class="entry" id="c-E02B">
-<h2>E02B: Knock-retard fuel enrichment threshold (full load)</h2>
+<h2>E02B: Knock-retard fuel enrichment threshold (full load) <a class="tocode" href="code.html#a-E02B">full code</a></h2>
 <p>Map 86 of the table index, 6 x 1 values of one byte. Bytes E02B-E038 (14). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The same limit for full throttle, by engine speed. <span class="badge disasm" title="0x5FCB-0x6092; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Threshold of the knock enrichment while bit 0 of RB6 is set: the sum of the six learned retard cells (or six times the fallback retard <a class="addr" href="../map/#/v/1878">0x1878</a>) must be above the value looked up here before <a class="addr" href="#c-D01E">0xD01E</a> adds fuel. <span class="badge disasm" title="0x5FCB-0x6092; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1176,7 +1178,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: at which throttle opening bit 0 of RB6 sets; only the readers of the bit were read here. Car check P02.</li></ul>
 </section>
 <section class="entry" id="c-E039">
-<h2>E039: Knock prevention intake air coolant (working name, not proven)</h2>
+<h2>E039: Knock prevention intake air coolant (working name, not proven) <a class="tocode" href="code.html#a-E039">full code</a></h2>
 <p>Map 87 of the table index, 3 x 4 values of one byte. Bytes E039-E04F (23). Lowest level of the data files: <span class="badge unproven" title="lowest of the definition file, the ROM item record and the symbols file">unproven</span>.</p>
 <p><b>What it does.</b> unknown: no meaning of this table is proven in the data files; what the code does with it is under the next heading. <span class="badge unproven">unproven</span></p>
 <p>unknown: no meaning is proven. Working description of the definition file, not proven: Extra anti-knock trim looked up by intake air and coolant temperature (retards spark and adds fuel; 0 normally). Multiplied with E050. <span class="badge unproven" title="meaning: lowest of the definition file, the ROM item record and the symbols file">unproven</span></p>
@@ -1340,7 +1342,7 @@ E04C: 19 1B 1D 1F</pre>
 <ul><li>unknown: what this item does. The definition file records its meaning as unproven. No test known.</li><li>unknown: the temperatures in degrees that the coolant and intake air counts of the axes stand for; the temperature formula is unproven as a whole. Car check T01.</li></ul>
 </section>
 <section class="entry" id="c-E050">
-<h2>E050: Knock safety retard rpm load</h2>
+<h2>E050: Knock safety retard rpm load <a class="tocode" href="code.html#a-E050">full code</a></h2>
 <p>Map 88 of the table index, 12 x 5 values of one byte. Bytes E050-E0A0 (81). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The safe retard. When the control unit cannot trust the knock signal or does not know which cylinder knocks, all cylinders fire later by the same amount, which depends on engine speed and load. <span class="badge disasm" title="0x6C47-0x6C67; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The second factor of the fallback retard: <a class="addr" href="../map/#/v/1874">0x1874</a> = value of <a class="addr" href="#c-E039">0xE039</a> x value of this table / 256, whole part. <a class="addr" href="#c-E0A1">0xE0A1</a> is used while bit 0 of RB6 is set, <a class="addr" href="#c-E050">0xE050</a> while it is clear. <span class="badge disasm" title="0x6C47-0x6C67; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1716,7 +1718,7 @@ E09C: 8C 53 53 84 7C</pre>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-E0A1">E0A1</a>.</p>
 </section>
 <section class="entry" id="c-E0A1">
-<h2>E0A1: Knock safety retard WOT rpm</h2>
+<h2>E0A1: Knock safety retard WOT rpm <a class="tocode" href="code.html#a-E0A1">full code</a></h2>
 <p>Map 89 of the table index, 16 x 1 values of one byte. Bytes E0A1-E0C2 (34). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> The safe retard. When the control unit cannot trust the knock signal or does not know which cylinder knocks, all cylinders fire later by the same amount, which depends on engine speed and load. <span class="badge disasm" title="0x6C47-0x6C67; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The second factor of the fallback retard: <a class="addr" href="../map/#/v/1874">0x1874</a> = value of <a class="addr" href="#c-E039">0xE039</a> x value of this table / 256, whole part. <a class="addr" href="#c-E0A1">0xE0A1</a> is used while bit 0 of RB6 is set, <a class="addr" href="#c-E050">0xE050</a> while it is clear. <span class="badge disasm" title="0x6C47-0x6C67; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1945,7 +1947,7 @@ E09C: 8C 53 53 84 7C</pre>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-E050">E050</a>.</p>
 </section>
 <section class="entry" id="c-E1F8">
-<h2>E1F8: Tip-in spark retard by intake air temperature</h2>
+<h2>E1F8: Tip-in spark retard by intake air temperature <a class="tocode" href="code.html#a-E1F8">full code</a></h2>
 <p>Map 96 of the table index, 5 x 1 values of one byte. Bytes E1F8-E203 (12). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How much later the engine fires at the moment the throttle is opened suddenly, by intake air temperature: 6 to 23 counts x 0.75 = 4.5 to 17.25 degrees. The hotter the air, the later. <span class="badge disasm" title="0x6C6C-0x6C78, 0xB37F-0xB396; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The spark offset of a tip-in. On every pass of the routine at <a class="addr" href="prog-b000.html#r-B37F">0xB37F</a> that finds the byte <a class="addr" href="../map/#/v/1899">0x1899</a> above <a class="addr" href="../map/#/v/1871">0x1871</a> (the value of <a class="addr" href="cal-knock-2.html#c-E4E8">0xE4E8</a>), the working spark value RAF is set to the target RAD plus the value looked up here on the intake air count RD3, held at 255. RAF then walks back to RAD by <a class="addr" href="#c-D02F">0xD02F</a> counts every <a class="addr" href="#c-D02E">0xD02E</a> passes. <span class="badge disasm" title="0x6C6C-0x6C78, 0xB37F-0xB396; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -2070,7 +2072,7 @@ E09C: 8C 53 53 84 7C</pre>
 <ul><li>unknown: the temperature in degrees that each intake air count of the axis stands for; the temperature formula is unproven as a whole. Car check T01.</li><li>unknown: unknown at car level: the crank angle of one count of the spark value; the simulator gives 0.75 degree per count, no car measurement of it was found. Register entry X05.</li></ul>
 </section>
 <section class="entry" id="c-E4B8">
-<h2>E4B8: Knock window position</h2>
+<h2>E4B8: Knock window position <a class="tocode" href="code.html#a-E4B8">full code</a></h2>
 <p>Map 127 of the table index, 10 x 2 values of one byte. Bytes E4B8-E4DB (36). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> When the control unit listens for knock: the start of the listening window, by engine speed and load. One count is 3 degrees of crankshaft. <span class="badge disasm" title="0x69EB-0x6A54; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The position of the knock measuring window. The value looked up here on RD0 and RD5 is held between the byte <a class="addr" href="../map/#/v/14FF">0x14FF</a> and 40 minus that byte and stored to <a class="addr" href="../map/#/v/17A4">0x17A4</a>. The output pin HSO.4 is set at that count plus 40 of TIMER2 and cleared at the count in the byte after <a class="addr" href="../map/#/v/17A4">0x17A4</a>, which is this value plus the value of <a class="addr" href="cal-knock-2.html#c-E4F2">0xE4F2</a>. <span class="badge disasm" title="0x69EB-0x6A54; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -2606,7 +2608,12 @@ E4DA: 1E 1F</pre>
         var wr = bl[k].wrap.getBoundingClientRect();
         it.h += r.top - wr.top;
       }
-      if (/^H[1-6]$/.test(t)) { it.keep = true; prevHead = e.textContent; }
+      if (/^H[1-6]$/.test(t)) {
+        it.keep = true;
+        var hd = e.cloneNode(true), tc = hd.querySelector('a.tocode');     /* the link to the full code is no part of the title */
+        if (tc) tc.remove();
+        prevHead = hd.textContent.trim();
+      }
       else if (t === 'TABLE') {
         var rows = [];
         for (var b = 0; b < e.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(e.tBodies[b].rows));

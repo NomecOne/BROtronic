@@ -25,6 +25,8 @@ const TEXT = /\.(html?|css|js|json|txt|svg|xml)$/i;
 /** Local targets (href, src, CSS url(), @import) of one file, as paths relative to the site folder. */
 function localTargets(file: string, text: string): string[] {
   const refs: string[] = [];
+  // an inline script holds pieces of links, not links; what it builds is followed by the book's own browser test
+  if (/\.html?$/i.test(file)) text = text.replace(/(<script\b[^>]*>)[\s\S]*?(<\/script>)/gi, '$1$2');
   if (/\.html?$/i.test(file)) {
     for (const m of text.matchAll(/\b(?:href|src)\s*=\s*"([^"]*)"/gi)) refs.push(m[1]);
     for (const m of text.matchAll(/\b(?:href|src)\s*=\s*'([^']*)'/gi)) refs.push(m[1]);
@@ -103,7 +105,17 @@ describe('book site (public/book)', () => {
       if (/<(?:img|iframe|object|embed|video|audio|source|track|frame|base)\b/i.test(text)) hits.push(`${f}: embedded resource`);
       if (/<link\b(?![^>]*\brel\s*=\s*["']?(?:prev|next)\b)[^>]*>/i.test(text)) hits.push(`${f}: link other than prev/next`);
       if (/\b(?:href|src|action|data|poster|srcset)\s*=\s*["']?\s*(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(text)) hits.push(`${f}: reference to another host`);
-      const code = scripts.map(m => m[2]).join('\n');
+      let code = scripts.map(m => m[2]).join('\n');
+      if (f === 'code.html') {
+        // the full-code page loads exactly one file: its own data, from its own folder
+        const names = [...text.matchAll(/\bdata-code="([^"]*)"/g)].map(m => m[1]);
+        const made = code.match(/createElement\('script'\)/g) ?? [];
+        const from = code.match(/setAttribute\('src', wait\.getAttribute\('data-code'\)/g) ?? [];
+        if (names.join() !== 'code-data.js' || !files.includes('code-data.js') || made.length !== 1 || from.length !== 1) {
+          hits.push(`${f}: loads something other than its own data file`);
+        }
+        code = code.replace("createElement('script')", '');
+      }
       if (/\bfetch\s*\(|XMLHttpRequest|\bimport\s*\(|\bimportScripts\b|WebSocket|EventSource|sendBeacon|new\s+Image\b|\.src\s*=|createElement\(\s*['"](?:script|img|iframe|link|object|embed)['"]/i.test(code)) hits.push(`${f}: network call in inline script`);
       const css = [...text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map(m => m[1]).join('\n') + [...text.matchAll(/\bstyle\s*=\s*"([^"]*)"/gi)].map(m => m[1]).join('\n');
       if (/@import\b|url\s*\(/i.test(css)) hits.push(`${f}: @import or url() in CSS`);

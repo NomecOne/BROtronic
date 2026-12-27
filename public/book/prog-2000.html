@@ -14,6 +14,7 @@ a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-
 @media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
 @media screen and (max-width:760px){figure{overflow-x:auto}figure svg{max-width:none}}
 .pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
+a.tocode{font:normal 12px system-ui,sans-serif;margin-left:.6em;white-space:nowrap}
 .rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
 @media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
 </style><style>/* Book reader. Every rule applies only once reader.js has set html.rd, and only on screen:
@@ -100,7 +101,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="prog-2000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 7. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="prog-2000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 8. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -160,6 +161,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="prog-9000.html">Program 9000-9FFF</a>
 <a href="prog-a000.html">Program A000-AFFF</a>
 <a href="prog-b000.html">Program B000-D001</a>
+<a href="code.html">The full code: ROM, assembly, readable</a>
 <h2>Part IV: Appendices</h2>
 <a href="appendix-a.html">Appendix A: Table index</a>
 <a href="appendix-b.html">Appendix B: Routines</a>
@@ -255,7 +257,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </tbody></table>
 <h2 id="entries-2000">Entries</h2>
 <section class="entry" id="d-2000">
-<h3>2000 int_vector_table</h3>
+<h3>2000 int_vector_table <a class="tocode" href="code.html#a-2000">full code</a></h3>
 <p>Interrupt vectors. Every word points to an LJMP trampoline 4178-4194 (EPROM side). Read by the CPU, not by instructions. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Eight address words, one for each interrupt source of the CPU. Every word is the address of a two-instruction
 slot in the range 0x4178-0x4197; the slot jumps on to the handler. <span class="badge disasm" title="0x2000: words 4178h, 417Ch, 4180h, 4184h, 4188h, 418Ch, 4190h, 4194h; the slots: 0x4178 PUSHF; 0x4179 LJMP L_A479">disasm e1</span></p>
@@ -281,7 +283,7 @@ of the chip taken from its handbook, not something this ROM shows. <span class="
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="d-2018">
-<h3>2018 ccb_byte</h3>
+<h3>2018 ccb_byte <a class="tocode" href="code.html#a-2018">full code</a></h3>
 <p>Recorded, not proven: EDh with FF fill on both sides (2010-2017, 2019-201F are FFh), identical in all 223 images. Read by the CPU hardware at reset, so no instruction names it. <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One byte, EDh, with FFh filler on both sides. No instruction of the listing names its address. <span class="badge unproven">unproven</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -302,7 +304,7 @@ of the chip taken from its handbook, not something this ROM shows. <span class="
 that the chip reads by itself at reset and that sets the bus timing; that is document-level. Car check H05.</li></ul>
 </section>
 <section class="entry" id="r-2080">
-<h3>2080 reset_start</h3>
+<h3>2080 reset_start <a class="tocode" href="code.html#a-2080">full code</a></h3>
 <p>Power-on start. Kicks the watchdog, waits for the EPROM to answer with the 5AA5 marker, then jumps into the initialisation code. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> The first instructions after a reset. They write 1Eh and E1h to register 0Ah (the watchdog when written), then
 read the word at <a class="addr" href="prog-4000.html#d-4000">0x4000</a> again and again until it is 5AA5h, and then jump through the slot <a class="addr" href="atlas.html#a-4120">0x4120</a> to the
@@ -341,7 +343,7 @@ property of the chip, taken from its handbook. The RST instructions of the progr
 cannot show it, and the word test at <a class="addr" href="prog-4000.html#d-4000">0x4000</a> fits both readings. Car check H02.</li></ul>
 </section>
 <section class="entry" id="r-2094">
-<h3>2094 stub_register_ram_test</h3>
+<h3>2094 stub_register_ram_test <a class="tocode" href="code.html#a-2094">full code</a></h3>
 <p>Entry stub: continues in the register-file test 3712. Reached from the end of the cold RAM initialisation (4768). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-3000.html#r-3712">0x3712</a>, the test of the CPU registers. It is one slot of the table of jump slots
 0x2094-0x20EE. <span class="badge disasm" title="0x2094 LJMP L_3712">disasm e1</span></p>
@@ -375,7 +377,7 @@ cannot show it, and the word test at <a class="addr" href="prog-4000.html#d-4000
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-2097">
-<h3>2097 stub_ram_marker_check</h3>
+<h3>2097 stub_ram_marker_check <a class="tocode" href="code.html#a-2097">full code</a></h3>
 <p>Entry stub: continues in the RAM marker check 3679. Reached at the end of the hardware set-up in 476B (4812). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-3000.html#r-3679">0x3679</a>, the check of the RAM after a reset. It is one slot of the table of jump
 slots 0x2094-0x20EE. <span class="badge disasm" title="0x2097 LJMP L_3679">disasm e1</span></p>
@@ -403,7 +405,7 @@ slots 0x2094-0x20EE. <span class="badge disasm" title="0x2097 LJMP L_3679">disas
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-209A">
-<h3>209A stub_poll_wait_loop</h3>
+<h3>209A stub_poll_wait_loop <a class="tocode" href="code.html#a-209A">full code</a></h3>
 <p>Entry stub: continues in the wait loop 3B0D. Reached from 414B, which is the last jump of the start-up block 4815 (4D5D). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-3000.html#r-3B0D">0x3B0D</a>, the wait loop. It is one slot of the table of jump slots 0x2094-0x20EE.
 <span class="badge disasm" title="0x209A LJMP L_3B0D">disasm e1</span></p>
@@ -432,7 +434,7 @@ slots 0x2094-0x20EE. <span class="badge disasm" title="0x2097 LJMP L_3679">disas
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-209D">
-<h3>209D stub_ign_event_interrupt</h3>
+<h3>209D stub_ign_event_interrupt <a class="tocode" href="code.html#a-209D">full code</a></h3>
 <p>Entry stub: continues in the ignition event handler 3E50. Reached from the HSO interrupt code (A651 via 4145). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-3000.html#r-3E50">0x3E50</a>, the entry of the ignition event code. It is one slot of the table of
 jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x209D LJMP L_3E50">disasm e1</span></p>
@@ -460,7 +462,7 @@ jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x209D LJMP L_3E50">
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20A0">
-<h3>20A0 stub_kline_init_decoder</h3>
+<h3>20A0 stub_kline_init_decoder <a class="tocode" href="code.html#a-20A0">full code</a></h3>
 <p>Entry stub: continues in the wake-up pattern decoder 2F62 (called through 415A from the 10 ms task and from the main loop). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="#r-2F62">0x2F62</a>, the decoder of the wake-up pattern. It is one slot of the table of jump
 slots 0x2094-0x20EE. <span class="badge disasm" title="0x20A0 LJMP L_2F62">disasm e1</span></p>
@@ -492,7 +494,7 @@ at 0x3C4B. <span class="badge disasm" title="0x4EA7 LCALL S_20A0; 0x817A LCALL S
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20A3">
-<h3>20A3 stub_kline_init_decoder_reset</h3>
+<h3>20A3 stub_kline_init_decoder_reset <a class="tocode" href="code.html#a-20A3">full code</a></h3>
 <p>Entry stub: continues in 3030, which resets the wake-up pattern decoder. Called at start-up (4D2F). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-3000.html#r-3030">0x3030</a>, the reset of the wake-up decoder. It is one slot of the table of jump
 slots 0x2094-0x20EE. <span class="badge disasm" title="0x20A3 LJMP L_3030">disasm e1</span></p>
@@ -520,7 +522,7 @@ slots 0x2094-0x20EE. <span class="badge disasm" title="0x20A3 LJMP L_3030">disas
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20A6">
-<h3>20A6 stub_diag_lamp_task</h3>
+<h3>20A6 stub_diag_lamp_task <a class="tocode" href="code.html#a-20A6">full code</a></h3>
 <p>Entry stub: continues in the diagnostic lamp and blink-code task 3046 (called through 4157 from the 10 ms task). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-3000.html#r-3046">0x3046</a>, the blink-code task. It is one slot of the table of jump slots
@@ -549,7 +551,7 @@ slots 0x2094-0x20EE. <span class="badge disasm" title="0x20A3 LJMP L_3030">disas
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20A9">
-<h3>20A9 stub_kline_link_service</h3>
+<h3>20A9 stub_kline_link_service <a class="tocode" href="code.html#a-20A9">full code</a></h3>
 <p>Entry stub: continues in the serial link service 2273 (called through 415D from the 10 ms task and from the main loop). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="#r-2273">0x2273</a>, the serial link service. It is one slot of the table of jump slots
 0x2094-0x20EE. <span class="badge disasm" title="0x20A9 LJMP L_2273">disasm e1</span></p>
@@ -581,7 +583,7 @@ at 0x3C4E. <span class="badge disasm" title="0x4EAA LCALL S_20A9; 0x817D LCALL S
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20AC">
-<h3>20AC stub_serial_link_reset</h3>
+<h3>20AC stub_serial_link_reset <a class="tocode" href="code.html#a-20AC">full code</a></h3>
 <p>Entry stub: continues in 2382, which puts the serial port back into its default state. Called at start-up (4D2C) and when a link is dropped. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="#r-2382">0x2382</a>, the reset of the serial link. It is one slot of the table of jump slots
 0x2094-0x20EE. <span class="badge disasm" title="0x20AC LJMP S_2382">disasm e1</span></p>
@@ -610,7 +612,7 @@ at 0x3C4E. <span class="badge disasm" title="0x4EAA LCALL S_20A9; 0x817D LCALL S
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20AF">
-<h3>20AF stub_serial_interrupt</h3>
+<h3>20AF stub_serial_interrupt <a class="tocode" href="code.html#a-20AF">full code</a></h3>
 <p>Serial port interrupt stub: the vector 4190 jumps here and on to the serial interrupt service 2EAA. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="#r-2EAA">0x2EAA</a>, the serial interrupt routine. It is one slot of the table of jump slots
 0x2094-0x20EE. <span class="badge disasm" title="0x20AF LJMP L_2EAA">disasm e1</span></p>
@@ -640,7 +642,7 @@ at 0x3C4E. <span class="badge disasm" title="0x4EAA LCALL S_20A9; 0x817D LCALL S
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20B2">
-<h3>20B2 stub_kline_service_gate</h3>
+<h3>20B2 stub_kline_service_gate <a class="tocode" href="code.html#a-20B2">full code</a></h3>
 <p>Entry stub: continues in 2269, the gate that calls the serial link service during a tester session. Called from the diagnostic wait loop 4E80 (4E94). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="#r-2269">0x2269</a>, the gate in front of the serial link service. It is one slot of the
 table of jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x20B2 LJMP L_2269">disasm e1</span></p>
@@ -668,7 +670,7 @@ table of jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x20B2 LJMP
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20B5">
-<h3>20B5 stub_descriptor_walk</h3>
+<h3>20B5 stub_descriptor_walk <a class="tocode" href="code.html#a-20B5">full code</a></h3>
 <p>Entry stub: continues in the calibration descriptor walk 2EDB (through 412C). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="#r-2EDB">0x2EDB</a>, the search for the active calibration record. It is one slot of the
 table of jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x20B5 LJMP L_2EDB">disasm e1</span></p>
@@ -697,7 +699,7 @@ table of jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x20B5 LJMP
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20B8">
-<h3>20B8 stub_co_adjust_list_newest</h3>
+<h3>20B8 stub_co_adjust_list_newest <a class="tocode" href="code.html#a-20B8">full code</a></h3>
 <p>Entry stub: continues in 2F38, which finds the newest CO trim value in the EPROM list. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="#r-2F38">0x2F38</a>, the search for the newest entry of the adjustment list. It is one slot
 of the table of jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x20B8 LJMP S_2F38">disasm e1</span></p>
@@ -732,7 +734,7 @@ simulator. <span class="badge disasm" title="0x5A93 LDB R1C, 0009h[R68]; 0x5A98 
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20BB">
-<h3>20BB stub_idle_valve_curve</h3>
+<h3>20BB stub_idle_valve_curve <a class="tocode" href="code.html#a-20BB">full code</a></h3>
 <p>Entry stub: continues in the idle valve curve lookup 35A8 (called at A412 by the idle speed controller). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-3000.html#r-35A8">0x35A8</a>, the lookup of the curve at <a class="addr" href="cal-idle.html#c-D490">0xD490</a>. It is one slot of the table of jump
@@ -762,7 +764,7 @@ slots 0x2094-0x20EE. <span class="badge disasm" title="0x20BB LJMP L_35A8">disas
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20BE">
-<h3>20BE stub_snapshot_record_copy</h3>
+<h3>20BE stub_snapshot_record_copy <a class="tocode" href="code.html#a-20BE">full code</a></h3>
 <p>Entry stub: continues in 3AAE, which copies a short list of live values into a buffer (called at 96DB). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-3000.html#r-3AAE">0x3AAE</a>, the copy of a list of register bytes. It is one slot of the table of
 jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x20BE LJMP L_3AAE">disasm e1</span></p>
@@ -790,7 +792,7 @@ jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x20BE LJMP L_3AAE">
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20C1">
-<h3>20C1 stub_ram_self_test</h3>
+<h3>20C1 stub_ram_self_test <a class="tocode" href="code.html#a-20C1">full code</a></h3>
 <p>Entry stub: continues in the RAM self-test 3832 (called at 8218). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-3000.html#r-3832">0x3832</a>, the RAM self-test. It is one slot of the table of jump slots
 0x2094-0x20EE. <span class="badge disasm" title="0x20C1 LJMP L_3832">disasm e1</span></p>
@@ -824,7 +826,7 @@ assumed model of the supply. <span class="badge disasm" title="coverage_run2_623
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20C4">
-<h3>20C4 stub_rom_checksum</h3>
+<h3>20C4 stub_rom_checksum <a class="tocode" href="code.html#a-20C4">full code</a></h3>
 <p>Entry stub: continues in the ROM checksum 3C66 (called at 2E52 and 820F). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-3000.html#r-3C66">0x3C66</a>, the checksum routine. It is one slot of the table of jump slots
 0x2094-0x20EE. <span class="badge disasm" title="0x20C4 LJMP L_3C66">disasm e1</span></p>
@@ -854,7 +856,7 @@ assumed model of the supply. <span class="badge disasm" title="coverage_run2_623
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20C7">
-<h3>20C7 stub_map_lookup_2d</h3>
+<h3>20C7 stub_map_lookup_2d <a class="tocode" href="code.html#a-20C7">full code</a></h3>
 <p>Entry stub: continues in the one-axis map lookup 33C2 (also reached through 4154). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-3000.html#r-33C2">0x33C2</a>, the lookup of a table with one input. It is one slot of the table of
 jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x20C7 LJMP L_33C2">disasm e1</span></p>
@@ -976,7 +978,7 @@ jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x20C7 LJMP L_33C2">
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20CA">
-<h3>20CA stub_map_lookup_2d_same_cell</h3>
+<h3>20CA stub_map_lookup_2d_same_cell <a class="tocode" href="code.html#a-20CA">full code</a></h3>
 <p>Entry stub: continues in 33AE, the second-curve lookup at the previous position. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-3000.html#r-33AE">0x33AE</a>, the lookup of a second curve at the place found before. It is one slot
 of the table of jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x20CA LJMP L_33AE">disasm e1</span></p>
@@ -1007,7 +1009,7 @@ of the table of jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x20
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20CD">
-<h3>20CD stub_map_lookup_3d</h3>
+<h3>20CD stub_map_lookup_3d <a class="tocode" href="code.html#a-20CD">full code</a></h3>
 <p>Entry stub: continues in the two-axis map lookup 343C. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-3000.html#r-343C">0x343C</a>, the lookup of a table with two inputs. It is one slot of the table of
 jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x20CD LJMP L_343C">disasm e1</span></p>
@@ -1066,7 +1068,7 @@ jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x20CD LJMP L_343C">
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20D0">
-<h3>20D0 stub_map_lookup_3d_same_cell</h3>
+<h3>20D0 stub_map_lookup_3d_same_cell <a class="tocode" href="code.html#a-20D0">full code</a></h3>
 <p>Entry stub: continues in 3431, the second-grid lookup at the previous position. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-3000.html#r-3431">0x3431</a>, the lookup of a grid without axes. It is one slot of the table of jump
 slots 0x2094-0x20EE. <span class="badge disasm" title="0x20D0 LJMP L_3431">disasm e1</span></p>
@@ -1095,7 +1097,7 @@ slots 0x2094-0x20EE. <span class="badge disasm" title="0x20D0 LJMP L_3431">disas
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20D3">
-<h3>20D3 stub_axis_position_lookup</h3>
+<h3>20D3 stub_axis_position_lookup <a class="tocode" href="code.html#a-20D3">full code</a></h3>
 <p>Entry stub: continues in 3563, the axis search without a data fetch. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-3000.html#r-3563">0x3563</a>, the search on a table axis without a data read. It is one slot of the
 table of jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x20D3 LJMP L_3563">disasm e1</span></p>
@@ -1126,7 +1128,7 @@ table of jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x20D3 LJMP
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="d-20D6">
-<h3>20D6 stub_20d6_unused</h3>
+<h3>20D6 stub_20d6_unused <a class="tocode" href="code.html#a-20D6">full code</a></h3>
 <p>Bytes E7 35 15 = LJMP 360E: a slot of the mask-ROM stub table that no instruction or table reaches, so the recursive-descent listing keeps it as data. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Three bytes E7h 35h 15h in the table of jump slots. Read as an instruction they are a long jump to 360Eh,
 the second instruction of the filter entry <a class="addr" href="prog-3000.html#r-360B">0x360B</a>. No call, jump or table of the listing leads to these three
@@ -1148,7 +1150,7 @@ bytes, so the listing keeps them as data. <span class="badge disasm" title="0x20
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20D9">
-<h3>20D9 stub_lowpass16_to_word</h3>
+<h3>20D9 stub_lowpass16_to_word <a class="tocode" href="code.html#a-20D9">full code</a></h3>
 <p>Entry stub: continues in 3606, one step of the 16-bit smoothing filter towards a word target. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-3000.html#r-3606">0x3606</a>, one step of the 16-bit smoothing filter with a word target. It is one
 slot of the table of jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x20D9 LJMP L_3606">disasm e1</span></p>
@@ -1178,7 +1180,7 @@ slot of the table of jump slots 0x2094-0x20EE. <span class="badge disasm" title=
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20DC">
-<h3>20DC stub_lowpass16_to_byte_n</h3>
+<h3>20DC stub_lowpass16_to_byte_n <a class="tocode" href="code.html#a-20DC">full code</a></h3>
 <p>Entry stub: continues in 360B, the 16-bit smoothing filter towards a byte target for R57 steps. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-3000.html#r-360B">0x360B</a>, several steps of the 16-bit smoothing filter with a byte target. It is
 one slot of the table of jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x20DC LJMP L_360B">disasm e1</span></p>
@@ -1208,7 +1210,7 @@ one slot of the table of jump slots 0x2094-0x20EE. <span class="badge disasm" ti
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20DF">
-<h3>20DF stub_lowpass16_to_byte</h3>
+<h3>20DF stub_lowpass16_to_byte <a class="tocode" href="code.html#a-20DF">full code</a></h3>
 <p>Entry stub: continues in 3603, one step of the 16-bit smoothing filter towards a byte target. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-3000.html#r-3603">0x3603</a>, one step of the 16-bit smoothing filter with a byte target. It is one
 slot of the table of jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x20DF LJMP L_3603">disasm e1</span></p>
@@ -1239,7 +1241,7 @@ slot of the table of jump slots 0x2094-0x20EE. <span class="badge disasm" title=
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20E2">
-<h3>20E2 stub_lowpass32_to_word_n</h3>
+<h3>20E2 stub_lowpass32_to_word_n <a class="tocode" href="code.html#a-20E2">full code</a></h3>
 <p>Entry stub: continues in 3648, the slow 32-bit smoothing filter towards a word target for R57 steps. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-3000.html#r-3648">0x3648</a>, several steps of the 32-bit smoothing filter with a word target. It is
 one slot of the table of jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x20E2 LJMP L_3648">disasm e1</span></p>
@@ -1267,7 +1269,7 @@ one slot of the table of jump slots 0x2094-0x20EE. <span class="badge disasm" ti
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="d-20E5">
-<h3>20E5 stub_20e5_unused</h3>
+<h3>20E5 stub_20e5_unused <a class="tocode" href="code.html#a-20E5">full code</a></h3>
 <p>Bytes E7 58 15 = LJMP 3640: unreached stub slot, as stub_20d6_unused. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Three bytes E7h 58h 15h in the table of jump slots. Read as an instruction they are a long jump to 3640h,
 the second instruction of the filter entry <a class="addr" href="prog-3000.html#r-363D">0x363D</a>. No call, jump or table of the listing leads to these three
@@ -1289,7 +1291,7 @@ bytes, so the listing keeps them as data. <span class="badge disasm" title="0x20
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20E8">
-<h3>20E8 stub_lowpass32_to_byte_n</h3>
+<h3>20E8 stub_lowpass32_to_byte_n <a class="tocode" href="code.html#a-20E8">full code</a></h3>
 <p>Entry stub: continues in 3645, the slow 32-bit smoothing filter towards a byte target for R57 steps. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-3000.html#r-3645">0x3645</a>, several steps of the 32-bit smoothing filter with a byte target. It is
 one slot of the table of jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x20E8 LJMP L_3645">disasm e1</span></p>
@@ -1320,7 +1322,7 @@ one slot of the table of jump slots 0x2094-0x20EE. <span class="badge disasm" ti
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20EB">
-<h3>20EB stub_lowpass32_to_byte</h3>
+<h3>20EB stub_lowpass32_to_byte <a class="tocode" href="code.html#a-20EB">full code</a></h3>
 <p>Entry stub: continues in 363D, one step of the slow 32-bit smoothing filter towards a byte target. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-3000.html#r-363D">0x363D</a>, one step of the 32-bit smoothing filter with a byte target. It is one
 slot of the table of jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x20EB LJMP L_363D">disasm e1</span></p>
@@ -1353,7 +1355,7 @@ slot of the table of jump slots 0x2094-0x20EE. <span class="badge disasm" title=
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20EE">
-<h3>20EE stub_housekeeping_task</h3>
+<h3>20EE stub_housekeeping_task <a class="tocode" href="code.html#a-20EE">full code</a></h3>
 <p>Entry stub: continues in the 10 ms housekeeping task 3C1B (called through 41A8 from the wait loop). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="prog-3000.html#r-3C1B">0x3C1B</a>, the task of the wait loop. It is one slot of the table of jump slots
 0x2094-0x20EE. <span class="badge disasm" title="0x20EE LJMP L_3C1B">disasm e1</span></p>
@@ -1382,7 +1384,7 @@ slot of the table of jump slots 0x2094-0x20EE. <span class="badge disasm" title=
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-20F1">
-<h3>20F1 eprom_program</h3>
+<h3>20F1 eprom_program <a class="tocode" href="code.html#a-20F1">full code</a></h3>
 <p>Writes a block of bytes into the program memory over the diagnostic link: checks that the write latch works, switches the programming voltage on through PORT1, gives each byte up to 25 programming pulses, then reads everything back and compares. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Writes a few bytes into the EPROM and checks them. The caller passes three words on the stack: the number of
 bytes, the destination address and the address of the source bytes; ten more stack bytes are filled here from
@@ -1461,7 +1463,7 @@ ran. <span class="badge disasm" title="coverage_run2_623.csv rows 211F-2127, 218
 <ul><li>Cells reached through a pointer register (29 operands): not derived.</li><li>What the latch at <a class="addr" href="../map/#/v/1FFE">0x1FFE</a> and bits 2 and 3 of port 1 switch on the board is unknown: the code shows only the writes and the delays. A programming voltage switched by these lines would fit, but the board was not traced and nothing was measured. Register entry X10.</li></ul>
 </section>
 <section class="entry" id="r-2269">
-<h3>2269 kline_service_gate</h3>
+<h3>2269 kline_service_gate <a class="tocode" href="code.html#a-2269">full code</a></h3>
 <p>Gate for the serial link service during a tester session: calls it only when a session is active, the serial interrupt is not enabled and a serial event is waiting. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> A gate of three tests in front of the serial link service <a class="addr" href="#r-2273">0x2273</a>. It goes on into the service only when RCA
 bit 0 is set (a slow session is open), bit 6 of the interrupt mask is clear (the serial interrupt is off) and
@@ -1497,7 +1499,7 @@ masked. <span class="badge disasm" title="0x4E80 CLRB INT_MASK; 0x4E94 LCALL S_2
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-2273">
-<h3>2273 kline_link_service</h3>
+<h3>2273 kline_link_service <a class="tocode" href="code.html#a-2273">full code</a></h3>
 <p>Serves the serial link, one call at a time: in a tester session it runs the block protocol state machine; without a session it listens for a start byte and also serves a fast RAM read-out stream. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One step of the serial link per call. In a slow session (RCA bit 0 set) it copies a waiting serial status
 into RA0, calls <a class="addr" href="#r-23FB">0x23FB</a>, which puts the twelve override bytes and the stream pointer list back to their rest
@@ -1583,7 +1585,7 @@ a tester, with the engine stopped and at idle, on a power-up RAM filled with FFh
 <ul><li>Cells reached through a pointer register (3 operands): not derived.</li><li>What the bytes sent in fast mode are used for outside the control unit is unknown; the code shows a stream of up to eight RAM bytes per request and nothing about its receiver. Register entry X12.</li></ul>
 </section>
 <section class="entry" id="r-2332">
-<h3>2332 ram_stream_start</h3>
+<h3>2332 ram_stream_start <a class="tocode" href="code.html#a-2332">full code</a></h3>
 <p>Starts the fast RAM read-out stream: sets the throttle flag, checks the engine is slow enough and sends the first byte from the pointer list. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Starts one run of the fast-mode stream, or holds it back. When the stream was not released by the tester
 (RC9 bit 1 clear) and the engine-speed word <a class="addr" href="../map/#/v/14CC">0x14CC</a> is at or above the word at 0x40B2 (1440), it only sets
@@ -1648,7 +1650,7 @@ fast mode and the engine stopped; the block 0x234C-0x2350 runs in the same dialo
 <ul><li>Cells reached through a pointer register (2 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-2382">
-<h3>2382 serial_link_reset</h3>
+<h3>2382 serial_link_reset <a class="tocode" href="code.html#a-2382">full code</a></h3>
 <p>Puts the serial port back into its default state and drops the current link. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Drops the serial link and puts the port into its rest state. It calls <a class="addr" href="#r-23FB">0x23FB</a> (override bytes and stream list
 to rest), writes the two bytes 00h and 80h to the bit-rate register and 1Bh to the serial control register,
@@ -1710,7 +1712,7 @@ set; with the handbook formula and the 12 MHz crystal of the documents that woul
 but the crystal frequency is document-level. Car check D02.</li></ul>
 </section>
 <section class="entry" id="r-23AF">
-<h3>23AF serial_session_start</h3>
+<h3>23AF serial_session_start <a class="tocode" href="code.html#a-23AF">full code</a></h3>
 <p>Opens a tester session: switches the serial port to the session baud setting and prepares the block protocol to answer with the start-up bytes. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Opens a slow session on the serial port. It switches the serial interrupt off, writes 12h and 80h to the
 bit-rate register and 1Bh to the serial control register, clears RCA bits 1 and 6 and the output-test code
@@ -1767,7 +1769,7 @@ set; with the handbook formula and the 12 MHz crystal of the documents that woul
 second, but the crystal frequency is document-level. Car check D02.</li></ul>
 </section>
 <section class="entry" id="r-23FB">
-<h3>23FB override_block_reset</h3>
+<h3>23FB override_block_reset <a class="tocode" href="code.html#a-23FB">full code</a></h3>
 <p>Puts the live-tuning override bytes (global spark, fuel, injection phase, idle and per-cylinder spark offsets) back to neutral and empties the RAM stream pointer list. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> Puts two small RAM areas back to their rest values. The twelve override bytes: <a class="addr" href="../map/#/v/13C4">0x13C4</a> gets the byte at
@@ -1813,7 +1815,7 @@ they can differ from rest only in fast mode, where the write command 02 fills th
 <ul><li>Cells reached through a pointer register (6 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-242A">
-<h3>242A serial_state_dispatch</h3>
+<h3>242A serial_state_dispatch <a class="tocode" href="code.html#a-242A">full code</a></h3>
 <p>Runs one step of the serial block protocol, chosen by the state byte 1401h. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One step of the block protocol, chosen by the state byte <a class="addr" href="../map/#/v/1401">0x1401</a>. State 0: a complete block is waiting, go to
 the command dispatch <a class="addr" href="#r-25EF">0x25EF</a>. State 1: send the next byte of the reply. State 2: wait for the echo of the byte
@@ -1890,7 +1892,7 @@ if not, the negative reply <a class="addr" href="#r-2A04">0x2A04</a>. <span clas
 <ul><li>Cells reached through a pointer register (3 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-2468">
-<h3>2468 serial_tx_next_byte</h3>
+<h3>2468 serial_tx_next_byte <a class="tocode" href="code.html#a-2468">full code</a></h3>
 <p>Sends one byte: loads the next byte of the reply buffer into the serial port. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Sends one byte, if one is due. With RCA bit 1 clear it returns at once. Otherwise it writes the send setting
 to the serial control register (the byte at 0x40A3, 11h, in a slow session; the byte at 0x409F, 13h, in fast
@@ -1940,7 +1942,7 @@ return. <span class="badge disasm" title="0x24C4 ORB RCA, #02h; 0x24C7 SJMP L_24
 <ul><li>Cells reached through a pointer register (1 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-24C9">
-<h3>24C9 serial_state_wait_echo</h3>
+<h3>24C9 serial_state_wait_echo <a class="tocode" href="code.html#a-24C9">full code</a></h3>
 <p>Waits for the tester to echo the byte just sent, as its complement, and gives up after the retries. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> State 2 of the protocol: waits for the far end to send back the complement of the byte just sent. A byte
 that equals the complement refills the retry counter RDE (the byte at <a class="addr" href="prog-4000.html#d-4098">0x4098</a> plus 1) and returns with the
@@ -1993,7 +1995,7 @@ again), with none left the link is reset (<a class="addr" href="#r-2382">0x2382<
 <ul><li>Cells reached through a pointer register (1 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-252B">
-<h3>252B serial_state_rx_length</h3>
+<h3>252B serial_state_rx_length <a class="tocode" href="code.html#a-252B">full code</a></h3>
 <p>Waits for the first byte of an incoming block (its length), stores it and moves on to the following bytes. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> State 4 of the protocol: waits for the first byte of a block, which is its length. When the byte arrives it
 is stored at <a class="addr" href="../map/#/v/1402">0x1402</a>, the first cell of the receive buffer; the count RDD becomes that byte plus 1, the buffer
@@ -2033,7 +2035,7 @@ down once per call; at zero the link is reset (<a class="addr" href="#r-2382">0x
 <ul><li>Cells reached through a pointer register (1 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-2558">
-<h3>2558 serial_state_rx_next_byte</h3>
+<h3>2558 serial_state_rx_next_byte <a class="tocode" href="code.html#a-2558">full code</a></h3>
 <p>Receives the following bytes of a block and stores them in the block buffer. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> State 5 of the protocol: receives the bytes after the length byte. A received byte is stored in the buffer
 <a class="addr" href="../map/#/v/1402">0x1402</a> at the index R76, the retry counter is refilled and the carry is set; the caller then answers with the
@@ -2089,7 +2091,7 @@ left. <span class="badge disasm" title="0x255B LDB R1C, 1442h; 0x2560 DJNZ R1C, 
 <ul><li>Cells reached through a pointer register (2 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-25EF">
-<h3>25EF diag_cmd_dispatch</h3>
+<h3>25EF diag_cmd_dispatch <a class="tocode" href="code.html#a-25EF">full code</a></h3>
 <p>Runs a complete command block from the tester: finds the title byte in the list at <a class="addr" href="prog-4000.html#d-400E">0x400E</a> and jumps to its handler from the table at <a class="addr" href="prog-3000.html#d-3F6C">0x3F6C</a>. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Runs the command of a complete block. The command byte is the third byte of the block, <a class="addr" href="../map/#/v/1404">0x1404</a>. It is looked
 up in the list of 18 command bytes at <a class="addr" href="prog-4000.html#d-400E">0x400E</a>; its position selects one of the 18 handler addresses in the
@@ -2171,7 +2173,7 @@ slow session the first pass after the wake-up finds the command byte FFh, put th
 <ul><li>Cells reached through a pointer register (5 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-2646">
-<h3>2646 diag_cmd_init_keywords</h3>
+<h3>2646 diag_cmd_init_keywords <a class="tocode" href="code.html#a-2646">full code</a></h3>
 <p>Start-up handshake after a session was opened: sends the synchronisation byte and the two key bytes, each one answered by the tester's complement, then goes to the normal command wait. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> The start handshake of a slow session, run as the handler of the command byte FFh. The send pointer R78
 tells how far it is. At <a class="addr" href="../map/#/v/1422">0x1422</a>: wait until the delay counter <a class="addr" href="../map/#/v/1442">0x1442</a> has run down, then put the three bytes
@@ -2247,7 +2249,7 @@ command would land here too. <span class="badge disasm" title="0x3F8E: word 2646
 <ul><li>Cells reached through a pointer register (4 operands): not derived.</li><li>What the three bytes 55h, 00h and 81h mean to the far end is unknown from the code; that the first is a pattern for measuring the bit rate and the other two name the protocol is the usual reading of such a handshake and is document-level. Register entry X12.</li></ul>
 </section>
 <section class="entry" id="r-26F5">
-<h3>26F5 diag_cmd_ident</h3>
+<h3>26F5 diag_cmd_ident <a class="tocode" href="code.html#a-26F5">full code</a></h3>
 <p>Tester command 00 (ident): starts the multi-part reply with the ident texts (Bosch part number, Bosch software number, BMW part number, BMW software number, date). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Handler of command 00, the identification. Two instructions: the part counter <a class="addr" href="../map/#/v/1445">0x1445</a> is cleared and the
 continuation number RDF is set to 1; then the code runs on into <a class="addr" href="#r-26FD">0x26FD</a>, which sends the first part.
@@ -2282,7 +2284,7 @@ into the command byte itself, so this is the first command to run after every wa
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-26FD">
-<h3>26FD diag_cmd_ident_next</h3>
+<h3>26FD diag_cmd_ident_next <a class="tocode" href="code.html#a-26FD">full code</a></h3>
 <p>Sends the next ident part after the tester acknowledged the previous one (continuation of command 00). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Sends one part of the identification per call, five parts in all. Part n copies a field of the
 identification area of the EPROM into a reply with the title byte F6h: 10 bytes from <a class="addr" href="../map/#/c/FE45">0xFE45</a>, 10 from <a class="addr" href="../map/#/c/FE4F">0xFE4F</a>,
@@ -2340,7 +2342,7 @@ From then on the protocol waits 5 calls for an echo instead of 20. <span class="
 not printed here. Car check H04.</li></ul>
 </section>
 <section class="entry" id="r-277C">
-<h3>277C diag_cmd_status_0b</h3>
+<h3>277C diag_cmd_status_0b <a class="tocode" href="code.html#a-277C">full code</a></h3>
 <p>Tester command 0B: sends a four-part reply built from the EPROM descriptor position and the pointer words in the EPROM tail. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Handler of command 0B. Two instructions: the part counter <a class="addr" href="../map/#/v/1445">0x1445</a> is cleared and the continuation number RDF
 is set to 2; then the code runs on into <a class="addr" href="#r-2784">0x2784</a>, which sends the first part. <span class="badge disasm" title="0x277C STB ZERO_REG, 1445h; 0x2781 LDB RDF, #02h; 0x2784 LCALL S_412C">disasm e1</span></p>
@@ -2373,7 +2375,7 @@ is set to 2; then the code runs on into <a class="addr" href="#r-2784">0x2784</a
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-2784">
-<h3>2784 diag_cmd_status_0b_next</h3>
+<h3>2784 diag_cmd_status_0b_next <a class="tocode" href="code.html#a-2784">full code</a></h3>
 <p>Sends the next part of the 0B reply after an acknowledge (continuation, RDF = 2). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Sends one part per call of a four-part reply with the title byte FAh, built from the active calibration
 record and from addresses of the identification area. It first runs the record search again (<a class="addr" href="prog-4000.html#r-412C">0x412C</a>), so the
@@ -2433,7 +2435,7 @@ the plain acknowledge follows. <span class="badge disasm" title="0x279D LDB R1D,
 <ul><li>Cells reached through a pointer register (28 operands): not derived.</li><li>What the far end does with these addresses is unknown. The program itself passes them on and never reads the fields behind them; their content is not printed here. Register entry X12.</li></ul>
 </section>
 <section class="entry" id="r-287E">
-<h3>287E diag_cmd_read_faults</h3>
+<h3>287E diag_cmd_read_faults <a class="tocode" href="code.html#a-287E">full code</a></h3>
 <p>Tester command 07: sends the stored fault records, one record per block (continued on acknowledge), or an empty record when the fault memory is empty. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Handler of command 07, the read-out of the fault memory. Three instructions: the record counter <a class="addr" href="../map/#/v/1445">0x1445</a> is
 cleared, the continuation number RDF is set to 3 and RB9 bit 3 (a record was sent) is cleared; then the code
@@ -2468,7 +2470,7 @@ runs on into <a class="addr" href="#r-2889">0x2889</a>. <span class="badge disas
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-2889">
-<h3>2889 diag_cmd_read_faults_next</h3>
+<h3>2889 diag_cmd_read_faults_next <a class="tocode" href="code.html#a-2889">full code</a></h3>
 <p>Sends the next fault record after an acknowledge (continuation of command 07, RDF = 3). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Sends one stored fault record per call, with the title byte FCh. The fault memory starts at <a class="addr" href="../map/#/v/1038">0x1038</a> and has
 six bytes per record; the word <a class="addr" href="../map/#/v/11DC">0x11DC</a> points behind the last one. Records whose second byte has bit 5 clear
@@ -2524,7 +2526,7 @@ of the engine speed: the read-out also works with the engine running. <span clas
 store a fault, which lie outside this address range. Car check D03.</li></ul>
 </section>
 <section class="entry" id="r-2909">
-<h3>2909 diag_cmd_clear_faults</h3>
+<h3>2909 diag_cmd_clear_faults <a class="tocode" href="code.html#a-2909">full code</a></h3>
 <p>Tester command 05: erases the fault memory. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Handler of command 05: empties the fault memory. It sets the end pointer <a class="addr" href="../map/#/v/11DC">0x11DC</a> back to the start <a class="addr" href="../map/#/v/1038">0x1038</a>,
 calls <a class="addr" href="prog-8000.html#r-84AC">0x84AC</a> and <a class="addr" href="prog-6000.html#r-6FA2">0x6FA2</a> through their slots, and sends the plain acknowledge. There is no test of the engine
@@ -2561,7 +2563,7 @@ blink-code input clears the memory without a tester. <span class="badge disasm" 
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-291C">
-<h3>291C diag_cmd_actuator_test</h3>
+<h3>291C diag_cmd_actuator_test <a class="tocode" href="code.html#a-291C">full code</a></h3>
 <p>Tester command 04: selects an actuator test by its code, only with the engine stopped. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Handler of command 04: asks for an output test. It is refused with the negative reply unless the
 engine-speed word <a class="addr" href="../map/#/v/14CC">0x14CC</a> is zero. Otherwise RCA bit 6 is set, the data byte <a class="addr" href="bits.html#v-1405">0x1405</a> is stored as the test
@@ -2603,7 +2605,7 @@ than 09 is dispatched (0x2601-0x260B) or the link is reset (0x239C-0x23A9); both
 this address range. Car check D03.</li></ul>
 </section>
 <section class="entry" id="r-2936">
-<h3>2936 diag_cmd_read_adc</h3>
+<h3>2936 diag_cmd_read_adc <a class="tocode" href="code.html#a-2936">full code</a></h3>
 <p>Tester command 08: starts one analog-to-digital conversion on the requested channel and sends the 10-bit result. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Handler of command 08: makes one analog-to-digital conversion and sends the 10-bit result with the title
 byte FBh. The data byte <a class="addr" href="bits.html#v-1405">0x1405</a> is the channel number of the request. Numbers 0 to 5 take their command byte
@@ -2672,7 +2674,7 @@ tester and the engine stopped. <span class="badge disasm" title="0x3F7E: word 29
 <ul><li>Cells reached through a pointer register (4 operands): not derived.</li><li>Which signal is wired to each converter input, and what the three low bits of the latch <a class="addr" href="../map/#/v/08FE">0x08FE</a> select, is unknown from this routine; the board was not traced for this text. Register entry X11.</li></ul>
 </section>
 <section class="entry" id="r-29D7">
-<h3>29D7 diag_reply_ack</h3>
+<h3>29D7 diag_reply_ack <a class="tocode" href="code.html#a-29D7">full code</a></h3>
 <p><b>What it does.</b> Sends the plain acknowledge: a reply of length 3 with the title byte 09h and no data. The continuation
 number RDF is cleared first. <span class="badge disasm" title="0x29D7 CLRB RDF; 0x29EB LDB R1C, #03h; 0x29EE STB R1C, 1422h; 0x29F3 LDB R1C, 4018h; 0x29F8 STB R1C, 1424h; 0x29FD LD R78, #1425h; 0x2A01 LJMP L_2E81; byte at 0x4018 = 09h">disasm e1</span></p>
 <p>Sends the acknowledge reply (3 bytes: length, counter, title 09). Title 09 from the tester also lands here. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -2729,7 +2731,7 @@ from the far end with nothing to continue is answered with an acknowledge. <span
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-2A04">
-<h3>2A04 diag_reply_nak</h3>
+<h3>2A04 diag_reply_nak <a class="tocode" href="code.html#a-2A04">full code</a></h3>
 <p>Sends the negative reply (title 0A, with the message counter) for a command that is refused or unknown. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Sends the negative reply: length 4, the title byte 0Ah, and as its one data byte the block counter <a class="addr" href="../map/#/v/1400">0x1400</a>.
 <span class="badge disasm" title="0x2A04 LDB R1C, #04h; 0x2A07 STB R1C, 1422h; 0x2A0C LDB R1C, 4019h; 0x2A11 STB R1C, 1424h; 0x2A16 LDB R1C, 1400h; 0x2A1B STB R1C, 1425h; 0x2A20 LD R78, #1426h; 0x2A24 LJMP L_2E81; byte at 0x4019 = 0Ah">disasm e1</span></p>
@@ -2781,7 +2783,7 @@ list (0x261F), and by the protocol step for a block with the wrong counter or th
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-2A27">
-<h3>2A27 diag_cmd_write_memory</h3>
+<h3>2A27 diag_cmd_write_memory <a class="tocode" href="code.html#a-2A27">full code</a></h3>
 <p>Tester command 02: writes bytes into memory. Needs the key byte 53h in front; in a session it writes any address above 0x19 and the output ports; without a session it only writes the live-tuning override bytes. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Handler of command 02: writes bytes into memory. The block must carry 53h as its first data byte, then a
 count from 1 to 18h, then the address (high byte first), then the data; anything else gets the negative
@@ -2887,7 +2889,7 @@ ignition event code at 0x3F1E, and that its bits drive the ignition output stage
 check C01.</li></ul>
 </section>
 <section class="entry" id="r-2B45">
-<h3>2B45 diag_cmd_read_ram</h3>
+<h3>2B45 diag_cmd_read_ram <a class="tocode" href="code.html#a-2B45">full code</a></h3>
 <p><b>What it does.</b> Handler of command 01: reads memory. In a slow session it sends up to 29 bytes (a count of 0 is taken as 1,
 a count above 1Dh as 1Dh) from the address in the block, with the title byte FEh. Bytes at the addresses 0
 to 5, 11h to 17h and 0480h are not read; FFh is sent in their place. Every other address is read, the ROM
@@ -2948,7 +2950,7 @@ stream pointer list from the same block (0x22CA). <span class="badge disasm" tit
 <ul><li>Cells reached through a pointer register (2 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-2BAF">
-<h3>2BAF diag_cmd_read_rom</h3>
+<h3>2BAF diag_cmd_read_rom <a class="tocode" href="code.html#a-2BAF">full code</a></h3>
 <p><b>What it does.</b> Handler of command 03: reads memory like command 01, with the title byte FDh and a narrower rule for what is
 left out: bytes at addresses below 18h and at 0480h are sent as FFh. The count is limited the same way (1
 to 29 bytes). <span class="badge disasm" title="0x2BAF CLRB RDF; 0x2BB1 LDB R1D, 4021h; 0x2BB6 STB R1D, 1424h; 0x2BCE ADDB R1C, ZERO_REG, 1405h; 0x2BD4 JNE L_2BD8; 0x2BD6 INCB R1C; 0x2BD8 CMPB R1C, #1Dh; 0x2BDB JNH L_2BE0; 0x2BDD LDB R1C, #1Dh; 0x2BE0 ADDB R1D, R1C, #03h; 0x2BE4 STB R1D, 1422h; 0x2BE9 LD R78, #1425h; 0x2BED LDB R1F, 1406h; 0x2BF2 LDB R1E, 1407h; 0x2BF7 LDB R1D, #FFh; 0x2BFA CMP R1E, #0480h; 0x2BFE JE L_2C09; 0x2C00 CMP R1E, #0018h; 0x2C04 JNC L_2C09; 0x2C06 LDB R1D, [R1E]; 0x2C09 INC R1E; 0x2C0B STB R1D, [R78]+; 0x2C0E DJNZ R1C, L_2BF7; 0x2C11 SJMP L_2E81; byte at 0x4021 = FDh">disasm e1</span></p>
@@ -3002,7 +3004,7 @@ from <a class="addr" href="prog-4000.html#d-4002">0x4002</a> on. <span class="ba
 <ul><li>Cells reached through a pointer register (2 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-2C13">
-<h3>2C13 diag_cmd_program_bytes</h3>
+<h3>2C13 diag_cmd_program_bytes <a class="tocode" href="code.html#a-2C13">full code</a></h3>
 <p>Tester command 0C: programs up to 25 bytes into blank locations of the program memory, only with the engine stopped. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Handler of command 0C: programs up to 25 bytes into blank EPROM cells. It is refused with the negative reply
 when the engine-speed word <a class="addr" href="../map/#/v/14CC">0x14CC</a> is not zero and when the count is 0 or above 19h. The start address must lie
@@ -3087,7 +3089,7 @@ simulated board cannot be programmed: the refusal blocks and the success block 0
 <ul><li>Cells reached through a pointer register (3 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-2D02">
-<h3>2D02 diag_cmd_co_adjust</h3>
+<h3>2D02 diag_cmd_co_adjust <a class="tocode" href="code.html#a-2D02">full code</a></h3>
 <p>Tester command 22: sets a new CO trim value (temporary until it is programmed), under conditions on the engine state. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Handler of command 22: takes a new value for the one-byte adjustment that is kept in the list at <a class="addr" href="atlas.html#a-FE8C">0xFE8C</a>,
 for use until it is programmed. The two marker words <a class="addr" href="../map/#/v/12E6">0x12E6</a> and <a class="addr" href="../map/#/v/12EA">0x12EA</a> are cleared first, in every case.
@@ -3148,7 +3150,7 @@ the command asks for a warm engine at idle. <span class="badge disasm" title="0x
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-2D5A">
-<h3>2D5A diag_cmd_co_read</h3>
+<h3>2D5A diag_cmd_co_read <a class="tocode" href="code.html#a-2D5A">full code</a></h3>
 <p>Tester command 21: sends the current CO trim value and the number of free cells left in the EPROM list. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Handler of command 21: reports the adjustment byte. It is refused with the negative reply when bit 2 of the
 switch byte <a class="addr" href="cal-lambda.html#c-D00B">0xD00B</a> is set, and when the list at <a class="addr" href="atlas.html#a-FE8C">0xFE8C</a> holds no entry at all. Otherwise the reply (title
@@ -3207,7 +3209,7 @@ equal to <a class="addr" href="../map/#/v/12E9">0x12E9</a>); otherwise the newes
 <ul><li>Cells reached through a pointer register (1 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-2DBC">
-<h3>2DBC diag_cmd_co_program</h3>
+<h3>2DBC diag_cmd_co_program <a class="tocode" href="code.html#a-2DBC">full code</a></h3>
 <p>Tester command 23: stores the adjusted CO trim value permanently by programming it into the next free cell of the EPROM list. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Handler of command 23: programs the waiting adjustment byte into the next free cell of the list at <a class="addr" href="atlas.html#a-FE8C">0xFE8C</a>.
 It is refused with the negative reply when the engine-speed word <a class="addr" href="../map/#/v/14CC">0x14CC</a> is not zero. A full list gives the
@@ -3273,7 +3275,7 @@ markers are set only by command 22, which the stock data refuses: the answer is 
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-2E46">
-<h3>2E46 diag_cmd_checksum_report</h3>
+<h3>2E46 diag_cmd_checksum_report <a class="tocode" href="code.html#a-2E46">full code</a></h3>
 <p>Tester command 2D: runs the ROM checksum and sends its result bytes. Only with the engine stopped. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Handler of command 2D: runs the checksum routine <a class="addr" href="prog-3000.html#r-3C66">0x3C66</a> and reports what it found. It is refused with the
 negative reply when the engine-speed word <a class="addr" href="../map/#/v/14CC">0x14CC</a> is not zero. The reply (title byte E5h) carries seven data
@@ -3321,7 +3323,7 @@ calibration, and the sum of 0x2080-0x3FFF. <span class="badge disasm" title="0x2
 <ul><li>Cells reached through a pointer register (9 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-2E81">
-<h3>2E81 diag_reply_send</h3>
+<h3>2E81 diag_reply_send <a class="tocode" href="code.html#a-2E81">full code</a></h3>
 <p>Closes the reply block with the end byte 03, numbers it and starts sending it. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Closes a reply: writes the end byte 03h behind the last data byte, where the send pointer R78 stands, and
 runs on into <a class="addr" href="#r-2E87">0x2E87</a>, which numbers the block and starts sending it. <span class="badge disasm" title="0x2E81 LDB R1C, #03h; 0x2E84 STB R1C, [R78]; 0x2E87 LDB R1C, 1400h">disasm e1</span></p>
@@ -3363,7 +3365,7 @@ runs on into <a class="addr" href="#r-2E87">0x2E87</a>, which numbers the block 
 <ul><li>Cells reached through a pointer register (1 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-2E87">
-<h3>2E87 diag_cmd_repeat_reply</h3>
+<h3>2E87 diag_cmd_repeat_reply <a class="tocode" href="code.html#a-2E87">full code</a></h3>
 <p>Tester title 0A (not acknowledged): sends the last reply block again with a fresh message counter. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Numbers the reply that stands in the buffer <a class="addr" href="../map/#/v/1422">0x1422</a> and starts sending it: the block counter <a class="addr" href="../map/#/v/1400">0x1400</a> is
 increased and copied into the second byte of the reply (<a class="addr" href="../map/#/v/1423">0x1423</a>), the state <a class="addr" href="../map/#/v/1401">0x1401</a> becomes 2, the send
@@ -3405,7 +3407,7 @@ command 0A was received, each complement that was sent back was written to <a cl
 <p>Nothing is recorded as unknown for this entry.</p>
 </section>
 <section class="entry" id="r-2EAA">
-<h3>2EAA serial_interrupt_service</h3>
+<h3>2EAA serial_interrupt_service <a class="tocode" href="code.html#a-2EAA">full code</a></h3>
 <p><b>What it does.</b> The serial interrupt routine. It acts only when bit 5 of the serial status register is set; otherwise it
 returns at once. <span class="badge disasm" title="0x2EAA JBC SP_STAT, 5, L_2EBF; 0x2EBF POPF; 0x2EC0 RET">disasm e1</span></p>
 <p>Serial port interrupt: feeds the RAM stream (next byte from the pointer list) or, when nothing is streaming, switches the serial interrupt off again. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
@@ -3455,7 +3457,7 @@ interrupt is switched on at 0x2370 (stream start) and at 0x2483 (a byte sent). <
 <ul><li>Cells reached through a pointer register (4 operands): not derived.</li><li>That bit 5 of the status register means "the send buffer is free" is unknown from the code; it is the reading of the CPU handbook and document-level. Car check H01.</li></ul>
 </section>
 <section class="entry" id="r-2EDB">
-<h3>2EDB descriptor_walk</h3>
+<h3>2EDB descriptor_walk <a class="tocode" href="code.html#a-2EDB">full code</a></h3>
 <p>At start-up finds which calibration data set is active (original or an EPROM update) by searching the top of the EPROM for the first blank block. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Finds the active calibration record and loads the four base registers from it. The records are 16 bytes
 long and lie one under the other below 0xFE33. The search starts with the block <a class="addr" href="../map/#/c/FE14">0xFE14</a> and steps down 16
@@ -3514,7 +3516,7 @@ the main loop (0x5072), and before each part of the reply to command 0B (<a clas
 <ul><li>Cells reached through a pointer register (9 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-2F38">
-<h3>2F38 co_adjust_list_newest</h3>
+<h3>2F38 co_adjust_list_newest <a class="tocode" href="code.html#a-2F38">full code</a></h3>
 <p>Finds the newest CO trim value in the append-only list at the end of the EPROM. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Finds the newest entry of the adjustment list, the 50 bytes from <a class="addr" href="atlas.html#a-FE8C">0xFE8C</a> to 0xFEBD. It reads the list from
 the top down and stops at the first byte that is not FFh. It returns the address of that byte in R1E and the
@@ -3557,7 +3559,7 @@ in the simulator. <span class="badge disasm" title="0x2D61 JBS R1C, 2, L_2DB9; 0
 <ul><li>Cells reached through a pointer register (1 operands): not derived.</li></ul>
 </section>
 <section class="entry" id="r-2F62">
-<h3>2F62 kline_init_decoder</h3>
+<h3>2F62 kline_init_decoder <a class="tocode" href="code.html#a-2F62">full code</a></h3>
 <p>Called over and over: collects the bits of the tester's wake-up pattern one sample at a time and, when the received address byte equals the ECU address (10h), opens a tester session. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Listens for the wake-up pattern of a tester: one byte sent very slowly on an input line. Each call takes one
 sample of bit 1 of the port <a class="addr" href="bits.html#v-0441">0x0441</a> (the line) and one of bit 1 of the port <a class="addr" href="bits.html#v-0440">0x0440</a> (a second line). While the
@@ -3946,7 +3948,12 @@ task of the wait loop (through the slots <a class="addr" href="prog-4000.html#r-
         var wr = bl[k].wrap.getBoundingClientRect();
         it.h += r.top - wr.top;
       }
-      if (/^H[1-6]$/.test(t)) { it.keep = true; prevHead = e.textContent; }
+      if (/^H[1-6]$/.test(t)) {
+        it.keep = true;
+        var hd = e.cloneNode(true), tc = hd.querySelector('a.tocode');     /* the link to the full code is no part of the title */
+        if (tc) tc.remove();
+        prevHead = hd.textContent.trim();
+      }
       else if (t === 'TABLE') {
         var rows = [];
         for (var b = 0; b < e.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(e.tBodies[b].rows));
