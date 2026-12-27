@@ -12,6 +12,7 @@ a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-
 .badge.car{background:#d6f0d6;border-color:#2e7d32}.badge.sim{background:#d6e6f8;border-color:#1565c0}.badge.disasm{background:#fdf1c7;border-color:#b58900}.badge.unproven{background:#f6d5d5;border-color:#b3261e}
 .foot{margin-top:3em;border-top:1px solid #ccc;font:13px system-ui,sans-serif;color:#555}.stub-note{background:#fff3cd;border:1px solid #e0c36a;padding:.6em 1em}
 @media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
+@media screen and (max-width:760px){figure{overflow-x:auto}figure svg{max-width:none}}
 .pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
 .rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
 @media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
@@ -45,7 +46,7 @@ html.rd main#content,.rd-mbox{width:var(--rd-cw);max-width:none;padding:0;margin
 .rd-wide figure svg{display:block;margin:0 auto}.rd-flow figure{text-align:left}.rd-flow .rd-zoom{overflow:hidden}.rd-flow .rd-zoom>*{transform-origin:0 0}
 .rd-flow .rd-fullp{margin:.2em 0 0;font:calc(var(--rd-fs)*.8125)/1.4 system-ui,sans-serif}
 .rd-flow .rd-over{max-height:var(--rd-bh);overflow:auto}
-.rd-flow .rd-scroll{overflow-x:auto;max-width:100%}.rd-flow .rd-scroll>*,.rd-flow .rd-over>*{margin:0}
+.rd-flow .rd-scroll{overflow-x:auto;max-width:100%;touch-action:pan-x pan-y}.rd-flow .rd-figscroll{overflow:auto;box-sizing:border-box}.rd-flow .rd-figscroll>svg{display:block}.rd-flow .rd-scroll>*,.rd-flow .rd-over>*{margin:0}
 .rd-flow .rd-blank{margin-top:40%!important;text-align:center;font-style:italic;color:#777}
 .rd-book{flex:1;display:flex;flex-direction:column;min-height:0;font:13px/1.3 system-ui,sans-serif}
 .rd-bar{flex:none;display:flex;align-items:center;gap:8px;padding:4px 12px;background:#e2e2d8;border-bottom:1px solid #c8c4b6}
@@ -99,7 +100,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="prog-7000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary.</div><p class="rev-stamp"><span>Last updated 26 December 2026, revision 6. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="prog-7000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 7. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -122,7 +123,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="16-how-the-proofs-were-made.html">16. How the proofs were made</a>
 <a href="17-other-versions.html">17. The other software versions</a>
 <a href="18-open-questions.html">18. Open questions</a>
-<a class="stub" href="glossary.html">Glossary</a>
+<a href="glossary.html">Glossary</a>
 <h2>Part II: Calibration reference</h2>
 <a href="cal-index.html">Calibration reference</a>
 <a href="cal-fuel.html">Calibration reference: fuel (part 1 of 4)</a>
@@ -167,6 +168,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="appendix-e.html">Appendix E: Car checks</a>
 <a href="atlas.html">Appendix F: ROM atlas</a>
 <a href="bits.html">Appendix G: Bit tables</a>
+<a href="pinouts.html">Appendix H: Connector pinouts</a>
 <a href="revision-history.html">Revision history</a>
 <h2>Site</h2><a href="../">BROtronic app</a><a href="../map/">System map</a></nav><main id="content">
 <h1>Program 7000-7FFF</h1>
@@ -434,7 +436,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </section>
 <section class="entry" id="r-7202">
 <h3>7202 outchk1_seq_a_group_check</h3>
-<p>Sequence A, step 4: if PORT1.4 is still low with all four lines high, stores the group fault 0x64 ('unknown output fault') with type bit 0 and switches to sequence B; otherwise goes on to test the lines one by one. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Sequence A, step 4: if PORT1.4 is still low with all four lines high, stores the group fault 0x64 (the group code of these outputs) with type bit 0 and switches to sequence B; otherwise goes on to test the lines one by one. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Sequence A, group check. Without RBD bit 4 it just advances. With it set and bit 6 of <a class="addr" href="bits.html#v-101C">0x101C</a> clear, it stores the record with code 64h (descriptor <a class="addr" href="cal-diagnosis-2.html#c-D156">0xD156</a>, type 01h; snapshots RD0 and RD5) and sets bit 6 of both <a class="addr" href="bits.html#v-101C">0x101C</a> and <a class="addr" href="bits.html#v-101D">0x101D</a>. Then it sets bit 3 of <a class="addr" href="bits.html#v-1020">0x1020</a>, clears bit 4, and jumps to slot 0x4590 (sequence B). <span class="badge disasm" title="0x7202 JBS RBD, 4, L_7208; 0x720D JBS R26, 6, L_7232; 0x7210 LD R54, 50h[R6A]; 0x7217 ORB R55, #01h; 0x7224 LCALL S_6EFD; 0x7227 ORB R26, #40h; 0x722A ORB R27, #40h; 0x7237 ORB R1C, #08h; 0x723A ANDB R1C, #EFh; 0x7242 LD R1C, #4590h">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>target of an indirect jump</td></tr>
@@ -519,7 +521,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </section>
 <section class="entry" id="r-72A9">
 <h3>72A9 outchk1_seq_b_group_check</h3>
-<p>Sequence B, step 4: if PORT1.5 is still low with all four lines low, stores the group fault 0x64 ('unknown output fault') with type bit 1 and ends the pass; otherwise tests the lines one by one. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Sequence B, step 4: if PORT1.5 is still low with all four lines low, stores the group fault 0x64 (the group code of these outputs) with type bit 1 and ends the pass; otherwise tests the lines one by one. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Sequence B, group check. Without RBD bit 5 it advances. With it set and bit 6 of <a class="addr" href="bits.html#v-101C">0x101C</a> clear, it stores the record with code 64h as type 02h and sets bit 6 of <a class="addr" href="bits.html#v-101C">0x101C</a> but clears bit 6 of <a class="addr" href="bits.html#v-101D">0x101D</a> (A sets both). Then it sets bit 4 of <a class="addr" href="bits.html#v-1020">0x1020</a> and jumps to slot 0x45A4 (pass end <a class="addr" href="#r-7593">0x7593</a>). <span class="badge disasm" title="0x72A9 JBS RBD, 5, L_72AF; 0x72B4 JBS R26, 6, L_72D9; 0x72BE ORB R55, #02h; 0x72CB LCALL S_6EFD; 0x72CE ORB R26, #40h; 0x72D1 ANDB R27, #BFh; 0x72DE ORB R1C, #10h; 0x72E6 LD R1C, #45A4h">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>target of an indirect jump</td></tr>
@@ -784,7 +786,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </section>
 <section class="entry" id="r-7411">
 <h3>7411 injector_stage_fault_manager</h3>
-<p>Turns the injector output-stage status into fault codes: one code per injector, a group code 0x06 when a whole status byte is zero, and heals them when the status is clean again. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Turns the injector output-stage status into fault codes: one code per injector (0x03, 0x1F, 0x04, 0x20, 0x05, 0x21 = one code per injector by documents), a group code 0x06 (the group code of the injectors) when a whole status byte is zero, and heals them when the status is clean again. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> Fault task for the status word <a class="addr" href="../map/#/v/1606">0x1606</a> (that its bits are injector output stages is document-level), entered only by the jump at 0x718C from the idle slot <a class="addr" href="#r-7107">0x7107</a>; its RET ends that pass. It reads the status word <a class="addr" href="../map/#/v/1606">0x1606</a> (also written at 0xAAEB, 0xABDC and at start-up 0x4B9F). Each byte that is not zero is ANDed with its mask byte of <a class="addr" href="../map/#/v/17BC">0x17BC</a> / <a class="addr" href="../map/#/v/17BD">0x17BD</a> (FFFF after <a class="addr" href="#r-70F8">0x70F8</a>). <span class="badge disasm" title="0x7411 LD R1C, 1606h; 0x741E ANDB R1D, 17BDh; 0x7428 ORB R1C, #00h; 0x742B ANDB R1C, 17BCh">disasm e1</span></p>
 <p>Gate: while RB7 bit 5 or RC7 bit 5 is set it stamps <a class="addr" href="../map/#/v/17BA">0x17BA</a> with TIMER2 and clears bit 6 in R27, its copy of <a class="addr" href="bits.html#v-1022">0x1022</a>. With bit 6 of the copy clear it returns until TIMER2 minus the stamp is above 0910h; these returns leave at 0x7461 before the store at 0x7455, so <a class="addr" href="bits.html#v-1022">0x1022</a> itself keeps its bit 6 until the pass that sets the bit again and stores the copy. Then it compares the masked word with the last handled word <a class="addr" href="../map/#/v/127A">0x127A</a> and returns if they are equal. <span class="badge disasm" title="0x7435 JBS RB7, 5, L_743B; 0x7438 JBC RC7, 5, L_7443; 0x743B ST TIMER2, 17BAh; 0x7440 ANDB R27, #BFh; 0x7446 SUB R22, TIMER2, 17BAh; 0x744C CMP R22, #0910h; 0x7450 JNH L_7461; 0x7452 ORB R27, #40h; 0x7455 STB R27, 1022h; 0x745A CMP R1C, 127Ah; 0x7461 SJMP L_7575">disasm e2</span></p>
@@ -1826,7 +1828,7 @@ does not cut an injector. When the bit comes back the fault heals at once. <span
 </section>
 <section class="entry" id="r-78A5">
 <h3>78A5 outchk1_port2_5_pulse_test</h3>
-<p>One-shot check run from the 8086 start-up branch: drives the group-1 lines to a known state, pulses PORT2.5 low and back, and stores fault 0x01 when a PORT1.4/.5 feedback line follows the pulse; heals it otherwise. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>One-shot check run from the 8086 start-up branch: drives the group-1 lines to a known state, pulses PORT2.5 low and back, and stores fault 0x01 when a PORT1.4/.5 feedback line follows the pulse (the record tells that a group-1 output answered a pulse on PORT2.5 it should not follow; by documents, code 0x01 belongs to the fuel pump relay output); heals it otherwise. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> One-shot pulse test of port 2 bit 5, called once from the ignition-off after-run <a class="addr" href="prog-8000.html#r-8086">0x8086</a> (at 0x8128). It returns at once when bit 6 of <a class="addr" href="bits.html#v-101A">0x101A</a> is set. <span class="badge disasm" title="0x8128 LCALL S_78A5; 0x78A5 LDB R1C, 101Ah; 0x78AA JBC R1C, 6, L_78AF; 0x78AD SJMP L_79F3">disasm e1</span></p>
 <p>Otherwise it sets all four group-1 outputs (<a class="addr" href="#r-7A1C">0x7A1C</a>) and sets port 2 bits 1 to 7. Then it clears the outputs that D00C codes off (bits 3, 2, 4, 0 for RA5 bit 1, latch bits 2, 3, 1) and the outputs whose bit is set in <a class="addr" href="bits.html#v-101C">0x101C</a> but clear in <a class="addr" href="bits.html#v-101D">0x101D</a> (bits 0, 2, 3, 4 the same way). <span class="badge disasm" title="0x78AF SCALL S_7A1C; 0x78B1 ORB RA3, #FEh; 0x78B4 STB RA3, PORT2; 0x78B7 LDB R1C, 000Ah[R68]; 0x78BC JBC R1C, 3, L_78C7; 0x78C7 JBC R1C, 2, L_78E1; 0x78E1 JBC R1C, 4, L_78FB; 0x78FB JBC R1C, 0, L_7915; 0x791A NOTB R1F; 0x791C ANDB R1F, R1E">disasm e2</span></p>
 <p>It then samples port 1 three times with <a class="addr" href="#r-79F4">0x79F4</a>: port 2 bit 5 high, low, high again. R1E starts as 30h. After the three samples bit 4 of R1E stays set only if port 1 bit 4 was high, low, high; bit 5 stays set only if port 1 bit 5 was low, high, low. All four outputs are set again (<a class="addr" href="#r-7A1C">0x7A1C</a>). <span class="badge disasm" title="0x797B LDB R1E, #30h; 0x7981 SCALL S_79F4; 0x7983 ANDB RA3, #DFh; 0x7989 SCALL S_79F4; 0x798B ORB RA3, #FEh; 0x7991 DJNZ R21, L_7981; 0x7994 SCALL S_79F4; 0x7996 SCALL S_7A1C">disasm e3</span></p>
@@ -1896,7 +1898,7 @@ does not cut an injector. When the bit comes back the fault heals at once. <span
 <tr><td>79F3</td><td>1</td><td>needs an input or operating state that no run produced</td><td>runs when PORT2 bit 4 = 0 (8086) and entered by call at 8128</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>Cells reached through a pointer register (1 operands): not derived.</li><li>What port 2 bit 5 and the two port 1 bits are connected to on the car is unknown; no test known.</li></ul>
+<ul><li>Cells reached through a pointer register (1 operands): not derived.</li><li>What port 2 bit 5 and the two port 1 bits are connected to on the car is unknown. Register entry X10.</li></ul>
 </section>
 <section class="entry" id="r-79F4">
 <h3>79F4 outchk1_sample_feedback</h3>
@@ -1975,10 +1977,10 @@ does not cut an injector. When the bit comes back the fault heals at once. <span
 </section>
 <section class="entry" id="r-7A5B">
 <h3>7A5B idle_coil_faults_outchk2_task</h3>
-<p>Main-loop task: turns the idle-valve coil status bits into fault codes 0x1D ('idle adjuster opening coil') and 0x02 ('closing coil'), healing them after 25 clean passes, then runs the current step of the group-2 output check (17C4h step list). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Main-loop task: turns the idle-valve coil status bits into fault codes 0x1D (opening winding of the idle valve) and 0x02 (closing winding), healing them after 25 clean passes, then runs the current step of the group-2 output check (17C4h step list). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> Main-loop task with two jobs. First, the status bits 2 to 5 of the byte <a class="addr" href="bits.html#v-101E">0x101E</a>. Bit 2 or bit 3 set (mask 0Ch): zeroes the clean counter <a class="addr" href="../map/#/v/15F2">0x15F2</a> and, unless bit 0 is already set, stores the record with code 1Dh (descriptor <a class="addr" href="cal-diagnosis-2.html#c-D152">0xD152</a>), type 01h when bit 2 is set and 02h when only bit 3 is, with RD0 and RD7 as data, and sets bit 0. Bits 2 and 3 both clear with bit 0 set: counts <a class="addr" href="../map/#/v/15F2">0x15F2</a> up each pass; above 19h it heals the record and clears bit 0. Bit 4 or bit 5 set (mask 30h): zeroes the clean counter <a class="addr" href="../map/#/v/15F4">0x15F4</a> and, unless bit 1 is already set (0x7ADB), stores the record with code 02h (descriptor <a class="addr" href="cal-diagnosis-2.html#c-D154">0xD154</a>), type 01h when bit 4 is set and 02h when only bit 5 is, with RD0 and RD7 as data, and sets bit 1. Bits 4 and 5 both clear with bit 1 set: counts <a class="addr" href="../map/#/v/15F4">0x15F4</a> up each pass; above 19h it heals that record and clears bit 1. <span class="badge disasm" title="0x7A5B LDB R27, 101Eh; 0x7A60 ANDB R1C, R27, #0Ch; 0x7A8E LD R54, 4Ch[R6A]; 0x7A98 ORB R55, #01h; 0x7AAD ORB R27, #01h; 0x7A75 CMPB R1C, #19h; 0x7A7A LDBZE R54, 4Ch[R6A]; 0x7AB0 ANDB R1C, R27, #30h; 0x7ADE LD R54, 4Eh[R6A]; 0x7AFD ORB R27, #02h">disasm e1</span></p>
-<p>Then, with interrupts off, it writes <a class="addr" href="bits.html#v-101E">0x101E</a> back: bits 0 and 1 from here, bits 2 to 7 re-read, bit 6 cleared when bits 0 to 5 are all clear. Bit 2 of <a class="addr" href="bits.html#v-1020">0x1020</a> becomes set when bit 0 or 1 of <a class="addr" href="bits.html#v-101E">0x101E</a> or bit 7 of <a class="addr" href="bits.html#v-101C">0x101C</a> is set, otherwise clear. <span class="badge disasm" title="0x7B00 DI; 0x7B01 ANDB R27, #03h; 0x7B09 ANDB R26, #FCh; 0x7B0F ANDB ZERO_REG, R27, #3Fh; 0x7B15 ANDB R27, #BFh; 0x7B1D EI; 0x7B23 ANDB R1C, #FBh; 0x7B30 JBC R1D, 7, L_7B36; 0x7B33 ORB R1C, #04h">disasm e2</span></p>
+<p>Then, with interrupts off, it writes <a class="addr" href="bits.html#v-101E">0x101E</a> back: bits 0 and 1 from here, bits 2 to 7 read again, bit 6 cleared when bits 0 to 5 are all clear. Bit 2 of <a class="addr" href="bits.html#v-1020">0x1020</a> becomes set when bit 0 or 1 of <a class="addr" href="bits.html#v-101E">0x101E</a> or bit 7 of <a class="addr" href="bits.html#v-101C">0x101C</a> is set, otherwise clear. <span class="badge disasm" title="0x7B00 DI; 0x7B01 ANDB R27, #03h; 0x7B09 ANDB R26, #FCh; 0x7B0F ANDB ZERO_REG, R27, #3Fh; 0x7B15 ANDB R27, #BFh; 0x7B1D EI; 0x7B23 ANDB R1C, #FBh; 0x7B30 JBC R1D, 7, L_7B36; 0x7B33 ORB R1C, #04h">disasm e2</span></p>
 <p>Second, the group-2 output check, driven like <a class="addr" href="#r-7387">0x7387</a> by a step pointer, here <a class="addr" href="../map/#/v/17C4">0x17C4</a> with the step table <a class="addr" href="prog-4000.html#d-4604">0x4604</a> to 0x466A (word <a class="addr" href="../map/#/v/17C8">0x17C8</a> stamps the waits, <a class="addr" href="../map/#/v/17CA">0x17CA</a> is the settle time). With bit 6 of <a class="addr" href="bits.html#v-101A">0x101A</a> set it clears the port-2 counters and RBD bits 6, 7 and sets RBE bits 1, 5 from <a class="addr" href="bits.html#v-101C">0x101C</a> OR D00C and returns. Otherwise a pointer inside the table is dispatched; outside it the pointer is reset to <a class="addr" href="prog-4000.html#d-4604">0x4604</a>. As in <a class="addr" href="#r-7387">0x7387</a> steps chain in one pass until a wait step returns; steps of this check refer to this text. <span class="badge disasm" title="0x7B3B LDB R1C, 101Ah; 0x7B43 SCALL S_7E98; 0x7B51 CMP R1C, #4604h; 0x7B57 CMP R1C, #466Ah; 0x7B5D LD R1C, [R1C]; 0x7B60 BR [R1C]; 0x7B69 LD R1C, #4604h; 0x7B6D ST R1C, 17C4h; 0x7B74 ST R7C, 17C8h">disasm e3</span></p>
 <p>Bits 2 to 5 of <a class="addr" href="bits.html#v-101E">0x101E</a> come from the timer interrupt at <a class="addr" href="prog-a000.html#r-A55A">0xA55A</a>. It reads PORT2 bits 6 and 7 after each switching
 of the two idle-valve outputs; a line that is low in only one of the two output states for eight readings is a
@@ -2299,7 +2301,7 @@ engine runs on other idle fuel and idle spark tables and without lambda control.
 </section>
 <section class="entry" id="r-7C30">
 <h3>7C30 outchk2_seq_p26_group_check</h3>
-<p>PORT2.6 sequence: if the line is still low with both group-2 outputs high, gives both back to normal control (or holds coded-off ones low), stores the group fault 0x65 with type bit 0 and goes to the review; otherwise goes on. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>PORT2.6 sequence: if the line is still low with both group-2 outputs high, gives both back to normal control (or holds coded-off ones low), stores the group fault 0x65 (the group code of output group 2) with type bit 0 and goes to the review; otherwise goes on. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Port-2-bit-6 sequence, group check. Without RBD bit 6 it advances. With it set: releases or holds both outputs (<a class="addr" href="#r-7F47">0x7F47</a>, <a class="addr" href="#r-7F5B">0x7F5B</a>, <a class="addr" href="#r-7F8E">0x7F8E</a>, <a class="addr" href="#r-7FA2">0x7FA2</a>), writes 2233h to <a class="addr" href="../map/#/v/1602">0x1602</a>, clears bit 6 of <a class="addr" href="bits.html#v-101E">0x101E</a> (interrupts off), and stores the group-2 record through <a class="addr" href="#r-7FBC">0x7FBC</a> with bit 6 of <a class="addr" href="bits.html#v-1020">0x1020</a> set (type 01h, see <a class="addr" href="#r-7FBC">0x7FBC</a>). Next slot 0x4640. <span class="badge disasm" title="0x7C30 JBS RBD, 6, L_7C35; 0x7C35 SCALL S_7F47; 0x7C37 SCALL S_7F5B; 0x7C39 SCALL S_7F8E; 0x7C3B SCALL S_7FA2; 0x7C43 LD R1E, #2233h; 0x7C47 ST R1E, 1602h; 0x7C4C ANDB R1C, #BFh; 0x7C5A ORB R24, #40h; 0x7C5D SCALL S_7FBC; 0x7C5F LD R1C, #4640h">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>target of an indirect jump</td></tr>
@@ -3110,7 +3112,7 @@ outputs opposite to each other as in normal drive, 2233h sets both to 1, 0213h b
 </section>
 <section class="entry" id="r-7EB3">
 <h3>7EB3 fault_store_tev_0x24</h3>
-<p>Stores fault 0x24 for the 0421h bit 0 output unless already stored; type bit 0 if 101D.5 is set, else type bit 1; marks it in 101C.5. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Stores fault 0x24 (tank vent valve by documents, not shown by the code) for the 0421h bit 0 output unless already stored; type bit 0 if 101D.5 is set, else type bit 1; marks it in 101C.5. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> Stores the record with code 24h (descriptor <a class="addr" href="cal-diagnosis-2.html#c-D148">0xD148</a>). Returns if bit 5 of R1C (a copy of <a class="addr" href="bits.html#v-101C">0x101C</a>) is set. Otherwise the type is 01h when bit 5 of R1D is set and 02h when it is clear. Snapshots RD0 and RD7. Then it sets bit 5 of <a class="addr" href="bits.html#v-101C">0x101C</a>. <span class="badge disasm" title="0x7EB3 JBS R1C, 5, L_7EE3; 0x7EB6 LD R54, 42h[R6A]; 0x7EC0 JBS R1D, 5, L_7EC6; 0x7EC3 LDBZE R1E, #01h; 0x7EC6 LDB R1E, 40E7h[R1E]; 0x7ECB ORB R55, R1E; 0x7ED8 LCALL S_6EFD; 0x7EDB ORB R1C, #20h; 0x7EDE ST R1C, 101Ch">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -3519,7 +3521,7 @@ outputs opposite to each other as in normal drive, 2233h sets both to 1, 0213h b
 </section>
 <section class="entry" id="r-7FBC">
 <h3>7FBC fault_store_group2_0x65</h3>
-<p>Writes the group-2 line flags (R24) to 1020h and stores the group fault 0x65 unless already stored: type bit 0 when the PORT2.6 flag (R24.6) is set, else type bit 1; marks it in 101C.7. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Writes the group-2 line flags (R24) to 1020h and stores the group fault 0x65 (the group code of output group 2) unless already stored: type bit 0 when the PORT2.6 flag (R24.6) is set, else type bit 1; marks it in 101C.7. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Stores the group-2 record, code 65h (descriptor <a class="addr" href="cal-diagnosis-3.html#c-D176">0xD176</a>). R24 is stored in <a class="addr" href="bits.html#v-1020">0x1020</a> first. It stores only when bit 7 of <a class="addr" href="bits.html#v-101C">0x101C</a> is clear: type 01h when bit 6 of R24 is set, else 02h; snapshots RD0 and RD5; then sets bit 7 of <a class="addr" href="bits.html#v-101C">0x101C</a>. Bit 6 of R24 comes from <a class="addr" href="bits.html#v-1020">0x1020</a> itself, so a set bit 6 gives type 01h even from the port-2-bit-7 sequence. <span class="badge disasm" title="0x7FBC STB R24, 1020h; 0x7FC1 LDB R1C, 101Ch; 0x7FC6 JBS R1C, 7, L_7FF1; 0x7FC9 LD R54, 70h[R6A]; 0x7FD0 ORB R55, #01h; 0x7FD3 JBS R24, 6, L_7FDC; 0x7FD6 ANDB R55, #FEh; 0x7FD9 ORB R55, #02h; 0x7FE1 LDB R57, 00D5h; 0x7FE6 LCALL S_6EFD; 0x7FE9 ORB R1C, #80h">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>called routine</td></tr>
@@ -3558,9 +3560,12 @@ outputs opposite to each other as in normal drive, 2233h sets both to 1, 0213h b
 </section>
 <section class="entry" id="r-7FF2">
 <h3>7FF2 missing_spark_fault_task</h3>
+<p><b>What it does.</b> Decides what happens when sparks are missing: a silent coil gets its own fault code and its cylinder loses its
+fuel. If all six are silent, the program takes the feedback for broken, stores code 015 and cuts nothing.
+<span class="badge disasm" title="0x7FF2 ANDB RE1, #3Fh; 0x7FF5 LDB R26, RE1; 0x7FFD CMPB R26, #3Fh; 0x8002 CLRB R26; 0x8004 JBS R27, 6, L_8031; 0x8007 LD R54, 60h[R6A]; 0x8014 ORB R55, #08h; 0x8017 LCALL S_6EFD; 0x801A ORB R27, #40h; 0x801F JBC R27, 6, L_8031; 0x8026 LCALL S_6F69; 0x802C STB R27, 1018h">disasm e1</span></p>
 <p>Turns the six per-cylinder 'spark missing' flags into faults: if all six are set it clears them and stores fault 015 (no cylinder cut), otherwise it stores one coil fault per flag and remembers it in <a class="addr" href="bits.html#v-1023">0x1023</a>. <span class="badge sim">sim-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
-<p><b>What it does.</b> Missing-spark fault task. It reads the six per-slot flags RE1 bits 0 to 5 (bits 6, 7 masked off) into R26. If all six are set, R26 is treated as zero and the record with code 0Fh (descriptor <a class="addr" href="cal-diagnosis-3.html#c-D166">0xD166</a>) is stored once: type 08h, snapshots RD0 and RD5, with bit 6 of <a class="addr" href="bits.html#v-1018">0x1018</a> set to mark it. RE1 itself is not written back here. If not all six are set and bit 6 of <a class="addr" href="bits.html#v-1018">0x1018</a> is set, that record is healed and the bit cleared. <span class="badge disasm" title="0x7FF2 ANDB RE1, #3Fh; 0x7FF5 LDB R26, RE1; 0x7FFD CMPB R26, #3Fh; 0x8002 CLRB R26; 0x8004 JBS R27, 6, L_8031; 0x8007 LD R54, 60h[R6A]; 0x8014 ORB R55, #08h; 0x8017 LCALL S_6EFD; 0x801A ORB R27, #40h; 0x801F JBC R27, 6, L_8031; 0x8026 LCALL S_6F69; 0x802C STB R27, 1018h">disasm e1</span></p>
+<p>Missing-spark fault task. It reads the six per-slot flags RE1 bits 0 to 5 (bits 6, 7 masked off) into R26. If all six are set, R26 is treated as zero and the record with code 0Fh (descriptor <a class="addr" href="cal-diagnosis-3.html#c-D166">0xD166</a>) is stored once: type 08h, snapshots RD0 and RD5, with bit 6 of <a class="addr" href="bits.html#v-1018">0x1018</a> set to mark it. RE1 itself is not written back here. If not all six are set and bit 6 of <a class="addr" href="bits.html#v-1018">0x1018</a> is set, that record is healed and the bit cleared. <span class="badge disasm" title="0x7FF2 ANDB RE1, #3Fh; 0x7FF5 LDB R26, RE1; 0x7FFD CMPB R26, #3Fh; 0x8002 CLRB R26; 0x8004 JBS R27, 6, L_8031; 0x8007 LD R54, 60h[R6A]; 0x8014 ORB R55, #08h; 0x8017 LCALL S_6EFD; 0x801A ORB R27, #40h; 0x801F JBC R27, 6, L_8031; 0x8026 LCALL S_6F69; 0x802C STB R27, 1018h">disasm e1</span></p>
 <p>Then it compares R26 with the stored bits 0 to 5 of <a class="addr" href="bits.html#v-1023">0x1023</a> and returns if they are equal. For each differing bit, from bit 5 down to bit 0: a set flag stores a record with code from <a class="addr" href="cal-diagnosis-2.html#c-D136">0xD136</a> + 2n (19h, 34h, 18h, 33h, 17h, 32h for n = 0 to 5), type 04h, snapshots RD0 and RD8, and sets the bit in <a class="addr" href="bits.html#v-1023">0x1023</a>; a clear flag heals that record and clears the bit. <a class="addr" href="bits.html#v-1023">0x1023</a> is written at the end (bits 6, 7 dropped). <span class="badge disasm" title="0x8031 LDB R27, 1023h; 0x8036 ANDB R27, #3Fh; 0x803C XORB R1C, R27; 0x803F JE L_8085; 0x805A LD R54, 30h[R24]; 0x805E ANDB ZERO_REG, R26, R1D; 0x806F LDB R57, RD8; 0x8075 ORB R55, #04h; 0x8078 LCALL S_6EFD; 0x8064 LCALL S_6F69; 0x8080 STB R27, 1023h">disasm e2</span></p>
 <p>The all-six path and the per-bit stores ran in the simulator under scenario cov_no_spark_feedback (idle, no spark feedback on the HSI.0 input); the heal of the all-six record did not run. <span class="badge sim" title="coverage run 2, scenario cov_no_spark_feedback: 0x8002-0x801E, 0x8041-0x8084 executed; 0x8022-0x802B did not">sim e3</span></p>
 <p><b>When it runs.</b> Once per main-loop pass, at 0x50D2, right after <a class="addr" href="#r-7387">0x7387</a>. <span class="badge disasm" title="0x50D2 LCALL S_7FF2">disasm e4</span></p>
@@ -3712,14 +3717,21 @@ outputs opposite to each other as in normal drive, 2233h sets both to 1, 0213h b
     return {list: out, total: n - 1};
   }
 
-  /* Figure fit, never split: scaled to a page, or to the spread when clearly larger. */
-  function fitFigure(f, W, W2, H, wide, linkH) {
+  /* Figure fit, never split: scaled to a page, or to the spread when clearly larger. On a narrow page (a phone) a
+     figure that would shrink below MINFIG of its size keeps that size and scrolls in its box, sideways and, when it
+     is higher than the page, up and down; `box` is the height of that box, barH the height of the scroll bar. */
+  var MINFIG = 0.9;
+  function fitFigure(f, W, W2, H, wide, linkH, barH) {
     function s(w, rest) { return Math.max(0.05, Math.min(1, w / f.nw, (H - rest) / f.nh)); }
     var sp = s(W, f.rest), ss = wide ? s(W2, f.rest) : 0;
     var spread = wide && f.nw > W + 1 && (ss > sp * 1.1 || (f.full && ss >= sp && ss > sp + 1e-6));
     var w = spread ? W2 : W, sc = spread ? ss : sp, link = sc < 0.95;
     if (link) sc = s(w, f.rest + linkH);
-    return {s: sc, spread: spread, link: link};
+    if (!wide) {
+      var box = Math.min(f.nh * MINFIG + (barH || 0), H - f.rest - linkH);
+      if (sc < MINFIG - 1e-6 && box > 0.25 * H) return {s: MINFIG, spread: false, link: true, scroll: true, box: box};
+    }
+    return {s: sc, spread: spread, link: link, scroll: false};
   }
 
   /* Page geometry from the stage (the area below the draft banner and the toolbar). */
@@ -4023,9 +4035,9 @@ outputs opposite to each other as in normal drive, 2233h sets both to 1, 0213h b
       var it2 = items[k2], nd2 = nodes[k2];
       if (nd2.thead !== undefined && it2.rows) it2.cont = nd2.thead + contH;
       if (nd2.fig) {
-        var f = nd2.fig, fit = fitFigure(f, g.cw, g.cw2, g.bh, g.wide, linkH);
+        var f = nd2.fig, fit = fitFigure(f, g.cw, g.cw2, g.bh, g.wide, linkH, S.sb);
         nd2.fit = fit;
-        it2.h = f.nh * fit.s + f.rest + (fit.link ? linkH : 0);
+        it2.h = (fit.scroll ? fit.box : f.nh * fit.s) + f.rest + (fit.link ? linkH : 0);
         it2.spread = fit.spread;
       }
       if (nd2.over) it2.h = Math.max(it2.h, g.bh + 1);
@@ -4268,6 +4280,13 @@ outputs opposite to each other as in normal drive, 2233h sets both to 1, 0213h b
       z.appendChild(sv);
       sv.style.transform = 'scale(' + f.s + ')';
       sv.style.width = fi.nw + 'px';
+      sv = z;
+    }
+    if (f.scroll) {
+      var bx = el('div', 'rd-scroll rd-figscroll');
+      bx.style.height = f.box + 'px';
+      sv.parentNode.insertBefore(bx, sv);
+      bx.appendChild(sv);
     }
     if (f.link) {
       var p = el('p', 'rd-fullp'), a = el('a', 'rd-full', 'Open full size');
@@ -4595,7 +4614,8 @@ outputs opposite to each other as in normal drive, 2233h sets both to 1, 0213h b
   });
   var tx = null;
   stage.addEventListener('touchstart', function (e) {
-    tx = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+    var sc = e.target.closest && e.target.closest('.rd-scroll,.rd-over');      /* a box that scrolls sideways keeps the swipe */
+    tx = e.touches.length === 1 && !(sc && sc.scrollWidth > sc.clientWidth + 1) ? [e.touches[0].clientX, e.touches[0].clientY] : null;
   }, {passive: true});
   stage.addEventListener('touchend', function (e) {
     if (!tx || !e.changedTouches.length) return;
