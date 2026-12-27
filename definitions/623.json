@@ -615,7 +615,7 @@
     "1C": {
       "ram": "0x1C",
       "name": "R1C",
-      "description": "Scratch register used almost everywhere. On 404 maps the descriptor 1C is vehicle speed; on 623 maps E65A/E66C use descriptor 1C with idle target copied in (DTS 3.1/3.3).",
+      "description": "Scratch register used almost everywhere. On 404 maps the descriptor 1C is vehicle speed; on 623 maps E65A/E66C use descriptor 1C with the idle target copied in.",
       "scaling": "raw_byte",
       "proof": {
         "level": "unproven",
@@ -789,7 +789,7 @@
         "level": "sim-confirmed",
         "evidence": [
           {"source": "TF", "ref": "§2"},
-          {"source": "MAF", "ref": "§3.1 (BMW SGBD 0.05 ms)"},
+          {"source": "MAF", "ref": "§3.1 (0.05 ms per count, from a document)"},
           {"source": "P00", "ref": "§RD5 and RD6: load"},
           {"source": "P02", "ref": "§1"},
           {"source": "ASM", "ref": "0x9392-0x939F"}
@@ -1635,7 +1635,7 @@
         }
       ],
       "data": {"address": "0xD722", "element": "u8", "rows": 8, "cols": 1, "size_bytes": 8, "stock_raw": "00 26 53 66 73 E7 E7 E7"},
-      "description": "Throttle limit by rpm (compared raw with RCC): the EXIT threshold of the advanced state. At 0x5924-0x592E the table value is loaded and compared on every pass, but it decides the outcome only while the state is already advanced: RCC above it sends the code to path 596F; at or below it the code stays on path 5933 only when RE2.2 is set (0x5930 JBC RE2,2,L_596F jumps to 596F when RE2.2 is clear). So a throttle at or below this value keeps the cam advanced; this agrees with row M075. The name advanced for RE2.2 and the mechanical cam direction are known only from documents, not measured. Map 15: header 0xD718 (D0 08), axis RD0 at D71A (breakpoints 25 28 40 49 76 77 116 117), data D722.",
+      "description": "Throttle limit by rpm (compared raw with RCC): the EXIT threshold of the advanced state. At 0x5924-0x592E the table value is loaded and compared on every pass, but it decides the outcome only while the state is already advanced: RCC above it sends the code to path 596F; at or below it the code stays on path 5933 only when RE2.2 is set (0x5930 JBC RE2,2,L_596F jumps to 596F when RE2.2 is clear). So a throttle at or below this value keeps the cam advanced. The name advanced for RE2.2 and the mechanical cam direction are known only from documents, not measured. Map 15: header 0xD718 (D0 08), axis RD0 at D71A (breakpoints 25 28 40 49 76 77 116 117), data D722.",
       "system": "vanos",
       "category": "VANOS",
       "scaling": "throttle_adc_counts",
@@ -1686,7 +1686,7 @@
         }
       ],
       "data": {"address": "0xD734", "element": "u8", "rows": 8, "cols": 1, "size_bytes": 8, "stock_raw": "00 1A 46 5A 66 DA DA DA"},
-      "description": "Throttle limit by rpm (compared raw with RCC): the ENTRY threshold. At 0x58F4-0x5900 RCC above it (R49 below RCC) skips the entry path; RCC at or below it with the load condition ok takes path 5933, the only table path into path 5933 besides the speed bypass. So throttle above it keeps the cam retarded; this agrees with row M076. The names advanced and retarded for path 5933 / RE2.2 are known only from documents, the cam direction is not measured. Map 16: header 0xD72A (D0 08), axis RD0 at D72C (breakpoints 30 32 42 51 78 79 118 119), data D734.",
+      "description": "Throttle limit by rpm (compared raw with RCC): the ENTRY threshold. At 0x58F4-0x5900 RCC above it (R49 below RCC) skips the entry path; RCC at or below it with the load condition ok takes path 5933, the only table path into path 5933 besides the speed bypass. So throttle above it keeps the cam retarded. The names advanced and retarded for path 5933 / RE2.2 are known only from documents, the cam direction is not measured. Map 16: header 0xD72A (D0 08), axis RD0 at D72C (breakpoints 30 32 42 51 78 79 118 119), data D734.",
       "system": "vanos",
       "category": "VANOS",
       "scaling": "throttle_adc_counts",
@@ -1839,7 +1839,7 @@
         }
       ],
       "data": {"address": "0xD758", "element": "u8", "rows": 4, "cols": 1, "size_bytes": 4, "stock_raw": "A0 AA B4 C8"},
-      "description": "Full-load load cap by engine speed (clamps the load): header D0 04, RD0 breakpoints 18 40 80 105, data 160 170 180 200; 1542 = 50 x the cell, i.e. 8.0 to 10.0 on the tester's load scale.",
+      "description": "Full-load load cap by engine speed (clamps the load): header D0 04, RD0 breakpoints 18 40 80 105, data 160 170 180 200; 1542 = 50 x the cell, i.e. 8.0 to 10.0 on the load scale of the diagnostic display.",
       "system": "limits",
       "category": "Limits",
       "scaling": "load_ms",
@@ -2909,7 +2909,7 @@
         }
       ],
       "data": {"address": "0xD913", "element": "u8", "rows": 4, "cols": 1, "size_bytes": 4, "stock_raw": "77 6D 66 53"},
-      "description": "Weight (value/256) on map 35 when RAB < [0x188B], i.e. the engine speed is above the idle target (map 38, 4 x 1, header D90D, data D913 = 77 6D 66 53). Axis RD1 8 / 16 / 24 / 32 (x 10 rpm).",
+      "description": "Weight (value/256) on map 35 when RAB < [0x188B], i.e. The engine speed is above the idle target (map 38, 4 x 1, header D90D, data D913 = 77 6D 66 53). Axis RD1 8 / 16 / 24 / 32 (x 10 rpm).",
       "system": "fuel",
       "category": "Fuel",
       "scaling": "raw_byte",
@@ -6822,8 +6822,8 @@
       }
     },
     {
-      "id": "overrun_a_c_valve_term_manual_a_t_in_p_n",
-      "name": "Overrun valve term after input R9C.4, RBA.2 clear (document-level names: A/C; manual, or A/T in P/N)",
+      "id": "request_accepted_a_c_valve_term_manual_a_t_in_p_n",
+      "name": "Valve term for input R9C.4 while the request on input R9C.3 is accepted, RBA.2 clear (document-level names: A/C; manual, or A/T in P/N)",
       "kind": "2d",
       "index": {"number": 109, "entry_address": "0xE758", "offset": "0x00DA"},
       "pointer": "0xE3A8",
@@ -6841,7 +6841,7 @@
         }
       ],
       "data": {"address": "0xE3AE", "element": "u8", "rows": 4, "cols": 1, "size_bytes": 4, "stock_raw": "09 0A 19 20"},
-      "description": "Overrun valve term after input R9C.4, RBA.2 clear (document-level names: A/C; manual, or A/T in P/N). Target of the 1580 term after input R9C.4 was on in overrun (RC1.2 set), RBA.2 clear: opening in counts of R21 by engine speed.",
+      "description": "Valve term for input R9C.4 while the request on input R9C.3 is accepted, RBA.2 clear (document-level names: A/C; manual, or A/T in P/N). Target of the 1580 term once input R9C.4 was on while the request on input R9C.3 is accepted (RBC.6 set, then RC1.2 set), RBA.2 clear: opening in counts of R21 by engine speed.",
       "system": "idle",
       "category": "Idle",
       "scaling": "raw_byte",
@@ -6869,8 +6869,8 @@
       }
     },
     {
-      "id": "overrun_a_c_valve_term_a_t_in_d_or_r",
-      "name": "Overrun valve term after input R9C.4, RBA.2 set (document-level names: A/C; A/T in D or R)",
+      "id": "request_accepted_a_c_valve_term_a_t_in_d_or_r",
+      "name": "Valve term for input R9C.4 while the request on input R9C.3 is accepted, RBA.2 set (document-level names: A/C; A/T in D or R)",
       "kind": "2d",
       "index": {"number": 110, "entry_address": "0xE75A", "offset": "0x00DC"},
       "pointer": "0xE3B2",
@@ -6888,7 +6888,7 @@
         }
       ],
       "data": {"address": "0xE3B8", "element": "u8", "rows": 4, "cols": 1, "size_bytes": 4, "stock_raw": "09 0C 19 20"},
-      "description": "Overrun valve term after input R9C.4, RBA.2 set (document-level names: A/C; A/T in D or R). Same as map 109, used with RBA.2 set.",
+      "description": "Valve term for input R9C.4 while the request on input R9C.3 is accepted, RBA.2 set (document-level names: A/C; A/T in D or R). Same as map 109, used with RBA.2 set.",
       "system": "idle",
       "category": "Idle",
       "scaling": "raw_byte",
@@ -7073,7 +7073,7 @@
         }
       ],
       "data": {"address": "0xE41C", "element": "u8", "rows": 4, "cols": 1, "size_bytes": 4, "stock_raw": "80 82 82 83"},
-      "description": "post-start coolant offset of base position. signed offset (data - 80h, in counts) added to the base position R20 from map 111 / 112 while RBC.2 is clear (before the post-start timer runs out); positive only on stock data",
+      "description": "Post-start coolant offset of base position. Signed offset (data - 80h, in counts) added to the base position R20 from map 111 / 112 while RBC.2 is clear (before the post-start timer runs out); positive only on stock data",
       "system": "idle",
       "category": "Idle",
       "scaling": "raw_byte",
@@ -7118,7 +7118,7 @@
         }
       ],
       "data": {"address": "0xE427", "element": "u8", "rows": 5, "cols": 1, "size_bytes": 5, "stock_raw": "F0 78 34 25 1E"},
-      "description": "start-phase base position by coolant. RB6.2 (start): first part of the valve base position R21 = min(FF, map 114(RD7) + map 115(RD0)); RC1.5 set",
+      "description": "Start-phase base position by coolant. RB6.2 (start): first part of the valve base position R21 = min(FF, map 114(RD7) + map 115(RD0)); RC1.5 set",
       "system": "idle",
       "category": "Idle",
       "scaling": "raw_byte",
@@ -7163,7 +7163,7 @@
         }
       ],
       "data": {"address": "0xE432", "element": "u8", "rows": 4, "cols": 1, "size_bytes": 4, "stock_raw": "80 46 1E 03"},
-      "description": "start-phase base position by engine speed. RB6.2 (start): second part of the base position, added to map 114 (saturating at FFFFh); falls as the engine speed rises",
+      "description": "Start-phase base position by engine speed. RB6.2 (start): second part of the base position, added to map 114 (saturating at FFFFh); falls as the engine speed rises",
       "system": "idle",
       "category": "Idle",
       "scaling": "raw_byte",
@@ -7343,7 +7343,7 @@
         }
       ],
       "data": {"address": "0xE468", "element": "u8", "rows": 10, "cols": 1, "size_bytes": 10, "stock_raw": "00 01 03 07 0C 0F 10 10 10 10"},
-      "description": "throttle opening valve term. valve opening added to R21 by throttle opening above the learned closed position (RCC): 1582 jumps up to the map value and decays by D09F",
+      "description": "Throttle opening valve term. Valve opening added to R21 by throttle opening above the learned closed position (RCC): 1582 jumps up to the map value and decays by D09F",
       "system": "idle",
       "category": "Idle",
       "scaling": "raw_byte",
@@ -8711,7 +8711,7 @@
         }
       ],
       "data": {"address": "0xE655", "element": "u8", "rows": 5, "cols": 1, "size_bytes": 5, "stock_raw": "00 00 00 00 00"},
-      "description": "start-phase duty boost by battery. RB6.2 only: R22 += (R22 - D104 x 256) x data / 256, data zero on stock so disabled; D104 = threshold",
+      "description": "Start-phase duty boost by battery. RB6.2 only: R22 += (R22 - D104 x 256) x data / 256, data zero on stock so disabled; D104 = threshold",
       "system": "idle",
       "category": "Idle",
       "scaling": "raw_byte",
@@ -9016,12 +9016,12 @@
           ]
         }
       },
-      "notes": "Our own notes give 114 bytes (57 used codes); the code can index all 73 slots, the last 16 are FFFF on stock. Bytes 0xD20C-0xD22B (blink_word_padding, shown by the code): blink word padding. 16 words 0xFFFF after the 57 blink words (D19A-D20B), paired with the descriptor padding."
+      "notes": "Our own notes give 114 bytes (57 used codes); the code can index all 73 slots, the last 16 are FFFF on stock. Bytes 0xD20C-0xD22B (blink_word_padding, shown by the code): Blink word padding. 16 words 0xFFFF after the 57 blink words (D19A-D20B), paired with the descriptor padding."
     },
     {
       "id": "throttle_closed_offset",
-      "name": "Table D53C: idle throttle threshold added to R26 by rpm band",
-      "description": "Table D53C: idle throttle threshold added to R26 by rpm band",
+      "name": "Table D53C: Idle throttle threshold added to R26 by rpm band",
+      "description": "Table D53C: Idle throttle threshold added to R26 by rpm band",
       "category": "Idle",
       "system": "idle",
       "address": "0xD53C",
@@ -9173,7 +9173,7 @@
     {
       "id": "fault_descriptor_padding",
       "name": "Fault descriptor padding",
-      "description": "fault descriptor padding. 16 words 0xFFFF after the 57 descriptors; inside the blink search range D108..D199 (3299 ADD R22,R6A,#0094h), never matches a stored code.",
+      "description": "Fault descriptor padding. 16 words 0xFFFF after the 57 descriptors; inside the blink search range D108..D199 (3299 ADD R22,R6A,#0094h), never matches a stored code.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD17A",
@@ -9529,7 +9529,7 @@
     {
       "id": "integrator_step_up_by_speed_error",
       "name": "Integrator step up by speed error",
-      "description": "integrator step up by speed error. speed below target: 157A += D568[min(RD1/2, 15)] on each pass that is not a relax step (RC1.6 clear). Time: applied every 20 ms, 50 times per second. Counted by the pass of the 20 ms idle task at 0xA31E.",
+      "description": "Integrator step up by speed error. Speed below target: 157A += D568[min(RD1/2, 15)] on each pass that is not a relax step (RC1.6 clear). Time: applied every 20 ms, 50 times per second. Counted by the pass of the 20 ms idle task at 0xA31E.",
       "category": "Idle",
       "system": "idle",
       "address": "0xD568",
@@ -9564,7 +9564,7 @@
     {
       "id": "integrator_step_down_by_speed_error",
       "name": "Integrator step down by speed error",
-      "description": "integrator step down by speed error. speed above target (RC1.6 set, RE2.5 clear): 157A -= D578[min(RD1/2, 15)]. Time: applied every 20 ms, 50 times per second. Counted by the pass of the 20 ms idle task at 0xA37D.",
+      "description": "Integrator step down by speed error. Speed above target (RC1.6 set, RE2.5 clear): 157A -= D578[min(RD1/2, 15)]. Time: applied every 20 ms, 50 times per second. Counted by the pass of the 20 ms idle task at 0xA37D.",
       "category": "Idle",
       "system": "idle",
       "address": "0xD578",
@@ -9599,7 +9599,7 @@
     {
       "id": "p_term_by_speed_error",
       "name": "P term by speed error",
-      "description": "P term by speed error. speed below target: R20 += D588[min(RD1/2, 15)] x 128 (R1D = byte, R1C = 0, SHR 1)",
+      "description": "P term by speed error. Speed below target: R20 += D588[min(RD1/2, 15)] x 128 (R1D = byte, R1C = 0, SHR 1)",
       "category": "Idle",
       "system": "idle",
       "address": "0xD588",
@@ -10026,9 +10026,9 @@
       }
     },
     {
-      "id": "crank_speed_ceiling_of_the_fault_input_check",
-      "name": "Crank-speed ceiling of the fault-input check",
-      "description": "Crank-speed ceiling of the fault-input check. Two uses. (a) 3BB1: divisor of 6250; the port-bit-2 check at 3BC3 runs only while R2A >= 6250 / D01C (stock 100: 62 counts of 2 us per 3 degrees = about 4000 rpm). (b) 59C3: while cranking (RB6.2), the R9C.2 fault-input check (fault 066 and RST) runs only while RD0 < D01C (100 x 40 = 4000 rpm).",
+      "id": "start_block_speed_limit",
+      "name": "Engine-speed limit of the start-block check",
+      "description": "Engine-speed limit of the start-block check: 40 rpm per count, stock 100 x 40 rpm = 4000 rpm. Only below this speed does an active start-block input (R9C.2) hold the start back. (a) 59C3, while the start flag RB6.2 is set: the check runs only while RD0 < D01C; an active input stores fault 066 and resets the processor (59FB). (b) 3BB1, in the wait loop before the main loop: the check runs only while R2A >= 6250 / D01C (6250 / 100 = 62.5, cut to 62); an active input stores fault 066 and the loop does not go on. Known only from documents: the line is the drive-away protection input, connector pin 66. The voltage on the wire and the behaviour of a car were not measured. No comparison with a stored secret was found in the program of the main processor; the co-processor was not searched.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD01C",
@@ -11280,7 +11280,7 @@
     {
       "id": "start_accum_threshold",
       "name": "Upper bound of 13E9.1 window",
-      "description": "Upper bound of 13E9.1 window. see D05F; the code does not use D060:D061 as a 16-bit rev limit (M010). Time: 240 x 256 x 1 ms = 61.44 s. Counted by the millisecond count of the main loop (0x1534) at 0x5D2D (the high byte of a millisecond counter is compared; reaching the value is enough).",
+      "description": "Upper bound of 13E9.1 window. See D05F; the code does not use D060:D061 as a 16-bit rev limit (M010). Time: 240 x 256 x 1 ms = 61.44 s. Counted by the millisecond count of the main loop (0x1534) at 0x5D2D (the high byte of a millisecond counter is compared; reaching the value is enough).",
       "category": "Start",
       "system": "start",
       "address": "0xD060",
@@ -11668,8 +11668,8 @@
     },
     {
       "id": "after_start_cold_scale",
-      "name": "After-start enrichment scale after quick cold restart",
-      "description": "After-start enrichment scale after quick cold restart. When RC0.1 and RC0.5: map 39 value is scaled by D06C/256 before multiplying 0x1521",
+      "name": "After start cold scale",
+      "description": "After-start enrichment scale for a cold start that follows a short cold run. When RC0.1 and RC0.5: map 39 value is scaled by D06C/256 before multiplying 0x1521",
       "category": "Fuel",
       "system": "fuel",
       "address": "0xD06C",
@@ -12525,7 +12525,7 @@
     {
       "id": "overrun_resume_offset",
       "name": "Overrun resume speed, switch-input adder",
-      "description": "Overrun resume speed, switch-input adder. Added to the resume threshold (map 63 + map 64) when input R9C.4 (A/C on per DTS, unproven) or R9C.3 is set",
+      "description": "Overrun resume speed, switch-input adder. Added to the resume threshold (map 63 + map 64) when input R9C.4 (air conditioning on by documents, unproven) or R9C.3 is set",
       "category": "Limits",
       "system": "limits",
       "address": "0xD08B",
@@ -13072,7 +13072,7 @@
     {
       "id": "valve_term_1580_filter_rate",
       "name": "Valve term 1580 filter rate",
-      "description": "valve term 1580 filter rate. rate of the first-order filter that moves the 1580 valve term toward its target (0 or the map 109/110 value); the high byte of 1580 is added to R21 (1887). Time: 81 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 81 x 20 ms = 63.21 ms. Counted by the 20 ms unit (0x1537) at 0x62FD.",
+      "description": "Valve term 1580 filter rate. Rate of the first-order filter that moves the 1580 valve term toward its target (0 or the map 109/110 value); the high byte of 1580 is added to R21 (1887). Time: 81 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 81 x 20 ms = 63.21 ms. Counted by the 20 ms unit (0x1537) at 0x62FD.",
       "category": "Idle",
       "system": "idle",
       "address": "0xD09C",
@@ -13101,7 +13101,7 @@
     {
       "id": "valve_term_157e_filter_rate",
       "name": "Valve term 157E filter rate",
-      "description": "valve term 157E filter rate. rate of the filter that moves the 157E term toward map 116 (A/T drive offset, RBA.2) or 0; high byte added to R21. Time: 32 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 32 x 20 ms = 0.16 s. Counted by the 20 ms unit (0x1537) at 0x6232.",
+      "description": "Valve term 157E filter rate. Rate of the filter that moves the 157E term toward map 116 (A/T drive offset, RBA.2) or 0; high byte added to R21. Time: 32 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 32 x 20 ms = 0.16 s. Counted by the 20 ms unit (0x1537) at 0x6232.",
       "category": "Idle",
       "system": "idle",
       "address": "0xD09D",
@@ -13130,7 +13130,7 @@
     {
       "id": "filter_157c_rise_rate",
       "name": "Base position 157C opening filter rate",
-      "description": "base position 157C opening filter rate. rate of the filter that moves the base valve position 157C toward its map target while the target is not below it (opening); closing uses map 41 (index 0x52) rate, the post-start ramp (RC1.5) map 40 (index 0x50). Time: 28 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 28 x 20 ms = 0.1829 s. Counted by the 20 ms unit (0x1537) at 0x6209.",
+      "description": "Base position 157C opening filter rate. Rate of the filter that moves the base valve position 157C toward its map target while the target is not below it (opening); closing uses map 41 (index 0x52) rate, the post-start ramp (RC1.5) map 40 (index 0x50). Time: 28 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 28 x 20 ms = 0.1829 s. Counted by the 20 ms unit (0x1537) at 0x6209.",
       "category": "Idle",
       "system": "idle",
       "address": "0xD09E",
@@ -13161,7 +13161,7 @@
     {
       "id": "item_1582_throttle_term_decay",
       "name": "1582 throttle term decay",
-      "description": "1582 throttle term decay. decay of the 1582 term (map 119 of RCC): 1582 rises at once to the map value and falls linearly at 8 x D09F word units per R7C tick; 1582 high byte added to R21; 1582 = 0 with 101A.0 set. Time: 5 x 8 per 10 ms = 4000 per second; the whole way of 256 takes 256 / (5 x 8) x 10 ms = 64 ms. Counted by the 10 ms tick (R7C) at 0x6332 (256 is one count of the valve value).",
+      "description": "1582 throttle term decay. Decay of the 1582 term (map 119 of RCC): 1582 rises at once to the map value and falls linearly at 8 x D09F word units per R7C tick; 1582 high byte added to R21; 1582 = 0 with 101A.0 set. Time: 5 x 8 per 10 ms = 4000 per second; the whole way of 256 takes 256 / (5 x 8) x 10 ms = 64 ms. Counted by the 10 ms tick (R7C) at 0x6332 (256 is one count of the valve value).",
       "category": "Idle",
       "system": "idle",
       "address": "0xD09F",
@@ -13248,9 +13248,9 @@
       }
     },
     {
-      "id": "a_c_engage_kick_in_overrun",
-      "name": "Kick in overrun when input R9C.4 comes on (document-level name: A/C engage)",
-      "description": "Kick in overrun when input R9C.4 comes on (document-level name: A/C engage). When input R9C.4 is on in overrun (RBC.6 set), RC1.2 clear and timer 188A != 0: R21 gets +D0A2 at once and 1580 is preset to D0A2 x 256; RC1.2 set; afterwards 1580 follows map 109/110",
+      "id": "a_c_engage_kick_request_accepted",
+      "name": "Kick when input R9C.4 is on as the request on input R9C.3 is accepted (document-level name: A/C engage)",
+      "description": "Kick when input R9C.4 is on as the request on input R9C.3 is accepted (document-level name: A/C engage). When input R9C.4 is on while the request on input R9C.3 is accepted (RBC.6 set), RC1.2 clear and timer 188A != 0: R21 gets +D0A2 at once and 1580 is preset to D0A2 x 256; RC1.2 set; afterwards 1580 follows map 109/110",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0A2",
@@ -13308,7 +13308,7 @@
     {
       "id": "speed_error_that_resets_the_integrator",
       "name": "Speed error that resets the integrator",
-      "description": "speed error that resets the integrator. if the engine is below the target by more than this (RAB - 188B > D0A4, RC1.6 clear) and the integrator 157A is not above 8000h, 157A is set to 8000h (neutral)",
+      "description": "Speed error that resets the integrator. If the engine is below the target by more than this (RAB - 188B > D0A4, RC1.6 clear) and the integrator 157A is not above 8000h, 157A is set to 8000h (neutral)",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0A4",
@@ -13370,7 +13370,7 @@
     {
       "id": "idle_floor_cap",
       "name": "Cap of the speed-follow floor",
-      "description": "cap of the speed-follow floor. upper cap of the floor RAB cannot fall below: floor = min(188B x D0AA / 256, D0A6)",
+      "description": "Cap of the speed-follow floor. Upper cap of the floor RAB cannot fall below: floor = min(188B x D0AA / 256, D0A6)",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0A6",
@@ -13401,7 +13401,7 @@
     {
       "id": "integrator_relax_rate_speed_above_target",
       "name": "Integrator relax rate, speed above target",
-      "description": "integrator relax rate, speed above target. speed above target (RC1.6 set): the integrator 157A moves toward 8000h by D0A7/256 of the difference each pass of S_A0F6, one per 2 R7C ticks (one S_20D9 step). Time: 32 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 32 x 20 ms = 0.16 s. Counted by the pass of the 20 ms idle task at 0xA288.",
+      "description": "Integrator relax rate, speed above target. Speed above target (RC1.6 set): the integrator 157A moves toward 8000h by D0A7/256 of the difference each pass of S_A0F6, one per 2 R7C ticks (one S_20D9 step). Time: 32 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 32 x 20 ms = 0.16 s. Counted by the pass of the 20 ms idle task at 0xA288.",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0A7",
@@ -13430,7 +13430,7 @@
     {
       "id": "integrator_relax_rate_after_the_d0ad_delay",
       "name": "Integrator relax rate, after the D0AD delay",
-      "description": "integrator relax rate, after the D0AD delay. speed below target and the D0AD delay run out: each pass 157A moves toward max(8000h, R26 x 256) by D0A8/256 of the difference (R26 = 188E, remembered level). Time: 32 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 32 x 20 ms = 0.16 s. Counted by the pass of the 20 ms idle task at 0xA2C5.",
+      "description": "Integrator relax rate, after the D0AD delay. Speed below target and the D0AD delay run out: each pass 157A moves toward max(8000h, R26 x 256) by D0A8/256 of the difference (R26 = 188E, remembered level). Time: 32 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 32 x 20 ms = 0.16 s. Counted by the pass of the 20 ms idle task at 0xA2C5.",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0A8",
@@ -13459,7 +13459,7 @@
     {
       "id": "idle_demand_floor_d0a9",
       "name": "Minimum idle air demand byte",
-      "description": "minimum idle air demand byte. floor of the air-demand byte 188C (R21 after the controller); stock 0 = no effect",
+      "description": "Minimum idle air demand byte. Floor of the air-demand byte 188C (R21 after the controller); stock 0 = no effect",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0A9",
@@ -13491,7 +13491,7 @@
     {
       "id": "idle_floor_speed_factor",
       "name": "Speed-follow floor factor",
-      "description": "speed-follow floor factor. RAB (filtered idle target) cannot fall below 188B x D0AA / 256 (capped by D0A6)",
+      "description": "Speed-follow floor factor. RAB (filtered idle target) cannot fall below 188B x D0AA / 256 (capped by D0A6)",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0AA",
@@ -13522,7 +13522,7 @@
     {
       "id": "controller_authority_above_neutral",
       "name": "Controller authority above neutral",
-      "description": "controller authority above neutral. upper limit of integrator + P term R20: 8000h + (D0AB/2) x 256; ends in 188C as +D0AB (rounded down to even) counts with 1887 = 0",
+      "description": "Controller authority above neutral. Upper limit of integrator + P term R20: 8000h + (D0AB/2) x 256; ends in 188C as +D0AB (rounded down to even) counts with 1887 = 0",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0AB",
@@ -13551,7 +13551,7 @@
     {
       "id": "controller_authority_below_neutral",
       "name": "Controller authority below neutral",
-      "description": "controller authority below neutral. lower limit of integrator + P term R20: 8000h - (D0AC/2) x 256; matters when 1887 is positive (limit applies before 1887 is added)",
+      "description": "Controller authority below neutral. Lower limit of integrator + P term R20: 8000h - (D0AC/2) x 256; matters when 1887 is positive (limit applies before 1887 is added)",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0AC",
@@ -13580,7 +13580,7 @@
     {
       "id": "delay_before_the_integrator_relaxes_speed_below_target",
       "name": "Delay before the integrator relaxes, speed below target",
-      "description": "delay before the integrator relaxes, speed below target. counter 188D is loaded with D0AD + 1 when it is 0 and counts down once per pass of S_A0F6 (2 R7C ticks); at 0 the relax step of D0A8 runs every pass; FFh = no relax step. Time: (48 + 1) x 20 ms = 0.98 s. Counted by the pass of the 20 ms idle task at 0xA2A7 (the counter is loaded with the value + 1 and counted in the same pass).",
+      "description": "Delay before the integrator relaxes, speed below target. Counter 188D is loaded with D0AD + 1 when it is 0 and counts down once per pass of S_A0F6 (2 R7C ticks); at 0 the relax step of D0A8 runs every pass; FFh = no relax step. Time: (48 + 1) x 20 ms = 0.98 s. Counted by the pass of the 20 ms idle task at 0xA2A7 (the counter is loaded with the value + 1 and counted in the same pass).",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0AD",
@@ -13674,7 +13674,7 @@
     {
       "id": "no_read_site",
       "name": "No read site",
-      "description": "no read site. no instruction reads 00AEh[R68]; value A0h unexplained",
+      "description": "no read site. No instruction reads 00AEh[R68]; value A0h unexplained",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0B0",
@@ -13708,7 +13708,7 @@
     {
       "id": "idle_air_adapt_min_coolant",
       "name": "Coolant threshold for idle air adaptation",
-      "description": "coolant threshold for idle air adaptation. the long-term idle air adaptation (11E4/11E8) runs only with RD7 > D0B1 (and RB6.2 clear, RB6.1 set, RC7.1 clear, RBD.0 clear, RC1.3 clear)",
+      "description": "Coolant threshold for idle air adaptation. The long-term idle air adaptation (11E4/11E8) runs only with RD7 > D0B1 (and RB6.2 clear, RB6.1 set, RC7.1 clear, RBD.0 clear, RC1.3 clear)",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0B1",
@@ -13739,7 +13739,7 @@
     {
       "id": "adaptation_delay",
       "name": "Adaptation delay",
-      "description": "adaptation delay. while the conditions of D0B1 fail 11EA is held at D0B2; while they hold 11EA falls by 1537h per pass; learning runs at 0. Time: 175 x 20 ms = 3.5 s. Counted by the 20 ms unit (0x1537) at 0x6402.",
+      "description": "Adaptation delay. While the conditions of D0B1 fail 11EA is held at D0B2; while they hold 11EA falls by 1537h per pass; learning runs at 0. Time: 175 x 20 ms = 3.5 s. Counted by the 20 ms unit (0x1537) at 0x6402.",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0B2",
@@ -13768,7 +13768,7 @@
     {
       "id": "adaptation_filter_rate",
       "name": "Adaptation filter rate",
-      "description": "adaptation filter rate. rate of the 32-bit filter (S_20E8, 0x3645) that moves the adaptation state 11E2:11E4 (or 11E6:11E8 with RBC.6) toward target byte:80h. Time: 62 / 65536 of the gap per 20 ms; about two thirds of the way in 65536 / 62 x 20 ms = 21.14 s. Counted by the 20 ms unit (0x1537) at 0x6468.",
+      "description": "Adaptation filter rate. Rate of the 32-bit filter (S_20E8, 0x3645) that moves the adaptation state 11E2:11E4 (or 11E6:11E8 with RBC.6) toward target byte:80h. Time: 62 / 65536 of the gap per 20 ms; about two thirds of the way in 65536 / 62 x 20 ms = 21.14 s. Counted by the 20 ms unit (0x1537) at 0x6468.",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0B3",
@@ -13798,7 +13798,7 @@
     {
       "id": "adaptation_step_limit",
       "name": "Adaptation step limit",
-      "description": "adaptation step limit. the adaptation byte may move by at most D0B4/2 counts (whole number) in one unbroken learning period: the limit is taken from the copy 11EB / 1891, which is written only on a pass without learning (63D9 / 63DE)",
+      "description": "Adaptation step limit. The adaptation byte may move by at most D0B4/2 counts (whole number) in one unbroken learning period: the limit is taken from the copy 11EB / 1891, which is written only on a pass without learning (63D9 / 63DE)",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0B4",
@@ -13826,8 +13826,8 @@
     },
     {
       "id": "adaptation_limit_idle_state_positive",
-      "name": "Adaptation limit, idle state, positive",
-      "description": "adaptation limit, idle state, positive. upper limit of the idle adaptation byte 11E5 above 80h = D0B5/2 (checked at the first pass after reset against stored value, reset to neutral when outside)",
+      "name": "Adaptation limit without that request, positive",
+      "description": "Adaptation limit without that request, positive. Upper limit of the idle adaptation byte 11E5 above 80h = D0B5/2 (checked at the first pass after reset against stored value, reset to neutral when outside)",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0B5",
@@ -13856,8 +13856,8 @@
     },
     {
       "id": "adaptation_limit_idle_state_negative",
-      "name": "Adaptation limit, idle state, negative",
-      "description": "adaptation limit, idle state, negative. lower limit of the idle adaptation byte 11E5 below 80h = D0B6/2",
+      "name": "Adaptation limit without that request, negative",
+      "description": "Adaptation limit without that request, negative. Lower limit of the idle adaptation byte 11E5 below 80h = D0B6/2",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0B6",
@@ -13885,9 +13885,9 @@
       }
     },
     {
-      "id": "adaptation_limit_overrun_state_positive",
-      "name": "Adaptation limit, overrun state, positive",
-      "description": "adaptation limit, overrun state, positive. upper limit of the second adaptation byte 11E9 above 80h = D0B7/2 (used with RBC.6)",
+      "id": "adaptation_limit_request_accepted_positive",
+      "name": "Adaptation limit request accepted positive",
+      "description": "Adaptation limit while the request on input R9C.3 is accepted, positive. Upper limit of the second adaptation byte 11E9 above 80h = D0B7/2 (used with RBC.6)",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0B7",
@@ -13915,9 +13915,9 @@
       }
     },
     {
-      "id": "adaptation_limit_overrun_state_negative",
-      "name": "Adaptation limit, overrun state, negative",
-      "description": "adaptation limit, overrun state, negative. lower limit of 11E9 below 80h = D0B8/2",
+      "id": "adaptation_limit_request_accepted_negative",
+      "name": "Adaptation limit request accepted negative",
+      "description": "Adaptation limit while the request on input R9C.3 is accepted, negative. Lower limit of 11E9 below 80h = D0B8/2",
       "category": "Idle",
       "system": "idle",
       "address": "0xD0B8",
@@ -15434,7 +15434,7 @@
     {
       "id": "gearbox_intervention_timeout",
       "name": "Timeout of a request on input R9D.0 (document-level name: gearbox intervention)",
-      "description": "Timeout of a request on input R9D.0 (document-level name: gearbox intervention). Enabled by D00B bit 6. When input R9D.0 (input port 0x0441 bit 0) starts, timer 0x18A0 = D0EA (0x9EC9, 0x9F1F); it drops by 1 per call of S_9DD5 (0x9E48-0x9E50; one call per R7C tick, 10 ms). If it runs out while the input stays active, a fault is stored with descriptor D174 (code 0x39 = 057, 0x9EFB-0x9F0B) and RC6.2 ends the intervention (0x9E13). During the request 0x189F (map 91/92) limits the spark advance. The name \"gearbox\" rests on the BMW tester table for code 057 (unproven document). Time: 100 x 10 ms = 1 s. Counted by the pass of the 10 ms task at 0x9E50.",
+      "description": "Timeout of a request on input R9D.0 (document-level name: gearbox intervention). Enabled by D00B bit 6. When input R9D.0 (input port 0x0441 bit 0) starts, timer 0x18A0 = D0EA (0x9EC9, 0x9F1F); it drops by 1 per call of S_9DD5 (0x9E48-0x9E50; one call per R7C tick, 10 ms). If it runs out while the input stays active, a fault is stored with descriptor D174 (code 0x39 = 057, 0x9EFB-0x9F0B) and RC6.2 ends the intervention (0x9E13). During the request 0x189F (map 91/92) limits the spark advance. The name \"gearbox\" is known only from documents. Time: 100 x 10 ms = 1 s. Counted by the pass of the 10 ms task at 0x9E50.",
       "category": "Ignition",
       "system": "ignition",
       "address": "0xD0EA",
@@ -15940,7 +15940,7 @@
     {
       "id": "idle_target_floor_input0",
       "name": "Minimum target with R9C.0",
-      "description": "minimum target with R9C.0. floor of the idle target when input R9C.0 is on: target = max(target, D103)",
+      "description": "Minimum target with R9C.0. Floor of the idle target when input R9C.0 is on: target = max(target, D103)",
       "category": "Idle",
       "system": "idle",
       "address": "0xD103",
@@ -15972,7 +15972,7 @@
     {
       "id": "ews_presence",
       "name": "Start-phase duty threshold",
-      "description": "start-phase duty threshold. start phase only (RB6.2): the part of the duty word R22 above D104 x 256 is multiplied by map 147 (battery) / 256 and added to R22; stock map is 0, so no effect",
+      "description": "Start-phase duty threshold. Start phase only (RB6.2): the part of the duty word R22 above D104 x 256 is multiplied by map 147 (battery) / 256 and added to R22; stock map is 0, so no effect",
       "category": "EPROM",
       "system": "eprom",
       "address": "0xD104",
@@ -16034,7 +16034,7 @@
     {
       "id": "fault_200_descriptor_blink_1211",
       "name": "Fault 200 descriptor (blink 1211)",
-      "description": "fault 200 descriptor (blink 1211). Descriptor word 0x10C8: tester code 200, lamp / blink bit 4 = 1, blink word at D19A = 1211. Self-test, stored matured by the mask ROM: type 1 = RAM pattern test mismatch (3762-3779), type 2 = RAM signature word <> CCCC (S_380F, 37EC), type 4 = ROM checksum failure (data = failed range 2000 / 4000 / [40B0], 3D96-3DA3). Healed 3D72 / 39D5 / 82E6. No debounce (0x20 at store).",
+      "description": "Fault 200 descriptor (blink 1211). Descriptor word 0x10C8: fault code 200, lamp / blink bit 4 = 1, blink word at D19A = 1211. Self-test, stored matured by the mask ROM: type 1 = RAM pattern test mismatch (3762-3779), type 2 = RAM signature word <> CCCC (S_380F, 37EC), type 4 = ROM checksum failure (data = failed range 2000 / 4000 / [40B0], 3D96-3DA3). Healed 3D72 / 39D5 / 82E6. No debounce (0x20 at store).",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD108",
@@ -16069,7 +16069,7 @@
     {
       "id": "fault_026_descriptor_blink_1281",
       "name": "Fault 026 descriptor (blink 1281)",
-      "description": "fault 026 descriptor (blink 1281). Descriptor word 0x001A: tester code 026, lamp / blink bit 4 = 0, blink word at D19C = 1281. Power-up RAM integrity (3684 `JE 36F7` bypasses it when S_380F returns CCCC, compare at 3680): the stored check words 1414 / 16E4 / 17C2 / 17F6 disagree with S_380F (3679-36AB) -> L_4126 -> 466C: RAM and fault memory are re-initialised and a single record 026 (type 4, matured) is written with word 1014. Healed 8316.",
+      "description": "Fault 026 descriptor (blink 1281). Descriptor word 0x001A: fault code 026, lamp / blink bit 4 = 0, blink word at D19C = 1281. Power-up RAM integrity (3684 `JE 36F7` bypasses it when S_380F returns CCCC, compare at 3680): the stored check words 1414 / 16E4 / 17C2 / 17F6 disagree with S_380F (3679-36AB) -> L_4126 -> 466C: RAM and fault memory are re-initialised and a single record 026 (type 4, matured) is written with word 1014. Healed 8316.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD10A",
@@ -16101,7 +16101,7 @@
     {
       "id": "fault_202_descriptor_blink_1282",
       "name": "Fault 202 descriptor (blink 1282)",
-      "description": "fault 202 descriptor (blink 1282). Descriptor word 0x00CA: tester code 202, lamp / blink bit 4 = 0, blink word at D19E = 1282. Fault-record self-check: the flags bit 4 of a stored record differs from the descriptor bit 4 (6D7D-6D9A), type 8, data RD3 / RD8. Healed 8325.",
+      "description": "Fault 202 descriptor (blink 1282). Descriptor word 0x00CA: fault code 202, lamp / blink bit 4 = 0, blink word at D19E = 1282. Fault-record self-check: the flags bit 4 of a stored record differs from the descriptor bit 4 (6D7D-6D9A), type 8, data RD3 / RD8. Healed 8325.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD10C",
@@ -16133,7 +16133,7 @@
     {
       "id": "fault_077_descriptor_blink_1224",
       "name": "Fault 077 descriptor (blink 1224)",
-      "description": "fault 077 descriptor (blink 1224). Descriptor word 0x104D: tester code 077, lamp / blink bit 4 = 1, blink word at D1A0 = 1224. Coolant sensor: ADC lookup R49 (1450, S_20C7) <= D25B (18) = type 1, >= D25A (251) = type 2; low also needs 1019.5 (set when the accumulator 15DA >= D23C, 52E3-52EA) or RD3 > D258; in range heals; substitute D259. Maturing timer only.",
+      "description": "Fault 077 descriptor (blink 1224). Descriptor word 0x104D: fault code 077, lamp / blink bit 4 = 1, blink word at D1A0 = 1224. Intake-air input: ADC lookup R49 (1450, S_20C7) <= D25B (18) = type 1, >= D25A (251) = type 2; low also needs 1019.5 (set when the accumulator 15DA >= D23C, 52E3-52EA); in range heals; substitute D25C (5344), written to RD3 (5349). Maturing timer only.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD10E",
@@ -16166,7 +16166,7 @@
     {
       "id": "fault_078_descriptor_blink_1223",
       "name": "Fault 078 descriptor (blink 1223)",
-      "description": "fault 078 descriptor (blink 1223). Descriptor word 0x104E: tester code 078, lamp / blink bit 4 = 1, blink word at D1A2 = 1223. Intake-air sensor: lookup R49 (1451) <= D257 (18) = type 1, >= D256 (251) = type 2; substitute D25C. Same pattern as D10E.",
+      "description": "Fault 078 descriptor (blink 1223). Descriptor word 0x104E: fault code 078, lamp / blink bit 4 = 1, blink word at D1A2 = 1223. Coolant input: lookup R49 (1451) <= D257 (18) = type 1, >= D256 (251) = type 2; low also needs 1019.6, or RD3 > D258 while no intake-air fault is stored (5387-5392); in range heals; substitute RD3, and D259 once 1019.7 is set (53AE-53B4), written to RD7 (53BC).",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD110",
@@ -16199,7 +16199,7 @@
     {
       "id": "fault_041_descriptor_blink_1215",
       "name": "Fault 041 descriptor (blink 1215)",
-      "description": "fault 041 descriptor (blink 1215). Descriptor word 0x1029: tester code 041, lamp / blink bit 4 = 1, blink word at D1A4 = 1215. Air-mass plausibility: type 1 = table value >= D23E (3000, at once), type 2 = value < D240 (20) above RD0 > D242, type 1/2 = 153C >= 14CC x D244 / 65536 for D25D (200) passes; lamp bit. Substitute alpha-N (shown in the simulator).",
+      "description": "Fault 041 descriptor (blink 1215). Descriptor word 0x1029: fault code 041, lamp / blink bit 4 = 1, blink word at D1A4 = 1215. Air-mass plausibility: type 1 = table value >= D23E (3000, at once), type 2 = value < D240 (20) above RD0 > D242, type 1/2 = 153C >= 14CC x D244 / 65536 for D25D (200) passes; lamp bit. Substitute alpha-N (shown in the simulator).",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD112",
@@ -16232,7 +16232,7 @@
     {
       "id": "fault_016_descriptor_blink_1243",
       "name": "Fault 016 descriptor (blink 1243)",
-      "description": "fault 016 descriptor (blink 1243). Descriptor word 0x0010: tester code 016, lamp / blink bit 4 = 0, blink word at D1A6 = 1243. Crank-segment timing: in the scheduler tail, RBF.0 set and the segment times R2E / R32 against R30 / 2 disagree while 14CC < 0x7D0 (500 rpm): type 8, stored matured (0x20). Healed 54BC when R27.0 is set and RD9 > 0xC8.",
+      "description": "Fault 016 descriptor (blink 1243). Descriptor word 0x0010: fault code 016, lamp / blink bit 4 = 0, blink word at D1A6 = 1243. Crank-segment timing: in the scheduler tail, RBF.0 set and the segment times R2E / R32 against R30 / 2 disagree while 14CC < 0x7D0 (500 rpm): type 8, stored matured (0x20). Healed 54BC when R27.0 is set and RD9 > 0xC8.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD114",
@@ -16264,7 +16264,7 @@
     {
       "id": "fault_017_descriptor_blink_1244",
       "name": "Fault 017 descriptor (blink 1244)",
-      "description": "fault 017 descriptor (blink 1244). Descriptor word 0x0011: tester code 017, lamp / blink bit 4 = 0, blink word at D1A8 = 1244. Handshake byte RA9: not 0x55 and not 0xAA while 1022.1 is clear and the run-out of 18AA (reloaded with D075 = 0 on every good value) has expired: type 8, clears RA8.6. Healed 54A5 when RA9 is 0x55 / 0xAA again.",
+      "description": "Fault 017 descriptor (blink 1244). Descriptor word 0x0011: fault code 017, lamp / blink bit 4 = 0, blink word at D1A8 = 1244. Handshake byte RA9: not 0x55 and not 0xAA while 1022.1 is clear and the run-out of 18AA (reloaded with D075 = 0 on every good value) has expired: type 8, clears RA8.6. Healed 54A5 when RA9 is 0x55 / 0xAA again.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD116",
@@ -16296,7 +16296,7 @@
     {
       "id": "fault_073_descriptor_blink_1216",
       "name": "Fault 073 descriptor (blink 1216)",
-      "description": "fault 073 descriptor (blink 1216). Descriptor word 0x1049: tester code 073, lamp / blink bit 4 = 1, blink word at D1AA = 1216. Throttle potentiometer: ADC 1454 > D25F (246) = type 1, <= D260 (10) = type 2, type 8 when 101A.1 is already set; RCC substitute D261.",
+      "description": "Fault 073 descriptor (blink 1216). Descriptor word 0x1049: fault code 073, lamp / blink bit 4 = 1, blink word at D1AA = 1216. Throttle potentiometer: ADC 1454 > D25F (246) = type 1, <= D260 (10) = type 2, type 8 when 101A.1 is already set; RCC substitute D261.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD118",
@@ -16330,7 +16330,7 @@
     {
       "id": "fault_054_descriptor_blink_1231",
       "name": "Fault 054 descriptor (blink 1231)",
-      "description": "fault 054 descriptor (blink 1231). Descriptor word 0x1036: tester code 054, lamp / blink bit 4 = 1, blink word at D1AC = 1231. Battery voltage: RD8 candidate R1D vs D267..D26A: > D267 (235) type 1, < D268 (132) type 2 only with 101A.7, < D269 (37) type 4 with substitute D26A.",
+      "description": "Fault 054 descriptor (blink 1231). Descriptor word 0x1036: fault code 054, lamp / blink bit 4 = 1, blink word at D1AC = 1231. Battery voltage: RD8 candidate R1D vs D267..D26A: > D267 (235) type 1, < D268 (132) type 2 only with 101A.7, < D269 (37) type 4 with substitute D26A.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD11A",
@@ -16364,7 +16364,7 @@
     {
       "id": "fault_013_descriptor_blink_1221",
       "name": "Fault 013 descriptor (blink 1221)",
-      "description": "fault 013 descriptor (blink 1221). Descriptor word 0x100D: tester code 013, lamp / blink bit 4 = 1, blink word at D1AE = 1221. Lambda-sensor monitor (name inferred from the routine context, not proven), chosen by RB8.6 clear (sensor index R26, counters 12A2 / 12A3 / 12A5 / 12A6): type 1 at 8724 when the window timer 12A2[R26] has run out; type 2 at 874D after 12A5[R26] passes below 1288[R26]; healed 87D3.",
+      "description": "Fault 013 descriptor (blink 1221). Descriptor word 0x100D: fault code 013, lamp / blink bit 4 = 1, blink word at D1AE = 1221. Lambda-sensor monitor (name inferred from the routine context, not proven), chosen by RB8.6 clear (sensor index R26, counters 12A2 / 12A3 / 12A5 / 12A6): type 1 at 8724 when the window timer 12A2[R26] has run out; type 2 at 874D after 12A5[R26] passes below 1288[R26]; healed 87D3.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD11C",
@@ -16398,7 +16398,7 @@
     {
       "id": "fault_012_descriptor_blink_1212",
       "name": "Fault 012 descriptor (blink 1212)",
-      "description": "fault 012 descriptor (blink 1212). Descriptor word 0x000C: tester code 012, lamp / blink bit 4 = 0, blink word at D1B0 = 1212. Same lambda-sensor monitor with RB8.6 set (second sensor).",
+      "description": "Fault 012 descriptor (blink 1212). Descriptor word 0x000C: fault code 012, lamp / blink bit 4 = 0, blink word at D1B0 = 1212. Same lambda-sensor monitor with RB8.6 set (second sensor).",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD11E",
@@ -16432,7 +16432,7 @@
     {
       "id": "fault_201_descriptor_blink_1222",
       "name": "Fault 201 descriptor (blink 1222)",
-      "description": "fault 201 descriptor (blink 1222). Descriptor word 0x10C9: tester code 201, lamp / blink bit 4 = 1, blink word at D1B2 = 1222. Lambda-sensor heater / second monitor, RB8.6 clear: types 1, 2 (899B, 8988).",
+      "description": "Fault 201 descriptor (blink 1222). Descriptor word 0x10C9: fault code 201, lamp / blink bit 4 = 1, blink word at D1B2 = 1222. Lambda-sensor heater / second monitor, RB8.6 clear: types 1, 2 (899B, 8988).",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD120",
@@ -16465,7 +16465,7 @@
     {
       "id": "fault_203_descriptor_blink_1213",
       "name": "Fault 203 descriptor (blink 1213)",
-      "description": "fault 203 descriptor (blink 1213). Descriptor word 0x00CB: tester code 203, lamp / blink bit 4 = 0, blink word at D1B4 = 1213. Same second monitor with RB8.6 set.",
+      "description": "Fault 203 descriptor (blink 1213). Descriptor word 0x00CB: fault code 203, lamp / blink bit 4 = 0, blink word at D1B4 = 1213. Same second monitor with RB8.6 set.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD122",
@@ -16498,7 +16498,7 @@
     {
       "id": "fault_003_descriptor_blink_1251",
       "name": "Fault 003 descriptor (blink 1251)",
-      "description": "fault 003 descriptor (blink 1251). Descriptor word 0x1003: tester code 003, lamp / blink bit 4 = 1, blink word at D1B6 = 1251. Injector-driver diagnostics (name inferred from the co-processor context, not proven): descriptor picked by bit index from R6A + 0xA step 2 (1Eh[R24] / 1Ch[R24], 7497-74A6, 74F6-7505) when the co-processor status masks R1D / R1C flag a channel; stored through 74D8 (type 1) / 7537 (type 2); healed at 74B6 / 7515 / 7561. Channel to cylinder assignment not traced.",
+      "description": "Fault 003 descriptor (blink 1251). Descriptor word 0x1003: fault code 003, lamp / blink bit 4 = 1, blink word at D1B6 = 1251. Injector-driver diagnostics (name inferred from the co-processor context, not proven): descriptor picked by bit index from R6A + 0xA step 2 (1Eh[R24] / 1Ch[R24], 7497-74A6, 74F6-7505) when the co-processor status masks R1D / R1C flag a channel; stored through 74D8 (type 1) / 7537 (type 2); healed at 74B6 / 7515 / 7561. Channel to cylinder assignment not traced.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD124",
@@ -16556,7 +16556,7 @@
     {
       "id": "fault_031_descriptor_blink_1252",
       "name": "Fault 031 descriptor (blink 1252)",
-      "description": "fault 031 descriptor (blink 1252). Descriptor word 0x101F: tester code 031, lamp / blink bit 4 = 1, blink word at D1B8 = 1252. Injector-driver diagnostics (name inferred from the co-processor context, not proven): descriptor picked by bit index from R6A + 0xA step 2 (1Eh[R24] / 1Ch[R24], 7497-74A6, 74F6-7505) when the co-processor status masks R1D / R1C flag a channel; stored through 74D8 (type 1) / 7537 (type 2); healed at 74B6 / 7515 / 7561. Channel to cylinder assignment not traced.",
+      "description": "Fault 031 descriptor (blink 1252). Descriptor word 0x101F: fault code 031, lamp / blink bit 4 = 1, blink word at D1B8 = 1252. Injector-driver diagnostics (name inferred from the co-processor context, not proven): descriptor picked by bit index from R6A + 0xA step 2 (1Eh[R24] / 1Ch[R24], 7497-74A6, 74F6-7505) when the co-processor status masks R1D / R1C flag a channel; stored through 74D8 (type 1) / 7537 (type 2); healed at 74B6 / 7515 / 7561. Channel to cylinder assignment not traced.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD126",
@@ -16614,7 +16614,7 @@
     {
       "id": "fault_004_descriptor_blink_1253",
       "name": "Fault 004 descriptor (blink 1253)",
-      "description": "fault 004 descriptor (blink 1253). Descriptor word 0x1004: tester code 004, lamp / blink bit 4 = 1, blink word at D1BA = 1253. Injector-driver diagnostics (name inferred from the co-processor context, not proven): descriptor picked by bit index from R6A + 0xA step 2 (1Eh[R24] / 1Ch[R24], 7497-74A6, 74F6-7505) when the co-processor status masks R1D / R1C flag a channel; stored through 74D8 (type 1) / 7537 (type 2); healed at 74B6 / 7515 / 7561. Channel to cylinder assignment not traced.",
+      "description": "Fault 004 descriptor (blink 1253). Descriptor word 0x1004: fault code 004, lamp / blink bit 4 = 1, blink word at D1BA = 1253. Injector-driver diagnostics (name inferred from the co-processor context, not proven): descriptor picked by bit index from R6A + 0xA step 2 (1Eh[R24] / 1Ch[R24], 7497-74A6, 74F6-7505) when the co-processor status masks R1D / R1C flag a channel; stored through 74D8 (type 1) / 7537 (type 2); healed at 74B6 / 7515 / 7561. Channel to cylinder assignment not traced.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD128",
@@ -16672,7 +16672,7 @@
     {
       "id": "fault_032_descriptor_blink_1254",
       "name": "Fault 032 descriptor (blink 1254)",
-      "description": "fault 032 descriptor (blink 1254). Descriptor word 0x1020: tester code 032, lamp / blink bit 4 = 1, blink word at D1BC = 1254. Injector-driver diagnostics (name inferred from the co-processor context, not proven): descriptor picked by bit index from R6A + 0xA step 2 (1Eh[R24] / 1Ch[R24], 7497-74A6, 74F6-7505) when the co-processor status masks R1D / R1C flag a channel; stored through 74D8 (type 1) / 7537 (type 2); healed at 74B6 / 7515 / 7561. Channel to cylinder assignment not traced.",
+      "description": "Fault 032 descriptor (blink 1254). Descriptor word 0x1020: fault code 032, lamp / blink bit 4 = 1, blink word at D1BC = 1254. Injector-driver diagnostics (name inferred from the co-processor context, not proven): descriptor picked by bit index from R6A + 0xA step 2 (1Eh[R24] / 1Ch[R24], 7497-74A6, 74F6-7505) when the co-processor status masks R1D / R1C flag a channel; stored through 74D8 (type 1) / 7537 (type 2); healed at 74B6 / 7515 / 7561. Channel to cylinder assignment not traced.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD12A",
@@ -16730,7 +16730,7 @@
     {
       "id": "fault_005_descriptor_blink_1255",
       "name": "Fault 005 descriptor (blink 1255)",
-      "description": "fault 005 descriptor (blink 1255). Descriptor word 0x1005: tester code 005, lamp / blink bit 4 = 1, blink word at D1BE = 1255. Injector-driver diagnostics (name inferred from the co-processor context, not proven): descriptor picked by bit index from R6A + 0xA step 2 (1Eh[R24] / 1Ch[R24], 7497-74A6, 74F6-7505) when the co-processor status masks R1D / R1C flag a channel; stored through 74D8 (type 1) / 7537 (type 2); healed at 74B6 / 7515 / 7561. Channel to cylinder assignment not traced.",
+      "description": "Fault 005 descriptor (blink 1255). Descriptor word 0x1005: fault code 005, lamp / blink bit 4 = 1, blink word at D1BE = 1255. Injector-driver diagnostics (name inferred from the co-processor context, not proven): descriptor picked by bit index from R6A + 0xA step 2 (1Eh[R24] / 1Ch[R24], 7497-74A6, 74F6-7505) when the co-processor status masks R1D / R1C flag a channel; stored through 74D8 (type 1) / 7537 (type 2); healed at 74B6 / 7515 / 7561. Channel to cylinder assignment not traced.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD12C",
@@ -16788,7 +16788,7 @@
     {
       "id": "fault_033_descriptor_blink_1256",
       "name": "Fault 033 descriptor (blink 1256)",
-      "description": "fault 033 descriptor (blink 1256). Descriptor word 0x1021: tester code 033, lamp / blink bit 4 = 1, blink word at D1C0 = 1256. Injector-driver diagnostics (name inferred from the co-processor context, not proven): descriptor picked by bit index from R6A + 0xA step 2 (1Eh[R24] / 1Ch[R24], 7497-74A6, 74F6-7505) when the co-processor status masks R1D / R1C flag a channel; stored through 74D8 (type 1) / 7537 (type 2); healed at 74B6 / 7515 / 7561. Channel to cylinder assignment not traced.",
+      "description": "Fault 033 descriptor (blink 1256). Descriptor word 0x1021: fault code 033, lamp / blink bit 4 = 1, blink word at D1C0 = 1256. Injector-driver diagnostics (name inferred from the co-processor context, not proven): descriptor picked by bit index from R6A + 0xA step 2 (1Eh[R24] / 1Ch[R24], 7497-74A6, 74F6-7505) when the co-processor status masks R1D / R1C flag a channel; stored through 74D8 (type 1) / 7537 (type 2); healed at 74B6 / 7515 / 7561. Channel to cylinder assignment not traced.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD12E",
@@ -16846,7 +16846,7 @@
     {
       "id": "fault_009_descriptor_blink_1257",
       "name": "Fault 009 descriptor (blink 1257)",
-      "description": "fault 009 descriptor (blink 1257). Descriptor word 0x0009: tester code 009, lamp / blink bit 4 = 0, blink word at D1C2 = 1257. Injector-driver diagnostics (name inferred from the co-processor context, not proven): descriptor picked by bit index from R6A + 0xA step 2 (1Eh[R24] / 1Ch[R24], 7497-74A6, 74F6-7505) when the co-processor status masks R1D / R1C flag a channel; stored through 74D8 (type 1) / 7537 (type 2); healed at 74B6 / 7515 / 7561. Channel to cylinder assignment not traced.",
+      "description": "Fault 009 descriptor (blink 1257). Descriptor word 0x0009: fault code 009, lamp / blink bit 4 = 0, blink word at D1C2 = 1257. Injector-driver diagnostics (name inferred from the co-processor context, not proven): descriptor picked by bit index from R6A + 0xA step 2 (1Eh[R24] / 1Ch[R24], 7497-74A6, 74F6-7505) when the co-processor status masks R1D / R1C flag a channel; stored through 74D8 (type 1) / 7537 (type 2); healed at 74B6 / 7515 / 7561. Channel to cylinder assignment not traced.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD130",
@@ -16883,7 +16883,7 @@
     {
       "id": "fault_035_descriptor_blink_1258",
       "name": "Fault 035 descriptor (blink 1258)",
-      "description": "fault 035 descriptor (blink 1258). Descriptor word 0x0023: tester code 035, lamp / blink bit 4 = 0, blink word at D1C4 = 1258. Injector-driver diagnostics (name inferred from the co-processor context, not proven): descriptor picked by bit index from R6A + 0xA step 2 (1Eh[R24] / 1Ch[R24], 7497-74A6, 74F6-7505) when the co-processor status masks R1D / R1C flag a channel; stored through 74D8 (type 1) / 7537 (type 2); healed at 74B6 / 7515 / 7561. Channel to cylinder assignment not traced.",
+      "description": "Fault 035 descriptor (blink 1258). Descriptor word 0x0023: fault code 035, lamp / blink bit 4 = 0, blink word at D1C4 = 1258. Injector-driver diagnostics (name inferred from the co-processor context, not proven): descriptor picked by bit index from R6A + 0xA step 2 (1Eh[R24] / 1Ch[R24], 7497-74A6, 74F6-7505) when the co-processor status masks R1D / R1C flag a channel; stored through 74D8 (type 1) / 7537 (type 2); healed at 74B6 / 7515 / 7561. Channel to cylinder assignment not traced.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD132",
@@ -16920,7 +16920,7 @@
     {
       "id": "fault_006_descriptor_blink_1283",
       "name": "Fault 006 descriptor (blink 1283)",
-      "description": "fault 006 descriptor (blink 1283). Descriptor word 0x1006: tester code 006, lamp / blink bit 4 = 1, blink word at D1C6 = 1283. Injector status mask empty: R1D == 0 -> type 1, R1C == 0 -> type 2, stored at 74C1-74D8 / 7520-7537; healed 7546.",
+      "description": "Fault 006 descriptor (blink 1283). Descriptor word 0x1006: fault code 006, lamp / blink bit 4 = 1, blink word at D1C6 = 1283. Injector status mask empty: R1D == 0 -> type 1, R1C == 0 -> type 2, stored at 74C1-74D8 / 7520-7537; healed 7546.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD134",
@@ -16953,7 +16953,7 @@
     {
       "id": "fault_025_descriptor_blink_1271",
       "name": "Fault 025 descriptor (blink 1271)",
-      "description": "fault 025 descriptor (blink 1271). Descriptor word 0x0019: tester code 025, lamp / blink bit 4 = 0, blink word at D1C8 = 1271. Coil fault (device name = BMW tester name, document level; the code only shows a per-segment cut bit), per segment bit n (0..5): cylinder cut bit n set (D281 = 40 exceeded) while not all six are set (7FF2-8080): type 4, data RD0 / RD8; segment bit n -> D136 + 2n (025, 052, 024, 051, 023, 050).",
+      "description": "Fault 025 descriptor (blink 1271). Descriptor word 0x0019: fault code 025, lamp / blink bit 4 = 0, blink word at D1C8 = 1271. Coil fault (the device name is known only from documents; the code only shows a per-segment cut bit), per segment bit n (0..5): cylinder cut bit n set (D281 = 40 exceeded) while not all six are set (7FF2-8080): type 4, data RD0 / RD8; segment bit n -> D136 + 2n (025, 052, 024, 051, 023, 050).",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD136",
@@ -17001,7 +17001,7 @@
     {
       "id": "fault_052_descriptor_blink_1272",
       "name": "Fault 052 descriptor (blink 1272)",
-      "description": "fault 052 descriptor (blink 1272). Descriptor word 0x0034: tester code 052, lamp / blink bit 4 = 0, blink word at D1CA = 1272. Coil fault (device name = BMW tester name, document level; the code only shows a per-segment cut bit), per segment bit n (0..5): cylinder cut bit n set (D281 = 40 exceeded) while not all six are set (7FF2-8080): type 4, data RD0 / RD8; segment bit n -> D136 + 2n (025, 052, 024, 051, 023, 050).",
+      "description": "Fault 052 descriptor (blink 1272). Descriptor word 0x0034: fault code 052, lamp / blink bit 4 = 0, blink word at D1CA = 1272. Coil fault (the device name is known only from documents; the code only shows a per-segment cut bit), per segment bit n (0..5): cylinder cut bit n set (D281 = 40 exceeded) while not all six are set (7FF2-8080): type 4, data RD0 / RD8; segment bit n -> D136 + 2n (025, 052, 024, 051, 023, 050).",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD138",
@@ -17049,7 +17049,7 @@
     {
       "id": "fault_024_descriptor_blink_1273",
       "name": "Fault 024 descriptor (blink 1273)",
-      "description": "fault 024 descriptor (blink 1273). Descriptor word 0x0018: tester code 024, lamp / blink bit 4 = 0, blink word at D1CC = 1273. Coil fault (device name = BMW tester name, document level; the code only shows a per-segment cut bit), per segment bit n (0..5): cylinder cut bit n set (D281 = 40 exceeded) while not all six are set (7FF2-8080): type 4, data RD0 / RD8; segment bit n -> D136 + 2n (025, 052, 024, 051, 023, 050).",
+      "description": "Fault 024 descriptor (blink 1273). Descriptor word 0x0018: fault code 024, lamp / blink bit 4 = 0, blink word at D1CC = 1273. Coil fault (the device name is known only from documents; the code only shows a per-segment cut bit), per segment bit n (0..5): cylinder cut bit n set (D281 = 40 exceeded) while not all six are set (7FF2-8080): type 4, data RD0 / RD8; segment bit n -> D136 + 2n (025, 052, 024, 051, 023, 050).",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD13A",
@@ -17097,7 +17097,7 @@
     {
       "id": "fault_051_descriptor_blink_1274",
       "name": "Fault 051 descriptor (blink 1274)",
-      "description": "fault 051 descriptor (blink 1274). Descriptor word 0x0033: tester code 051, lamp / blink bit 4 = 0, blink word at D1CE = 1274. Coil fault (device name = BMW tester name, document level; the code only shows a per-segment cut bit), per segment bit n (0..5): cylinder cut bit n set (D281 = 40 exceeded) while not all six are set (7FF2-8080): type 4, data RD0 / RD8; segment bit n -> D136 + 2n (025, 052, 024, 051, 023, 050).",
+      "description": "Fault 051 descriptor (blink 1274). Descriptor word 0x0033: fault code 051, lamp / blink bit 4 = 0, blink word at D1CE = 1274. Coil fault (the device name is known only from documents; the code only shows a per-segment cut bit), per segment bit n (0..5): cylinder cut bit n set (D281 = 40 exceeded) while not all six are set (7FF2-8080): type 4, data RD0 / RD8; segment bit n -> D136 + 2n (025, 052, 024, 051, 023, 050).",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD13C",
@@ -17145,7 +17145,7 @@
     {
       "id": "fault_023_descriptor_blink_1275",
       "name": "Fault 023 descriptor (blink 1275)",
-      "description": "fault 023 descriptor (blink 1275). Descriptor word 0x0017: tester code 023, lamp / blink bit 4 = 0, blink word at D1D0 = 1275. Coil fault (device name = BMW tester name, document level; the code only shows a per-segment cut bit), per segment bit n (0..5): cylinder cut bit n set (D281 = 40 exceeded) while not all six are set (7FF2-8080): type 4, data RD0 / RD8; segment bit n -> D136 + 2n (025, 052, 024, 051, 023, 050).",
+      "description": "Fault 023 descriptor (blink 1275). Descriptor word 0x0017: fault code 023, lamp / blink bit 4 = 0, blink word at D1D0 = 1275. Coil fault (the device name is known only from documents; the code only shows a per-segment cut bit), per segment bit n (0..5): cylinder cut bit n set (D281 = 40 exceeded) while not all six are set (7FF2-8080): type 4, data RD0 / RD8; segment bit n -> D136 + 2n (025, 052, 024, 051, 023, 050).",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD13E",
@@ -17193,7 +17193,7 @@
     {
       "id": "fault_050_descriptor_blink_1276",
       "name": "Fault 050 descriptor (blink 1276)",
-      "description": "fault 050 descriptor (blink 1276). Descriptor word 0x0032: tester code 050, lamp / blink bit 4 = 0, blink word at D1D2 = 1276. Coil fault (device name = BMW tester name, document level; the code only shows a per-segment cut bit), per segment bit n (0..5): cylinder cut bit n set (D281 = 40 exceeded) while not all six are set (7FF2-8080): type 4, data RD0 / RD8; segment bit n -> D136 + 2n (025, 052, 024, 051, 023, 050).",
+      "description": "Fault 050 descriptor (blink 1276). Descriptor word 0x0032: fault code 050, lamp / blink bit 4 = 0, blink word at D1D2 = 1276. Coil fault (the device name is known only from documents; the code only shows a per-segment cut bit), per segment bit n (0..5): cylinder cut bit n set (D281 = 40 exceeded) while not all six are set (7FF2-8080): type 4, data RD0 / RD8; segment bit n -> D136 + 2n (025, 052, 024, 051, 023, 050).",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD140",
@@ -17241,7 +17241,7 @@
     {
       "id": "fault_022_descriptor_blink_1277",
       "name": "Fault 022 descriptor (blink 1277)",
-      "description": "fault 022 descriptor (blink 1277). Descriptor word 0x0016: tester code 022, lamp / blink bit 4 = 0, blink word at D1D4 = 1277. No store site found (no 3Ch[R6A] operand, not reached by the 1Eh[R24] / 15F8 tables); possibly unused on 623.",
+      "description": "Fault 022 descriptor (blink 1277). Descriptor word 0x0016: fault code 022, lamp / blink bit 4 = 0, blink word at D1D4 = 1277. No store site found (no 3Ch[R6A] operand, not reached by the 1Eh[R24] / 15F8 tables); possibly unused on 623.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD142",
@@ -17278,7 +17278,7 @@
     {
       "id": "fault_049_descriptor_blink_1278",
       "name": "Fault 049 descriptor (blink 1278)",
-      "description": "fault 049 descriptor (blink 1278). Descriptor word 0x0031: tester code 049, lamp / blink bit 4 = 0, blink word at D1D6 = 1278. No store site found (no 3Eh[R6A] operand).",
+      "description": "Fault 049 descriptor (blink 1278). Descriptor word 0x0031: fault code 049, lamp / blink bit 4 = 0, blink word at D1D6 = 1278. No store site found (no 3Eh[R6A] operand).",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD144",
@@ -17315,7 +17315,7 @@
     {
       "id": "fault_001_descriptor_blink_1261",
       "name": "Fault 001 descriptor (blink 1261)",
-      "description": "fault 001 descriptor (blink 1261). Descriptor word 0x1001: tester code 001, lamp / blink bit 4 = 1, blink word at D1D8 = 1261. Sequence 7981-7996 toggles PORT2.5 / PORT2.0 and reads a status R1E (S_79F4, S_7A1C): bit 4 set = type 1, bit 5 set = type 2, stored matured (0x20); healed 79AD.",
+      "description": "Fault 001 descriptor (blink 1261). Descriptor word 0x1001: fault code 001, lamp / blink bit 4 = 1, blink word at D1D8 = 1261. Sequence 7981-7996 toggles PORT2.5 / PORT2.0 and reads a status R1E (S_79F4, S_7A1C): bit 4 set = type 1, bit 5 set = type 2, stored matured (0x20); healed 79AD.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD146",
@@ -17348,7 +17348,7 @@
     {
       "id": "fault_036_descriptor_blink_1263",
       "name": "Fault 036 descriptor (blink 1263)",
-      "description": "fault 036 descriptor (blink 1263). Descriptor word 0x1024: tester code 036, lamp / blink bit 4 = 1, blink word at D1DA = 1263. S_7EB3 (via 7ED8): type from 40E7[R1E] (cylinder bank bit), R1C.5 gate, RD7 data.",
+      "description": "Fault 036 descriptor (blink 1263). Descriptor word 0x1024: fault code 036, lamp / blink bit 4 = 1, blink word at D1DA = 1263. S_7EB3 (via 7ED8): type from 40E7[R1E] (cylinder bank bit), R1C.5 gate, RD7 data.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD148",
@@ -17380,7 +17380,7 @@
     {
       "id": "fault_008_descriptor_blink_1265",
       "name": "Fault 008 descriptor (blink 1265)",
-      "description": "fault 008 descriptor (blink 1265). Descriptor word 0x0008: tester code 008, lamp / blink bit 4 = 0, blink word at D1DC = 1265. Output-stage test record 1 (table 15F8 at 45D2: descriptor offset 0x44, data RD8, mask 01): type 1 = PORT1.4 feedback (RBD.4, counted A4C1-A4D2 against [18AF] = 0x46), type 2 = PORT1.5 feedback (RBD.5, A4D5-A4E6); stored through the indexed site 7682 / 76DE.",
+      "description": "Fault 008 descriptor (blink 1265). Descriptor word 0x0008: fault code 008, lamp / blink bit 4 = 0, blink word at D1DC = 1265. Output-stage test record 1 (table 15F8 at 45D2: descriptor offset 0x44, data RD8, mask 01): type 1 = PORT1.4 feedback (RBD.4, counted A4C1-A4D2 against [18AF] = 0x46), type 2 = PORT1.5 feedback (RBD.5, A4D5-A4E6); stored through the indexed site 7682 / 76DE.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD14A",
@@ -17433,7 +17433,7 @@
     {
       "id": "fault_038_descriptor_blink_1264",
       "name": "Fault 038 descriptor (blink 1264)",
-      "description": "fault 038 descriptor (blink 1264). Descriptor word 0x1026: tester code 038, lamp / blink bit 4 = 1, blink word at D1DE = 1264. As D148 for the other bank.",
+      "description": "Fault 038 descriptor (blink 1264). Descriptor word 0x1026: fault code 038, lamp / blink bit 4 = 1, blink word at D1DE = 1264. As D148 for the other bank.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD14C",
@@ -17465,7 +17465,7 @@
     {
       "id": "fault_048_descriptor_blink_1237",
       "name": "Fault 048 descriptor (blink 1237)",
-      "description": "fault 048 descriptor (blink 1237). Descriptor word 0x0030: tester code 048, lamp / blink bit 4 = 0, blink word at D1E0 = 1237. Output-stage test record 2 (45E2: offset 0x48, data RD7, mask 04): as D14A.",
+      "description": "Fault 048 descriptor (blink 1237). Descriptor word 0x0030: fault code 048, lamp / blink bit 4 = 0, blink word at D1E0 = 1237. Output-stage test record 2 (45E2: offset 0x48, data RD7, mask 04): as D14A.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD14E",
@@ -17518,7 +17518,7 @@
     {
       "id": "fault_019_descriptor_blink_1267",
       "name": "Fault 019 descriptor (blink 1267)",
-      "description": "fault 019 descriptor (blink 1267). Descriptor word 0x0013: tester code 019, lamp / blink bit 4 = 0, blink word at D1E2 = 1267. Output-stage test record 3 (45F2: offset 0x4A, data RD7, mask 08): as D14A. The BMW list calls code 019 secondary air pump (lead, unproven).",
+      "description": "Fault 019 descriptor (blink 1267). Descriptor word 0x0013: fault code 019, lamp / blink bit 4 = 0, blink word at D1E2 = 1267. Output-stage test record 3 (45F2: offset 0x4A, data RD7, mask 08): as D14A. The device behind code 019 is known only from documents.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD150",
@@ -17571,7 +17571,7 @@
     {
       "id": "fault_029_descriptor_blink_1262",
       "name": "Fault 029 descriptor (blink 1262)",
-      "description": "fault 029 descriptor (blink 1262). Descriptor word 0x101D: tester code 029, lamp / blink bit 4 = 1, blink word at D1E4 = 1262. Sequence with 101E bit 0 / 2 / 3 / 15F2 counter (S_7A5B): type 1 when 101E.2 is set, else type 2; healed after 25 clear passes.",
+      "description": "Fault 029 descriptor (blink 1262). Descriptor word 0x101D: fault code 029, lamp / blink bit 4 = 1, blink word at D1E4 = 1262. Sequence with 101E bit 0 / 2 / 3 / 15F2 counter (S_7A5B): type 1 when 101E.2 is set, else type 2; healed after 25 clear passes.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD152",
@@ -17603,7 +17603,7 @@
     {
       "id": "fault_002_descriptor_blink_1262",
       "name": "Fault 002 descriptor (blink 1262)",
-      "description": "fault 002 descriptor (blink 1262). Descriptor word 0x1002: tester code 002, lamp / blink bit 4 = 1, blink word at D1E6 = 1262. Same pattern with 101E bit 1 / 4 and counter 15F4.",
+      "description": "Fault 002 descriptor (blink 1262). Descriptor word 0x1002: fault code 002, lamp / blink bit 4 = 1, blink word at D1E6 = 1262. Same pattern with 101E bit 1 / 4 and counter 15F4.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD154",
@@ -17635,7 +17635,7 @@
     {
       "id": "fault_100_descriptor_blink_1218",
       "name": "Fault 100 descriptor (blink 1218)",
-      "description": "fault 100 descriptor (blink 1218). Descriptor word 0x0064: tester code 100, lamp / blink bit 4 = 0, blink word at D1E8 = 1218. Output-stage step check, ENTRY_7202 / ENTRY_72A9 of the test sequence: RBD.4 (type 1) or RBD.5 (type 2) set at the test step, once (101C.6).",
+      "description": "Fault 100 descriptor (blink 1218). Descriptor word 0x0064: fault code 100, lamp / blink bit 4 = 0, blink word at D1E8 = 1218. Output-stage step check, ENTRY_7202 / ENTRY_72A9 of the test sequence: RBD.4 (type 1) or RBD.5 (type 2) set at the test step, once (101C.6).",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD156",
@@ -17668,7 +17668,7 @@
     {
       "id": "fault_204_descriptor_blink_1288",
       "name": "Fault 204 descriptor (blink 1288)",
-      "description": "fault 204 descriptor (blink 1288). Descriptor word 0x00CC: tester code 204, lamp / blink bit 4 = 0, blink word at D1EA = 1288. Input code 100 or 111 (R9C[7:5] = 80 / E0) held D28B passes: type 8, once (R27.6); healed at start 4C2D.",
+      "description": "Fault 204 descriptor (blink 1288). Descriptor word 0x00CC: fault code 204, lamp / blink bit 4 = 0, blink word at D1EA = 1288. Input code 100 or 111 (R9C[7:5] = 80 / E0) held D28B passes: type 8, once (R27.6); healed at start 4C2D.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD158",
@@ -17700,7 +17700,7 @@
     {
       "id": "fault_083_descriptor_blink_1236",
       "name": "Fault 083 descriptor (blink 1236)",
-      "description": "fault 083 descriptor (blink 1236). Descriptor word 0x0053: tester code 083, lamp / blink bit 4 = 0, blink word at D1EC = 1236. R9C.7 held D0EE passes: type 1 (R27.1).",
+      "description": "Fault 083 descriptor (blink 1236). Descriptor word 0x0053: fault code 083, lamp / blink bit 4 = 0, blink word at D1EC = 1236. R9C.7 held D0EE passes: type 1 (R27.1).",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD15A",
@@ -17732,7 +17732,7 @@
     {
       "id": "fault_082_descriptor_blink_1241",
       "name": "Fault 082 descriptor (blink 1241)",
-      "description": "fault 082 descriptor (blink 1241). Descriptor word 0x0052: tester code 082, lamp / blink bit 4 = 0, blink word at D1EE = 1241. R9C.6 held D0F0 passes: type 1 (R27.0).",
+      "description": "Fault 082 descriptor (blink 1241). Descriptor word 0x0052: fault code 082, lamp / blink bit 4 = 0, blink word at D1EE = 1241. R9C.6 held D0F0 passes: type 1 (R27.0).",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD15C",
@@ -17764,7 +17764,7 @@
     {
       "id": "fault_062_descriptor_blink_1287",
       "name": "Fault 062 descriptor (blink 1287)",
-      "description": "fault 062 descriptor (blink 1287). Descriptor word 0x003E: tester code 062, lamp / blink bit 4 = 0, blink word at D1F0 = 1287. R9C.5 held D28C x 256 passes: type 1 (R27.5).",
+      "description": "Fault 062 descriptor (blink 1287). Descriptor word 0x003E: fault code 062, lamp / blink bit 4 = 0, blink word at D1F0 = 1287. R9C.5 held D28C x 256 passes: type 1 (R27.5).",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD15E",
@@ -17796,7 +17796,7 @@
     {
       "id": "fault_210_descriptor_blink_1291",
       "name": "Fault 210 descriptor (blink 1291)",
-      "description": "fault 210 descriptor (blink 1291). Descriptor word 0x00D2: tester code 210, lamp / blink bit 4 = 0, blink word at D1F2 = 1291. No store site found (no 5Ah[R6A] load).",
+      "description": "Fault 210 descriptor (blink 1291). Descriptor word 0x00D2: fault code 210, lamp / blink bit 4 = 0, blink word at D1F2 = 1291. No store site found (no 5Ah[R6A] load).",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD160",
@@ -17833,7 +17833,7 @@
     {
       "id": "fault_065_descriptor_blink_1242",
       "name": "Fault 065 descriptor (blink 1242)",
-      "description": "fault 065 descriptor (blink 1242). Descriptor word 0x0041: tester code 065, lamp / blink bit 4 = 0, blink word at D1F4 = 1242. R9C.3 set while R9C.4 is clear (plausibility pair): type 8, once (R27.3); R9C.4 is forced on. Healed 9553 when the pair is plausible again.",
+      "description": "Fault 065 descriptor (blink 1242). Descriptor word 0x0041: fault code 065, lamp / blink bit 4 = 0, blink word at D1F4 = 1242. R9C.3 set while R9C.4 is clear (plausibility pair): type 8, once (R27.3); R9C.4 is forced on. Healed 9553 when the pair is plausible again.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD162",
@@ -17865,7 +17865,7 @@
     {
       "id": "fault_042_descriptor_blink_1234",
       "name": "Fault 042 descriptor (blink 1234)",
-      "description": "fault 042 descriptor (blink 1234). Descriptor word 0x002A: tester code 042, lamp / blink bit 4 = 0, blink word at D1F6 = 1234. Speed signal missing: 187B <= D27A, RD5 > D27C, RD0 > D27B for D27D ticks: type 8, once (R27.2); substitute rev limit D27E. Healed 92E6 when 187B > D27A.",
+      "description": "Fault 042 descriptor (blink 1234). Descriptor word 0x002A: fault code 042, lamp / blink bit 4 = 0, blink word at D1F6 = 1234. Speed signal missing: 187B <= D27A, RD5 > D27C, RD0 > D27B for D27D ticks: type 8, once (R27.2); substitute rev limit D27E. Healed 92E6 when 187B > D27A.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD164",
@@ -17897,7 +17897,7 @@
     {
       "id": "fault_015_descriptor_blink_1247",
       "name": "Fault 015 descriptor (blink 1247)",
-      "description": "fault 015 descriptor (blink 1247). Descriptor word 0x000F: tester code 015, lamp / blink bit 4 = 0, blink word at D1F8 = 1247. All six cylinders cut by the missing-spark counters: type 8; RE1 cleared.",
+      "description": "Fault 015 descriptor (blink 1247). Descriptor word 0x000F: fault code 015, lamp / blink bit 4 = 0, blink word at D1F8 = 1247. All six cylinders cut by the missing-spark counters: type 8; RE1 cleared.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD166",
@@ -17929,7 +17929,7 @@
     {
       "id": "fault_206_descriptor_blink_1286",
       "name": "Fault 206 descriptor (blink 1286)",
-      "description": "fault 206 descriptor (blink 1286). Descriptor word 0x00CE: tester code 206, lamp / blink bit 4 = 0, blink word at D1FA = 1286. Knock-sensor fault group (document-level name): type 1 stored with the descriptor 62h[R6A]; healed 6B84.",
+      "description": "Fault 206 descriptor (blink 1286). Descriptor word 0x00CE: fault code 206, lamp / blink bit 4 = 0, blink word at D1FA = 1286. Knock-sensor fault group (document-level name): type 1 stored with the descriptor 62h[R6A]; healed 6B84.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD168",
@@ -17958,7 +17958,7 @@
     {
       "id": "fault_070_descriptor_blink_1225",
       "name": "Fault 070 descriptor (blink 1225)",
-      "description": "fault 070 descriptor (blink 1225). Descriptor word 0x0046: tester code 070, lamp / blink bit 4 = 0, blink word at D1FC = 1225. Knock channel fault: descriptor 62h[R22] by sensor slot, type 8, after D287 consecutive hits of the gain index; codes 070 / 069 (confirmed on the car), 068 / 067 not reached in the dumps.",
+      "description": "Fault 070 descriptor (blink 1225). Descriptor word 0x0046: fault code 070, lamp / blink bit 4 = 0, blink word at D1FC = 1225. Knock channel fault: descriptor 62h[R22] by sensor slot, type 8, on the next hit of the gain index once the counter has reached D287 (a hit adds one, a pass without a hit takes one off); codes 070 / 069 (confirmed on the car), 068 / 067 not reached in the dumps.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD16A",
@@ -18003,7 +18003,7 @@
     {
       "id": "fault_069_descriptor_blink_1226",
       "name": "Fault 069 descriptor (blink 1226)",
-      "description": "fault 069 descriptor (blink 1226). Descriptor word 0x0045: tester code 069, lamp / blink bit 4 = 0, blink word at D1FE = 1226. Knock channel fault: descriptor 62h[R22] by sensor slot, type 8, after D287 consecutive hits of the gain index; codes 070 / 069 (confirmed on the car), 068 / 067 not reached in the dumps.",
+      "description": "Fault 069 descriptor (blink 1226). Descriptor word 0x0045: fault code 069, lamp / blink bit 4 = 0, blink word at D1FE = 1226. Knock channel fault: descriptor 62h[R22] by sensor slot, type 8, on the next hit of the gain index once the counter has reached D287 (a hit adds one, a pass without a hit takes one off); codes 070 / 069 (confirmed on the car), 068 / 067 not reached in the dumps.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD16C",
@@ -18048,7 +18048,7 @@
     {
       "id": "fault_068_descriptor_blink_1227",
       "name": "Fault 068 descriptor (blink 1227)",
-      "description": "fault 068 descriptor (blink 1227). Descriptor word 0x0044: tester code 068, lamp / blink bit 4 = 0, blink word at D200 = 1227. Knock channel fault: descriptor 62h[R22] by sensor slot, type 8, after D287 consecutive hits of the gain index; codes 070 / 069 (confirmed on the car), 068 / 067 not reached in the dumps.",
+      "description": "Fault 068 descriptor (blink 1227). Descriptor word 0x0044: fault code 068, lamp / blink bit 4 = 0, blink word at D200 = 1227. Knock channel fault: descriptor 62h[R22] by sensor slot, type 8, on the next hit of the gain index once the counter has reached D287 (a hit adds one, a pass without a hit takes one off); codes 070 / 069 (confirmed on the car), 068 / 067 not reached in the dumps.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD16E",
@@ -18085,7 +18085,7 @@
     {
       "id": "fault_067_descriptor_blink_1228",
       "name": "Fault 067 descriptor (blink 1228)",
-      "description": "fault 067 descriptor (blink 1228). Descriptor word 0x0043: tester code 067, lamp / blink bit 4 = 0, blink word at D202 = 1228. Knock channel fault: descriptor 62h[R22] by sensor slot, type 8, after D287 consecutive hits of the gain index; codes 070 / 069 (confirmed on the car), 068 / 067 not reached in the dumps.",
+      "description": "Fault 067 descriptor (blink 1228). Descriptor word 0x0043: fault code 067, lamp / blink bit 4 = 0, blink word at D202 = 1228. Knock channel fault: descriptor 62h[R22] by sensor slot, type 8, on the next hit of the gain index once the counter has reached D287 (a hit adds one, a pass without a hit takes one off); codes 070 / 069 (confirmed on the car), 068 / 067 not reached in the dumps.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD170",
@@ -18122,7 +18122,7 @@
     {
       "id": "fault_066_descriptor_blink_1285",
       "name": "Fault 066 descriptor (blink 1285)",
-      "description": "fault 066 descriptor (blink 1285). Descriptor word 0x0042: tester code 066, lamp / blink bit 4 = 0, blink word at D204 = 1285. Fault input R9C.2 during cranking (59CF) or main-loop port read (3BD8): type 8, matured at once; the cranking path follows with RST (59FB). Healed 5A03, 3C0D.",
+      "description": "Fault 066 descriptor (blink 1285): the start block. Descriptor word 0x0042: fault code 066, lamp / blink bit 4 = 0, blink word at D204 = 1285. Stored when the start-block input (0x0440 bit 2) is active during the start, in the wait loop (3BF5) or in the main loop (59EC): type 8, matured at once, once until healed (1021.4). In the main loop the reset follows (59FB). Healed at 3C0D or 5A03 when the input is inactive again. Known only from documents: the line is the drive-away protection input, connector pin 66. The voltage on the wire and the behaviour of a car were not measured. No comparison with a stored secret was found in the program of the main processor; the co-processor was not searched.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD172",
@@ -18155,7 +18155,7 @@
     {
       "id": "fault_057_descriptor_blink_1245",
       "name": "Fault 057 descriptor (blink 1245)",
-      "description": "fault 057 descriptor (blink 1245). Descriptor word 0x1039: tester code 057, lamp / blink bit 4 = 1, blink word at D206 = 1245. S_9DD5 path with R9D.0 clear and the timer 18A0 run out (R26 == 0 after D0EA / RC6 steps): type 2, once (R27.2); healed at 9DFF when D00B bit 5 tests the routine off.",
+      "description": "Fault 057 descriptor (blink 1245). Descriptor word 0x1039: fault code 057, lamp / blink bit 4 = 1, blink word at D206 = 1245. S_9DD5 path with R9D.0 clear and the timer 18A0 run out (R26 == 0 after D0EA / RC6 steps): type 2, once (R27.2); healed at 9DFF when D00B bit 5 tests the routine off.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD174",
@@ -18187,7 +18187,7 @@
     {
       "id": "fault_101_descriptor_blink_1219",
       "name": "Fault 101 descriptor (blink 1219)",
-      "description": "fault 101 descriptor (blink 1219). Descriptor word 0x0065: tester code 101, lamp / blink bit 4 = 0, blink word at D208 = 1219. Output-stage step check S_7FBC (types 1 / 2 by 1020 bit 6, data RD5), once (101C.7).",
+      "description": "Fault 101 descriptor (blink 1219). Descriptor word 0x0065: fault code 101, lamp / blink bit 4 = 0, blink word at D208 = 1219. Output-stage step check S_7FBC (types 1 / 2 by 1020 bit 6, data RD5), once (101C.7).",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD176",
@@ -18219,7 +18219,7 @@
     {
       "id": "fault_007_descriptor_blink_1266",
       "name": "Fault 007 descriptor (blink 1266)",
-      "description": "fault 007 descriptor (blink 1266). Descriptor word 0x1007: tester code 007, lamp / blink bit 4 = 1, blink word at D20A = 1266. Output-stage test record 0 (45C2: offset 0x72, data RD5, mask 10): as D14A.",
+      "description": "Fault 007 descriptor (blink 1266). Descriptor word 0x1007: fault code 007, lamp / blink bit 4 = 1, blink word at D20A = 1266. Output-stage test record 0 (45C2: offset 0x72, data RD5, mask 10): as D14A.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD178",

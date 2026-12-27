@@ -12,6 +12,7 @@ a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-
 .badge.car{background:#d6f0d6;border-color:#2e7d32}.badge.sim{background:#d6e6f8;border-color:#1565c0}.badge.disasm{background:#fdf1c7;border-color:#b58900}.badge.unproven{background:#f6d5d5;border-color:#b3261e}
 .foot{margin-top:3em;border-top:1px solid #ccc;font:13px system-ui,sans-serif;color:#555}.stub-note{background:#fff3cd;border:1px solid #e0c36a;padding:.6em 1em}
 @media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
+@media screen and (max-width:760px){figure{overflow-x:auto}figure svg{max-width:none}}
 .pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
 .rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
 @media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
@@ -45,7 +46,7 @@ html.rd main#content,.rd-mbox{width:var(--rd-cw);max-width:none;padding:0;margin
 .rd-wide figure svg{display:block;margin:0 auto}.rd-flow figure{text-align:left}.rd-flow .rd-zoom{overflow:hidden}.rd-flow .rd-zoom>*{transform-origin:0 0}
 .rd-flow .rd-fullp{margin:.2em 0 0;font:calc(var(--rd-fs)*.8125)/1.4 system-ui,sans-serif}
 .rd-flow .rd-over{max-height:var(--rd-bh);overflow:auto}
-.rd-flow .rd-scroll{overflow-x:auto;max-width:100%}.rd-flow .rd-scroll>*,.rd-flow .rd-over>*{margin:0}
+.rd-flow .rd-scroll{overflow-x:auto;max-width:100%;touch-action:pan-x pan-y}.rd-flow .rd-figscroll{overflow:auto;box-sizing:border-box}.rd-flow .rd-figscroll>svg{display:block}.rd-flow .rd-scroll>*,.rd-flow .rd-over>*{margin:0}
 .rd-flow .rd-blank{margin-top:40%!important;text-align:center;font-style:italic;color:#777}
 .rd-book{flex:1;display:flex;flex-direction:column;min-height:0;font:13px/1.3 system-ui,sans-serif}
 .rd-bar{flex:none;display:flex;align-items:center;gap:8px;padding:4px 12px;background:#e2e2d8;border-bottom:1px solid #c8c4b6}
@@ -99,7 +100,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="cal-idle-2" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT, 23 December 2026.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Not in this draft yet: the glossary.</div><p class="rev-stamp"><span>Last updated 26 December 2026, revision 6. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="cal-idle-2" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 7. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -122,7 +123,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="16-how-the-proofs-were-made.html">16. How the proofs were made</a>
 <a href="17-other-versions.html">17. The other software versions</a>
 <a href="18-open-questions.html">18. Open questions</a>
-<a class="stub" href="glossary.html">Glossary</a>
+<a href="glossary.html">Glossary</a>
 <h2>Part II: Calibration reference</h2>
 <a href="cal-index.html">Calibration reference</a>
 <a href="cal-fuel.html">Calibration reference: fuel (part 1 of 4)</a>
@@ -167,16 +168,18 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="appendix-e.html">Appendix E: Car checks</a>
 <a href="atlas.html">Appendix F: ROM atlas</a>
 <a href="bits.html">Appendix G: Bit tables</a>
+<a href="pinouts.html">Appendix H: Connector pinouts</a>
 <a href="revision-history.html">Revision history</a>
 <h2>Site</h2><a href="../">BROtronic app</a><a href="../map/">System map</a></nav><main id="content">
 <h1>Calibration reference: idle (part 2 of 3)</h1>
 <p>12 entries in address order, D53C to E420. How to read an entry: <a href="cal-index.html">Calibration reference</a>. Other parts of this subsystem: <a href="cal-idle.html">part 1</a>, <a href="cal-idle-3.html">part 3</a>.</p>
 <section class="entry" id="c-D53C">
-<h2>D53C: Table D53C: idle throttle threshold added to R26 by rpm band</h2>
+<h2>D53C: Table D53C: Idle throttle threshold added to R26 by rpm band</h2>
 <p>Array of 4 x 1 values, one byte each. Bytes D53C-D53F (4). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The throttle window of the idle flag. The idle threshold is the learned closed-throttle count <a class="addr" href="../map/#/v/11E1">0x11E1</a> plus one of the four cells, chosen by the engine speed count RD0: cell 0 up to 47, cell 1 from 48, cell 2 from 56, cell 3 from 64. On the path used while bit 3 of <a class="addr" href="cal-lambda.html#c-D00B">0xD00B</a> is set (the stock setting), bit 1 of RB6 is set when the throttle byte <a class="addr" href="../map/#/v/1454">0x1454</a> is below the threshold (and not above the second threshold R25 made at 0x98C4) and stays set while it is not above the threshold. <span class="badge disasm" title="0x9858-0x9958, 0x99E1; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> How far the throttle may be open and still count as closed, for four ranges of engine speed. The closed position itself is learned. <span class="badge disasm" title="0x9858-0x9958, 0x99E1; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p>The throttle window of the idle flag. The idle threshold is the learned closed-throttle count <a class="addr" href="../map/#/v/11E1">0x11E1</a> plus one of the four cells, chosen by the engine speed count RD0: cell 0 up to 47, cell 1 from 48, cell 2 from 56, cell 3 from 64. On the path used while bit 3 of <a class="addr" href="cal-lambda.html#c-D00B">0xD00B</a> is set (the stock setting), bit 1 of RB6 is set when the throttle byte <a class="addr" href="../map/#/v/1454">0x1454</a> is below the threshold (and not above the second threshold R25 made at 0x98C4) and stays set while it is not above the threshold. <span class="badge disasm" title="0x9858-0x9958, 0x99E1; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A second routine at <a class="addr" href="prog-9000.html#r-9B87">0x9B87</a> uses the first cell only: throttle counts above closed that are not higher than the cell give the fixed value 17h for the byte stored inverted to 0x0408. <span class="badge disasm" title="0x9B87-0x9BDE; disasm/413_623_466.29.asm">disasm e2</span></p>
-<p>As the definition file records it: Table D53C: idle throttle threshold added to R26 by rpm band <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p>As the definition file records it: Table D53C: Idle throttle threshold added to R26 by rpm band <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> The cell is read at 0x988C with the index built at 0x9871-0x9889 and added to <a class="addr" href="../map/#/v/11E1">0x11E1</a> in R24; R24 is kept in <a class="addr" href="../map/#/v/187A">0x187A</a>. The compares with the throttle byte R20 are at 0x9912 (leave idle when higher) and 0x994E (enter idle when lower). The first cell is compared at 0x9BA3. <span class="badge disasm" title="0x9858-0x9958, 0x99E1; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at 988C in routine <a href="prog-9000.html#r-96F5">96F5</a> throttle_position_and_alpha_n; 9BA3 in routine <a href="prog-9000.html#r-9B87">9B87</a> throttle_wot_detect.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -191,23 +194,24 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
 <tr><td>meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
 <tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
-<tr><td>ROM item record at D53C</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: disasm-confirmed; address, size, reader: disasm-confirmed; meaning: idle threshold above the learned closed position R26 by rpm band (disasm-confirmed); unit: throttle A/D counts; car check P02; lookup: sim-confirmed (test_proof_p01.py, emulator checks)</td></tr>
-<tr><td>symbols entry at D53C</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
+<tr><td>ROM item record at D53C</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list</td></tr>
+<tr><td>our own notes on D53C</td><td><span class="badge disasm">disasm-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x9BA3: CMPB R26, 02AEh[R6C]</li><li>address, size and reader: listing 0x988C: ADDB R24, R26, 02AEh[R1A] (indexed read)</li><li>address, size and reader: cross reference scalars.csv D53C: 1 base-register access(es)</li><li>meaning: forum threads (a lead, not proof)</li><li>meaning: P13-limits.md §4.2</li><li>meaning: listing 0x9858-0x988C</li><li>meaning: symbols file calibration <a class="addr" href="#c-D53C">0xD53C</a>: our proof notes</li></ul>
+<ul><li>address, size and reader: program listing 0x9BA3: CMPB R26, 02AEh[R6C]</li><li>address, size and reader: program listing 0x988C: ADDB R24, R26, 02AEh[R1A] (indexed read)</li><li>address, size and reader: our cross reference of the ROM D53C: 1 base-register access(es)</li><li>meaning: forum threads (a lead, not proof)</li><li>meaning: our own code analysis</li><li>meaning: program listing 0x9858-0x988C</li></ul>
 <p><b>Stock values</b> in raw counts, read from the ROM at D53C:</p>
 <table><thead><tr><th>Index</th><th>+0</th><th>+1</th><th>+2</th><th>+3</th></tr></thead><tbody>
 <tr><td>0</td><td>2</td><td>3</td><td>3</td><td>4</td></tr>
 </tbody></table>
 <p><b>Tuning.</b> A larger cell keeps the idle flag set up to a wider throttle opening in that speed band. While bit 2 of <a class="addr" href="bits.html#v-1020">0x1020</a> is set <a class="addr" href="cal-idle.html#c-D266">0xD266</a> is added on top. <span class="badge disasm" title="0x9858-0x9958, 0x99E1; disasm/413_623_466.29.asm">disasm e1</span></p>
-<ul><li>unknown: whether the idle flag changes at these throttle counts on the car. Car check P02.</li><li>unknown: what the byte at 0x0408 is for; only the store was read. No test known.</li></ul>
+<ul><li>unknown: whether the idle flag changes at these throttle counts on the car. Car check P02.</li><li>unknown: what the byte at 0x0408 is for; only the store was read. Register entry X10.</li></ul>
 </section>
 <section class="entry" id="c-D568">
 <h2>D568: Integrator step up by speed error</h2>
 <p>Array of 16 x 1 values, one byte each. Bytes D568-D577 (16). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The steps of the idle integrator <a class="addr" href="../map/#/v/157A">0x157A</a> (a word, 8000h is neutral), chosen by the size of the speed error. While the speed byte <a class="addr" href="../map/#/v/188B">0x188B</a> is at or below the working target, the cell of <a class="addr" href="#c-D568">0xD568</a> is added to the word on a pass; while the speed is above the target, the cell of <a class="addr" href="#c-D578">0xD578</a> is subtracted. The word stops at FFFFh and at zero. One count of the high byte of the word is two air demand counts, so a cell value of 128 would be one air demand count per pass. <span class="badge disasm" title="0xA246-0xA25E, 0xA2FB-0xA327, 0xA35A-0xA384, 0xA3CD-0xA3EC; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> How quickly the idle control opens or closes the idle valve when the speed is wrong. The bigger the error, the bigger the step. One table is for too slow, one for too fast; each cell stands for 20 rpm of error. <span class="badge disasm" title="0xA246-0xA25E, 0xA2FB-0xA327, 0xA35A-0xA384, 0xA3CD-0xA3EC; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p>The steps of the idle integrator <a class="addr" href="../map/#/v/157A">0x157A</a> (a word, 8000h is neutral), chosen by the size of the speed error. While the speed byte <a class="addr" href="../map/#/v/188B">0x188B</a> is at or below the working target, the cell of <a class="addr" href="#c-D568">0xD568</a> is added to the word on a pass; while the speed is above the target, the cell of <a class="addr" href="#c-D578">0xD578</a> is subtracted. The word stops at FFFFh and at zero. One count of the high byte of the word is two air demand counts, so a cell value of 128 would be one air demand count per pass. <span class="badge disasm" title="0xA246-0xA25E, 0xA2FB-0xA327, 0xA35A-0xA384, 0xA3CD-0xA3EC; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The cell number is half the error RD1 (whole counts of <a class="addr" href="../map/#/v/188B">0x188B</a>, the remainder dropped) and at most 15: an error of 0 or 1 reads cell 0, 2 or 3 cell 1, 30 or more cell 15. <span class="badge disasm" title="0xA246-0xA25E, 0xA2FB-0xA327, 0xA35A-0xA384, 0xA3CD-0xA3EC; disasm/413_623_466.29.asm">disasm e1</span></p>
-<p>As the definition file records it: Integrator step up by speed error. speed below target: 157A += D568[min(RD1/2, 15)] on each pass that is not a relax step (RC1.6 clear). <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p>As the definition file records it: Integrator step up by speed error. Speed below target: 157A += D568[min(RD1/2, 15)] on each pass that is not a relax step (RC1.6 clear). <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> <a class="addr" href="#c-D568">0xD568</a> is read at 0xA319 and added at 0xA31E; <a class="addr" href="#c-D578">0xD578</a> is read at 0xA378 and subtracted at 0xA37D. The step up is left out on a pass that starts with bit 0 of RC1 set, the step down on a pass that starts with bit 1 of RC1 set or with bit 5 of RE2 set (0xA2E2-0xA35A). Bit 0 is set when the output hit the upper limit of <a class="addr" href="cal-idle.html#c-D0AB">0xD0AB</a> or a relax step of <a class="addr" href="cal-idle.html#c-D0A8">0xD0A8</a> was made, bit 1 when it hit the lower limit of <a class="addr" href="cal-idle.html#c-D0AC">0xD0AC</a>, when the load was below <a class="addr" href="cal-idle-3.html#c-E4AE">0xE4AE</a> or when a relax step of <a class="addr" href="cal-idle.html#c-D0A7">0xD0A7</a> was made; bit 5 of RE2 is set while the throttle term of <a class="addr" href="cal-idle-3.html#c-E45C">0xE45C</a> is falling. <span class="badge disasm" title="0xA274-0xA3CA, 0x630D-0x6354; disasm/413_623_466.29.asm">disasm e2</span></p>
 <p><b>Readers.</b> Read at A319 in routine <a href="prog-a000.html#r-A0F6">A0F6</a> idle_speed_control.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -224,24 +228,25 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
 <tr><td>meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
 <tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
-<tr><td>ROM item record at D568</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: address+reader disasm-confirmed; meaning disasm-confirmed; scaling disasm-confirmed; not run</td></tr>
-<tr><td>symbols entry at D568</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
+<tr><td>ROM item record at D568</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list</td></tr>
+<tr><td>our own notes on D568</td><td><span class="badge disasm">disasm-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0xA319: LDBZE R1C, 02DAh[R1A]</li><li>meaning: symbols file calibration <a class="addr" href="#c-D568">0xD568</a>: our proof notes</li><li>meaning: symbols file calibration <a class="addr" href="#c-D568">0xD568</a>: our proof notes</li></ul>
+<ul><li>address, size and reader: program listing 0xA319: LDBZE R1C, 02DAh[R1A]</li></ul>
 <p><b>Stock values</b> in raw counts, read from the ROM at D568:</p>
 <table><thead><tr><th>Index</th><th>+0</th><th>+1</th><th>+2</th><th>+3</th><th>+4</th><th>+5</th><th>+6</th><th>+7</th><th>+8</th><th>+9</th><th>+10</th><th>+11</th><th>+12</th><th>+13</th><th>+14</th><th>+15</th></tr></thead><tbody>
 <tr><td>0</td><td>0</td><td>1</td><td>3</td><td>6</td><td>10</td><td>15</td><td>19</td><td>20</td><td>18</td><td>12</td><td>9</td><td>8</td><td>8</td><td>8</td><td>8</td><td>8</td></tr>
 </tbody></table>
 <p><b>Tuning.</b> A larger cell moves the integrator faster at that size of error. The output is cut to the band of <a class="addr" href="cal-idle.html#c-D0AB">0xD0AB</a> and <a class="addr" href="cal-idle.html#c-D0AC">0xD0AC</a> whatever the integrator holds; the stored word itself is not limited to that band. <span class="badge disasm" title="0xA274-0xA3CA, 0x630D-0x6354; disasm/413_623_466.29.asm">disasm e2</span></p>
-<ul><li>unknown: the behaviour of these steps on the car; the tables were read in the listing, no recording shows the integrator moving. No test known.</li></ul>
+<ul><li>unknown: the behaviour of these steps on the car; the tables were read in the listing, no recording shows the integrator moving. Register entry X04.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D578">D578</a>.</p>
 </section>
 <section class="entry" id="c-D578">
 <h2>D578: Integrator step down by speed error</h2>
 <p>Array of 16 x 1 values, one byte each. Bytes D578-D587 (16). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The steps of the idle integrator <a class="addr" href="../map/#/v/157A">0x157A</a> (a word, 8000h is neutral), chosen by the size of the speed error. While the speed byte <a class="addr" href="../map/#/v/188B">0x188B</a> is at or below the working target, the cell of <a class="addr" href="#c-D568">0xD568</a> is added to the word on a pass; while the speed is above the target, the cell of <a class="addr" href="#c-D578">0xD578</a> is subtracted. The word stops at FFFFh and at zero. One count of the high byte of the word is two air demand counts, so a cell value of 128 would be one air demand count per pass. <span class="badge disasm" title="0xA246-0xA25E, 0xA2FB-0xA327, 0xA35A-0xA384, 0xA3CD-0xA3EC; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> How quickly the idle control opens or closes the idle valve when the speed is wrong. The bigger the error, the bigger the step. One table is for too slow, one for too fast; each cell stands for 20 rpm of error. <span class="badge disasm" title="0xA246-0xA25E, 0xA2FB-0xA327, 0xA35A-0xA384, 0xA3CD-0xA3EC; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p>The steps of the idle integrator <a class="addr" href="../map/#/v/157A">0x157A</a> (a word, 8000h is neutral), chosen by the size of the speed error. While the speed byte <a class="addr" href="../map/#/v/188B">0x188B</a> is at or below the working target, the cell of <a class="addr" href="#c-D568">0xD568</a> is added to the word on a pass; while the speed is above the target, the cell of <a class="addr" href="#c-D578">0xD578</a> is subtracted. The word stops at FFFFh and at zero. One count of the high byte of the word is two air demand counts, so a cell value of 128 would be one air demand count per pass. <span class="badge disasm" title="0xA246-0xA25E, 0xA2FB-0xA327, 0xA35A-0xA384, 0xA3CD-0xA3EC; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The cell number is half the error RD1 (whole counts of <a class="addr" href="../map/#/v/188B">0x188B</a>, the remainder dropped) and at most 15: an error of 0 or 1 reads cell 0, 2 or 3 cell 1, 30 or more cell 15. <span class="badge disasm" title="0xA246-0xA25E, 0xA2FB-0xA327, 0xA35A-0xA384, 0xA3CD-0xA3EC; disasm/413_623_466.29.asm">disasm e1</span></p>
-<p>As the definition file records it: Integrator step down by speed error. speed above target (RC1.6 set, RE2.5 clear): 157A -= D578[min(RD1/2, 15)]. <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p>As the definition file records it: Integrator step down by speed error. Speed above target (RC1.6 set, RE2.5 clear): 157A -= D578[min(RD1/2, 15)]. <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> <a class="addr" href="#c-D568">0xD568</a> is read at 0xA319 and added at 0xA31E; <a class="addr" href="#c-D578">0xD578</a> is read at 0xA378 and subtracted at 0xA37D. The step up is left out on a pass that starts with bit 0 of RC1 set, the step down on a pass that starts with bit 1 of RC1 set or with bit 5 of RE2 set (0xA2E2-0xA35A). Bit 0 is set when the output hit the upper limit of <a class="addr" href="cal-idle.html#c-D0AB">0xD0AB</a> or a relax step of <a class="addr" href="cal-idle.html#c-D0A8">0xD0A8</a> was made, bit 1 when it hit the lower limit of <a class="addr" href="cal-idle.html#c-D0AC">0xD0AC</a>, when the load was below <a class="addr" href="cal-idle-3.html#c-E4AE">0xE4AE</a> or when a relax step of <a class="addr" href="cal-idle.html#c-D0A7">0xD0A7</a> was made; bit 5 of RE2 is set while the throttle term of <a class="addr" href="cal-idle-3.html#c-E45C">0xE45C</a> is falling. <span class="badge disasm" title="0xA274-0xA3CA, 0x630D-0x6354; disasm/413_623_466.29.asm">disasm e2</span></p>
 <p><b>Readers.</b> Read at A378 in routine <a href="prog-a000.html#r-A0F6">A0F6</a> idle_speed_control.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -258,23 +263,24 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
 <tr><td>meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
 <tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
-<tr><td>ROM item record at D578</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: address+reader disasm-confirmed; meaning disasm-confirmed; scaling disasm-confirmed; not run</td></tr>
-<tr><td>symbols entry at D578</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
+<tr><td>ROM item record at D578</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list</td></tr>
+<tr><td>our own notes on D578</td><td><span class="badge disasm">disasm-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0xA378: LDBZE R1C, 02EAh[R1A]</li><li>meaning: symbols file calibration <a class="addr" href="#c-D578">0xD578</a>: our proof notes</li><li>meaning: symbols file calibration <a class="addr" href="#c-D578">0xD578</a>: our proof notes</li></ul>
+<ul><li>address, size and reader: program listing 0xA378: LDBZE R1C, 02EAh[R1A]</li></ul>
 <p><b>Stock values</b> in raw counts, read from the ROM at D578:</p>
 <table><thead><tr><th>Index</th><th>+0</th><th>+1</th><th>+2</th><th>+3</th><th>+4</th><th>+5</th><th>+6</th><th>+7</th><th>+8</th><th>+9</th><th>+10</th><th>+11</th><th>+12</th><th>+13</th><th>+14</th><th>+15</th></tr></thead><tbody>
 <tr><td>0</td><td>0</td><td>0</td><td>1</td><td>3</td><td>7</td><td>12</td><td>18</td><td>23</td><td>28</td><td>31</td><td>32</td><td>31</td><td>28</td><td>21</td><td>17</td><td>13</td></tr>
 </tbody></table>
 <p><b>Tuning.</b> A larger cell moves the integrator faster at that size of error. The output is cut to the band of <a class="addr" href="cal-idle.html#c-D0AB">0xD0AB</a> and <a class="addr" href="cal-idle.html#c-D0AC">0xD0AC</a> whatever the integrator holds; the stored word itself is not limited to that band. <span class="badge disasm" title="0xA274-0xA3CA, 0x630D-0x6354; disasm/413_623_466.29.asm">disasm e2</span></p>
-<ul><li>unknown: the behaviour of these steps on the car; the tables were read in the listing, no recording shows the integrator moving. No test known.</li></ul>
+<ul><li>unknown: the behaviour of these steps on the car; the tables were read in the listing, no recording shows the integrator moving. Register entry X04.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D568">D568</a>.</p>
 </section>
 <section class="entry" id="c-D588">
 <h2>D588: P term by speed error</h2>
 <p>Array of 16 x 1 values, one byte each. Bytes D588-D597 (16). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The proportional part of the idle controller, by the size of the speed error. While the speed byte <a class="addr" href="../map/#/v/188B">0x188B</a> is at or below the working target, the cell times 128 is added to the working copy of the integrator for this pass only, which is one air demand count per count of the cell before the limits; nothing is added while the speed is above the target. The cell number is half the error RD1, at most 15. <span class="badge disasm" title="0xA2E2-0xA358, 0xA387-0xA3EC; disasm/413_623_466.29.asm">disasm e1</span></p>
-<p>As the definition file records it: P term by speed error. speed below target: R20 += D588[min(RD1/2, 15)] x 128 (R1D = byte, R1C = 0, SHR 1) <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p><b>What it does.</b> An immediate extra opening of the idle valve when the engine turns too slowly. It acts only as long as the error is there. Each cell stands for 20 rpm of error. <span class="badge disasm" title="0xA2E2-0xA358, 0xA387-0xA3EC; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p>The proportional part of the idle controller, by the size of the speed error. While the speed byte <a class="addr" href="../map/#/v/188B">0x188B</a> is at or below the working target, the cell times 128 is added to the working copy of the integrator for this pass only, which is one air demand count per count of the cell before the limits; nothing is added while the speed is above the target. The cell number is half the error RD1, at most 15. <span class="badge disasm" title="0xA2E2-0xA358, 0xA387-0xA3EC; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p>As the definition file records it: P term by speed error. Speed below target: R20 += D588[min(RD1/2, 15)] x 128 (R1D = byte, R1C = 0, SHR 1) <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> Read at 0xA345 into the high byte of R1C, halved at 0xA34C and added to R20 at 0xA34F (held at FFFFh). The stored integrator <a class="addr" href="../map/#/v/157A">0x157A</a> is not changed by it. The path is reached from 0xA327 after a step up and from 0xA2EB or 0xA2F6 when the step up was left out. <span class="badge disasm" title="0xA2E2-0xA358, 0xA387-0xA3EC; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Read at A345 in routine <a href="prog-a000.html#r-A0F6">A0F6</a> idle_speed_control.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -289,10 +295,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
 <tr><td>meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
 <tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
-<tr><td>ROM item record at D588</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list, status, per aspect as recorded: address+reader disasm-confirmed; meaning disasm-confirmed; scaling disasm-confirmed; not run</td></tr>
-<tr><td>symbols entry at D588</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
+<tr><td>ROM item record at D588</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list</td></tr>
+<tr><td>our own notes on D588</td><td><span class="badge disasm">disasm-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0xA345: LDB R1D, 02FAh[R1A]</li><li>meaning: symbols file calibration <a class="addr" href="#c-D588">0xD588</a>: our proof notes</li><li>meaning: symbols file calibration <a class="addr" href="#c-D588">0xD588</a>: our proof notes</li></ul>
+<ul><li>address, size and reader: program listing 0xA345: LDB R1D, 02FAh[R1A]</li></ul>
 <p><b>Stock values</b> in raw counts, read from the ROM at D588:</p>
 <table><thead><tr><th>Index</th><th>+0</th><th>+1</th><th>+2</th><th>+3</th><th>+4</th><th>+5</th><th>+6</th><th>+7</th><th>+8</th><th>+9</th><th>+10</th><th>+11</th><th>+12</th><th>+13</th><th>+14</th><th>+15</th></tr></thead><tbody>
 <tr><td>0</td><td>0</td><td>0</td><td>1</td><td>2</td><td>3</td><td>5</td><td>9</td><td>13</td><td>15</td><td>16</td><td>16</td><td>16</td><td>16</td><td>16</td><td>16</td><td>16</td></tr>
@@ -302,7 +308,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="c-D925">
 <h2>D925: Filter rate cold</h2>
 <p>Map 40 of the table index, 5 x 1 values of one byte. Bytes D925-D930 (12). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The rates at which the base word <a class="addr" href="../map/#/v/157C">0x157C</a> follows its target outside the start phase. For each count of <a class="addr" href="../map/#/v/1537">0x1537</a> the word moves by rate / 256 of the remaining gap, and it is set to the target once the high bytes are equal. <a class="addr" href="cal-idle.html#c-D09E">0xD09E</a> is the rate when the target is at or above the base. <a class="addr" href="#c-D931">0xD931</a> (by coolant count RD7) is the rate when the target is below it, except that <a class="addr" href="#c-D925">0xD925</a> (by coolant count RD7) is used while bit 5 of RC1 is set and the base is 4 counts or more above the target. <span class="badge disasm" title="0x61AF-0x6211, 0x360B-0x363C, 0x5022-0x5037; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> How fast the basic opening of the idle valve follows its table. A larger opening is taken over at one rate, a smaller one at another, and the way down after a start has its own table. <span class="badge disasm" title="0x61AF-0x6211, 0x360B-0x363C, 0x5022-0x5037; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p>The rates at which the base word <a class="addr" href="../map/#/v/157C">0x157C</a> follows its target outside the start phase. For each count of <a class="addr" href="../map/#/v/1537">0x1537</a> the word moves by rate / 256 of the remaining gap, and it is set to the target once the high bytes are equal. <a class="addr" href="cal-idle.html#c-D09E">0xD09E</a> is the rate when the target is at or above the base. <a class="addr" href="#c-D931">0xD931</a> (by coolant count RD7) is the rate when the target is below it, except that <a class="addr" href="#c-D925">0xD925</a> (by coolant count RD7) is used while bit 5 of RC1 is set and the base is 4 counts or more above the target. <span class="badge disasm" title="0x61AF-0x6211, 0x360B-0x363C, 0x5022-0x5037; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Bit 5 of RC1 is set by the start phase and cleared the first time the base is less than 4 counts above the target, so <a class="addr" href="#c-D925">0xD925</a> shapes the fall of the base from its start-phase value to the running value. <span class="badge disasm" title="0x61AF-0x6211, 0x360B-0x363C, 0x5022-0x5037; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>As the definition file records it: Slew rate (value/256) of the word 0x157C while RC1.5 is set, falling after the start value (map 40, 5 x 1, header D925, data D92C = 01 03 06 0B 0C). Axis RD7 24 / 51 / 77 / 104 / 184 (raw coolant). Not a fuel table. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> 0x61BA-0x61C8 compare the target high byte plus 4 with the high byte <a class="addr" href="../map/#/v/157D">0x157D</a>. The lookup of <a class="addr" href="#c-D931">0xD931</a> is at 0x61CE and 0x61F6 (offset 52h), the lookup of <a class="addr" href="#c-D925">0xD925</a> at 0x61DB (offset 50h), the load of <a class="addr" href="cal-idle.html#c-D09E">0xD09E</a> at 0x61E6; the filter is called at 0x6209 with the count <a class="addr" href="../map/#/v/1537">0x1537</a> as the number of steps. While bit 5 of RB7 is set the base is set to the target directly at 0x61B2. <span class="badge disasm" title="0x61AF-0x6211, 0x360B-0x363C, 0x5022-0x5037; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -316,7 +323,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Time (stock)</td><td>value / 256 of the gap per 20 ms; about two thirds of the way in 256 / value x 20 ms = 5.12 s (1), 1.707 s (3), 0.8533 s (6), 0.4655 s (11), 0.4267 s (12) <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
 <tr><td>Counted by</td><td>20 ms unit (0x1537), at 6209 <code>LCALL S_20DC</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
-<tr><td>Master rows</td><td>M101</td></tr>
+<tr><td>Rows of the reference definition</td><td>M101</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D925">D925</a>, <a href="atlas.html#a-D927">D927</a>, <a href="atlas.html#a-D92C">D92C</a></td></tr>
 <tr><td>Explained in</td><td>9. Idle: <a href="09-idle.html#evidence">Evidence</a>, <a href="09-idle.html#what-you-can-change">What you can change</a></td></tr>
@@ -327,10 +334,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
 <tr><td>axis input RD7</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, axis inputs</td></tr>
 <tr><td>axis scaling <code>temperature_c</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
-<tr><td>master row M101, per aspect</td><td>address shown in the simulator; axis, scaling and name shown by the code</td><td>verdict identified</td></tr>
-<tr><td>symbols entry at D92C</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
+<tr><td>reference row M101, per aspect</td><td>address shown in the simulator; axis, scaling and name shown by the code</td><td>verdict identified</td></tr>
+<tr><td>our own notes on D92C</td><td><span class="badge sim">sim-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x61DB: R1A = 0050h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-D92C">0xD92C</a>: 5 x 1 bytes, read with LDB (u8)</li><li>meaning: P05-warmup-corrections.md §2.4, M101</li><li>meaning: master row M101: verdict identified</li></ul>
+<ul><li>address, size and reader: program listing 0x61DB: R1A = 0050h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: program listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM bytes <a class="addr" href="atlas.html#a-D92C">0xD92C</a>: 5 x 1 bytes, read with LDB (u8)</li><li>meaning: our own code analysis, reference row M101</li><li>meaning: reference row M101: verdict identified</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD7 Coolant temperature</td><td>D925</td><td><code>1B 1A 1B 50 48</code></td><td>24 51 77 104 184</td><td>raw counts only</td></tr>
@@ -434,7 +441,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <section class="entry" id="c-D931">
 <h2>D931: Filter rate fall</h2>
 <p>Map 41 of the table index, 5 x 1 values of one byte. Bytes D931-D93C (12). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The rates at which the base word <a class="addr" href="../map/#/v/157C">0x157C</a> follows its target outside the start phase. For each count of <a class="addr" href="../map/#/v/1537">0x1537</a> the word moves by rate / 256 of the remaining gap, and it is set to the target once the high bytes are equal. <a class="addr" href="cal-idle.html#c-D09E">0xD09E</a> is the rate when the target is at or above the base. <a class="addr" href="#c-D931">0xD931</a> (by coolant count RD7) is the rate when the target is below it, except that <a class="addr" href="#c-D925">0xD925</a> (by coolant count RD7) is used while bit 5 of RC1 is set and the base is 4 counts or more above the target. <span class="badge disasm" title="0x61AF-0x6211, 0x360B-0x363C, 0x5022-0x5037; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> How fast the basic opening of the idle valve follows its table. A larger opening is taken over at one rate, a smaller one at another, and the way down after a start has its own table. <span class="badge disasm" title="0x61AF-0x6211, 0x360B-0x363C, 0x5022-0x5037; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p>The rates at which the base word <a class="addr" href="../map/#/v/157C">0x157C</a> follows its target outside the start phase. For each count of <a class="addr" href="../map/#/v/1537">0x1537</a> the word moves by rate / 256 of the remaining gap, and it is set to the target once the high bytes are equal. <a class="addr" href="cal-idle.html#c-D09E">0xD09E</a> is the rate when the target is at or above the base. <a class="addr" href="#c-D931">0xD931</a> (by coolant count RD7) is the rate when the target is below it, except that <a class="addr" href="#c-D925">0xD925</a> (by coolant count RD7) is used while bit 5 of RC1 is set and the base is 4 counts or more above the target. <span class="badge disasm" title="0x61AF-0x6211, 0x360B-0x363C, 0x5022-0x5037; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Bit 5 of RC1 is set by the start phase and cleared the first time the base is less than 4 counts above the target, so <a class="addr" href="#c-D925">0xD925</a> shapes the fall of the base from its start-phase value to the running value. <span class="badge disasm" title="0x61AF-0x6211, 0x360B-0x363C, 0x5022-0x5037; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>As the definition file records it: Slew rate (value/256) of the word 0x157C for a fall of the target (map 41, 5 x 1, header D931, data D938 = 1B 1F 21 22 23). Axis RD7 24 / 51 / 77 / 104 / 184. Used for a fall of 4 or more counts (any size once RC1.5 is clear) and for a small fall. Not a fuel table. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> 0x61BA-0x61C8 compare the target high byte plus 4 with the high byte <a class="addr" href="../map/#/v/157D">0x157D</a>. The lookup of <a class="addr" href="#c-D931">0xD931</a> is at 0x61CE and 0x61F6 (offset 52h), the lookup of <a class="addr" href="#c-D925">0xD925</a> at 0x61DB (offset 50h), the load of <a class="addr" href="cal-idle.html#c-D09E">0xD09E</a> at 0x61E6; the filter is called at 0x6209 with the count <a class="addr" href="../map/#/v/1537">0x1537</a> as the number of steps. While bit 5 of RB7 is set the base is set to the target directly at 0x61B2. <span class="badge disasm" title="0x61AF-0x6211, 0x360B-0x363C, 0x5022-0x5037; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -448,7 +456,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Time (stock)</td><td>value / 256 of the gap per 20 ms; about two thirds of the way in 256 / value x 20 ms = 0.1896 s (27), 0.1652 s (31), 0.1552 s (33), 0.1506 s (34), 0.1463 s (35) <span class="badge sim" title="the level of the count; the conversion raises nothing">sim-confirmed</span></td></tr>
 <tr><td>Counted by</td><td>20 ms unit (0x1537), at 6209 <code>LCALL S_20DC</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
-<tr><td>Master rows</td><td>M102</td></tr>
+<tr><td>Rows of the reference definition</td><td>M102</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D931">D931</a>, <a href="atlas.html#a-D933">D933</a>, <a href="atlas.html#a-D938">D938</a></td></tr>
 <tr><td>Explained in</td><td>9. Idle: <a href="09-idle.html#evidence">Evidence</a>, <a href="09-idle.html#what-you-can-change">What you can change</a></td></tr>
@@ -459,10 +467,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
 <tr><td>axis input RD7</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, axis inputs</td></tr>
 <tr><td>axis scaling <code>temperature_c</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
-<tr><td>master row M102, per aspect</td><td>address shown in the simulator; axis, scaling and name shown by the code</td><td>verdict identified</td></tr>
-<tr><td>symbols entry at D938</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
+<tr><td>reference row M102, per aspect</td><td>address shown in the simulator; axis, scaling and name shown by the code</td><td>verdict identified</td></tr>
+<tr><td>our own notes on D938</td><td><span class="badge sim">sim-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x61CE: R1A = 0052h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: listing 0x61F6: R1A = 0052h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-D938">0xD938</a>: 5 x 1 bytes, read with LDB (u8)</li><li>meaning: P05-warmup-corrections.md §2.4, M102</li><li>meaning: master row M102: verdict identified</li></ul>
+<ul><li>address, size and reader: program listing 0x61CE: R1A = 0052h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: program listing 0x61F6: R1A = 0052h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: program listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM bytes <a class="addr" href="atlas.html#a-D938">0xD938</a>: 5 x 1 bytes, read with LDB (u8)</li><li>meaning: our own code analysis, reference row M102</li><li>meaning: reference row M102: verdict identified</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD7 Coolant temperature</td><td>D931</td><td><code>1B 1A 1B 50 48</code></td><td>24 51 77 104 184</td><td>raw counts only</td></tr>
@@ -562,14 +570,15 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="cal-idle.html#c-D09E">D09E</a>, <a href="#c-D925">D925</a>.</p>
 </section>
 <section class="entry" id="c-E3A8">
-<h2>E3A8: Overrun valve term after input R9C.4, RBA.2 clear (document-level names: A/C; manual, or A/T in P/N)</h2>
+<h2>E3A8: Valve term for input R9C.4 while the request on input R9C.3 is accepted, RBA.2 clear (document-level names: A/C; manual, or A/T in P/N)</h2>
 <p>Map 109 of the table index, 4 x 1 values of one byte. Bytes E3A8-E3B1 (10). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The target of the term word <a class="addr" href="../map/#/v/1580">0x1580</a> of the idle air feed-forward, by engine speed count RD0, while bit 6 of RBC is set and input bit R9C.4 has been set during that state. <a class="addr" href="#c-E3A8">0xE3A8</a> is used while flag RBA.2 is clear, <a class="addr" href="#c-E3B2">0xE3B2</a> while it is set (bit 6 of <a class="addr" href="cal-lambda.html#c-D00B">0xD00B</a> and input bit R9C.0). The term moves toward the looked-up value at the rate of <a class="addr" href="cal-idle.html#c-D09C">0xD09C</a> and its high byte is added to the feed-forward sum. <span class="badge disasm" title="0x6242-0x6305; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> Extra idle air for the time in which the compressor request is accepted, by engine speed. It comes only if the air-conditioning input was on in that time. The names come from documents. <span class="badge disasm" title="0x6242-0x6305; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p>The target of the term word <a class="addr" href="../map/#/v/1580">0x1580</a> of the idle air feed-forward, by engine speed count RD0, while bit 6 of RBC is set and input bit R9C.4 has been set during that state. <a class="addr" href="#c-E3A8">0xE3A8</a> is used while flag RBA.2 is clear, <a class="addr" href="#c-E3B2">0xE3B2</a> while it is set (bit 6 of <a class="addr" href="cal-lambda.html#c-D00B">0xD00B</a> and input bit R9C.0). The term moves toward the looked-up value at the rate of <a class="addr" href="cal-idle.html#c-D09C">0xD09C</a> and its high byte is added to the feed-forward sum. <span class="badge disasm" title="0x6242-0x6305; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The state is kept in bit 2 of RC1: it is set on the first pass with R9C.4 set and bit 6 of RBC set, and cleared only when bit 6 of RBC is clear. So the table stays the target after R9C.4 has gone, until bit 6 of RBC clears. <span class="badge disasm" title="0x6242-0x6305; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Bit 6 of RBC is set while the request on input R9C bit 3 is accepted. It comes 48 x 10 ms = 0.48 s (<a class="addr" href="cal-core.html#c-D0F2">0xD0F2</a>) before output bit 2 of 0x0421 goes to 0 and is cleared 38 x 10 ms = 0.38 s (<a class="addr" href="cal-core.html#c-D0F1">0xD0F1</a>) before that output returns to 1. When input R9C.4 is active too, the extra air comes at once with the bit. <span class="badge sim" title="tests/test_open_questions_slow.py run compressor_request; 0x56CF-0x57A2, 0x6242-0x6284, 0x62A3-0x62B8, 0x7822, 0x7872">sim e2</span></p>
 <p>When R9C.4 is not active the extra air does not come at once. The output line test sets bit 6 of RBC too, without a request. <span class="badge disasm" title="tests/test_open_questions_slow.py run compressor_request; 0x56CF-0x57A2, 0x6242-0x6284, 0x62A3-0x62B8, 0x7822, 0x7872">disasm e2</span></p>
 <p>The likely reason for this order: the air is there before the load comes. Which device the output switches is car check G02. <span class="badge unproven">unproven</span></p>
-<p>As the definition file records it: Overrun valve term after input R9C.4, RBA.2 clear (document-level names: A/C; manual, or A/T in P/N). Target of the 1580 term after input R9C.4 was on in overrun (RC1.2 set), RBA.2 clear: opening in counts of R21 by engine speed. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
+<p>As the definition file records it: Valve term for input R9C.4 while the request on input R9C.3 is accepted, RBA.2 clear (document-level names: A/C; manual, or A/T in P/N). Target of the 1580 term once input R9C.4 was on while the request on input R9C.3 is accepted (RBC.6 set, then RC1.2 set), RBA.2 clear: opening in counts of R21 by engine speed. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> The offset DAh or DCh is chosen by the test of RBA.2 at 0x6259 (R9C.4 clear) or 0x62C3 (R9C.4 set); the lookups are at 0x6260 and 0x62CA and the result is the filter target R54 at 0x62FD. On the first pass the kick of <a class="addr" href="cal-idle.html#c-D0A2">0xD0A2</a> is used in place of the table unless the window counter <a class="addr" href="../map/#/v/188A">0x188A</a> is zero. <span class="badge disasm" title="0x6242-0x6305; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Looked up at 6260, 62CA in routine <a href="prog-6000.html#r-612B">612B</a> filter_157c_target_and_rate. Lookup routine: <a class="addr" href="prog-3000.html#r-33C2">33C2</a>.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -577,7 +586,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Axis 1 header</td><td>E3A8-E3A9 (2 bytes)</td></tr>
 <tr><td>Axis 1 gap bytes</td><td>E3AA-E3AD (4 bytes)</td></tr>
 <tr><td>Data</td><td>E3AE-E3B1 (4 bytes)</td></tr>
-<tr><td>Name in the definition file</td><td><code>overrun_a_c_valve_term_manual_a_t_in_p_n</code></td></tr>
+<tr><td>Name in the definition file</td><td><code>request_accepted_a_c_valve_term_manual_a_t_in_p_n</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Car checks that name it</td><td>I01 (<a href="appendix-e.html">appendix E</a>)</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-E3A8">E3A8</a>, <a href="atlas.html#a-E3AA">E3AA</a>, <a href="atlas.html#a-E3AE">E3AE</a></td></tr>
@@ -589,10 +598,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
 <tr><td>axis input RD0</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, axis inputs</td></tr>
 <tr><td>axis scaling <code>rpm_x40</code></td><td><span class="badge car">car-confirmed</span></td><td>definition file, scalings</td></tr>
-<tr><td>ROM item record at E3AE</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: sim-confirmed; address+reader: disasm-confirmed; meaning: sim-confirmed; scaling: disasm-/sim-confirmed as before; count unit: R21 counts on the valve curve D490 (disasm-confirmed); air flow per count: car check I01; gating flags named by P10 / P11 only; C2 unit: count of the valve demand byte (0x188C scale); the substitute air model weights one count as 0.5 kg/h; physical flow unproven; test I01</td></tr>
-<tr><td>symbols entry at E3A8</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
+<tr><td>ROM item record at E3AE</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list</td></tr>
+<tr><td>our own notes on E3A8</td><td><span class="badge sim">sim-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x6260: R1A = 00DAh ; LCALL S_20C7 (-&gt; 0x33C2); R1A chosen by branches before the call</li><li>address, size and reader: listing 0x62CA: R1A = 00DAh ; LCALL S_20C7 (-&gt; 0x33C2); R1A chosen by branches before the call</li><li>address, size and reader: code analysis of the definition export R1A constant propagation: map number reaches the call through branches or a lookup wrapper</li><li>address, size and reader: listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-E3AE">0xE3AE</a>: 4 x 1 bytes, read with LDB (u8)</li><li>meaning: symbols file maps <a class="addr" href="#c-E3A8">0xE3A8</a>: our proof notes</li></ul>
+<ul><li>address, size and reader: program listing 0x6260: R1A = 00DAh ; LCALL S_20C7 (-&gt; 0x33C2); R1A chosen by branches before the call</li><li>address, size and reader: program listing 0x62CA: R1A = 00DAh ; LCALL S_20C7 (-&gt; 0x33C2); R1A chosen by branches before the call</li><li>address, size and reader: our own code analysis R1A constant propagation: map number reaches the call through branches or a lookup wrapper</li><li>address, size and reader: program listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM bytes <a class="addr" href="atlas.html#a-E3AE">0xE3AE</a>: 4 x 1 bytes, read with LDB (u8)</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD0 Engine speed /40</td><td>E3A8</td><td><code>08 3C 49 5D</code></td><td>22 30 90 163</td><td>880 1200 3600 6520 rpm</td></tr>
@@ -684,14 +693,15 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-E3B2">E3B2</a>.</p>
 </section>
 <section class="entry" id="c-E3B2">
-<h2>E3B2: Overrun valve term after input R9C.4, RBA.2 set (document-level names: A/C; A/T in D or R)</h2>
+<h2>E3B2: Valve term for input R9C.4 while the request on input R9C.3 is accepted, RBA.2 set (document-level names: A/C; A/T in D or R)</h2>
 <p>Map 110 of the table index, 4 x 1 values of one byte. Bytes E3B2-E3BB (10). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The target of the term word <a class="addr" href="../map/#/v/1580">0x1580</a> of the idle air feed-forward, by engine speed count RD0, while bit 6 of RBC is set and input bit R9C.4 has been set during that state. <a class="addr" href="#c-E3A8">0xE3A8</a> is used while flag RBA.2 is clear, <a class="addr" href="#c-E3B2">0xE3B2</a> while it is set (bit 6 of <a class="addr" href="cal-lambda.html#c-D00B">0xD00B</a> and input bit R9C.0). The term moves toward the looked-up value at the rate of <a class="addr" href="cal-idle.html#c-D09C">0xD09C</a> and its high byte is added to the feed-forward sum. <span class="badge disasm" title="0x6242-0x6305; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> Extra idle air for the time in which the compressor request is accepted, by engine speed. It comes only if the air-conditioning input was on in that time. The names come from documents. <span class="badge disasm" title="0x6242-0x6305; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p>The target of the term word <a class="addr" href="../map/#/v/1580">0x1580</a> of the idle air feed-forward, by engine speed count RD0, while bit 6 of RBC is set and input bit R9C.4 has been set during that state. <a class="addr" href="#c-E3A8">0xE3A8</a> is used while flag RBA.2 is clear, <a class="addr" href="#c-E3B2">0xE3B2</a> while it is set (bit 6 of <a class="addr" href="cal-lambda.html#c-D00B">0xD00B</a> and input bit R9C.0). The term moves toward the looked-up value at the rate of <a class="addr" href="cal-idle.html#c-D09C">0xD09C</a> and its high byte is added to the feed-forward sum. <span class="badge disasm" title="0x6242-0x6305; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The state is kept in bit 2 of RC1: it is set on the first pass with R9C.4 set and bit 6 of RBC set, and cleared only when bit 6 of RBC is clear. So the table stays the target after R9C.4 has gone, until bit 6 of RBC clears. <span class="badge disasm" title="0x6242-0x6305; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Bit 6 of RBC is set while the request on input R9C bit 3 is accepted. It comes 48 x 10 ms = 0.48 s (<a class="addr" href="cal-core.html#c-D0F2">0xD0F2</a>) before output bit 2 of 0x0421 goes to 0 and is cleared 38 x 10 ms = 0.38 s (<a class="addr" href="cal-core.html#c-D0F1">0xD0F1</a>) before that output returns to 1. When input R9C.4 is active too, the extra air comes at once with the bit. <span class="badge sim" title="tests/test_open_questions_slow.py run compressor_request; 0x56CF-0x57A2, 0x6242-0x6284, 0x62A3-0x62B8, 0x7822, 0x7872">sim e2</span></p>
 <p>When R9C.4 is not active the extra air does not come at once. The output line test sets bit 6 of RBC too, without a request. <span class="badge disasm" title="tests/test_open_questions_slow.py run compressor_request; 0x56CF-0x57A2, 0x6242-0x6284, 0x62A3-0x62B8, 0x7822, 0x7872">disasm e2</span></p>
 <p>The likely reason for this order: the air is there before the load comes. Which device the output switches is car check G02. <span class="badge unproven">unproven</span></p>
-<p>As the definition file records it: Overrun valve term after input R9C.4, RBA.2 set (document-level names: A/C; A/T in D or R). Same as map 109, used with RBA.2 set. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
+<p>As the definition file records it: Valve term for input R9C.4 while the request on input R9C.3 is accepted, RBA.2 set (document-level names: A/C; A/T in D or R). Same as map 109, used with RBA.2 set. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> The offset DAh or DCh is chosen by the test of RBA.2 at 0x6259 (R9C.4 clear) or 0x62C3 (R9C.4 set); the lookups are at 0x6260 and 0x62CA and the result is the filter target R54 at 0x62FD. On the first pass the kick of <a class="addr" href="cal-idle.html#c-D0A2">0xD0A2</a> is used in place of the table unless the window counter <a class="addr" href="../map/#/v/188A">0x188A</a> is zero. <span class="badge disasm" title="0x6242-0x6305; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Looked up at 6260, 62CA in routine <a href="prog-6000.html#r-612B">612B</a> filter_157c_target_and_rate. Lookup routine: <a class="addr" href="prog-3000.html#r-33C2">33C2</a>.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -699,7 +709,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Axis 1 header</td><td>E3B2-E3B3 (2 bytes)</td></tr>
 <tr><td>Axis 1 gap bytes</td><td>E3B4-E3B7 (4 bytes)</td></tr>
 <tr><td>Data</td><td>E3B8-E3BB (4 bytes)</td></tr>
-<tr><td>Name in the definition file</td><td><code>overrun_a_c_valve_term_a_t_in_d_or_r</code></td></tr>
+<tr><td>Name in the definition file</td><td><code>request_accepted_a_c_valve_term_a_t_in_d_or_r</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
 <tr><td>Car checks that name it</td><td>I01 (<a href="appendix-e.html">appendix E</a>)</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-E3B2">E3B2</a>, <a href="atlas.html#a-E3B4">E3B4</a>, <a href="atlas.html#a-E3B8">E3B8</a></td></tr>
@@ -711,10 +721,10 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
 <tr><td>axis input RD0</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, axis inputs</td></tr>
 <tr><td>axis scaling <code>rpm_x40</code></td><td><span class="badge car">car-confirmed</span></td><td>definition file, scalings</td></tr>
-<tr><td>ROM item record at E3B8</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: sim-confirmed; address+reader: disasm-confirmed; meaning: sim-confirmed; scaling: disasm-/sim-confirmed as before; count unit: R21 counts on the valve curve D490 (disasm-confirmed); air flow per count: car check I01; C2 unit: count of the valve demand byte (0x188C scale); the substitute air model weights one count as 0.5 kg/h; physical flow unproven; test I01</td></tr>
-<tr><td>symbols entry at E3B2</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
+<tr><td>ROM item record at E3B8</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list</td></tr>
+<tr><td>our own notes on E3B2</td><td><span class="badge sim">sim-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x6260: R1A = 00DCh ; LCALL S_20C7 (-&gt; 0x33C2); R1A chosen by branches before the call</li><li>address, size and reader: listing 0x62CA: R1A = 00DCh ; LCALL S_20C7 (-&gt; 0x33C2); R1A chosen by branches before the call</li><li>address, size and reader: code analysis of the definition export R1A constant propagation: map number reaches the call through branches or a lookup wrapper</li><li>address, size and reader: listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-E3B8">0xE3B8</a>: 4 x 1 bytes, read with LDB (u8)</li><li>meaning: symbols file maps <a class="addr" href="#c-E3B2">0xE3B2</a>: our proof notes</li></ul>
+<ul><li>address, size and reader: program listing 0x6260: R1A = 00DCh ; LCALL S_20C7 (-&gt; 0x33C2); R1A chosen by branches before the call</li><li>address, size and reader: program listing 0x62CA: R1A = 00DCh ; LCALL S_20C7 (-&gt; 0x33C2); R1A chosen by branches before the call</li><li>address, size and reader: our own code analysis R1A constant propagation: map number reaches the call through branches or a lookup wrapper</li><li>address, size and reader: program listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM bytes <a class="addr" href="atlas.html#a-E3B8">0xE3B8</a>: 4 x 1 bytes, read with LDB (u8)</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD0 Engine speed /40</td><td>E3B2</td><td><code>09 3C 49 5D</code></td><td>21 30 90 163</td><td>840 1200 3600 6520 rpm</td></tr>
@@ -821,7 +831,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Data</td><td>E3CC-E3EF (36 bytes)</td></tr>
 <tr><td>Name in the definition file</td><td><code>idle_valve_base</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
-<tr><td>Master rows</td><td>M159</td></tr>
+<tr><td>Rows of the reference definition</td><td>M159</td></tr>
 <tr><td>Car checks that name it</td><td>T01 (<a href="appendix-e.html">appendix E</a>)</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-E3BC">E3BC</a>, <a href="atlas.html#a-E3BE">E3BE</a>, <a href="atlas.html#a-E3C4">E3C4</a>, <a href="atlas.html#a-E3C6">E3C6</a>, <a href="atlas.html#a-E3CC">E3CC</a></td></tr>
 <tr><td>Explained in</td><td>9. Idle: <a href="09-idle.html#evidence">Evidence</a>, <a href="09-idle.html#from-the-target-to-the-valve">From the target to the valve</a>, <a href="09-idle.html#what-you-can-change">What you can change</a></td></tr>
@@ -834,11 +844,11 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>axis scaling <code>rpm_x40</code></td><td><span class="badge car">car-confirmed</span></td><td>definition file, scalings</td></tr>
 <tr><td>axis input RD7</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, axis inputs</td></tr>
 <tr><td>axis scaling <code>temperature_c</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
-<tr><td>master row M159, per aspect</td><td>address, y axis and x axis shown by the code; scaling unproven; later reading: axis unproven; unit shown by the code</td><td>verdict dependent on an unproven scale</td></tr>
-<tr><td>symbols entry at E3BC</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
-<tr><td>symbols entry at E3CC</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
+<tr><td>reference row M159, per aspect</td><td>address, y axis and x axis shown by the code; scaling unproven; later reading: axis unproven; unit shown by the code</td><td>verdict dependent on an unproven scale</td></tr>
+<tr><td>our own notes on E3BC</td><td><span class="badge disasm">disasm-confirmed</span></td><td>our own notes, level</td></tr>
+<tr><td>our own notes on E3CC</td><td><span class="badge disasm">disasm-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x6185: R1A = 00DEh ; LCALL S_20CD (-&gt; 0x343C)</li><li>address, size and reader: listing 0x343C-0x34D2: two headers; cell = i_first * count_second + i_second (MULUB R4E,R52 at 0x34CC)</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-E3CC">0xE3CC</a>: 6 x 6 bytes, read with LDB (u8)</li><li>meaning: listing 0x6172-0x6211</li><li>meaning: forum threads (a lead, not proof)</li><li>meaning: master row M159: verdict dependent on an unproven scale</li></ul>
+<ul><li>address, size and reader: program listing 0x6185: R1A = 00DEh ; LCALL S_20CD (-&gt; 0x343C)</li><li>address, size and reader: program listing 0x343C-0x34D2: two headers; cell = i_first * count_second + i_second (MULUB R4E,R52 at 0x34CC)</li><li>address, size and reader: ROM bytes <a class="addr" href="atlas.html#a-E3CC">0xE3CC</a>: 6 x 6 bytes, read with LDB (u8)</li><li>meaning: program listing 0x6172-0x6211</li><li>meaning: forum threads (a lead, not proof)</li><li>meaning: reference row M159: verdict dependent on an unproven scale</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD0 Engine speed /40</td><td>E3BC</td><td><code>03 1B 14 1B 32 74</code></td><td>13 16 43 63 90 140</td><td>520 640 1720 2520 3600 5600 rpm</td></tr>
@@ -1076,7 +1086,8 @@ E3EA: 9E 9E 9E 9E 9E 9E</pre>
 <section class="entry" id="c-E3F0">
 <h2>E3F0: Idle valve map used in overrun (RC7.1 set)</h2>
 <p>Map 112 of the table index, 4 x 6 values of one byte. Bytes E3F0-E415 (38). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The base of the idle air feed-forward while bit 1 of RC7 is set and the start phase is over (bit 2 of RB6 clear), by engine speed count RD0 and coolant count RD7. It takes the place of <a class="addr" href="#c-E3BC">0xE3BC</a> in that state, and the offset of <a class="addr" href="#c-E416">0xE416</a> is not added to it. <span class="badge disasm" title="0x6172-0x6211; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> How far the idle valve is opened while the car coasts with the fuel cut, by engine speed and temperature. <span class="badge disasm" title="0x6172-0x6211; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p>The base of the idle air feed-forward while bit 1 of RC7 is set and the start phase is over (bit 2 of RB6 clear), by engine speed count RD0 and coolant count RD7. It takes the place of <a class="addr" href="#c-E3BC">0xE3BC</a> in that state, and the offset of <a class="addr" href="#c-E416">0xE416</a> is not added to it. <span class="badge disasm" title="0x6172-0x6211; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Bit 1 of RC7 is the overrun fuel cut: throttle closed, or load at or below <a class="addr" href="../map/#/v/18BB">0x18BB</a>, with the engine speed above <a class="addr" href="../map/#/v/18BA">0x18BA</a> for the delay <a class="addr" href="../map/#/v/18BC">0x18BC</a>. It is cleared when the speed has fallen to <a class="addr" href="../map/#/v/18BD">0x18BD</a> or the driver opens the throttle. <span class="badge disasm" title="0x9BEA-0x9C31, 0x9C44-0x9CD7; disasm/413_623_466.29.asm">disasm e2</span></p>
 <p>As the definition file records it: Idle valve map used in overrun (RC7.1 set): header 0xE3F0, 4 rpm rows (RD0 43 63 90 140 = 1720..5600 rpm) x 6 coolant columns (RD7 23 50 77 104 144 184); data at 0xE3FE. The column axis is coolant, not load. <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> Looked up with two inputs at 0x617D (offset E0h) after the test of bit 1 of RC7 at 0x6176; the result is the target R20 of the filter that moves the base word <a class="addr" href="../map/#/v/157C">0x157C</a> at 0x6209. <span class="badge disasm" title="0x6172-0x6211; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1090,7 +1101,7 @@ E3EA: 9E 9E 9E 9E 9E 9E</pre>
 <tr><td>Data</td><td>E3FE-E415 (24 bytes)</td></tr>
 <tr><td>Name in the definition file</td><td><code>idle_valve_overrun</code></td></tr>
 <tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
-<tr><td>Master rows</td><td>M160</td></tr>
+<tr><td>Rows of the reference definition</td><td>M160</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-E3F0">E3F0</a>, <a href="atlas.html#a-E3F2">E3F2</a>, <a href="atlas.html#a-E3F6">E3F6</a>, <a href="atlas.html#a-E3F8">E3F8</a>, <a href="atlas.html#a-E3FE">E3FE</a></td></tr>
 <tr><td>Explained in</td><td>5. Fuel: <a href="05-fuel.html#coverage-of-the-definitions-and-the-item-list">Coverage of the definitions and the item list</a>; 15. How to tune: <a href="15-how-to-tune.html#evidence">Evidence</a>, <a href="15-how-to-tune.html#15-8-traps-in-definition-files">15.8 Traps in definition files</a>; 9. Idle: <a href="09-idle.html#evidence">Evidence</a>, <a href="09-idle.html#from-the-target-to-the-valve">From the target to the valve</a>, <a href="09-idle.html#what-you-can-change">What you can change</a></td></tr>
@@ -1103,10 +1114,10 @@ E3EA: 9E 9E 9E 9E 9E 9E</pre>
 <tr><td>axis scaling <code>rpm_x40</code></td><td><span class="badge car">car-confirmed</span></td><td>definition file, scalings</td></tr>
 <tr><td>axis input RD7</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, axis inputs</td></tr>
 <tr><td>axis scaling <code>temperature_c</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
-<tr><td>master row M160, per aspect</td><td>address, y axis, x axis and scaling shown by the code</td><td>verdict error</td></tr>
-<tr><td>symbols entry at E3F0</td><td><span class="badge disasm">disasm-confirmed</span></td><td>symbols file, status</td></tr>
+<tr><td>reference row M160, per aspect</td><td>address, y axis, x axis and scaling shown by the code</td><td>verdict error</td></tr>
+<tr><td>our own notes on E3F0</td><td><span class="badge disasm">disasm-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x617D: R1A = 00E0h ; LCALL S_20CD (-&gt; 0x343C)</li><li>address, size and reader: listing 0x343C-0x34D2: two headers; cell = i_first * count_second + i_second (MULUB R4E,R52 at 0x34CC)</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-E3FE">0xE3FE</a>: 4 x 6 bytes, read with LDB (u8)</li><li>meaning: P11-lambda-adaptation.md §5 M160</li><li>meaning: listing 6179,617D</li><li>meaning: forum threads (a lead, not proof)</li><li>meaning: master row M160: verdict error</li></ul>
+<ul><li>address, size and reader: program listing 0x617D: R1A = 00E0h ; LCALL S_20CD (-&gt; 0x343C)</li><li>address, size and reader: program listing 0x343C-0x34D2: two headers; cell = i_first * count_second + i_second (MULUB R4E,R52 at 0x34CC)</li><li>address, size and reader: ROM bytes <a class="addr" href="atlas.html#a-E3FE">0xE3FE</a>: 4 x 6 bytes, read with LDB (u8)</li><li>meaning: our own code analysis, reference row M160</li><li>meaning: program listing 6179,617D</li><li>meaning: forum threads (a lead, not proof)</li><li>meaning: reference row M160: verdict error</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD0 Engine speed /40</td><td>E3F0</td><td><code>14 1B 32 74</code></td><td>43 63 90 140</td><td>1720 2520 3600 5600 rpm</td></tr>
@@ -1295,9 +1306,10 @@ E410: A6 A6 A6 A6 A6 A6</pre>
 <section class="entry" id="c-E416">
 <h2>E416: Post-start coolant offset of base position</h2>
 <p>Map 113 of the table index, 4 x 1 values of one byte. Bytes E416-E41F (10). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> A signed offset on the target of the base word <a class="addr" href="../map/#/v/157C">0x157C</a>, by coolant count RD7, used while bit 2 of RBC is clear, the start phase is over and bit 1 of RC7 is clear. The cell minus 128 is added to the value of <a class="addr" href="#c-E3BC">0xE3BC</a>: the stock cells 128, 130, 130, 131 add 0, 2, 2 and 3 counts. The result is held between 0 and FFFFh. <span class="badge disasm" title="0x6185-0x61AF; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> A little extra idle air for the time after the start in which the engine fires later than normal. <span class="badge disasm" title="0x6185-0x61AF; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p>A signed offset on the target of the base word <a class="addr" href="../map/#/v/157C">0x157C</a>, by coolant count RD7, used while bit 2 of RBC is clear, the start phase is over and bit 1 of RC7 is clear. The cell minus 128 is added to the value of <a class="addr" href="#c-E3BC">0xE3BC</a>: the stock cells 128, 130, 130, 131 add 0, 2, 2 and 3 counts. The result is held between 0 and FFFFh. <span class="badge disasm" title="0x6185-0x61AF; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>Bit 2 of RBC is set once the spark retard after the start is over (hold time from <a class="addr" href="cal-ignition-3.html#c-DE59">0xDE59</a>, then a fade), at once in overrun, and straight away when the hold time is 0. So this offset is the air that goes with the later spark after a start. <span class="badge disasm" title="0x6741-0x6764, 0x6778-0x67BC; disasm/413_623_466.29.asm">disasm e2</span></p>
-<p>As the definition file records it: Post-start coolant offset of base position. signed offset (data - 80h, in counts) added to the base position R20 from map 111 / 112 while RBC.2 is clear (before the post-start timer runs out); positive only on stock data <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
+<p>As the definition file records it: Post-start coolant offset of base position. Signed offset (data - 80h, in counts) added to the base position R20 from map 111 / 112 while RBC.2 is clear (before the post-start timer runs out); positive only on stock data <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> Looked up at 0x6192 (offset E2h) after the test of bit 2 of RBC at 0x618B; 8000h is subtracted from the result word at 0x6195 and the difference is added to R20 at 0x61A6 or, when negative, subtracted at 0x619D. <span class="badge disasm" title="0x6185-0x61AF; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Looked up at 6192 in routine <a href="prog-6000.html#r-612B">612B</a> filter_157c_target_and_rate. Lookup routine: <a class="addr" href="prog-3000.html#r-33C2">33C2</a>.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -1317,10 +1329,10 @@ E410: A6 A6 A6 A6 A6 A6</pre>
 <tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
 <tr><td>axis input RD7</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, axis inputs</td></tr>
 <tr><td>axis scaling <code>temperature_c</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
-<tr><td>ROM item record at E41C</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status, per aspect as recorded: meaning: sim-confirmed; address+reader: disasm-confirmed; meaning: sim-confirmed; scaling: disasm-/sim-confirmed as before; count unit: R21 counts on the valve curve D490 (disasm-confirmed); air flow per count: car check I01; RBC.2 read from 6762-67BC only; C2 unit: count of the valve demand byte (0x188C scale); the substitute air model weights one count as 0.5 kg/h; physical flow unproven; test I01</td></tr>
-<tr><td>symbols entry at E416</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
+<tr><td>ROM item record at E41C</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list</td></tr>
+<tr><td>our own notes on E416</td><td><span class="badge sim">sim-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x6192: R1A = 00E2h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-E41C">0xE41C</a>: 4 x 1 bytes, read with LDB (u8)</li><li>meaning: symbols file maps <a class="addr" href="#c-E416">0xE416</a>: our proof notes</li></ul>
+<ul><li>address, size and reader: program listing 0x6192: R1A = 00E2h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: program listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM bytes <a class="addr" href="atlas.html#a-E41C">0xE41C</a>: 4 x 1 bytes, read with LDB (u8)</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD7 Coolant temperature</td><td>E416</td><td><code>01 15 28 6C</code></td><td>86 87 108 148</td><td>raw counts only</td></tr>
@@ -1414,7 +1426,8 @@ E410: A6 A6 A6 A6 A6 A6</pre>
 <section class="entry" id="c-E420">
 <h2>E420: Start-phase base position by coolant</h2>
 <p>Map 114 of the table index, 5 x 1 values of one byte. Bytes E420-E42B (12). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
-<p><b>What it does.</b> The base of the idle air feed-forward during the start phase. While bit 2 of RB6 is set, the base word <a class="addr" href="../map/#/v/157C">0x157C</a> is set on every pass to the value of <a class="addr" href="#c-E420">0xE420</a> (by coolant count RD7) plus the value of <a class="addr" href="cal-idle-3.html#c-E42C">0xE42C</a> (by engine speed count RD0), held at FFFFh, with no smoothing. Its high byte is the first part of the feed-forward <a class="addr" href="../map/#/v/1887">0x1887</a>, in air demand counts. <span class="badge disasm" title="0x614B-0x6170, 0x658F; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>What it does.</b> How far the idle valve is opened while the engine is being started: one part by engine temperature, one by engine speed, added together. <span class="badge disasm" title="0x614B-0x6170, 0x658F; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p>The base of the idle air feed-forward during the start phase. While bit 2 of RB6 is set, the base word <a class="addr" href="../map/#/v/157C">0x157C</a> is set on every pass to the value of <a class="addr" href="#c-E420">0xE420</a> (by coolant count RD7) plus the value of <a class="addr" href="cal-idle-3.html#c-E42C">0xE42C</a> (by engine speed count RD0), held at FFFFh, with no smoothing. Its high byte is the first part of the feed-forward <a class="addr" href="../map/#/v/1887">0x1887</a>, in air demand counts. <span class="badge disasm" title="0x614B-0x6170, 0x658F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>As the definition file records it: Start-phase base position by coolant. RB6.2 (start): first part of the valve base position R21 = min(FF, map 114(RD7) + map 115(RD0)); RC1.5 set <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
 <p><b>How the program uses it.</b> <a class="addr" href="#c-E420">0xE420</a> is looked up at 0x6152 (offset E4h), <a class="addr" href="cal-idle-3.html#c-E42C">0xE42C</a> at 0x615C (offset E6h); the sum is stored at 0x6168 and bit 5 of RC1 is set at 0x616D. That bit makes the base fall at the rate of <a class="addr" href="#c-D925">0xD925</a> once the start phase is over. <span class="badge disasm" title="0x614B-0x6170, 0x658F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p><b>Readers.</b> Looked up at 6152 in routine <a href="prog-6000.html#r-612B">612B</a> filter_157c_target_and_rate. Lookup routine: <a class="addr" href="prog-3000.html#r-33C2">33C2</a>.</p>
@@ -1435,10 +1448,10 @@ E410: A6 A6 A6 A6 A6 A6</pre>
 <tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
 <tr><td>axis input RD7</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, axis inputs</td></tr>
 <tr><td>axis scaling <code>temperature_c</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
-<tr><td>ROM item record at E427</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list, status</td></tr>
-<tr><td>symbols entry at E420</td><td><span class="badge sim">sim-confirmed</span></td><td>symbols file, status</td></tr>
+<tr><td>ROM item record at E427</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list</td></tr>
+<tr><td>our own notes on E420</td><td><span class="badge sim">sim-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: listing 0x6152: R1A = 00E4h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM image <a class="addr" href="atlas.html#a-E427">0xE427</a>: 5 x 1 bytes, read with LDB (u8)</li><li>meaning: symbols file maps <a class="addr" href="#c-E420">0xE420</a>: our proof notes</li></ul>
+<ul><li>address, size and reader: program listing 0x6152: R1A = 00E4h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: program listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM bytes <a class="addr" href="atlas.html#a-E427">0xE427</a>: 5 x 1 bytes, read with LDB (u8)</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD7 Coolant temperature</td><td>E420</td><td><code>1C 1A 1B 4E 4A</code></td><td>23 51 77 104 182</td><td>raw counts only</td></tr>
@@ -1626,14 +1639,21 @@ E410: A6 A6 A6 A6 A6 A6</pre>
     return {list: out, total: n - 1};
   }
 
-  /* Figure fit, never split: scaled to a page, or to the spread when clearly larger. */
-  function fitFigure(f, W, W2, H, wide, linkH) {
+  /* Figure fit, never split: scaled to a page, or to the spread when clearly larger. On a narrow page (a phone) a
+     figure that would shrink below MINFIG of its size keeps that size and scrolls in its box, sideways and, when it
+     is higher than the page, up and down; `box` is the height of that box, barH the height of the scroll bar. */
+  var MINFIG = 0.9;
+  function fitFigure(f, W, W2, H, wide, linkH, barH) {
     function s(w, rest) { return Math.max(0.05, Math.min(1, w / f.nw, (H - rest) / f.nh)); }
     var sp = s(W, f.rest), ss = wide ? s(W2, f.rest) : 0;
     var spread = wide && f.nw > W + 1 && (ss > sp * 1.1 || (f.full && ss >= sp && ss > sp + 1e-6));
     var w = spread ? W2 : W, sc = spread ? ss : sp, link = sc < 0.95;
     if (link) sc = s(w, f.rest + linkH);
-    return {s: sc, spread: spread, link: link};
+    if (!wide) {
+      var box = Math.min(f.nh * MINFIG + (barH || 0), H - f.rest - linkH);
+      if (sc < MINFIG - 1e-6 && box > 0.25 * H) return {s: MINFIG, spread: false, link: true, scroll: true, box: box};
+    }
+    return {s: sc, spread: spread, link: link, scroll: false};
   }
 
   /* Page geometry from the stage (the area below the draft banner and the toolbar). */
@@ -1937,9 +1957,9 @@ E410: A6 A6 A6 A6 A6 A6</pre>
       var it2 = items[k2], nd2 = nodes[k2];
       if (nd2.thead !== undefined && it2.rows) it2.cont = nd2.thead + contH;
       if (nd2.fig) {
-        var f = nd2.fig, fit = fitFigure(f, g.cw, g.cw2, g.bh, g.wide, linkH);
+        var f = nd2.fig, fit = fitFigure(f, g.cw, g.cw2, g.bh, g.wide, linkH, S.sb);
         nd2.fit = fit;
-        it2.h = f.nh * fit.s + f.rest + (fit.link ? linkH : 0);
+        it2.h = (fit.scroll ? fit.box : f.nh * fit.s) + f.rest + (fit.link ? linkH : 0);
         it2.spread = fit.spread;
       }
       if (nd2.over) it2.h = Math.max(it2.h, g.bh + 1);
@@ -2182,6 +2202,13 @@ E410: A6 A6 A6 A6 A6 A6</pre>
       z.appendChild(sv);
       sv.style.transform = 'scale(' + f.s + ')';
       sv.style.width = fi.nw + 'px';
+      sv = z;
+    }
+    if (f.scroll) {
+      var bx = el('div', 'rd-scroll rd-figscroll');
+      bx.style.height = f.box + 'px';
+      sv.parentNode.insertBefore(bx, sv);
+      bx.appendChild(sv);
     }
     if (f.link) {
       var p = el('p', 'rd-fullp'), a = el('a', 'rd-full', 'Open full size');
@@ -2509,7 +2536,8 @@ E410: A6 A6 A6 A6 A6 A6</pre>
   });
   var tx = null;
   stage.addEventListener('touchstart', function (e) {
-    tx = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+    var sc = e.target.closest && e.target.closest('.rd-scroll,.rd-over');      /* a box that scrolls sideways keeps the swipe */
+    tx = e.touches.length === 1 && !(sc && sc.scrollWidth > sc.clientWidth + 1) ? [e.touches[0].clientX, e.touches[0].clientY] : null;
   }, {passive: true});
   stage.addEventListener('touchend', function (e) {
     if (!tx || !e.changedTouches.length) return;

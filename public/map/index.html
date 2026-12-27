@@ -156,7 +156,7 @@ function color(st) { return 'var(--s-' + (st || 'unknown') + ')'; }
 function owner(a) { var v = INS[a]; return v ? v[6] : null; }   // routine that "owns" an instruction (closest start below it)
 function srcList(list) {
   list = arr(list); if (!list.length) return '<span class="mute">no source given</span>';
-  return '<ul>' + list.map(function (s) { var k = String(s).split(/[\s§]/)[0]; var f = obj(E.sources)[k]; return '<li>' + esc(s) + (f ? ' <span class="mute small">(' + esc(f) + ')</span>' : '') + '</li>'; }).join('') + '</ul>';
+  return '<ul>' + list.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>';
 }
 function legend() { return '<div class="legend">' + arr(obj(E.meta).statuses).map(function (s) { return '<span><span class="sb" style="background:' + color(s) + '"></span>' + esc(s) + '</span>'; }).join('') + '<span class="mute">dashed = system auto-guessed; pale with a dark edge = the routine’s main system is another one (also here)</span></div>'; }
 function trunc(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
