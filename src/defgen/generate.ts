@@ -139,6 +139,9 @@ function headerAxis(cpu: Uint8Array, p: number): DefHeaderAxis {
   };
 }
 
+/** The entries a data-only entry takes its axes from, in words. */
+const axisSource = (r: DefReusedAxis) => (r.second_map === undefined ? `map ${r.from_map}, the header` : `maps ${r.from_map} (rows) and ${r.second_map} (columns), the headers`);
+
 function baseOf(d: Descriptor, reg: string): number | null {
   switch (reg.toUpperCase()) {
     case 'R68': return d.scalar;
@@ -283,18 +286,10 @@ export function generateDefinition(data: Uint8Array, analysis: RomAnalysis = ana
     kinds.set(e.no, kind);
   }
 
-  // previous header-bearing entry in memory order (the layout rule for data-only entries without knowledge)
-  const prevHeader = new Map<number, number>();
-  {
-    let last: number | null = null;
-    const byPtr = [...entries].sort((a, b) => a.pointer - b.pointer || a.no - b.no);
-    for (const e of byPtr) {
-      const kind = kinds.get(e.no);
-      if (!kind) continue;
-      if (kind === 'data_only') {
-        if (last !== null) prevHeader.set(e.no, last);
-      } else last = e.no;
-    }
+  // entry whose header holds an axis, by breakpoint address: a data-only entry without knowledge takes its axes from there
+  const axisOwner = new Map<number, number>();
+  for (const e of [...entries].sort((x, y) => x.pointer - y.pointer || x.no - y.no)) {
+    for (const a of headerAxes.get(e.no) ?? []) axisOwner.set(addr(a.breakpoints_address), e.no);
   }
 
   const structureProof = (e: MapIndexEntry): Proof => proof('unproven', ev('GEN', `table index entry ${e.no} at ${H4(e.entryAddr)}`, 'kind inferred from the spacing of the pointers; the code of this program was not checked'));
@@ -322,12 +317,14 @@ export function generateDefinition(data: Uint8Array, analysis: RomAnalysis = ana
       let reuse: DefReusedAxis;
       if (kReuse) reuse = clone(kReuse);
       else {
-        const from = prevHeader.get(e.no);
+        const [from, second] = e.axes.map(a => axisOwner.get(a.breakpoints));
         if (from === undefined) {
           unknowns.push({ no: e.no, entryAddr: e.entryAddr, pointer: e.pointer, reason: 'data without a header and no axis before it' });
           continue;
         }
-        reuse = { source: 'reuse_previous', from_map: from, interpolated: true, dimensions: headerAxes.get(from)!.length as 1 | 2, evidence_site: H4(e.entryAddr) };
+        reuse = { source: 'reuse_previous', from_map: from, interpolated: true, dimensions: e.axes.length as 1 | 2, evidence_site: H4(e.entryAddr) };
+        // the two axes come from two axis-only entries, not from one table
+        if (second !== undefined && second !== from) reuse.second_map = second;
       }
       const first = headerAxes.get(reuse.from_map) ?? [];
       if (reuse.dimensions === 2 && reuse.second_map !== undefined) dataAxes = [first[0], (headerAxes.get(reuse.second_map) ?? [])[0]].filter(Boolean);
@@ -389,7 +386,7 @@ export function generateDefinition(data: Uint8Array, analysis: RomAnalysis = ana
         proof: { structure: structureProof(e), meaning: meaningProof() },
       };
       if (kind !== 'axis_only') m.scaling = 'raw_byte';
-      if (kind === 'data_only') m.notes = `Axes taken from map ${(axes[0] as DefReusedAxis).from_map}, the header just before this data in memory (layout rule, unproven); evidence_site is the index entry, no code site is known.`;
+      if (kind === 'data_only') m.notes = `Axes taken from ${axisSource(axes[0] as DefReusedAxis)} just before this data in memory (layout rule, unproven); evidence_site is the index entry, no code site is known.`;
     }
     m.kind = kind;
     m.index = { number: e.no, entry_address: H4(e.entryAddr), offset: H4(e.entryAddr - d.index) };
