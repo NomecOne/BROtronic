@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ROMFile } from '../../types';
 import type { EditLogEntry } from '../../src/edit';
-import { checkedOnlyAt, DecodedArray, DecodedMap, hasRanges, loadMaps, NOT_ON_CAR, writeCellRaw } from '../../src/maps';
+import { checkedOnlyAt, DecodedArray, DecodedMap, isMarked, loadMaps, NOT_ON_CAR, rangesFor, writeCellRaw } from '../../src/maps';
 import Visualizer from '../Visualizer';
 import { ConstantPanel, FlagPanel, NotesBlock } from '../SingleValuePanel';
 import MapTableEditor, { AxisValue, axisValue, axisValueText, AxisLabel, formatValue, ProofBadge, ScaledValue } from '../MapTableEditor';
@@ -287,17 +287,17 @@ const MapView: React.FC<{
                 xAxis={map.cols > 1 ? rowVals : []}
                 yAxis={map.cols > 1 ? [] : rowVals}
                 inputLabel={`${rowAxis.inputName}${rowAxis.scaling?.units && !showRaw ? ` (${rowAxis.scaling.units}, ${rowAxis.scaling.proof.level})` : ''}`}
-                describeInput={!showRaw && hasRanges(rowAxis.scaling) ? v => (rowVals.includes(v) ? axisValueText(rowAxis, rowVals.indexOf(v), false) : String(v)) : undefined}
+                describeInput={!showRaw && isMarked(rowAxis.scaling) ? v => (rowVals.includes(v) ? axisValueText(rowAxis, rowVals.indexOf(v), false) : String(v)) : undefined}
                 valueLabel={showRaw || !map.scaling ? 'raw' : `${map.scaling.units || 'value'} (${map.scaling.proof.level})`}
                 seriesNames={colAxis ? colAxis.raw.map((_, i) => `${colAxis.inputName} ${axisValueText(colAxis, i, showRaw)}`) : undefined}
               />
             </div>
           )}
-          {!showRaw && rowAxis && hasRanges(rowAxis.scaling) && (
-            <p className="text-[10px] text-amber-300">Chart axis, {rowAxis.inputName}: {checkedOnlyAt(rowAxis.scaling, rowAxis.input)} Everything else on it: {NOT_ON_CAR}.</p>
+          {!showRaw && rowAxis && isMarked(rowAxis.scaling) && (
+            <p className="text-[10px] text-amber-300">Chart axis, {rowAxis.inputName}: {checkedOnlyAt(rowAxis.scaling, rowAxis.input)}{rangesFor(rowAxis.scaling, rowAxis.input).length > 0 && ` Everything else on it: ${NOT_ON_CAR}.`}</p>
           )}
           {/* marked breakpoints need more height: the table then takes what it needs and the page scrolls */}
-          <div className={`${!showRaw && map.axes.some(a => hasRanges(a.scaling)) ? 'shrink-0' : 'flex-1 min-h-[300px]'} ${map.used ? "" : "opacity-60 grayscale"}`}>
+          <div className={`${!showRaw && map.axes.some(a => isMarked(a.scaling)) ? 'shrink-0' : 'flex-1 min-h-[300px]'} ${map.used ? "" : "opacity-60 grayscale"}`}>
             <MapTableEditor map={map} sources={sources} showRaw={showRaw} onWriteCell={onWriteCell} />
           </div>
         </>
@@ -327,7 +327,7 @@ const ArrayView: React.FC<{ array: DecodedArray; sources: Record<string, string>
       <div className="flex flex-wrap gap-1 font-mono text-[11px]">
         {array.raw.map((r, i) => (
           <span key={i} title={`element ${i}, raw ${r}`} className="px-2 py-1 rounded bg-slate-900 border border-slate-800 text-slate-200">
-            {useRaw ? r : hasRanges(array.scaling) ? <ScaledValue scaling={array.scaling} raw={r} value={array.scaled![i]} sources={sources} /> : formatValue(array.scaled![i], array.scaling)}
+            {useRaw ? r : isMarked(array.scaling) ? <ScaledValue scaling={array.scaling} raw={r} value={array.scaled![i]} input={array.input} sources={sources} /> : formatValue(array.scaled![i], array.scaling)}
           </span>
         ))}
       </div>

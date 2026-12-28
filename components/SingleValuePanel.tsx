@@ -1,6 +1,6 @@
 import React from 'react';
 import type { DecodedConstant, DecodedFlag } from '../src/maps';
-import { checkedOnlyAt, hasRanges } from '../src/maps';
+import { checkedOnlyAt, isMarked } from '../src/maps';
 import { formatValue, ProofBadge, ScaledValue } from './MapTableEditor';
 
 const hex4 = (n: number) => '0x' + n.toString(16).toUpperCase().padStart(4, '0');
@@ -50,10 +50,11 @@ export const ConstantPanel: React.FC<{ item: DecodedConstant; sources: Record<st
       {item.inUpdateArea && <UpdateNote />}
       <div className="space-y-1 p-3 rounded bg-black/40 border border-slate-800">
         <Row label="Raw value">{item.raw} (0x{(item.raw & (item.element.includes('16') ? 0xffff : 0xff)).toString(16).toUpperCase().padStart(item.element.includes('16') ? 4 : 2, '0')})</Row>
-        {hasRanges(s) && item.scaled !== null ? (
+        {item.inputName && <Row label="Sensor">{item.inputName} <span className="text-slate-500">(RAM 0x{item.input})</span></Row>}
+        {isMarked(s) && item.scaled !== null ? (
           <Row label="Scaled value">
-            <ScaledValue scaling={s} raw={item.raw} value={item.scaled} sources={sources} />
-            <div className="text-slate-500">{s.units} = {s.equation}, x = raw count. The formula as a whole is {s.proof.level}. {checkedOnlyAt(s)}</div>
+            <ScaledValue scaling={s} raw={item.raw} value={item.scaled} input={item.input} sources={sources} />
+            <div className="text-slate-500">{s.units} = {s.equation}, x = raw count. The formula as a whole is {s.proof.level}. {checkedOnlyAt(s, item.input)}</div>
           </Row>
         ) : s && item.scaled !== null && item.scalingProven ? (
           <Row label="Scaled value">{formatValue(item.scaled, s)} {s.units} <span className="text-slate-500">({s.equation})</span></Row>
@@ -64,7 +65,7 @@ export const ConstantPanel: React.FC<{ item: DecodedConstant; sources: Record<st
             </span>
           </Row>
         )}
-        {s && !hasRanges(s) && !item.scalingProven && s.units && <Row label="Unit (unproven)">{s.units}</Row>}
+        {s && !isMarked(s) && !item.scalingProven && s.units && <Row label="Unit (unproven)">{s.units}</Row>}
       </div>
       <NotesBlock notes={item.notes} />
     </div>

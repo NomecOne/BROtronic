@@ -2,10 +2,10 @@ import { DOMParser } from '@xmldom/xmldom';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import MapTableEditor, { axisValueText } from '../components/MapTableEditor';
+import MapTableEditor, { axisValueText, panelPlace } from '../components/MapTableEditor';
 import { ConstantPanel } from '../components/SingleValuePanel';
-import { exportRomRaider, exportXdf, generateDefinition } from '../src/defgen';
-import { DecodedMap, decodeMaps, Definition, loadMaps, NOT_ON_CAR, scalingInfo, storedValue, valueProof, writeCellPhysical } from '../src/maps';
+import { exportJson, exportRomRaider, exportXdf, generateDefinition } from '../src/defgen';
+import { DecodedMap, decodeMaps, Definition, loadMaps, NOT_ON_CAR, scalingInfo, OTHER_SENSOR_TABLE, sensorTableIsStock, storedValue, typedNumber, valueProof, writeCellPhysical } from '../src/maps';
 import { analyseRom } from '../src/rom';
 import { readCommittedRom } from './helpers/fixtures';
 
@@ -26,6 +26,16 @@ function changed(edit: (d: Definition) => void) {
   edit(d);
   return { def: d, set: decodeMaps(rom, analysis, d)! };
 }
+/** The value as format 0.4 ties it to the intake-air sensor; the shipped file may be older. */
+const linkSubstitute = (d: Definition) => {
+  Object.assign(d.constants!.find(c => c.id === 'iat_fault_substitute')!, { scaling: 'temperature_c', input: 'D3' });
+};
+/** The value as a 0.3 file could only give it: scaling without a sensor. */
+const scaleSubstitute = (d: Definition) => {
+  const c = d.constants!.find(x => x.id === 'iat_fault_substitute')!;
+  c.scaling = 'temperature_c';
+  delete c.input;
+};
 /** No published map stores a temperature yet: map 1 (data 0 0 4 4 2) is given the scaling here. */
 const asTemperature = () => changed(d => { d.maps.find(m => m.index.number === 1)!.scaling = 'temperature_c'; });
 
@@ -129,8 +139,42 @@ describe('single values', () => {
   const panel = (d: ReturnType<typeof changed>) =>
     renderToStaticMarkup(createElement(ConstantPanel, { item: d.set.constants.find(c => c.id === 'iat_fault_substitute')!, sources: {} }));
 
+  it('without a sensor: C with raw count and mark, never a car value', () => {
+    const html = panel(changed(d => {
+      scaleSubstitute(d);
+      d.scalings.temperature_c.proven_ranges!.forEach(r => { r.from = 144; r.to = 144; });
+    }));
+    expect(html).toContain('60.00 C <span class="font-normal text-slate-400">raw 144</span>');
+    expect(html).toContain(NOT_ON_CAR);
+    expect(html).not.toContain('car-confirmed');
+    expect(html).not.toContain('>Sensor<');
+  });
+
+  it('with its sensor: names it, and only a point of that sensor counts', () => {
+    const at = (input: string) => panel(changed(d => {
+      linkSubstitute(d);
+      Object.assign(d.scalings.temperature_c.proven_ranges![0], { from: 144, to: 144, input });
+    }));
+    expect(at('D3')).toContain('intake air temperature');
+    expect(at('D3')).toContain('>car-confirmed</button>');
+    expect(at('D3')).not.toContain(NOT_ON_CAR);
+    expect(at('D7')).not.toContain('>car-confirmed</button>');
+    expect(at('D7')).toContain(NOT_ON_CAR);
+  });
+
+  it('a difference of two temperatures: tied to a sensor, no measured point, still shown with its mark', () => {
+    const html = panel(changed(d => {
+      d.scalings.temperature_diff_c = { equation: 'x * 0.75', units: 'C (difference)', decimals: 2, proof: { level: 'unproven' } };
+      Object.assign(d.constants!.find(c => c.id === 'iat_fault_substitute')!, { scaling: 'temperature_diff_c', input: 'D7', element: 'u8' });
+    }));
+    expect(html).toContain('108.00 C (difference) <span class="font-normal text-slate-400">raw 144</span>');
+    expect(html).toContain('Not checked on a car at any value here.');
+    expect(html).toContain(NOT_ON_CAR);
+  });
+
   it('shows C with raw count and mark once the definition ties the value to the temperature scaling', () => {
-    const html = panel(changed(d => { d.constants!.find(c => c.id === 'iat_fault_substitute')!.scaling = 'temperature_c'; }));
+    const html = panel(changed(linkSubstitute));
+    expect(html).toContain('Checked on a car only at raw 82.');
     expect(html).toContain('60.00 C <span class="font-normal text-slate-400">raw 144</span>');
     expect(html).toContain(NOT_ON_CAR);
     expect(html).not.toContain('car-confirmed');
@@ -138,11 +182,93 @@ describe('single values', () => {
 
   it('an unproven scaling without ranges stays raw', () => {
     const html = panel(changed(d => {
-      d.constants!.find(c => c.id === 'iat_fault_substitute')!.scaling = 'temperature_c';
+      scaleSubstitute(d);
       delete d.scalings.temperature_c.proven_ranges;
     }));
     expect(html).toContain('no proven scaling (unproven): shown raw');
     expect(html).not.toContain('60.00');
+  });
+});
+
+/** The published items of format 0.4, once the shipped knowledge file has them; nothing to check on an older one. */
+describe('single values tied to a sensor in the shipped file', () => {
+  const linked = set.constants.filter(c => c.input);
+  it.skipIf(linked.length === 0)('all are shown in C with raw count, sensor and mark, none as checked on a car', () => {
+    expect(linked.length).toBeGreaterThan(0);
+    for (const item of linked) {
+      const html = renderToStaticMarkup(createElement(ConstantPanel, { item, sources: {} }));
+      expect(html, item.id).toContain(`raw ${item.raw}</span>`);
+      expect(html, item.id).toContain(NOT_ON_CAR);
+      expect(html, item.id).toContain(item.input === 'D3' ? 'intake air temperature' : 'coolant temperature');
+      expect(html, item.id).not.toContain('>car-confirmed</button>');
+    }
+  });
+});
+
+describe('another sensor table than the stock chip', () => {
+  const map3 = set.byNo.get(3)!;
+  /** The stock ROM with one byte of map 3 changed, as a tune for another sensor would have it. */
+  const load = (at: number) => {
+    const data = rom.slice();
+    data[at] ^= 1;
+    const a = analyseRom(data);
+    const g = generateDefinition(data, a);
+    if (!g.ok) throw new Error(g.reason);
+    return { data, def: g.definition, set: decodeMaps(data, a, g.definition)! };
+  };
+
+  it('is noticed in a data byte and in a breakpoint, and only there', () => {
+    expect(sensorTableIsStock(def)).toBe(true);
+    expect(sensorTableIsStock(load(map3.dataAddr! + 4).def)).toBe(false);
+    expect(sensorTableIsStock(load(map3.header!.start + 6).def)).toBe(false);
+    expect(sensorTableIsStock(load(set.byNo.get(1)!.dataAddr!).def)).toBe(true);
+  });
+
+  it('no value is shown as checked on a car, every one keeps raw count and mark', () => {
+    const f = load(map3.dataAddr! + 4);
+    const html = table(f.set.byNo.get(83)!);
+    expect(count(html, 'data-testid="scaled-value"')).toBe(8);
+    expect(count(html, NOT_ON_CAR)).toBe(8);
+    expect(html).not.toContain('>car-confirmed</button>');
+    expect(html).toContain(OTHER_SENSOR_TABLE);
+    expect(html).not.toContain('Checked on a car only');
+  });
+
+  it('the downloads say so as well', () => {
+    const f = load(map3.dataAddr! + 4);
+    for (const text of [exportXdf(f.def, f.data), exportRomRaider(f.def, f.data)]) {
+      expect(text).toContain(OTHER_SENSOR_TABLE);
+      expect(text).not.toContain('and was checked only at');
+      expect(text).not.toContain('checked on a car only at');
+      expect(text).not.toContain('labels checked on a car');
+    }
+    const json = JSON.parse(exportJson(f.def)) as Definition;
+    expect(json.scalings.temperature_c.proven_ranges).toBeUndefined();
+    expect(json.scalings.temperature_c.description).toContain(OTHER_SENSOR_TABLE);
+    expect((JSON.parse(exportJson(def)) as Definition).scalings.temperature_c.proven_ranges).toHaveLength(3);
+  });
+});
+
+describe('evidence panel', () => {
+  const at = (left: number, top: number) => ({ left, top, bottom: top + 16 });
+  it('stays inside the window', () => {
+    const view = { width: 1000, height: 700 };
+    expect(panelPlace(at(100, 100), view)).toMatchObject({ left: 100, width: 360, top: 120 });
+    expect(panelPlace(at(980, 100), view)).toMatchObject({ left: 632 });
+    const low = panelPlace(at(100, 650), view);
+    expect(low.top).toBeUndefined();
+    expect(low.bottom).toBe(54);
+    expect(low.maxHeight).toBeLessThanOrEqual(650);
+  });
+  it('lies along the bottom of a phone', () => {
+    expect(panelPlace(at(300, 40), { width: 375, height: 800 })).toEqual({ left: 8, right: 8, bottom: 8, maxHeight: 480 });
+  });
+});
+
+describe('typed numbers', () => {
+  it('takes a decimal point or comma, refuses everything else', () => {
+    expect(['12', ' 12.5 ', '12,5', '-9.75', '+3', '.5', '7.'].map(typedNumber)).toEqual([12, 12.5, 12.5, -9.75, 3, 0.5, 7]);
+    for (const t of ['12abc', '1.234,5', '1,234.5', '1 2', '1e3', '0x10', '', '-', ',', 'Infinity', '--1']) expect(typedNumber(t), t).toBeNull();
   });
 });
 
@@ -153,7 +279,7 @@ describe('downloads', () => {
     it(`${name}: file and table descriptions name the measured and the unproven labels`, () => {
       const text = write(def, rom);
       const head = text.slice(0, text.indexOf(`<${tag}`));
-      expect(head).toContain('the formula is unproven as a whole and proven better only at raw 82 = 13.5 C (intake air temperature, car-confirmed); raw 158 = 70.5 C (coolant temperature, car-confirmed); raw 161 = 72.75 C (coolant temperature, car-confirmed)');
+      expect(head).toContain('the formula is unproven as a whole and was checked only at raw 82 = 13.5 C (intake air temperature, car-confirmed); raw 158 = 70.5 C (coolant temperature, car-confirmed); raw 161 = 72.75 C (coolant temperature, car-confirmed)');
       expect(head).toContain(NOT_ON_CAR);
       const t = Array.from(doc(text).getElementsByTagName(tag)).find(x => (x.getAttribute('name') ?? x.getElementsByTagName('title')[0]?.textContent ?? '').startsWith('#083 '))!;
       const desc = t.getElementsByTagName('description')[0].textContent!;
@@ -164,15 +290,20 @@ describe('downloads', () => {
     });
 
     it(`${name}: without proven ranges the old wording stays`, () => {
-      const text = write(changed(d => { delete d.scalings.temperature_c.proven_ranges; }).def, rom);
+      const text = write(changed(d => {
+        delete d.scalings.temperature_c.proven_ranges;
+        d.constants!.forEach(c => { delete c.input; });
+      }).def, rom);
       expect(text).toContain('coolant temperature [C] (unproven)');
       expect(text).not.toContain(NOT_ON_CAR);
     });
 
     it(`${name}: a temperature value converts and names its state`, () => {
-      const d = changed(x => { x.constants!.find(c => c.id === 'iat_fault_substitute')!.scaling = 'temperature_c'; }).def;
+      const d = changed(linkSubstitute).def;
       const text = write(d, rom);
       expect(text).toContain(`Value in this file: 60 C (raw 144, ${NOT_ON_CAR}).`);
+      expect(text).toContain('Sensor: intake air temperature.');
+      expect(text).toContain(`unproven as a whole. Checked on a car only at raw 82. Every other value: ${NOT_ON_CAR}.`);
       expect(text).toContain('units'.concat(name === 'XDF' ? '>C (unproven: formula, see description)<' : '="C (unproven: formula, see description)"'));
     });
   }

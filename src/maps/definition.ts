@@ -1,5 +1,5 @@
 /**
- * Types for the brotronic-general definition files (format 0.1 to 0.3,
+ * Types for the brotronic-general definition files (format 0.1 to 0.4,
  * brotronic-general docs/definition-schema.md). Only the fields the map
  * engine reads are typed; the files carry more.
  */
@@ -27,7 +27,7 @@ export type ElementType = 'u8' | 's8' | 'u16le' | 's16le' | 'u16be' | 's16be';
 export interface DefProvenRange {
   from: number;
   to: number;
-  /** Key of axis_inputs: holds only for values of this input. Absent = every value of the scaling. */
+  /** Key of axis_inputs: holds only for axes and items of this input. Absent = every value of the scaling. */
   input?: string;
   proof: Proof;
   note?: string;
@@ -90,6 +90,8 @@ export interface DefMap {
   axes: (DefHeaderAxis | DefReusedAxis)[];
   data?: { address: string; element: ElementType; rows: number; cols: number; size_bytes: number; order?: string; stock_raw?: string };
   scaling?: string;
+  /** 0.4: sensor of the data values (not of an axis), see DefConstant.input. */
+  input?: string;
   lookup?: { routines: string[]; code_sites: string[] };
   community_ids?: string[];
   proof: { structure: Proof; meaning: Proof };
@@ -126,6 +128,8 @@ export interface DefArray {
   order?: string;
   index_inputs?: DefArrayInput[];
   scaling?: string;
+  /** 0.4: sensor of the values, see DefConstant.input. */
+  input?: string;
   stock_raw?: string;
   code_refs?: string[];
   community_ids?: string[];
@@ -145,6 +149,8 @@ export interface DefConstant {
   element: ElementType;
   base_relative?: { register: string; displacement: string };
   scaling: string;
+  /** 0.4: key of axis_inputs: the sensor cell the program compares this value with, adds it to or writes it into. */
+  input?: string;
   stock_raw?: string;
   stock_value?: number;
   code_refs?: string[];
