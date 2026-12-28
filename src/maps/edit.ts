@@ -5,7 +5,7 @@
 import { applyEdit, EditLogEntry, WriteRefusal } from '../edit';
 import { cpuImage } from '../rom/layout';
 import { cellAddress, DecodedMap, elementRange, encodeElement } from './engine';
-import { invertScaling } from './scaling';
+import { compileEquation, invertScaling } from './scaling';
 
 export type CellWrite =
   | { ok: true; data: Uint8Array; entries: EditLogEntry[]; raw: number }
@@ -17,6 +17,14 @@ export function physicalToRaw(m: DecodedMap, physical: number): number | null {
   const raw = m.scaling ? invertScaling(m.scaling.equation, m.scaling.inverse, physical, lo, hi) : Math.round(physical);
   if (!Number.isFinite(raw) || raw < lo || raw > hi) return null;
   return raw;
+}
+
+/** What the map will hold after typing a physical value: the raw count and the value it stands for. */
+export function storedValue(m: DecodedMap, physical: number): { raw: number; value: number; rounded: boolean } | null {
+  const raw = physicalToRaw(m, physical);
+  if (raw === null) return null;
+  const value = m.scaling ? compileEquation(m.scaling.equation)(raw) : raw;
+  return { raw, value, rounded: Math.abs(value - physical) > 1e-9 };
 }
 
 /** File offset backing a CPU address (the first copy of a mirrored image). */

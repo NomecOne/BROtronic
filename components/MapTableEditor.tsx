@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { DecodedAxis, DecodedMap, Proof, ProofLevel, ScalingInfo } from '../src/maps';
-import { physicalToRaw } from '../src/maps';
+import { axisValueNote, checkedOnlyAt, hasRanges, NOT_ON_CAR, storedValue, valueNote, valueProof } from '../src/maps';
 
 const LEVEL_STYLE: Record<ProofLevel, string> = {
   'unproven': 'bg-amber-500/15 text-amber-300 border-amber-500/40',
@@ -20,12 +20,12 @@ const LEVEL_TEXT: Record<ProofLevel, string> = {
  * Proof badge: the level is always visible, evidence on hover (title) and on
  * click (panel). `what` says what the proof is about ("value scaling", "layout" ...).
  */
-export const ProofBadge: React.FC<{ proof: Proof | null | undefined; what: string; sources?: Record<string, string>; label?: string; className?: string }> = ({ proof, what, sources, label, className }) => {
+export const ProofBadge: React.FC<{ proof: Proof | null | undefined; what: string; sources?: Record<string, string>; label?: string; note?: string; className?: string }> = ({ proof, what, sources, label, note, className }) => {
   const [open, setOpen] = useState(false);
   const level: ProofLevel = proof?.level ?? 'unproven';
   const ev = proof?.evidence ?? [];
   const lines = ev.map(e => `${e.source}${e.ref ? ` ${e.ref}` : ''}${e.note ? `: ${e.note}` : ''}`);
-  const title = `${what}: ${level} (${LEVEL_TEXT[level]})${lines.length ? '\n' + lines.join('\n') : '\nno evidence listed'}${proof?.conflicts?.length ? '\nConflicts: ' + proof.conflicts.join('; ') : ''}`;
+  const title = `${what}: ${level} (${LEVEL_TEXT[level]})${lines.length ? '\n' + lines.join('\n') : '\nno evidence listed'}${proof?.conflicts?.length ? '\nConflicts: ' + proof.conflicts.join('; ') : ''}${note ? '\n' + note : ''}`;
   return (
     <span className="relative inline-block align-middle">
       <button
@@ -52,6 +52,7 @@ export const ProofBadge: React.FC<{ proof: Proof | null | undefined; what: strin
             ))}
           </ul>
           {proof?.conflicts?.length ? <div className="mt-2 text-amber-300">Conflicts: {proof.conflicts.join('; ')}</div> : null}
+          {note && <div className="mt-2 text-slate-400">{note}</div>}
           <button type="button" className="mt-2 text-slate-500 underline" onClick={() => setOpen(false)}>close</button>
         </div>
       )}
@@ -65,6 +66,24 @@ export const formatValue = (v: number, s: ScalingInfo | null) => {
   return v.toFixed(Math.min(4, Math.max(0, d)));
 };
 
+/**
+ * One value of a scaling proven at single points only: value with unit, raw
+ * count, and either the proof badge of that point or the plain words that
+ * only the formula speaks for it. `input` is the axis input, when known.
+ */
+export const ScaledValue: React.FC<{ scaling: ScalingInfo; raw: number; value: number; input?: string; sources?: Record<string, string> }> = ({ scaling, raw, value, input, sources }) => {
+  const p = valueProof(scaling, raw, input)!;
+  return (
+    <span className="inline-flex flex-col items-center gap-0.5" data-testid="scaled-value">
+      <span className="whitespace-nowrap">
+        {formatValue(value, scaling)} {scaling.units} <span className="font-normal text-slate-400">raw {raw}</span>
+      </span>
+      {p.range && <ProofBadge proof={p.proof} what={`value at raw ${raw}`} label={p.proof.level} note={p.range.note} sources={sources} />}
+      {!p.onCar && <span className="block max-w-[110px] text-[9px] leading-tight font-normal text-amber-300 normal-case">{NOT_ON_CAR}</span>}
+    </span>
+  );
+};
+
 /** Axis caption: input, units and the proof of input meaning and scaling. */
 export const AxisLabel: React.FC<{ axis: DecodedAxis; role: string; sources?: Record<string, string> }> = ({ axis, role, sources }) => (
   <div className="flex flex-wrap items-center gap-1 text-[10px] text-slate-400">
@@ -72,12 +91,41 @@ export const AxisLabel: React.FC<{ axis: DecodedAxis; role: string; sources?: Re
     <span className="font-mono text-slate-500">(RAM 0x{axis.input}{axis.scaling?.units ? `, ${axis.scaling.units}` : ', raw'})</span>
     <ProofBadge proof={axis.inputProof} what="input" sources={sources} />
     {axis.scaling && <ProofBadge proof={axis.scaling.proof} what="axis scaling" sources={sources} />}
+    {hasRanges(axis.scaling) && (
+      <span className="basis-full text-amber-300">
+        {axis.scaling.units} = {axis.scaling.equation}, x = raw count. The formula as a whole is {axis.scaling.proof.level}. {checkedOnlyAt(axis.scaling, axis.input)}
+      </span>
+    )}
     <span className="text-slate-600">breakpoints from the header of map {axis.ownerMap} (0x{axis.headerAddr.toString(16).toUpperCase()})</span>
   </div>
 );
 
 export const axisValue = (a: DecodedAxis, i: number, raw: boolean) =>
   raw || !a.scaled ? String(a.raw[i]) : formatValue(a.scaled[i], a.scaling);
+
+/** One breakpoint as shown in a table head: plain text, or a marked value when the scaling is proven at points only. */
+export const AxisValue: React.FC<{ axis: DecodedAxis; i: number; raw: boolean; sources?: Record<string, string> }> = ({ axis, i, raw, sources }) =>
+  !raw && axis.scaled && hasRanges(axis.scaling)
+    ? <ScaledValue scaling={axis.scaling} raw={axis.raw[i]} value={axis.scaled[i]} input={axis.input} sources={sources} />
+    : <>{axisValue(axis, i, raw)}</>;
+
+/** One breakpoint as one line of text (chart tooltip). */
+export const axisValueText = (a: DecodedAxis, i: number, raw: boolean) => {
+  const note = raw ? '' : axisValueNote(a, i);
+  return note ? `${axisValue(a, i, raw)} ${a.scaling!.units} (${note})` : axisValue(a, i, raw);
+};
+
+/** Cell content inside the edit button (no nested badge button there). */
+const MarkedCell: React.FC<{ scaling: ScalingInfo; raw: number; text: string }> = ({ scaling, raw, text }) => {
+  const p = valueProof(scaling, raw)!;
+  return (
+    <>
+      <span className="whitespace-nowrap">{text} <span className="opacity-70">raw {raw}</span></span>
+      {p.range && <span className={`block w-fit mx-auto text-[8px] font-bold px-1.5 rounded border ${LEVEL_STYLE[p.proof.level]}`}>{p.proof.level}</span>}
+      {!p.onCar && <span className="block text-[9px] leading-tight text-amber-300">{NOT_ON_CAR}</span>}
+    </>
+  );
+};
 
 interface MapTableEditorProps {
   map: DecodedMap;
@@ -96,10 +144,19 @@ interface MapTableEditorProps {
 const MapTableEditor: React.FC<MapTableEditorProps> = ({ map, sources, showRaw, onWriteCell }) => {
   const [editing, setEditing] = useState<{ r: number; c: number; text: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** What the last typed value became, for scalings proven at points only. */
+  const [stored, setStored] = useState<{ no: number; text: string } | null>(null);
   const rowAxis = map.axes[0];
   const colAxis = map.axes[1];
   const useRaw = showRaw || !map.scaled;
   const shown = (k: number) => (useRaw ? String(map.raw[k]) : formatValue(map.scaled![k], map.scaling));
+  const marked = !useRaw && hasRanges(map.scaling);
+  /** "raw 80 = 12.00 C", with the note that the typed value was rounded. */
+  const storedText = (typed: number) => {
+    const s = storedValue(map, typed);
+    if (!s) return 'outside what the map can store';
+    return `raw ${s.raw} = ${formatValue(s.value, map.scaling)} ${map.scaling!.units}${s.rounded ? ' (rounded)' : ''}`;
+  };
   const min = Math.min(...map.raw);
   const max = Math.max(...map.raw);
 
@@ -116,12 +173,14 @@ const MapTableEditor: React.FC<MapTableEditorProps> = ({ map, sources, showRaw, 
     if (!editing) return;
     const { r, c, text } = editing;
     setEditing(null);
+    setStored(null);
     const n = parseFloat(text.replace(',', '.'));
     if (!Number.isFinite(n)) return setError('not a number');
-    const raw = useRaw ? Math.round(n) : physicalToRaw(map, n);
+    const raw = useRaw ? Math.round(n) : storedValue(map, n)?.raw ?? null;
     if (raw === null) return setError('this value is outside what the map can store');
-    if (raw === map.raw[r * map.cols + c]) return setError(null);
-    setError(onWriteCell(r, c, raw));
+    const refused = raw === map.raw[r * map.cols + c] ? null : onWriteCell(r, c, raw);
+    setError(refused);
+    if (marked && refused === null) setStored({ no: map.no, text: `Typed ${n} ${map.scaling!.units}, stored as ${storedText(n)}` });
   };
 
   const cell = (r: number, c: number) => {
@@ -130,6 +189,7 @@ const MapTableEditor: React.FC<MapTableEditorProps> = ({ map, sources, showRaw, 
     return (
       <td key={c} className={`p-0 border-b border-r border-slate-800/50 text-center ${color(map.raw[k])}`}>
         {isEditing ? (
+          <>
           <input
             autoFocus
             className="w-full p-2 bg-blue-600 text-white text-center focus:outline-none"
@@ -141,14 +201,18 @@ const MapTableEditor: React.FC<MapTableEditorProps> = ({ map, sources, showRaw, 
               if (e.key === 'Escape') setEditing(null);
             }}
           />
+          {marked && Number.isFinite(parseFloat(editing.text.replace(',', '.'))) && (
+            <div className="p-1 text-[9px] text-slate-200">{storedText(parseFloat(editing.text.replace(',', '.')))}</div>
+          )}
+          </>
         ) : (
           <button
             type="button"
             className="w-full p-2 hover:ring-1 hover:ring-blue-400"
-            title={`raw ${map.raw[k]} at 0x${(map.dataAddr! + k).toString(16).toUpperCase()}`}
+            title={`${marked ? valueNote(map.scaling, map.raw[k]) : `raw ${map.raw[k]}`} at 0x${(map.dataAddr! + k).toString(16).toUpperCase()}`}
             onClick={() => setEditing({ r, c, text: shown(k) })}
           >
-            {shown(k)}
+            {marked ? <MarkedCell scaling={map.scaling!} raw={map.raw[k]} text={shown(k)} /> : shown(k)}
           </button>
         )}
       </td>
@@ -164,6 +228,7 @@ const MapTableEditor: React.FC<MapTableEditorProps> = ({ map, sources, showRaw, 
           <span className="font-bold text-slate-200">Values:</span>
           <span className="font-mono">{useRaw ? 'raw numbers' : `${map.scaling!.units || 'no unit'} = ${map.scaling!.equation}`}</span>
           {map.scaling ? <ProofBadge proof={map.scaling.proof} what="value scaling" sources={sources} /> : <span className="text-amber-300">no scaling known: raw numbers</span>}
+          {marked && <span className="basis-full text-amber-300">x = raw count. The formula as a whole is {map.scaling!.proof.level}. {checkedOnlyAt(map.scaling)}</span>}
         </div>
       </div>
       <div className="overflow-auto flex-1">
@@ -177,7 +242,7 @@ const MapTableEditor: React.FC<MapTableEditorProps> = ({ map, sources, showRaw, 
               {colAxis ? (
                 colAxis.raw.map((_, c) => (
                   <th key={c} className="p-2 bg-slate-900 border-b border-r border-slate-700 text-blue-400 font-bold min-w-[64px]">
-                    {axisValue(colAxis, c, showRaw)}
+                    <AxisValue axis={colAxis} i={c} raw={showRaw} sources={sources} />
                   </th>
                 ))
               ) : (
@@ -190,8 +255,8 @@ const MapTableEditor: React.FC<MapTableEditorProps> = ({ map, sources, showRaw, 
           <tbody>
             {Array.from({ length: map.rows }, (_, r) => (
               <tr key={r}>
-                <td className="p-2 bg-slate-900 border-r border-b border-slate-800 text-slate-400 font-bold text-center sticky left-0 z-10">
-                  {rowAxis ? axisValue(rowAxis, r, showRaw) : r}
+                <td className={`p-2 bg-slate-900 border-r border-b border-slate-800 text-slate-400 font-bold text-center sticky left-0 ${rowAxis && valueProof(rowAxis.scaling, rowAxis.raw[r], rowAxis.input)?.range ? 'z-[15]' : 'z-10'}`}>
+                  {rowAxis ? <AxisValue axis={rowAxis} i={r} raw={showRaw} sources={sources} /> : r}
                 </td>
                 {Array.from({ length: map.cols }, (_, c) => cell(r, c))}
               </tr>
@@ -201,7 +266,7 @@ const MapTableEditor: React.FC<MapTableEditorProps> = ({ map, sources, showRaw, 
       </div>
       <div className="p-2 bg-slate-900 border-t border-slate-800 flex justify-between text-[9px] text-slate-500 uppercase tracking-widest font-bold">
         <span>Raw min {min} / max {max}</span>
-        {error ? <span className="text-red-400 normal-case tracking-normal">Not written: {error}</span> : <span>Click a cell to change it</span>}
+        {error ? <span className="text-red-400 normal-case tracking-normal">Not written: {error}</span> : stored && stored.no === map.no ? <span className="text-slate-200 normal-case tracking-normal">{stored.text}</span> : <span>Click a cell to change it</span>}
         <span>Map {map.no}</span>
       </div>
     </div>

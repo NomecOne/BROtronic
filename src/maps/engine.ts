@@ -15,7 +15,7 @@
 import { le16, be16 } from '../rom/bytes';
 import type { Descriptor, RomAnalysis } from '../rom';
 import { cpuImage } from '../rom/layout';
-import { addr, DefArray, DefConstant, DefFlag, DefHeaderAxis, DefMap, DefMapKind, DefReusedAxis, DefScaling, Definition, ElementType, Proof } from './definition';
+import { addr, DefArray, DefConstant, DefFlag, DefHeaderAxis, DefMap, DefMapKind, DefProvenRange, DefReusedAxis, DefScaling, Definition, ElementType, Proof } from './definition';
 import { compileEquation } from './scaling';
 
 /** A scaling with its proof, ready to show. */
@@ -28,6 +28,8 @@ export interface ScalingInfo {
   description?: string;
   proof: Proof;
   altViews: { equation: string; units?: string; note?: string; proof?: Proof }[];
+  /** Raw values proven better than the scaling as a whole; empty for most scalings (see proven.ts). */
+  provenRanges: DefProvenRange[];
 }
 
 export interface DecodedAxis {
@@ -232,7 +234,7 @@ export function decodeBreakpoints(bytes: readonly number[]): number[] {
   return vals;
 }
 
-function scalingInfo(def: Definition, id: string | undefined): ScalingInfo | null {
+export function scalingInfo(def: Definition, id: string | undefined): ScalingInfo | null {
   if (!id) return null;
   const s: DefScaling | undefined = def.scalings[id];
   if (!s) return null;
@@ -245,6 +247,7 @@ function scalingInfo(def: Definition, id: string | undefined): ScalingInfo | nul
     description: s.description,
     proof: s.proof,
     altViews: s.alt_views ?? [],
+    provenRanges: s.proven_ranges ?? [],
   };
 }
 
