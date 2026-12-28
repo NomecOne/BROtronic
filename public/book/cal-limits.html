@@ -101,7 +101,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="cal-limits" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 8. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="cal-limits" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 28 December 2026, revision 9. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -250,6 +250,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>rev_limit</code></td></tr>
 <tr><td>Scaling</td><td><code>rpm_word_quarter</code>: value = x / 4, unit rpm (<span class="badge car" title="definition file, scalings">car-confirmed</span>)</td></tr>
 <tr><td>Stock value</td><td><code>90 65</code> = 26000 raw = 6500 rpm</td></tr>
+<tr><td>Engine speed (stock)</td><td>26000 / 4 = 6500 rpm <span class="badge sim" title="the level of what the value does; the rpm scale itself is settled">sim-confirmed</span></td></tr>
 <tr><td>Rows of the reference definition</td><td>M009</td></tr>
 <tr><td>Car checks that name it</td><td>F06 (<a href="appendix-e.html">appendix E</a>)</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D032">D032</a></td></tr>
@@ -308,8 +309,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Base register</td><td>R68 + 0086h</td></tr>
 <tr><td>Name in the definition file</td><td><code>overrun_entry_offset_start_value</code></td></tr>
-<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Scaling</td><td>an engine speed, or the difference between two engine speeds; the definition file keeps it as a raw count, the row "Engine speed" gives rpm</td></tr>
 <tr><td>Stock value</td><td><code>11</code> = 17 raw</td></tr>
+<tr><td>Engine speed (stock)</td><td>17 x 40 = 680 rpm <span class="badge disasm" title="the level of what the value does; the rpm scale itself is settled">disasm-confirmed</span></td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D088">D088</a></td></tr>
 <tr><td>Explained in</td><td>5. Fuel: <a href="05-fuel.html#what-you-can-change">What you can change</a>; 11. Limits: <a href="11-limits.html#evidence">Evidence</a>, <a href="11-limits.html#what-you-can-change">What you can change</a></td></tr>
@@ -336,8 +338,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Base register</td><td>R68 + 0087h</td></tr>
 <tr><td>Name in the definition file</td><td><code>overrun_entry_offset</code></td></tr>
-<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Scaling</td><td>an engine speed, or the difference between two engine speeds; the definition file keeps it as a raw count, the row "Engine speed" gives rpm</td></tr>
 <tr><td>Stock value</td><td><code>0A</code> = 10 raw</td></tr>
+<tr><td>Engine speed (stock)</td><td>10 x 40 = 400 rpm <span class="badge disasm" title="the level of what the value does; the rpm scale itself is settled">disasm-confirmed</span></td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D089">D089</a></td></tr>
 <tr><td>Explained in</td><td>5. Fuel: <a href="05-fuel.html#what-you-can-change">What you can change</a>; 11. Limits: <a href="11-limits.html#evidence">Evidence</a>, <a href="11-limits.html#overrun-cut-off">Overrun cut-off</a>, <a href="11-limits.html#what-you-can-change">What you can change</a></td></tr>
@@ -363,8 +366,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Base register</td><td>R68 + 0088h</td></tr>
 <tr><td>Name in the definition file</td><td><code>overrun_entry_offset_b9_7</code></td></tr>
-<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Scaling</td><td>an engine speed, or the difference between two engine speeds; the definition file keeps it as a raw count, the row "Engine speed" gives rpm</td></tr>
 <tr><td>Stock value</td><td><code>11</code> = 17 raw</td></tr>
+<tr><td>Engine speed (stock)</td><td>17 x 40 = 680 rpm <span class="badge disasm" title="the level of what the value does; the rpm scale itself is settled">disasm-confirmed</span></td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D08A">D08A</a></td></tr>
 <tr><td>Explained in</td><td>5. Fuel: <a href="05-fuel.html#what-you-can-change">What you can change</a>; 11. Limits: <a href="11-limits.html#evidence">Evidence</a>, <a href="11-limits.html#overrun-cut-off">Overrun cut-off</a>, <a href="11-limits.html#what-you-can-change">What you can change</a></td></tr>
@@ -390,8 +394,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Base register</td><td>R68 + 0089h</td></tr>
 <tr><td>Name in the definition file</td><td><code>overrun_resume_offset</code></td></tr>
-<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Scaling</td><td>an engine speed, or the difference between two engine speeds; the definition file keeps it as a raw count, the row "Engine speed" gives rpm</td></tr>
 <tr><td>Stock value</td><td><code>04</code> = 4 raw</td></tr>
+<tr><td>Engine speed (stock)</td><td>4 x 40 = 160 rpm <span class="badge disasm" title="the level of what the value does; the rpm scale itself is settled">disasm-confirmed</span></td></tr>
 <tr><td>Car checks that name it</td><td>G02 (<a href="appendix-e.html">appendix E</a>)</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D08B">D08B</a></td></tr>
 <tr><td>Explained in</td><td>5. Fuel: <a href="05-fuel.html#what-you-can-change">What you can change</a>; 11. Limits: <a href="11-limits.html#evidence">Evidence</a>, <a href="11-limits.html#overrun-cut-off">Overrun cut-off</a>, <a href="11-limits.html#what-you-can-change">What you can change</a></td></tr>
@@ -663,8 +668,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Base register</td><td>R68 + 00F4h</td></tr>
 <tr><td>Name in the definition file</td><td><code>trigger_rpm_limit</code></td></tr>
-<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Scaling</td><td>an engine speed, or the difference between two engine speeds; the definition file keeps it as a raw count, the row "Engine speed" gives rpm</td></tr>
 <tr><td>Stock value</td><td><code>71</code> = 113 raw</td></tr>
+<tr><td>Engine speed (stock)</td><td>113 x 40 = 4520 rpm <span class="badge disasm" title="the level of what the value does; the rpm scale itself is settled">disasm-confirmed</span></td></tr>
 <tr><td>Car checks that name it</td><td>G02 (<a href="appendix-e.html">appendix E</a>)</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D0F6">D0F6</a></td></tr>
 <tr><td>Explained in</td><td>5. Fuel: <a href="05-fuel.html#coverage-of-the-definitions-and-the-item-list">Coverage of the definitions and the item list</a>; 11. Limits: <a href="11-limits.html#evidence">Evidence</a>, <a href="11-limits.html#what-you-can-change">What you can change</a></td></tr>
@@ -779,6 +785,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>limp_load_rpm_split</code></td></tr>
 <tr><td>Scaling</td><td><code>rpm_x40</code>: value = x * 40, unit rpm (<span class="badge car" title="definition file, scalings">car-confirmed</span>)</td></tr>
 <tr><td>Stock value</td><td><code>32</code> = 50 raw = 2000 rpm</td></tr>
+<tr><td>Engine speed (stock)</td><td>50 x 40 = 2000 rpm <span class="badge disasm" title="the level of what the value does; the rpm scale itself is settled">disasm-confirmed</span></td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D25E">D25E</a></td></tr>
 <tr><td>Explained in</td><td>4. Air mass and load: <a href="04-air-and-load.html#what-you-can-change">What you can change</a>; 11. Limits: <a href="11-limits.html#air-mass-plausibility">Air-mass plausibility</a>, <a href="11-limits.html#evidence">Evidence</a>, <a href="11-limits.html#what-you-can-change">What you can change</a>; 12. Diagnosis and fault memory: <a href="12-diagnosis-fault-memory.html#accounting-the-items-of-this-chapter">Accounting: the items of this chapter</a>, <a href="12-diagnosis-fault-memory.html#reactions-to-a-fault-substitute-values">Reactions to a fault: substitute values</a>, <a href="12-diagnosis-fault-memory.html#what-you-can-change">What you can change</a></td></tr>
@@ -808,6 +815,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>rev_limit_no_speed</code></td></tr>
 <tr><td>Scaling</td><td><code>rpm_x40</code>: value = x * 40, unit rpm (<span class="badge car" title="definition file, scalings">car-confirmed</span>)</td></tr>
 <tr><td>Stock value</td><td><code>96</code> = 150 raw = 6000 rpm</td></tr>
+<tr><td>Engine speed (stock)</td><td>150 x 40 = 6000 rpm <span class="badge sim" title="the level of what the value does; the rpm scale itself is settled">sim-confirmed</span></td></tr>
 <tr><td>Rows of the reference definition</td><td>M043</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D27E">D27E</a></td></tr>
@@ -836,8 +844,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Base register</td><td>R6A + 0183h</td></tr>
 <tr><td>Name in the definition file</td><td><code>overrun_resume_speed_cap_in_fault_state</code></td></tr>
-<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Scaling</td><td>an engine speed, or the difference between two engine speeds; the definition file keeps it as a raw count, the row "Engine speed" gives rpm</td></tr>
 <tr><td>Stock value</td><td><code>19</code> = 25 raw</td></tr>
+<tr><td>Engine speed (stock)</td><td>25 x 40 = 1000 rpm <span class="badge disasm" title="the level of what the value does; the rpm scale itself is settled">disasm-confirmed</span></td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D289">D289</a></td></tr>
 <tr><td>Explained in</td><td>5. Fuel: <a href="05-fuel.html#what-you-can-change">What you can change</a>; 9. Idle: <a href="09-idle.html#evidence">Evidence</a>; 11. Limits: <a href="11-limits.html#evidence">Evidence</a>, <a href="11-limits.html#what-you-can-change">What you can change</a>; 12. Diagnosis and fault memory: <a href="12-diagnosis-fault-memory.html#accounting-the-items-of-this-chapter">Accounting: the items of this chapter</a>, <a href="12-diagnosis-fault-memory.html#what-you-can-change">What you can change</a></td></tr>
@@ -865,8 +874,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Base register</td><td>R6A + 0184h</td></tr>
 <tr><td>Name in the definition file</td><td><code>overrun_entry_gap_cap_in_fault_state</code></td></tr>
-<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Scaling</td><td>an engine speed, or the difference between two engine speeds; the definition file keeps it as a raw count, the row "Engine speed" gives rpm</td></tr>
 <tr><td>Stock value</td><td><code>05</code> = 5 raw</td></tr>
+<tr><td>Engine speed (stock)</td><td>5 x 40 = 200 rpm <span class="badge disasm" title="the level of what the value does; the rpm scale itself is settled">disasm-confirmed</span></td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D28A">D28A</a></td></tr>
 <tr><td>Explained in</td><td>5. Fuel: <a href="05-fuel.html#what-you-can-change">What you can change</a>; 11. Limits: <a href="11-limits.html#evidence">Evidence</a>, <a href="11-limits.html#what-you-can-change">What you can change</a>; 12. Diagnosis and fault memory: <a href="12-diagnosis-fault-memory.html#accounting-the-items-of-this-chapter">Accounting: the items of this chapter</a>, <a href="12-diagnosis-fault-memory.html#what-you-can-change">What you can change</a></td></tr>
@@ -1405,6 +1415,7 @@ DBE6: 03 08 0B 11 20 57 85</pre>
 <tr><td>Data</td><td>DC79-DC7C (4 bytes)</td></tr>
 <tr><td>Name in the definition file</td><td><code>overrun_resume_rpm_coolant</code></td></tr>
 <tr><td>Scaling</td><td><code>rpm_x40</code>: value = x * 40, unit rpm (<span class="badge car" title="definition file, scalings">car-confirmed</span>)</td></tr>
+<tr><td>Engine speed (stock)</td><td>40 x 40 = 1600 rpm; 34 x 40 = 1360 rpm; 26 x 40 = 1040 rpm; 23 x 40 = 920 rpm <span class="badge sim" title="the level of what the value does; the rpm scale itself is settled">sim-confirmed</span></td></tr>
 <tr><td>Rows of the reference definition</td><td>M129</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-DC73">DC73</a>, <a href="atlas.html#a-DC75">DC75</a>, <a href="atlas.html#a-DC79">DC79</a></td></tr>
@@ -1522,7 +1533,8 @@ DBE6: 03 08 0B 11 20 57 85</pre>
 <tr><td>Axis 1 gap bytes</td><td>DC7F-DC82 (4 bytes)</td></tr>
 <tr><td>Data</td><td>DC83-DC86 (4 bytes)</td></tr>
 <tr><td>Name in the definition file</td><td><code>overrun_resume_rpm_rd2</code></td></tr>
-<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Scaling</td><td>an engine speed, or the difference between two engine speeds; the definition file keeps it as a raw count, the row "Engine speed" gives rpm</td></tr>
+<tr><td>Engine speed (stock)</td><td>0 x 40 = 0 rpm; 6 x 40 = 240 rpm; 8 x 40 = 320 rpm; 10 x 40 = 400 rpm <span class="badge disasm" title="the level of what the value does; the rpm scale itself is settled">disasm-confirmed</span></td></tr>
 <tr><td>Time (stock)</td><td>compared with the change over 10 x 10 ms = 0.1 s <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
 <tr><td>Counted by</td><td>pass of the 10 ms task, at 9447 <code>SUB R22, R1E</code>; its axis is the fall of speed RD2. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
@@ -2886,12 +2898,24 @@ DBE6: 03 08 0B 11 20 57 85</pre>
     if (p === undefined || p < 0) return show(0, focus);
     S.anchor = q.id;
     showPage(p, false);
+    still();
     var t = D.getElementById(q.id);
     if (t && focus !== false) {
       if (!t.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) t.tabIndex = -1;
       t.focus({preventScroll: true});
     }
   }
+
+  /* A browser that follows a link scrolls every box around its target, also the ones without a scroll bar: the page would
+     stand a few pixels off with its edge cut. Nothing but a scroll box may be scrolled, so put the rest back. */
+  function still() {
+    [D.scrollingElement, root, D.body, book, stage, spread, pagesBox].concat(S.shown.map(function (k) { return S.pageEls[k]; }), S.shown.map(function (k) { return S.pageEls[k].children[1]; }))
+      .forEach(function (x) { if (x) { if (x.scrollLeft) x.scrollLeft = 0; if (x.scrollTop) x.scrollTop = 0; } });
+  }
+  D.addEventListener('scroll', function (e) {
+    var t = e.target;
+    if (S.ready && (t === D || t === root || t === D.body || t === book || t === stage || t === spread || t === pagesBox || t.classList && (t.classList.contains('rd-page') || t.classList.contains('rd-body')))) still();
+  }, {capture: true, passive: true});
 
   function setSize(k) {
     var p0 = S.pages[S.shown[0]].frags[0];
