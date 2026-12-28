@@ -6,13 +6,18 @@ import { DOMParser } from '@xmldom/xmldom';
 import { analyseRom } from '../src/rom';
 import { le16 } from '../src/rom/bytes';
 import { exportJson, exportRomRaider, exportXdf, generateDefinition, GenResult } from '../src/defgen';
+import { decodeMaps } from '../src/maps';
 import type { DefHeaderAxis, DefMap, DefReusedAxis, Definition } from '../src/maps';
-import { committedRomShas, readCommittedRom } from './helpers/fixtures';
+import { committedRomShas, GENERAL_AVAILABLE, loadExpected, readCatalogueRom, readCommittedRom } from './helpers/fixtures';
 
 const STOCK_623 = 'b7ae88a5f388c076ac35a0f36fec5be4e1d27701';
 const OEM_623 = '1fc4570fbb770068ab4abf27d0e5f4dcd2fbc7af';
 const SW_715 = 'ee6f67639dd994b852e93f9772b66b4bc4d01cf7';
 const SW_609 = '1cb4fbc568e3f595f12a786b61dd38beda4d69b3';
+const SW_122 = 'a1332dfc570746a6db31d0a010d8aa5b6677b082';
+// in the full catalogue only
+const SW_177 = '1fb8127006d42ee52d3e8ffb8891647b9d7a32f1';
+const SW_584 = 'f5b6054407462ff75b7b02cf8ec8a86cb6bfd765';
 
 const REPO = join(__dirname, '..');
 const schema = JSON.parse(readFileSync(join(REPO, 'schema', 'definition.schema.json'), 'utf-8'));
@@ -21,7 +26,7 @@ const ajv = new Ajv2020({ allErrors: true, strict: false });
 const validate = ajv.compile(schema);
 
 function gen(sha: string) {
-  const rom = readCommittedRom(sha);
+  const rom = committedRomShas().includes(sha) ? readCommittedRom(sha) : readCatalogueRom(loadExpected().find(e => e.sha1 === sha)!);
   const g: GenResult = generateDefinition(rom, analyseRom(rom));
   if (!g.ok) throw new Error(g.reason);
   return { rom, def: g.definition, report: g.report };
@@ -188,6 +193,41 @@ describe('programs without a knowledge file get a structure-only definition', ()
   }
 });
 
+describe('knock tables without a knowledge file: data on the axes of the two axis-only entries before them', () => {
+  // software, image, rows entry (engine speed), columns entry (load), first and last data entry, address of the first, rows, columns.
+  // Checked against the ROM bytes and the routine that reads them (one lookup per axis, then the tables at the joined position).
+  const cases = [
+    ['413/715', SW_715, 137, 138, 139, 146, 0xe554, 16, 2],
+    ['413/609', SW_609, 135, 136, 137, 144, 0xf53c, 16, 2],
+    ['413/177', SW_177, 133, 134, 135, 142, 0xf516, 16, 2],
+    ['412/122', SW_122, 122, 123, 124, 129, 0xf8a0, 4, 4],
+    ['412/584', SW_584, 123, 124, 125, 130, 0xd9ac, 4, 4],
+  ] as const;
+  const hex = (n: number) => '0x' + n.toString(16).toUpperCase();
+  for (const [name, sha, rowsMap, colsMap, first, last, at, rows, cols] of cases) {
+    it.skipIf(!committedRomShas().includes(sha) && !GENERAL_AVAILABLE)(`${name}: entries ${first} to ${last} are ${rows} x ${cols}`, () => {
+      const { rom, def, report } = gen(sha);
+      expect(report.unknowns).toEqual([]);
+      const input = (no: number) => (def.maps.find(m => m.index.number === no)!.axes[0] as DefHeaderAxis);
+      expect([input(rowsMap).input, input(rowsMap).count, input(colsMap).input, input(colsMap).count]).toEqual(['D0', rows, 'D5', cols]);
+      const decoded = decodeMaps(rom, analyseRom(rom), def)!;
+      for (let no = first; no <= last; no++) {
+        const m = def.maps.find(x => x.index.number === no)!;
+        const start = at + (no - first) * rows * cols;
+        expect(m.kind).toBe('data_only');
+        expect(m.axes).toEqual([{ source: 'reuse_previous', from_map: rowsMap, second_map: colsMap, interpolated: true, dimensions: 2, evidence_site: m.index.entry_address }]);
+        expect(m.data).toMatchObject({ address: hex(start), rows, cols, size_bytes: rows * cols, order: 'first_axis_major' });
+        expect(m.data!.stock_raw!.split(' ')).toHaveLength(rows * cols);
+        expect(m.name).toBe(`Map ${no}: shared-axis data ${rows} x ${cols}, input D0 x D5 (structure only)`);
+        expect(m.notes).toContain(`maps ${rowsMap} (rows) and ${colsMap} (columns)`);
+        // what the editor shows
+        const d = decoded.maps.find(x => x.no === no)!;
+        expect([d.rows, d.cols, d.raw.length, d.axes.map(a => a.input)]).toEqual([rows, cols, rows * cols, ['D0', 'D5']]);
+      }
+    });
+  }
+});
+
 describe('exports', () => {
   const cases = [['stock 623', STOCK_623], ['OEM 623', OEM_623], ['715', SW_715]] as const;
   for (const [name, sha] of cases) {
@@ -246,6 +286,29 @@ describe('exports', () => {
     expect(Number(axis('y').getElementsByTagName('indexcount')[0].textContent)).toBe((m4.axes[0] as DefHeaderAxis).count);
     expect(Number(axis('x').getElementsByTagName('indexcount')[0].textContent)).toBe((m4.axes[1] as DefHeaderAxis).count);
     expect(doc.getElementsByTagName('description')[0].textContent).toMatch(/delta code/);
+  });
+
+  it('715: a table on two shared axes has both axes in the XDF and the RomRaider file', () => {
+    const { rom, def } = gen(SW_715);
+    const values = (no: number) => (def.maps.find(m => m.index.number === no)!.axes[0] as DefHeaderAxis).stock_values!;
+    const [rows, cols] = [values(137), values(138)];
+    const xdf = parseXml(exportXdf(def, rom));
+    const t = Array.from(xdf.getElementsByTagName('XDFTABLE')).find(x => x.getElementsByTagName('title')[0].textContent!.startsWith('#139'))!;
+    const labels = (id: string) => {
+      const ax = Array.from(t.getElementsByTagName('XDFAXIS')).find(x => x.getAttribute('id') === id)!;
+      return Array.from(ax.getElementsByTagName('LABEL')).map(l => Number(l.getAttribute('value')));
+    };
+    expect(labels('y')).toEqual(rows);
+    expect(labels('x')).toEqual(cols);
+    const rr = parseXml(exportRomRaider(def, rom));
+    const top = Array.from(rr.getElementsByTagName('table')).find(x => parseInt(x.getAttribute('storageaddress') ?? '', 16) === 0xe554)!;
+    const axis = (kind: string) => {
+      const a = Array.from(top.getElementsByTagName('table')).find(x => new RegExp(`${kind} Axis`).test(x.getAttribute('type') ?? ''))!;
+      return Array.from(a.getElementsByTagName('data')).map(d => Number(d.textContent));
+    };
+    expect([top.getAttribute('type'), top.getAttribute('sizey'), top.getAttribute('sizex')]).toEqual(['3D', '16', '2']);
+    expect(axis('Y')).toEqual(rows);
+    expect(axis('X')).toEqual(cols);
   });
 
   it('unproven scalings are marked in the units', () => {

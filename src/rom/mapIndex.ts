@@ -13,7 +13,9 @@ import type { Descriptor } from './descriptors';
  * - data-only entries (lookups 0x33AE / 0x3431) point straight at data and
  *   reuse the axes of the previous header-bearing entry;
  * - axis-only entries (lookup 0x3563) have a header but no data of their own:
- *   the data-only entries after them hold the data.
+ *   the data-only entries after them hold the data. Two axis-only entries in a
+ *   row are the two axes of the data-only entries that follow (136 and 137 for
+ *   138 to 143 on 623).
  */
 export type MapKind = 'table2' | 'table3' | 'axisOnly' | 'data2' | 'data3' | 'unknown';
 
@@ -115,15 +117,16 @@ export function readMapIndex(cpu: Uint8Array, d: Descriptor, hints?: MapKindHint
       }
       case 'data2':
       case 'data3': {
-        e.axes = prev;
-        const size = prev.reduce((n, a) => n * a.count, 1);
+        e.axes = kind === 'data2' ? prev.slice(-1) : prev;
+        const size = e.axes.reduce((n, a) => n * a.count, 1);
         if (prev.length) e.data = { start: r.pointer, end: r.pointer + size };
         break;
       }
       default:
         break;
     }
-    if (kind === 'table2' || kind === 'table3' || kind === 'axisOnly') prev = e.axes;
+    if (kind === 'axisOnly' && prevKind === 'axisOnly') prev = [...prev.slice(-1), ...e.axes];
+    else if (kind === 'table2' || kind === 'table3' || kind === 'axisOnly') prev = e.axes;
     prevKind = kind;
     result[r.i] = e;
   }

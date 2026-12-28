@@ -17,7 +17,6 @@ interface CsvRow {
   yCount: number | null;
   data: number | null;
   size: number | null;
-  lookups: string;
 }
 
 /** xref/413_623_466.29_maps.csv from brotronic-general tools/mapxref.py (copied, stock ROM only). */
@@ -29,15 +28,17 @@ function loadCsv(): CsvRow[] {
     const int = (s: string) => (s === '' ? null : parseInt(s, 10));
     return {
       no: parseInt(c[0], 10), entry: parseInt(c[1], 16), header: parseInt(c[2], 16), dims: c[3],
-      xCount: int(c[5]), yCount: int(c[7]), data: num(c[8]), size: int(c[9]), lookups: c[12] ?? '',
+      xCount: int(c[5]), yCount: int(c[7]), data: num(c[8]), size: int(c[9]),
     };
   });
 }
 
 function csvKind(r: CsvRow): MapKind {
-  if (r.dims === '2') return r.lookups.includes('3563') ? 'axisOnly' : 'table2';
+  if (r.dims === '2') return 'table2';
   if (r.dims === '3') return 'table3';
-  if (r.dims === 'data2') return 'data2';
+  if (r.dims === 'axis') return 'axisOnly';
+  // 'direct': the code reads the data itself, at the place the axis-only entry before it left
+  if (r.dims === 'data2' || r.dims === 'direct') return 'data2';
   if (r.dims === 'data3') return 'data3';
   return 'unknown';
 }
@@ -70,6 +71,7 @@ describe('readMapIndex on stock 413/623 (466.29)', () => {
       if (e.kind === 'table2' || e.kind === 'table3') {
         expect(e.data, `entry ${r.no}`).toEqual({ start: r.data, end: r.data! + r.size! });
       }
+      if (e.kind === 'data2' || e.kind === 'data3') expect(e.data?.start, `entry ${r.no}`).toBe(r.data);
     }
   });
 
@@ -82,6 +84,18 @@ describe('readMapIndex on stock 413/623 (466.29)', () => {
     // the data-only entries after it hold the data, 10 bytes each on its axis
     const next = readMapIndex(cpu, d, hints)[128];
     expect(next.data).toEqual({ start: 0xe4e8, end: 0xe4f2 });
+  });
+
+  it('entries 138 to 143 are data on the two axes of 136 and 137, 16 x 2 each', () => {
+    const hints = new Map(csv.map(r => [r.no, csvKind(r)] as const));
+    for (const idx of [readMapIndex(cpu, d, hints), readMapIndex(cpu, d)]) {
+      for (let no = 138; no <= 143; no++) {
+        const e = idx[no - 1];
+        expect(e.kind, `entry ${no}`).toBe('data3');
+        expect(e.axes.map(a => [a.inputRam, a.count])).toEqual([[0xd0, 16], [0xd5, 2]]);
+        expect(e.data).toEqual({ start: 0xe544 + 32 * (no - 138), end: 0xe544 + 32 * (no - 137) });
+      }
+    }
   });
 
   it('3D entry 127 has two axes and 20 data bytes', () => {
