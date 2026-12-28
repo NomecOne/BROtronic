@@ -19,6 +19,16 @@ export function physicalToRaw(m: DecodedMap, physical: number): number | null {
   return raw;
 }
 
+/**
+ * A number as typed, with a decimal point or a decimal comma; null for
+ * anything else. Never a part of the text: "12abc" and "1.234,5" are refused,
+ * not read as 12 and 1.234.
+ */
+export function typedNumber(text: string): number | null {
+  const t = text.trim();
+  return /^[+-]?(\d+([.,]\d*)?|[.,]\d+)$/.test(t) ? Number(t.replace(',', '.')) : null;
+}
+
 /** What the map will hold after typing a physical value: the raw count and the value it stands for. */
 export function storedValue(m: DecodedMap, physical: number): { raw: number; value: number; rounded: boolean } | null {
   const raw = physicalToRaw(m, physical);

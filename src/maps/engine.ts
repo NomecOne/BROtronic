@@ -17,6 +17,7 @@ import type { Descriptor, RomAnalysis } from '../rom';
 import { cpuImage } from '../rom/layout';
 import { addr, DefArray, DefConstant, DefFlag, DefHeaderAxis, DefMap, DefMapKind, DefProvenRange, DefReusedAxis, DefScaling, Definition, ElementType, Proof } from './definition';
 import { compileEquation } from './scaling';
+import { sensorTableIsStock } from './sensorTable';
 
 /** A scaling with its proof, ready to show. */
 export interface ScalingInfo {
@@ -30,6 +31,14 @@ export interface ScalingInfo {
   altViews: { equation: string; units?: string; note?: string; proof?: Proof }[];
   /** Raw values proven better than the scaling as a whole; empty for most scalings (see proven.ts). */
   provenRanges: DefProvenRange[];
+  /**
+   * The scaled value is shown although the formula is not proven, always with
+   * its raw count and the words that say so: the scaling has proven points, or
+   * the item is tied to a sensor (`input`, format 0.4).
+   */
+  marked: boolean;
+  /** This file has another sensor table than the stock chip: the measured points do not hold for it. */
+  otherSensorTable: boolean;
 }
 
 export interface DecodedAxis {
@@ -82,6 +91,8 @@ export interface DecodedMap {
   cols: number;
   /** Raw cell values, row-major (first axis major). */
   raw: number[];
+  /** Sensor of the values (axis input key), when the definition ties them to one. */
+  input?: string;
   scaling: ScalingInfo | null;
   /** Raw through the scaling (null without a scaling). */
   scaled: number[] | null;
@@ -113,6 +124,8 @@ export interface DecodedArray {
   rows: number;
   cols: number;
   raw: number[];
+  /** Sensor of the values (axis input key), when the definition ties them to one. */
+  input?: string;
   scaling: ScalingInfo | null;
   scaled: number[] | null;
   indexInputs: string[];
@@ -134,6 +147,10 @@ export interface DecodedConstant {
   element: ElementType;
   /** Value as stored. */
   raw: number;
+  /** Sensor of the value (axis input key), when the definition ties it to one. */
+  input?: string;
+  /** What that sensor is, e.g. "coolant temperature". */
+  inputName?: string;
   /** Raw through the scaling (null without a scaling). */
   scaled: number | null;
   scaling: ScalingInfo | null;
@@ -234,10 +251,12 @@ export function decodeBreakpoints(bytes: readonly number[]): number[] {
   return vals;
 }
 
-export function scalingInfo(def: Definition, id: string | undefined): ScalingInfo | null {
+/** `itemInput`: the sensor (`input`) of the constant, map data or array that uses the scaling. */
+export function scalingInfo(def: Definition, id: string | undefined, itemInput?: string): ScalingInfo | null {
   if (!id) return null;
   const s: DefScaling | undefined = def.scalings[id];
   if (!s) return null;
+  const ranges = s.proven_ranges ?? [];
   return {
     id,
     equation: s.equation,
@@ -247,7 +266,9 @@ export function scalingInfo(def: Definition, id: string | undefined): ScalingInf
     description: s.description,
     proof: s.proof,
     altViews: s.alt_views ?? [],
-    provenRanges: s.proven_ranges ?? [],
+    provenRanges: ranges,
+    marked: ranges.length > 0 || (itemInput !== undefined && s.proof.level === 'unproven'),
+    otherSensorTable: ranges.length > 0 && !sensorTableIsStock(def),
   };
 }
 
@@ -376,7 +397,7 @@ export function decodeMaps(data: Uint8Array, analysis: RomAnalysis, def: Definit
     const raw: number[] = [];
     const eb = ELEMENT_BYTES[element];
     if (dataAddr !== null) for (let k = 0; k < rows * cols; k++) raw.push(readElement(cpu, dataAddr + k * eb, element));
-    const scaling = scalingInfo(def, m.scaling);
+    const scaling = scalingInfo(def, m.scaling, m.input);
     const dataEnd = dataAddr === null ? 0 : dataAddr + rows * cols * eb;
     const inUpdateArea = (header !== null && inUpdate(header.start, header.end)) || (dataAddr !== null && inUpdate(dataAddr, dataEnd));
     const used = m.used !== false;
@@ -410,6 +431,7 @@ export function decodeMaps(data: Uint8Array, analysis: RomAnalysis, def: Definit
       rows,
       cols,
       raw,
+      input: m.input,
       scaling,
       scaled: applyScaling(scaling, raw),
       proof: m.proof,
@@ -437,7 +459,7 @@ export function decodeMaps(data: Uint8Array, analysis: RomAnalysis, def: Definit
     const n = ar.rows * ar.cols;
     const raw: number[] = [];
     for (let k = 0; k < n; k++) raw.push(readElement(cpu, a + k * eb, ar.element));
-    const scaling = scalingInfo(def, ar.scaling);
+    const scaling = scalingInfo(def, ar.scaling, ar.input);
     return {
       id: ar.id,
       name: ar.name,
@@ -450,6 +472,7 @@ export function decodeMaps(data: Uint8Array, analysis: RomAnalysis, def: Definit
       rows: ar.rows,
       cols: ar.cols,
       raw,
+      input: ar.input,
       scaling,
       scaled: applyScaling(scaling, raw),
       indexInputs: (ar.index_inputs ?? []).map(i => i.name ?? (i.source === 'ram' ? `RAM ${i.ram}` : i.source === 'adc' ? `ADC channel ${i.adc_channel}` : i.source)),
@@ -467,7 +490,7 @@ export function decodeMaps(data: Uint8Array, analysis: RomAnalysis, def: Definit
       if (base !== null) a = base + addr(c.base_relative.displacement);
     }
     const raw = readElement(cpu, a, c.element);
-    const scaling = scalingInfo(def, c.scaling);
+    const scaling = scalingInfo(def, c.scaling, c.input);
     const scaled = applyScaling(scaling, [raw]);
     return {
       id: c.id,
@@ -478,6 +501,8 @@ export function decodeMaps(data: Uint8Array, analysis: RomAnalysis, def: Definit
       address: a,
       element: c.element,
       raw,
+      input: c.input,
+      inputName: c.input ? def.axis_inputs[c.input]?.name ?? `RAM 0x${c.input}` : undefined,
       scaled: scaled ? scaled[0] : null,
       scaling,
       scalingProven: !!scaling && scaling.proof.level !== 'unproven',

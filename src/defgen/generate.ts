@@ -1,7 +1,7 @@
 /**
  * Live definition generator: reads a loaded ROM the way the DME does and
- * writes the definition of THAT file (brotronic-general definition format
- * 0.2, schema/definition.schema.json).
+ * writes the definition of THAT file (brotronic-general definition format,
+ * schema/definition.schema.json, in the version of the knowledge file).
  *
  * - Identity, layout, descriptors and checksums come from src/rom.
  * - Maps come from the active descriptor's table index and the map headers
@@ -514,7 +514,7 @@ export function generateDefinition(data: Uint8Array, analysis: RomAnalysis = ana
   const definition: Definition = {
     $schema: '../schema/definition.schema.json',
     format: 'brotronic-definition',
-    format_version: '0.3',
+    format_version: k?.format_version ?? '0.3',
     generated_by: `${GENERATOR}, live from the loaded file (data stamp ${id.dataVer})${k ? `; names, scalings and proof joined from definitions/${id.boschSw.slice(-3)}.json` : '; structure only'}. stock_raw and stock_values are the bytes of the loaded file.`,
     version: {
       id: vid,
