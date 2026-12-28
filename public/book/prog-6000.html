@@ -8,6 +8,8 @@ nav.tabs a{padding:2px 8px;color:#1f3a5f;text-decoration:none;border:1px solid #
 h1{font-size:1.8em}h2{margin-top:1.8em;border-bottom:1px solid #ccc}code,pre{font:13px/1.4 Consolas,monospace;background:#f0f0ea}pre{padding:.6em;overflow-x:auto}
 table{border-collapse:collapse;margin:1em 0;font:14px/1.35 system-ui,sans-serif}td,th{border:1px solid #bbb;padding:3px 7px;vertical-align:top;text-align:left}th{background:#e8e8e0}
 thead{display:table-header-group}figure{margin:1em 0;break-inside:avoid}figure svg{max-width:100%;height:auto}
+table.other-sw{border:2px solid #8a7a4a;background:#fffdf4}table.other-sw th{background:#efe6c8}table.other-sw thead tr:first-child th{font-size:1.05em}table.other-sw span:not(.badge){display:block;padding-left:.8em;text-indent:-.8em}table.other-sw tr+tr th{width:24%}table.other-sw tr+tr th:first-child{width:28%}
+@media screen and (max-width:600px){table.other-sw,.rd-flow table.other-sw{font-size:12px}table.other-sw td,table.other-sw th{padding:2px 4px}table.other-sw span:not(.badge){padding-left:.5em;text-indent:-.5em}table.other-sw tr+tr th{width:27%}table.other-sw tr+tr th:first-child{width:19%}}
 a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-ui,sans-serif;border-radius:3px;padding:0 5px;white-space:nowrap;cursor:help;border:1px solid}
 .badge.car{background:#d6f0d6;border-color:#2e7d32}.badge.sim{background:#d6e6f8;border-color:#1565c0}.badge.disasm{background:#fdf1c7;border-color:#b58900}.badge.unproven{background:#f6d5d5;border-color:#b3261e}
 .foot{margin-top:3em;border-top:1px solid #ccc;font:13px system-ui,sans-serif;color:#555}.stub-note{background:#fff3cd;border:1px solid #e0c36a;padding:.6em 1em}
@@ -101,7 +103,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="prog-6000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 8. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="prog-6000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 28 December 2026, revision 10. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -139,9 +141,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="cal-ignition-3.html">Calibration reference: ignition and dwell (part 3 of 3)</a>
 <a href="cal-knock.html">Calibration reference: knock control (part 1 of 2)</a>
 <a href="cal-knock-2.html">Calibration reference: knock control (part 2 of 2)</a>
-<a href="cal-idle.html">Calibration reference: idle (part 1 of 3)</a>
-<a href="cal-idle-2.html">Calibration reference: idle (part 2 of 3)</a>
-<a href="cal-idle-3.html">Calibration reference: idle (part 3 of 3)</a>
+<a href="cal-idle.html">Calibration reference: idle (part 1 of 2)</a>
+<a href="cal-idle-2.html">Calibration reference: idle (part 2 of 2)</a>
 <a href="cal-vanos.html">Calibration reference: VANOS</a>
 <a href="cal-limits.html">Calibration reference: limits</a>
 <a href="cal-diagnosis.html">Calibration reference: diagnosis and fault memory (part 1 of 4)</a>
@@ -475,13 +476,13 @@ check G02. <span class="badge unproven">unproven</span></p>
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-idle.html#c-D09C">D09C</a></td><td>calibration</td><td>Valve term 1580 filter rate (constant); time: 81 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 81 x 20 ms = 63.21 ms</td><td>read, byte</td><td>62EE</td></tr>
-<tr><td><a class="addr" href="cal-idle.html#c-D09D">D09D</a></td><td>calibration</td><td>Valve term 157E filter rate (constant); time: 32 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 32 x 20 ms = 0.16 s</td><td>read, byte</td><td>6228</td></tr>
-<tr><td><a class="addr" href="cal-idle.html#c-D09E">D09E</a></td><td>calibration</td><td>Base position 157C opening filter rate (constant); time: 28 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 28 x 20 ms = 0.1829 s</td><td>read, byte</td><td>61E6</td></tr>
-<tr><td><a class="addr" href="cal-idle.html#c-D09F">D09F</a></td><td>calibration</td><td>1582 throttle term decay (constant); time: 5 x 8 per 10 ms = 4000 per second; the whole way of 256 takes 256 / (5 x 8) x 10 ms = 64 ms</td><td>read, byte</td><td>632A</td></tr>
-<tr><td><a class="addr" href="cal-idle.html#c-D0A0">D0A0</a></td><td>calibration</td><td>Limit of 1580 high byte, RBA.2 clear (constant)</td><td>read, byte</td><td>626B 62D5</td></tr>
-<tr><td><a class="addr" href="cal-idle.html#c-D0A1">D0A1</a></td><td>calibration</td><td>Limit of 1580 high byte, RBA.2 set (constant)</td><td>read, byte</td><td>6273 62DD</td></tr>
-<tr><td><a class="addr" href="cal-idle.html#c-D0A2">D0A2</a></td><td>calibration</td><td>Kick when input R9C.4 is on as the request on input R9C.3 is accepted (constant)</td><td>read, byte</td><td>62B3</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D09C">D09C</a></td><td>calibration</td><td>Idle air for the extra load request, filter rate (valve term 1580) (constant); time: 81 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 81 x 20 ms = 63.21 ms</td><td>read, byte</td><td>62EE</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D09D">D09D</a></td><td>calibration</td><td>Idle air for the drive input, filter rate (constant); time: 32 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 32 x 20 ms = 0.16 s</td><td>read, byte</td><td>6228</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D09E">D09E</a></td><td>calibration</td><td>Idle air base position, filter rate when opening (word 157C) (constant); time: 28 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 28 x 20 ms = 0.1829 s</td><td>read, byte</td><td>61E6</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D09F">D09F</a></td><td>calibration</td><td>Idle air added by the throttle opening, decay rate (valve term 1582) (constant); time: 5 x 8 per 10 ms = 4000 per second; the whole way of 256 takes 256 / (5 x 8) x 10 ms = 64 ms</td><td>read, byte</td><td>632A</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D0A0">D0A0</a></td><td>calibration</td><td>Idle air for the extra load request, limit, RBA.2 clear (constant)</td><td>read, byte</td><td>626B 62D5</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D0A1">D0A1</a></td><td>calibration</td><td>Idle air for the extra load request, limit, RBA.2 set (constant)</td><td>read, byte</td><td>6273 62DD</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D0A2">D0A2</a></td><td>calibration</td><td>Kick of idle air when the request on input R9C.3 is accepted and input R9C.4 is on (constant)</td><td>read, byte</td><td>62B3</td></tr>
 <tr><td><a class="addr" href="cal-idle.html#c-D0A3">D0A3</a></td><td>calibration</td><td>Kick window reload while input R9C.4 is off (constant); time: 255 stops the timer; a smaller value n would last n x 20 ms</td><td>read, byte</td><td>6245</td></tr>
 <tr><td><a class="addr" href="cal-idle.html#c-D0B1">D0B1</a></td><td>calibration</td><td>Coolant threshold for idle air adaptation (constant)</td><td>read, byte</td><td>63C6</td></tr>
 <tr><td><a class="addr" href="cal-idle.html#c-D0B2">D0B2</a></td><td>calibration</td><td>Adaptation delay (constant); time: 175 x 20 ms = 3.5 s</td><td>read, byte</td><td>63E3</td></tr>
@@ -489,21 +490,21 @@ check G02. <span class="badge unproven">unproven</span></p>
 <tr><td><a class="addr" href="cal-idle.html#c-D0B4">D0B4</a></td><td>calibration</td><td>Adaptation step limit (constant)</td><td>read, byte</td><td>64A5</td></tr>
 <tr><td><a class="addr" href="cal-idle.html#c-D0B5">D0B5</a></td><td>calibration</td><td>Adaptation limit without that request, positive (constant)</td><td>read, byte</td><td>637D 64DA</td></tr>
 <tr><td><a class="addr" href="cal-idle.html#c-D0B6">D0B6</a></td><td>calibration</td><td>Adaptation limit without that request, negative (constant)</td><td>read, byte</td><td>6376 64F8</td></tr>
-<tr><td><a class="addr" href="cal-idle.html#c-D0B7">D0B7</a></td><td>calibration</td><td>Adaptation limit request accepted positive (constant)</td><td>read, byte</td><td>6399 64E2</td></tr>
-<tr><td><a class="addr" href="cal-idle.html#c-D0B8">D0B8</a></td><td>calibration</td><td>Adaptation limit request accepted negative (constant)</td><td>read, byte</td><td>6392 6500</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D0B7">D0B7</a></td><td>calibration</td><td>Adaptation limit while the request on input R9C.3 is accepted, positive (constant)</td><td>read, byte</td><td>6399 64E2</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D0B8">D0B8</a></td><td>calibration</td><td>Adaptation limit while the request on input R9C.3 is accepted, negative (constant)</td><td>read, byte</td><td>6392 6500</td></tr>
 <tr><td><a class="addr" href="cal-idle.html#c-D0B9">D0B9</a></td><td>calibration</td><td>Integrator bias for learning, RBA.2 clear (constant)</td><td>read, byte</td><td>641A</td></tr>
 <tr><td><a class="addr" href="cal-idle.html#c-D0BA">D0BA</a></td><td>calibration</td><td>Integrator bias for learning, RBA.2 set (constant)</td><td>read, byte</td><td>6422</td></tr>
-<tr><td><a class="addr" href="cal-idle-2.html#c-D925">D925</a></td><td>table lookup</td><td>table 40 of the index; time: value / 256 of the gap per 20 ms; about two thirds of the way in 256 / value x 20 ms = 5.12 s (1), 1.707 s (3), 0.8533 s (6), 0.4655 s (11), 0.4267 s (12)</td><td>looked up</td><td>61DB</td></tr>
-<tr><td><a class="addr" href="cal-idle-2.html#c-D931">D931</a></td><td>table lookup</td><td>table 41 of the index; time: value / 256 of the gap per 20 ms; about two thirds of the way in 256 / value x 20 ms = 0.1896 s (27), 0.1652 s (31), 0.1552 s (33), 0.1506 s (34), 0.1463 s (35)</td><td>looked up</td><td>61CE 61F6</td></tr>
-<tr><td><a class="addr" href="cal-idle-2.html#c-E3A8">E3A8</a></td><td>table lookup</td><td>table 109 of the index</td><td>looked up</td><td>6260 62CA</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D925">D925</a></td><td>table lookup</td><td>table 40 of the index; time: value / 256 of the gap per 20 ms; about two thirds of the way in 256 / value x 20 ms = 5.12 s (1), 1.707 s (3), 0.8533 s (6), 0.4655 s (11), 0.4267 s (12)</td><td>looked up</td><td>61DB</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D931">D931</a></td><td>table lookup</td><td>table 41 of the index; time: value / 256 of the gap per 20 ms; about two thirds of the way in 256 / value x 20 ms = 0.1896 s (27), 0.1652 s (31), 0.1552 s (33), 0.1506 s (34), 0.1463 s (35)</td><td>looked up</td><td>61CE 61F6</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-E3A8">E3A8</a></td><td>table lookup</td><td>table 109 of the index</td><td>looked up</td><td>6260 62CA</td></tr>
 <tr><td><a class="addr" href="cal-idle-2.html#c-E3B2">E3B2</a></td><td>table lookup</td><td>table 110 of the index</td><td>looked up</td><td>6260 62CA</td></tr>
 <tr><td><a class="addr" href="cal-idle-2.html#c-E3BC">E3BC</a></td><td>table lookup</td><td>table 111 of the index</td><td>looked up</td><td>6185</td></tr>
 <tr><td><a class="addr" href="cal-idle-2.html#c-E3F0">E3F0</a></td><td>table lookup</td><td>table 112 of the index</td><td>looked up</td><td>617D</td></tr>
 <tr><td><a class="addr" href="cal-idle-2.html#c-E416">E416</a></td><td>table lookup</td><td>table 113 of the index</td><td>looked up</td><td>6192</td></tr>
 <tr><td><a class="addr" href="cal-idle-2.html#c-E420">E420</a></td><td>table lookup</td><td>table 114 of the index</td><td>looked up</td><td>6152</td></tr>
-<tr><td><a class="addr" href="cal-idle-3.html#c-E42C">E42C</a></td><td>table lookup</td><td>table 115 of the index</td><td>looked up</td><td>615C</td></tr>
-<tr><td><a class="addr" href="cal-idle-3.html#c-E436">E436</a></td><td>table lookup</td><td>table 116 of the index</td><td>looked up</td><td>621D</td></tr>
-<tr><td><a class="addr" href="cal-idle-3.html#c-E45C">E45C</a></td><td>table lookup</td><td>table 119 of the index</td><td>looked up</td><td>6320</td></tr>
+<tr><td><a class="addr" href="cal-idle-2.html#c-E42C">E42C</a></td><td>table lookup</td><td>table 115 of the index</td><td>looked up</td><td>615C</td></tr>
+<tr><td><a class="addr" href="cal-idle-2.html#c-E436">E436</a></td><td>table lookup</td><td>table 116 of the index</td><td>looked up</td><td>621D</td></tr>
+<tr><td><a class="addr" href="cal-idle-2.html#c-E45C">E45C</a></td><td>table lookup</td><td>table 119 of the index</td><td>looked up</td><td>6320</td></tr>
 <tr><td><a class="addr" href="bits.html#v-101A">101A</a></td><td>RAM</td><td>flags_101a</td><td>read, byte</td><td>6314</td></tr>
 <tr><td><a class="addr" href="bits.html#v-1020">1020</a></td><td>RAM</td><td>outchk_state_1020</td><td>read, byte</td><td>6142</td></tr>
 <tr><td><a class="addr" href="../map/#/v/11E2">11E2</a></td><td>RAM</td><td></td><td>read and written, word</td><td>63AF 647C 6496 6521</td></tr>
@@ -572,8 +573,8 @@ check G02. <span class="badge unproven">unproven</span></p>
 <tr><td><a class="addr" href="cal-idle.html#c-D0A3">D0A3</a></td><td>calibration item</td><td>255 stops the timer; a smaller value n would last n x 20 ms</td><td>20 ms unit (0x1537)</td><td>6295</td></tr>
 <tr><td><a class="addr" href="cal-idle.html#c-D0B2">D0B2</a></td><td>calibration item</td><td>175 x 20 ms = 3.5 s</td><td>20 ms unit (0x1537)</td><td>6402</td></tr>
 <tr><td><a class="addr" href="cal-idle.html#c-D0B3">D0B3</a></td><td>calibration item</td><td>62 / 65536 of the gap per 20 ms; about two thirds of the way in 65536 / 62 x 20 ms = 21.14 s</td><td>20 ms unit (0x1537)</td><td>6468</td></tr>
-<tr><td><a class="addr" href="cal-idle-2.html#c-D925">D925</a></td><td>calibration item</td><td>value / 256 of the gap per 20 ms; about two thirds of the way in 256 / value x 20 ms = 5.12 s (1), 1.707 s (3), 0.8533 s (6), 0.4655 s (11), 0.4267 s (12)</td><td>20 ms unit (0x1537)</td><td>6209</td></tr>
-<tr><td><a class="addr" href="cal-idle-2.html#c-D931">D931</a></td><td>calibration item</td><td>value / 256 of the gap per 20 ms; about two thirds of the way in 256 / value x 20 ms = 0.1896 s (27), 0.1652 s (31), 0.1552 s (33), 0.1506 s (34), 0.1463 s (35)</td><td>20 ms unit (0x1537)</td><td>6209</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D925">D925</a></td><td>calibration item</td><td>value / 256 of the gap per 20 ms; about two thirds of the way in 256 / value x 20 ms = 5.12 s (1), 1.707 s (3), 0.8533 s (6), 0.4655 s (11), 0.4267 s (12)</td><td>20 ms unit (0x1537)</td><td>6209</td></tr>
+<tr><td><a class="addr" href="cal-idle.html#c-D931">D931</a></td><td>calibration item</td><td>value / 256 of the gap per 20 ms; about two thirds of the way in 256 / value x 20 ms = 0.1896 s (27), 0.1652 s (31), 0.1552 s (33), 0.1506 s (34), 0.1463 s (35)</td><td>20 ms unit (0x1537)</td><td>6209</td></tr>
 </tbody></table>
 <h4>Never run in the simulator</h4>
 <table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
@@ -1128,8 +1129,8 @@ once, code A0h step by step to <a class="addr" href="../map/#/v/150C">0x150C</a>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
 <tr><td><a class="addr" href="cal-ignition.html#c-D0ED">D0ED</a></td><td>calibration</td><td>Spark retard intervention (input mode RBB.4), target (constant)</td><td>read, byte</td><td>69AD</td></tr>
 <tr><td><a class="addr" href="cal-ignition-3.html#c-E1DC">E1DC</a></td><td>table lookup</td><td>table 95 of the index</td><td>looked up</td><td>699E</td></tr>
-<tr><td><a class="addr" href="cal-idle-3.html#c-E440">E440</a></td><td>table lookup</td><td>table 117 of the index</td><td>looked up</td><td>69BF</td></tr>
-<tr><td><a class="addr" href="cal-idle-3.html#c-E44E">E44E</a></td><td>table lookup</td><td>table 118 of the index</td><td>looked up</td><td>69CB</td></tr>
+<tr><td><a class="addr" href="cal-idle-2.html#c-E440">E440</a></td><td>table lookup</td><td>table 117 of the index</td><td>looked up</td><td>69BF</td></tr>
+<tr><td><a class="addr" href="cal-idle-2.html#c-E44E">E44E</a></td><td>table lookup</td><td>table 118 of the index</td><td>looked up</td><td>69CB</td></tr>
 <tr><td><a class="addr" href="../map/#/v/1508">1508</a></td><td>RAM</td><td>spark_base_copy_1508</td><td>read, word</td><td>6995</td></tr>
 <tr><td><a class="addr" href="../map/#/v/150A">150A</a></td><td>RAM</td><td></td><td>written, word</td><td>69A8</td></tr>
 <tr><td><a class="addr" href="../map/#/v/150C">150C</a></td><td>RAM</td><td></td><td>written, word</td><td>69B6</td></tr>
@@ -1247,7 +1248,7 @@ and <a class="addr" href="../map/#/v/1872">0x1872</a> the retard per knock. <spa
 <table><thead><tr><th>Count at</th><th>What it is</th><th>Time</th><th>Counted by</th><th>At</th></tr></thead><tbody>
 <tr><td>6ABE</td><td>crank turn between two looks of the knock-sensor diagnosis</td><td>232 counts = 2 turns (116 per turn, the gap has no edges) = 120 / rpm s = 40 ms at 3000 rpm; the count has to be passed, so the next edge, 3 degrees later, allows the look</td><td>TIMER2 count of 3 degrees</td><td>6ABE</td></tr>
 <tr><td><a class="addr" href="cal-knock.html#c-D287">D287</a></td><td>the check is called once per main-loop pass, at 0x50B4</td><td>10 + 1 looks; a look comes in the first main-loop pass after two crank turns, so at least 11 x 120 / rpm s = 0.44 s at 3000 rpm; at high speed the pass is longer than two turns: 11 x 109 ms = 1.2 s at 6200 rpm (recording)</td><td>engine cycle of 720 degrees</td><td>6B0A</td></tr>
-<tr><td><a class="addr" href="cal-knock-2.html#c-E4F2">E4F2</a></td><td>the measuring window is 40 - value counts long; the edges missing in the gap are allowed for at 0xA693 and 0xA6D8</td><td>value x 3 degrees; value x 3 / (6 x rpm) s = 2.5 ms (value 15), 3.5 ms (value 21) at 3000 rpm</td><td>TIMER2 count of 3 degrees</td><td>6A4E</td></tr>
+<tr><td><a class="addr" href="cal-knock-2.html#c-E4F2">E4F2</a></td><td>the window pin is high for value counts; the edges missing in the gap are allowed for at 0xA693 and 0xA6D8</td><td>value x 3 degrees; value x 3 / (6 x rpm) s = 2.5 ms (value 15), 3.5 ms (value 21) at 3000 rpm</td><td>TIMER2 count of 3 degrees</td><td>6A4E</td></tr>
 </tbody></table>
 <p>20 operand(s) go through a pointer register; the cells they reach are not derived here.</p>
 <h4>Never run in the simulator</h4>

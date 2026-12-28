@@ -9,7 +9,7 @@
   "properties": {
     "$schema": {"type": "string"},
     "format": {"const": "brotronic-definition"},
-    "format_version": {"type": "string", "pattern": "^\\d+\\.\\d+$", "description": "Version of this schema the file follows (current: 0.3). Minor = backwards-compatible additions; 0.1 and 0.2 files stay valid."},
+    "format_version": {"type": "string", "pattern": "^\\d+\\.\\d+$", "description": "Version of this schema the file follows (current: 0.4). Minor = backwards-compatible additions; 0.1, 0.2 and 0.3 files stay valid."},
     "generated_by": {"type": "string", "description": "Tool or person that wrote the file, e.g. 'tools/export_definitions.py' or 'hand-written'."},
     "version": {"$ref": "#/$defs/version"},
     "sources": {
@@ -273,7 +273,7 @@
       "properties": {
         "from": {"type": "integer", "minimum": 0, "maximum": 65535, "description": "First raw value of the interval (inclusive)."},
         "to": {"type": "integer", "minimum": 0, "maximum": 65535, "description": "Last raw value of the interval (inclusive); not below 'from'."},
-        "input": {"type": "string", "pattern": "^[0-9A-F]{2}$", "description": "Key into axis_inputs: the evidence is about values of this input only, so the range holds only for an axis with this input. Absent = the range holds for every value that uses the scaling."},
+        "input": {"type": "string", "pattern": "^[0-9A-F]{2}$", "description": "Key into axis_inputs: the evidence is about values of this input only, so the range holds only for an axis with this input, or (0.4) an item with this input. Absent = the range holds for every value that uses the scaling."},
         "proof": {
           "allOf": [
             {"$ref": "#/$defs/proof"},
@@ -282,6 +282,12 @@
         },
         "note": {"type": "string"}
       }
+    },
+
+    "itemInput": {
+      "type": "string",
+      "pattern": "^[0-9A-F]{2}$",
+      "description": "Sensor of the stored values (added in format 0.4): key into axis_inputs of the cell the code compares the value with, adds it to or writes it into. Not the axis of a map (that is axes[].input). A proven range of the scaling that names an input holds for the value only when both are the same. Absent = no sensor is proven. That it names an axis input and fits the scaling is checked by tools/export_definitions.py item_input_errors."
     },
 
     "axisInput": {
@@ -374,6 +380,7 @@
           }
         },
         "scaling": {"$ref": "#/$defs/id"},
+        "input": {"$ref": "#/$defs/itemInput"},
         "lookup": {
           "type": "object",
           "additionalProperties": false,
@@ -475,6 +482,7 @@
         "order": {"enum": ["first_axis_major"], "description": "element offset = (i_first * cols + i_second) * element size."},
         "index_inputs": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"$ref": "#/$defs/indexInput"}, "description": "One entry per dimension, first dimension first."},
         "scaling": {"$ref": "#/$defs/id"},
+        "input": {"$ref": "#/$defs/itemInput"},
         "stock_raw": {"$ref": "#/$defs/hexBytes"},
         "code_refs": {"type": "array", "items": {"$ref": "#/$defs/addr"}, "description": "Code sites that read the array (evidence sites)."},
         "community_ids": {"type": "array", "items": {"type": "string"}},
@@ -509,6 +517,7 @@
           }
         },
         "scaling": {"$ref": "#/$defs/id"},
+        "input": {"$ref": "#/$defs/itemInput"},
         "stock_raw": {"$ref": "#/$defs/hexBytes"},
         "stock_value": {"type": "integer", "description": "Raw integer value in the reference image (after applying the element type)."},
         "code_refs": {"type": "array", "items": {"$ref": "#/$defs/addr"}},

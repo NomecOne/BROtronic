@@ -8,6 +8,8 @@ nav.tabs a{padding:2px 8px;color:#1f3a5f;text-decoration:none;border:1px solid #
 h1{font-size:1.8em}h2{margin-top:1.8em;border-bottom:1px solid #ccc}code,pre{font:13px/1.4 Consolas,monospace;background:#f0f0ea}pre{padding:.6em;overflow-x:auto}
 table{border-collapse:collapse;margin:1em 0;font:14px/1.35 system-ui,sans-serif}td,th{border:1px solid #bbb;padding:3px 7px;vertical-align:top;text-align:left}th{background:#e8e8e0}
 thead{display:table-header-group}figure{margin:1em 0;break-inside:avoid}figure svg{max-width:100%;height:auto}
+table.other-sw{border:2px solid #8a7a4a;background:#fffdf4}table.other-sw th{background:#efe6c8}table.other-sw thead tr:first-child th{font-size:1.05em}table.other-sw span:not(.badge){display:block;padding-left:.8em;text-indent:-.8em}table.other-sw tr+tr th{width:24%}table.other-sw tr+tr th:first-child{width:28%}
+@media screen and (max-width:600px){table.other-sw,.rd-flow table.other-sw{font-size:12px}table.other-sw td,table.other-sw th{padding:2px 4px}table.other-sw span:not(.badge){padding-left:.5em;text-indent:-.5em}table.other-sw tr+tr th{width:27%}table.other-sw tr+tr th:first-child{width:19%}}
 a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-ui,sans-serif;border-radius:3px;padding:0 5px;white-space:nowrap;cursor:help;border:1px solid}
 .badge.car{background:#d6f0d6;border-color:#2e7d32}.badge.sim{background:#d6e6f8;border-color:#1565c0}.badge.disasm{background:#fdf1c7;border-color:#b58900}.badge.unproven{background:#f6d5d5;border-color:#b3261e}
 .foot{margin-top:3em;border-top:1px solid #ccc;font:13px system-ui,sans-serif;color:#555}.stub-note{background:#fff3cd;border:1px solid #e0c36a;padding:.6em 1em}
@@ -101,7 +103,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="cal-lambda" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 28 December 2026, revision 9. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="cal-lambda" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 28 December 2026, revision 10. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -139,9 +141,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="cal-ignition-3.html">Calibration reference: ignition and dwell (part 3 of 3)</a>
 <a href="cal-knock.html">Calibration reference: knock control (part 1 of 2)</a>
 <a href="cal-knock-2.html">Calibration reference: knock control (part 2 of 2)</a>
-<a href="cal-idle.html">Calibration reference: idle (part 1 of 3)</a>
-<a href="cal-idle-2.html">Calibration reference: idle (part 2 of 3)</a>
-<a href="cal-idle-3.html">Calibration reference: idle (part 3 of 3)</a>
+<a href="cal-idle.html">Calibration reference: idle (part 1 of 2)</a>
+<a href="cal-idle-2.html">Calibration reference: idle (part 2 of 2)</a>
 <a href="cal-vanos.html">Calibration reference: VANOS</a>
 <a href="cal-limits.html">Calibration reference: limits</a>
 <a href="cal-diagnosis.html">Calibration reference: diagnosis and fault memory (part 1 of 4)</a>
@@ -174,18 +175,19 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="revision-history.html">Revision history</a>
 <h2>Site</h2><a href="../">BROtronic app</a><a href="../map/">System map</a></nav><main id="content">
 <h1>Calibration reference: lambda control, adaptation, purge (part 1 of 2)</h1>
-<p>46 entries in address order, D00B to D278. How to read an entry: <a href="cal-index.html">Calibration reference</a>. Other parts of this subsystem: <a href="cal-lambda-2.html">part 2</a>.</p>
+<p>47 entries in address order, D00B to D278. How to read an entry: <a href="cal-index.html">Calibration reference</a>. Other parts of this subsystem: <a href="cal-lambda-2.html">part 2</a>.</p>
 <section class="entry" id="c-D00B">
-<h2>D00B: Switch byte: Closed-loop lambda (O2 sensor) on (working name, not proven); Bit 6 of 0xD00B (document-level name: automatic gearbox fitted) (working name, not proven) <a class="tocode" href="code.html#a-D00B">full code</a></h2>
-<p>Switch byte with 2 named switch(es); every bit is in the table below. Bytes D00B (1). Lowest level of the data files: <span class="badge unproven" title="lowest of the definition file, the ROM item record and the symbols file">unproven</span>.</p>
-<p><b>What it does.</b> bit 2 (o2_closed_loop): the listing shows that with the bit clear the lambda routine writes the neutral value of <a class="addr" href="#c-D038">0xD038</a> into the integrator words <a class="addr" href="../map/#/v/1288">0x1288</a> and <a class="addr" href="../map/#/v/12AC">0x12AC</a> and into <a class="addr" href="../map/#/v/155E">0x155E</a>, and that the injection routine multiplies the injection word by the lambda factor <a class="addr" href="../map/#/v/1564">0x1564</a> only with the bit set. The record of this switch is still at the lowest level, so this line is printed at that level. Stock: set. <span class="badge unproven" title="0x84C3-0x84DF, 0xB2A3-0xB2B6; disasm/413_623_466.29.asm">unproven e1</span></p>
-<p>bit 6 (automatic_gearbox): the listing shows that with the bit set and the input bit 0 of R9C set, the code sets bit 2 of RBA; with the bit clear that input is ignored there. What the input is on the car is not proven, and the record of this switch is at the lowest level. Stock: set. <span class="badge unproven" title="0x8F82-0x8F8D, 0x9E0B-0x9E13, 0xA0C7; disasm/413_623_466.29.asm">unproven e2</span></p>
+<h2>D00B: Switch byte: Closed-loop lambda (O2 sensor) on; Bit 6 of 0xD00B (document-level name: automatic gearbox fitted) <a class="tocode" href="code.html#a-D00B">full code</a></h2>
+<p>Switch byte with 2 named switch(es); every bit is in the table below. Bytes D00B (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
+<p><b>What it does.</b> bit 2 (o2_closed_loop): lambda control on. With the bit clear the integrator <a class="addr" href="../map/#/v/1288">0x1288</a> and the lambda factor <a class="addr" href="../map/#/v/1564">0x1564</a> stay at the neutral value 8000h and nothing is learned, even while the mixture in the simulator is 10 percent lean. Stock: set. <span class="badge sim" title="tests/test_o2_loop_slow.py: d00b; P11-lambda-adaptation.md">sim e6</span></p>
+<p>How bit 2 (o2_closed_loop) does it: with the bit clear the lambda routine writes the neutral value of <a class="addr" href="#c-D038">0xD038</a> into the integrator words <a class="addr" href="../map/#/v/1288">0x1288</a> and <a class="addr" href="../map/#/v/12AC">0x12AC</a> and into <a class="addr" href="../map/#/v/155E">0x155E</a>, and the injection routine multiplies the injection word by the lambda factor <a class="addr" href="../map/#/v/1564">0x1564</a> only with the bit set. <span class="badge disasm" title="0x84C3-0x84DF, 0xB2A3-0xB2B6; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p>bit 6 (automatic_gearbox): with the bit set and the input bit R9C.0 set, the code sets the flag RBA.2; with the bit clear that input is ignored there. The name automatic gearbox is document-level: what the input is on the car is not shown by the code. Stock: set. <span class="badge disasm" title="0x8F82-0x8F8D, 0x9E0B-0x9E13, 0xA0C7; disasm/413_623_466.29.asm">disasm e2</span></p>
 <p>bit 3: when set, the four idle decisions at 0x97AD, 0x97D5, 0x983D and 0x98D4 skip their test of the input bit 5 of R9C. Stock: set. <span class="badge disasm" title="0x97A8-0x97B5; disasm/413_623_466.29.asm">disasm e3</span></p>
 <p>bit 5: when set, the routine at <a class="addr" href="prog-9000.html#r-9DD5">0x9DD5</a> returns at once and the load of <a class="addr" href="../map/#/v/189F">0x189F</a> at 0xA0CD is skipped; when clear, the use of <a class="addr" href="../map/#/v/189F">0x189F</a> at 0xB486 is skipped. Stock: clear. <span class="badge disasm" title="0x9DD5-0x9DDE, 0xA0BF-0xA0CD, 0xB47E-0xB486; disasm/413_623_466.29.asm">disasm e4</span></p>
 <p>bit 7: when set, the code at 0x233A sets the flag RB9.2, which the fuel routine tests at 0x6092 before it applies the live factor <a class="addr" href="../map/#/v/13C5">0x13C5</a>. Stock: clear. <span class="badge disasm" title="0x2332-0x233A, 0x6092-0x609E; disasm/413_623_466.29.asm">disasm e5</span></p>
 <p>bit 0, bit 1 and bit 4: no instruction was found that tests them as single bits; whether they do anything is not known. <span class="badge unproven">unproven</span></p>
-<p>Switch <code>o2_closed_loop</code> (mask 04h): unknown: no meaning is proven. <span class="badge unproven" title="meaning: lowest of the definition file, the ROM item record and the symbols file">unproven</span></p>
-<p>Switch <code>automatic_gearbox</code> (mask 40h): unknown: no meaning is proven. <span class="badge unproven" title="meaning: lowest of the definition file, the ROM item record and the symbols file">unproven</span></p>
+<p>Switch <code>o2_closed_loop</code> (mask 04h): The definition file gives no description that can be printed here. <span class="badge sim" title="meaning: lowest of the definition file, the ROM item record and the symbols file">sim-confirmed</span></p>
+<p>Switch <code>automatic_gearbox</code> (mask 40h): The definition file gives no description that can be printed here. <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
 <p><b>How the program uses it.</b> The byte is loaded at sixteen places and one bit is tested after each load; the bit table of this entry lists them per bit. <span class="badge unproven">unproven</span></p>
 <p><b>Readers.</b> Read at <a class="addr" href="prog-2000.html#r-2332">2332</a> in routine <a href="prog-2000.html#r-2332">2332</a> ram_stream_start; 2D18 in routine <a href="prog-2000.html#r-2D02">2D02</a> diag_cmd_co_adjust; 2D5C in routine <a href="prog-2000.html#r-2D5A">2D5A</a> diag_cmd_co_read; 5A93 in routine <a href="prog-5000.html#r-5A91">5A91</a> injector_and_co_adjust; 84C8 in routine <a href="prog-8000.html#r-84C3">84C3</a> lambda_control; 8F82 in routine <a href="prog-8000.html#r-8F7F">8F7F</a> auto_gearbox_flag; 97A8, 97D0, 9838, 98CF in routine <a href="prog-9000.html#r-96F5">96F5</a> throttle_position_and_alpha_n; <a class="addr" href="prog-9000.html#r-9DD5">9DD5</a>, 9E0B in routine <a href="prog-9000.html#r-9DD5">9DD5</a> spark_ceiling_ramp; A0BF in routine <a href="prog-a000.html#r-A0BB">A0BB</a> spark_limit_collect; B20A, B2A3 in routine <a href="prog-b000.html#r-B177">B177</a> injection_time_calc; B47E in routine <a href="prog-b000.html#r-B37F">B37F</a> ignition_angle_calc.</p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -195,28 +197,30 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Rows of the reference definition</td><td>M001</td></tr>
 <tr><td>Car checks that name it</td><td>G01 (<a href="appendix-e.html">appendix E</a>)</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D00B">D00B</a></td></tr>
-<tr><td>Explained in</td><td>1. Hardware and CPU: <a href="01-hardware-cpu.html#drill-down">Drill-down</a>; 5. Fuel: <a href="05-fuel.html#5-1-the-calculation-and-its-order">5.1 The calculation and its order</a>; 6. Ignition and dwell: <a href="06-ignition-dwell.html#evidence">Evidence</a>, <a href="06-ignition-dwell.html#which-base-table-is-used">Which base table is used</a>; 8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#routines-and-cells">Routines and cells</a>, <a href="08-lambda-adaptation.html#the-purge-valve">The purge valve</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a>, <a href="08-lambda-adaptation.html#when-the-regulator-runs">When the regulator runs</a>; 9. Idle: <a href="09-idle.html#which-target">Which target</a>; 13. Serial protocol: <a href="13-serial-protocol.html#accounting-the-items-of-this-chapter">Accounting: the items of this chapter</a>, <a href="13-serial-protocol.html#the-fast-session">The fast session</a>, <a href="13-serial-protocol.html#the-services-slow-session">The services (slow session)</a>; and 5 more sections</td></tr>
+<tr><td>Explained in</td><td>1. Hardware and CPU: <a href="01-hardware-cpu.html#drill-down">Drill-down</a>; 5. Fuel: <a href="05-fuel.html#5-1-the-calculation-and-its-order">5.1 The calculation and its order</a>; 6. Ignition and dwell: <a href="06-ignition-dwell.html#evidence">Evidence</a>, <a href="06-ignition-dwell.html#which-base-table-is-used">Which base table is used</a>; 8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#routines-and-cells">Routines and cells</a>, <a href="08-lambda-adaptation.html#the-purge-valve">The purge valve</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a>, <a href="08-lambda-adaptation.html#when-the-regulator-runs">When the regulator runs</a>; 9. Idle: <a href="09-idle.html#which-target">Which target</a>; 13. Serial protocol: <a href="13-serial-protocol.html#accounting-the-items-of-this-chapter">Accounting: the items of this chapter</a>, <a href="13-serial-protocol.html#evidence">Evidence</a>, <a href="13-serial-protocol.html#the-fast-session">The fast session</a>; and 7 more sections</td></tr>
 </tbody></table>
 <table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
 <tr><td>switch o2_closed_loop (mask 04h): address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
-<tr><td>switch o2_closed_loop (mask 04h): meaning</td><td><span class="badge unproven">unproven</span></td><td>definition file, meaning</td></tr>
+<tr><td>switch o2_closed_loop (mask 04h): meaning</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, meaning</td></tr>
 <tr><td>switch automatic_gearbox (mask 40h): address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
-<tr><td>switch automatic_gearbox (mask 40h): meaning</td><td><span class="badge unproven">unproven</span></td><td>definition file, meaning</td></tr>
-<tr><td>our own notes on D00B</td><td><span class="badge unproven">unproven</span></td><td>our own notes, level</td></tr>
+<tr><td>switch automatic_gearbox (mask 40h): meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
+<tr><td>our own notes on D00B, the whole byte</td><td><span class="badge disasm">disasm-confirmed</span></td><td>our own notes, level</td></tr>
+<tr><td>our own notes on D00B, bit 2</td><td><span class="badge sim">sim-confirmed</span></td><td>our own notes, level</td></tr>
+<tr><td>our own notes on D00B, bit 6</td><td><span class="badge disasm">disasm-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>o2_closed_loop, address, size and reader: program listing 0x84C8: LDB R1C, 0009h[R68] (the byte is loaded)</li><li>o2_closed_loop, address, size and reader: program listing 0x84CD: JBS R1C, 2, L_850B (bit 2 tested)</li><li>o2_closed_loop, address, size and reader: program listing 0xB2A3: LDB R38, 0009h[R68] (the byte is loaded)</li><li>o2_closed_loop, address, size and reader: program listing 0xB2A8: JBC R38, 2, L_B2E4 (bit 2 tested)</li><li>o2_closed_loop, address, size and reader: reference row M001</li><li>o2_closed_loop, meaning: forum threads (a lead, not proof)</li><li>automatic_gearbox, address, size and reader: program listing 0x8F82: LDB R1C, 0009h[R68] (the byte is loaded)</li><li>automatic_gearbox, address, size and reader: program listing 0x8F87: JBC R1C, 6, L_8F90 (bit 6 tested)</li><li>automatic_gearbox, address, size and reader: community findings notes (a lead, not proof)</li><li>automatic_gearbox, meaning: community findings notes (a lead, not proof)</li></ul>
+<ul><li>o2_closed_loop, address, size and reader: program listing 0x84C8: LDB R1C, 0009h[R68] (the byte is loaded)</li><li>o2_closed_loop, address, size and reader: program listing 0x84CD: JBS R1C, 2, L_850B (bit 2 tested)</li><li>o2_closed_loop, address, size and reader: program listing 0xB2A3: LDB R38, 0009h[R68] (the byte is loaded)</li><li>o2_closed_loop, address, size and reader: program listing 0xB2A8: JBC R38, 2, L_B2E4 (bit 2 tested)</li><li>o2_closed_loop, address, size and reader: reference row M001</li><li>o2_closed_loop, meaning: simulator oxygen-sensor runs, bit 2 clear: lean mixture: 0x1288 and 0x1564 stay at 8000h, nothing is learned</li><li>o2_closed_loop, meaning: program listing 0x84CD-0x8508: bit clear: 0x1288, 0x12AC, 0x155E and 0x1560 get the word at 0xD038</li><li>o2_closed_loop, meaning: program listing 0xB2A8-0xB2AB: bit clear: the product with 0x1564 is skipped</li><li>automatic_gearbox, address, size and reader: program listing 0x8F82: LDB R1C, 0009h[R68] (the byte is loaded)</li><li>automatic_gearbox, address, size and reader: program listing 0x8F87: JBC R1C, 6, L_8F90 (bit 6 tested)</li><li>automatic_gearbox, address, size and reader: community findings notes (a lead, not proof)</li><li>automatic_gearbox, meaning: program listing 0x8F7F-0x8F8D: ANDB RBA, #FBh ; JBC R1C, 6 ; JBC R9C, 0 ; ORB RBA, #04h</li><li>automatic_gearbox, meaning: community findings notes (a lead, not proof)</li></ul>
 <table><thead><tr><th>Bit</th><th>Stock</th><th>Name, meaning or what the code does, level, sites</th></tr></thead><tbody>
 <tr id="c-D00B-b0"><td>0</td><td>1</td><td>not used as a bit by any instruction found<br>Level: -</td></tr>
 <tr id="c-D00B-b1"><td>1</td><td>1</td><td>not used as a bit by any instruction found<br>Level: -</td></tr>
-<tr id="c-D00B-b2"><td>2</td><td>1</td><td><b>o2_closed_loop</b>: set: O2 sensor control on; clear: O2 sensor control off<br>Level: <span class="badge unproven">unproven</span><br>Sites: test at 2D1D 2D61 5A98 84CD B20F B2A8</td></tr>
+<tr id="c-D00B-b2"><td>2</td><td>1</td><td><b>o2_closed_loop</b>: set: O2 sensor control on: the lambda factor corrects the injection time; clear: O2 sensor control off: the lambda factor stays at 1.0 and nothing is learned<br>Level: <span class="badge disasm">disasm-confirmed</span><br>Sites: test at 2D1D 2D61 5A98 84CD B20F B2A8</td></tr>
 <tr id="c-D00B-b3"><td>3</td><td>1</td><td>When set, the four idle decisions at 97AD, 97D5, 983D and 98D4 jump past their test of input bit R9C.5 (at 97AD to the compare at 97B5); when clear they test R9C.5 (stock: set)<br>Level: <span class="badge disasm">disasm-confirmed</span><br>Sites: test at 97AD 97D5 983D 98D4</td></tr>
 <tr id="c-D00B-b4"><td>4</td><td>1</td><td>not used as a bit by any instruction found<br>Level: -</td></tr>
 <tr id="c-D00B-b5"><td>5</td><td>0</td><td>When set, 9DDA returns and the routine body at 9DDE does not run, and A0C4 skips the load of 189F (A0CD). When clear, B483 skips the use of 189F. Stock: clear, so 9DDE runs, A0CD can load 189F and B486 is skipped<br>Level: <span class="badge disasm">disasm-confirmed</span><br>Sites: test at 9DDA A0C4 B483</td></tr>
-<tr id="c-D00B-b6"><td>6</td><td>1</td><td><b>automatic_gearbox</b>: set: automatic gearbox; clear: manual gearbox<br>Level: <span class="badge unproven">unproven</span><br>Sites: test at 8F87 9E10 A0C7</td></tr>
+<tr id="c-D00B-b6"><td>6</td><td>1</td><td><b>automatic_gearbox</b>: <br>Level: <span class="badge disasm">disasm-confirmed</span><br>Sites: test at 8F87 9E10 A0C7</td></tr>
 <tr id="c-D00B-b7"><td>7</td><td>0</td><td>When set, the start code sets RB9.2 (233A ORB RB9,#04h); stock: clear<br>Level: <span class="badge disasm">disasm-confirmed</span><br>Sites: test at 2337</td></tr>
 </tbody></table>
-<p><b>Tuning.</b> bit 2 (o2_closed_loop): clearing it takes the lambda factor out of the injection time and holds the integrator at its neutral value, as far as the listing at 0x84C8 and 0xB2A8 shows; the other tests of the bit (0x2D1D, 0x2D61, 0x5A98, 0xB20F) were only located, not followed. <span class="badge unproven" title="0x84C3-0x84DF, 0xB2A3-0xB2B6; disasm/413_623_466.29.asm">unproven e1</span></p>
-<ul><li>unknown: what switch o2_closed_loop does. The definition file records its meaning as unproven. Car checks that name it: G01.</li><li>unknown: what switch automatic_gearbox does. The definition file records its meaning as unproven. Car checks that name it: G01.</li><li>unknown: what the input bit 0 of the byte at register address 9Ch is on the car, which bit 6 enables. Car check G01.</li><li>unknown: whether the engine runs acceptably with bit 2 clear; no car was driven that way. Register entry X09.</li></ul>
+<p><b>Tuning.</b> bit 2 (o2_closed_loop): clearing it takes the lambda factor out of the injection time and holds the integrator at its neutral value, as far as the listing at 0x84C8 and 0xB2A8 shows; the other tests of the bit (0x2D1D, 0x2D61, 0x5A98, 0xB20F) belong to the CO adjustment, which works only with the bit clear. <span class="badge disasm" title="0x84C3-0x84DF, 0xB2A3-0xB2B6; disasm/413_623_466.29.asm">disasm e1</span></p>
+<ul><li>unknown: what the input bit 0 of the byte at register address 9Ch is on the car, which bit 6 enables. Car check G01.</li><li>unknown: whether the engine runs acceptably with bit 2 clear; no car was driven that way. Register entry X09.</li></ul>
 </section>
 <section class="entry" id="c-D038">
 <h2>D038: Lambda integrator neutral value (1.0) <a class="tocode" href="code.html#a-D038">full code</a></h2>
@@ -247,7 +251,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: no car recording with the lambda control running was compared with these words. Register entry X04.</li></ul>
 </section>
 <section class="entry" id="c-D03A">
-<h2>D03A: After-start timer 127C (reload) <a class="tocode" href="code.html#a-D03A">full code</a></h2>
+<h2>D03A: After-start timer, start value <a class="tocode" href="code.html#a-D03A">full code</a></h2>
 <p>Single value, two bytes, low byte first. Bytes D03A-D03B (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> For this long after power-up the program does not change over to its full-load tables for fuel and spark, however far the throttle is open. In the same time the test that switches the lambda control off at full load is left out as long as the car is slow. <span class="badge disasm" title="0x4C79-0x4C7E, 0x89D4-0x89FD, 0x993B-0x9949; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The start value of a timer that runs from power-up (RAM word <a class="addr" href="../map/#/v/127C">0x127C</a>, one count per pass of the lambda routine). While it runs and the road-speed byte <a class="addr" href="../map/#/v/187B">0x187B</a> is below the byte at <a class="addr" href="#c-D0BC">0xD0BC</a>, the full-load test of the closed-loop release is skipped, so full load does not switch closed loop off. <span class="badge disasm" title="0x4C79-0x4C7E, 0x89D4-0x89FD, 0x993B-0x9949; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -677,8 +681,38 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: the valve duty of one count of the command. Car check L03.</li></ul>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D04C">D04C</a>, <a href="#c-D04E">D04E</a>.</p>
 </section>
+<section class="entry" id="c-D056">
+<h2>D056: Purge correction weight decay, closed loop off / fault <a class="tocode" href="code.html#a-D056">full code</a></h2>
+<p>Single value, two bytes, low byte first. Bytes D056-D057 (2). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
+<p><b>What it does.</b> How fast the correction for the fuel vapour from the tank (by documents) fades when the lambda control may not run. <span class="badge disasm" title="0x8D7A-0x8D97, 0x8F08-0x8F3A; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p>The amount taken off the word <a class="addr" href="../map/#/v/1576">0x1576</a> per pass on one of two paths of the routine at 0x8D7A. With bit 3 of R25 set, the code subtracts this word from <a class="addr" href="../map/#/v/1576">0x1576</a> (not below 0) and the word at <a class="addr" href="#c-D04E">0xD04E</a> from <a class="addr" href="../map/#/v/1578">0x1578</a> (not below 0). With that bit clear it subtracts the word at <a class="addr" href="#c-D054">0xD054</a> from both. <span class="badge disasm" title="0x8D7A-0x8D97, 0x8F08-0x8F3A; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><a class="addr" href="../map/#/v/1576">0x1576</a> is the share of the learned tank-vent correction that is applied: <a class="addr" href="../map/#/v/1572">0x1572</a> = <a class="addr" href="../map/#/v/17CC">0x17CC</a> x the high byte of <a class="addr" href="../map/#/v/1576">0x1576</a> / 256. Bit 3 of R25 is set while the valve may open: the coolant count is above <a class="addr" href="#c-D0D3">0xD0D3</a> and the tank-vent phase is running. <span class="badge disasm" title="0x8CF6-0x8D03, 0x8DD1-0x8DE2; disasm/413_623_466.29.asm">disasm e2</span></p>
+<p>As the definition file records it: Purge correction weight decay, closed loop off / fault. Purge enabled but closed loop not released (1283.3 clear) or a fault present (18A1.5, set at 6EB7-6EF7): weight 1576 -= D056 per pass while the ramp falls by D04E (8D8B-8D95): the fall step of the purge weight 0x1576, read at 8D8B LD R1C,54h[R68]. <span class="badge disasm" title="meaning: lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span></p>
+<p><b>How the program uses it.</b> Loaded at 0x8D8B and passed to the subtract helper at <a class="addr" href="prog-8000.html#r-8F08">0x8F08</a>; the helper at <a class="addr" href="prog-8000.html#r-8F2A">0x8F2A</a> then gets <a class="addr" href="#c-D04E">0xD04E</a> (0x8D91). <span class="badge disasm" title="0x8D7A-0x8D97, 0x8F08-0x8F3A; disasm/413_623_466.29.asm">disasm e1</span></p>
+<p><b>Readers.</b> Read at 8D8B in routine <a href="prog-8000.html#r-8C79">8C79</a> purge_valve_control.</p>
+<table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Base register</td><td>R68 + 0054h</td></tr>
+<tr><td>Name in the definition file</td><td><code>purge_correction_weight_decay_closed_loop_off_fault</code></td></tr>
+<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Stock value</td><td><code>34 00</code> = 52 raw</td></tr>
+<tr><td>Time (stock)</td><td>52 per 10 ms = 5200 per second; the whole way of 65535: 65535 / 52 = 1260.3, so 1261 passes x 10 ms = 12.61 s <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
+<tr><td>Counted by</td><td>pass of the 10 ms task, at 8F0A <code>ADD R1C, 1576h</code>. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
+<tr><td>Car checks that name it</td><td>none</td></tr>
+<tr><td>ROM atlas</td><td><a href="atlas.html#a-D056">D056</a></td></tr>
+<tr><td>Explained in</td><td>12. Diagnosis and fault memory: <a href="12-diagnosis-fault-memory.html#accounting-the-items-of-this-chapter">Accounting: the items of this chapter</a></td></tr>
+</tbody></table>
+<table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
+<tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
+<tr><td>meaning</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, meaning</td></tr>
+<tr><td>scaling <code>raw_word</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
+<tr><td>ROM item record at D056</td><td><span class="badge disasm">disasm-confirmed</span></td><td>ROM item list</td></tr>
+<tr><td>our own notes on D056</td><td><span class="badge disasm">disasm-confirmed</span></td><td>our own notes, level</td></tr>
+</tbody></table>
+<ul><li>address, size and reader: program listing 0x8D8B: LD R1C, 54h[R68] (word read)</li><li>address, size and reader: our cross reference of the ROM D056: 1 code access(es) of this width</li></ul>
+<p><b>Tuning.</b> A larger word brings <a class="addr" href="../map/#/v/1576">0x1576</a> to 0 in fewer passes on this path: from a full word (65535) the stock value 52 needs 65535 / 52 = 1260.3, so 1261 passes x 10 ms = 12.61 s. <span class="badge disasm" title="0x8D7A-0x8D97, 0x8F08-0x8F3A; disasm/413_623_466.29.asm">disasm e1</span></p>
+</section>
 <section class="entry" id="c-D0BC">
-<h2>D0BC: Closed loop full load gate speed threshold during 127c <a class="tocode" href="code.html#a-D0BC">full code</a></h2>
+<h2>D0BC: Full-load gate of the closed loop, road-speed limit while the after-start timer runs <a class="tocode" href="code.html#a-D0BC">full code</a></h2>
 <p>Single value, one byte. Bytes D0BC (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> When full throttle switches the lambda control off: from 16 x 40 rpm = 640 rpm up, so practically always. For a while after power-up this also depends on the road speed. <span class="badge disasm" title="0x89D4-0x89FD; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two bytes decide when full load switches closed-loop control off. With the full-load bit (bit 0 of RB6) set and the speed count RD0 at or above the byte at <a class="addr" href="#c-D0BD">0xD0BD</a>, the release bit is cleared. While the timer of <a href="#c-D03A">0xD03A</a> is running, that test is made only when the road-speed byte <a class="addr" href="../map/#/v/187B">0x187B</a> is at or above the byte at <a class="addr" href="#c-D0BC">0xD0BC</a>. <span class="badge disasm" title="0x89D4-0x89FD; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -751,8 +785,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Base register</td><td>R68 + 00BDh</td></tr>
 <tr><td>Name in the definition file</td><td><code>closed_loop_coolant_threshold_part_load</code></td></tr>
-<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Scaling</td><td>raw counts; the temperature scale is unproven as a whole (car check T01)</td></tr>
 <tr><td>Stock value</td><td><code>86</code> = 134 raw</td></tr>
+<tr><td>Temperature (stock)</td><td>coolant temperature: raw 134; 134 x 0.75 - 48 = 52.5 °C by the formula. The formula is not proven; for this sensor it was checked on a car only at raw 158 and 161. <span class="badge unproven" title="the level of the degree formula at this value">unproven</span></td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D0BF">D0BF</a></td></tr>
 <tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a>, <a href="08-lambda-adaptation.html#when-the-regulator-runs">When the regulator runs</a></td></tr>
@@ -760,7 +795,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
 <tr><td>meaning</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, meaning</td></tr>
-<tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
+<tr><td>scaling <code>temperature_c</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
 <tr><td>ROM item record at D0BF</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list</td></tr>
 <tr><td>our own notes on D0BF</td><td><span class="badge sim">sim-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
@@ -781,8 +816,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Base register</td><td>R68 + 00BEh</td></tr>
 <tr><td>Name in the definition file</td><td><code>closed_loop_coolant_threshold_idle</code></td></tr>
-<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Scaling</td><td>raw counts; the temperature scale is unproven as a whole (car check T01)</td></tr>
 <tr><td>Stock value</td><td><code>83</code> = 131 raw</td></tr>
+<tr><td>Temperature (stock)</td><td>coolant temperature: raw 131; 131 x 0.75 - 48 = 50.25 °C by the formula. The formula is not proven; for this sensor it was checked on a car only at raw 158 and 161. <span class="badge unproven" title="the level of the degree formula at this value">unproven</span></td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D0C0">D0C0</a></td></tr>
 <tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a>, <a href="08-lambda-adaptation.html#when-the-regulator-runs">When the regulator runs</a></td></tr>
@@ -790,7 +826,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
 <tr><td>meaning</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, meaning</td></tr>
-<tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
+<tr><td>scaling <code>temperature_c</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
 <tr><td>ROM item record at D0C0</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list</td></tr>
 <tr><td>our own notes on D0C0</td><td><span class="badge sim">sim-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
@@ -811,8 +847,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Base register</td><td>R68 + 00BFh</td></tr>
 <tr><td>Name in the definition file</td><td><code>closed_loop_coolant_hysteresis</code></td></tr>
-<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Scaling</td><td>raw counts, a difference of two temperatures; the temperature scale is unproven as a whole</td></tr>
 <tr><td>Stock value</td><td><code>08</code> = 8 raw</td></tr>
+<tr><td>Temperature (stock)</td><td>coolant temperature: raw 8; 8 x 0.75 = 6 °C by the formula (a difference of two temperatures, so without the zero point). The formula is not proven. <span class="badge unproven" title="the level of the degree formula at this value">unproven</span></td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D0C1">D0C1</a></td></tr>
 <tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a>, <a href="08-lambda-adaptation.html#when-the-regulator-runs">When the regulator runs</a></td></tr>
@@ -820,7 +857,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
 <tr><td>meaning</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, meaning</td></tr>
-<tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
+<tr><td>scaling <code>temperature_diff_c</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
 <tr><td>ROM item record at D0C1</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list</td></tr>
 <tr><td>our own notes on D0C1</td><td><span class="badge sim">sim-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
@@ -1090,7 +1127,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Engine speed (stock)</td><td>22 x 40 = 880 rpm <span class="badge sim" title="the level of what the value does; the rpm scale itself is settled">sim-confirmed</span></td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D0CC">D0CC</a></td></tr>
-<tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#what-is-learned-where-when">What is learned, where, when</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
+<tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#what-is-learned-where-when">What is learned, where, when</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a>; 15. How to tune: <a href="15-how-to-tune.html#evidence">Evidence</a>, <a href="15-how-to-tune.html#idle-speed">Idle speed</a></td></tr>
 </tbody></table>
 <table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
@@ -1116,8 +1153,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Base register</td><td>R68 + 00CBh</td></tr>
 <tr><td>Name in the definition file</td><td><code>lambda_adapt_min_coolant</code></td></tr>
-<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Scaling</td><td>raw counts; the temperature scale is unproven as a whole (car check T01)</td></tr>
 <tr><td>Stock value</td><td><code>A8</code> = 168 raw</td></tr>
+<tr><td>Temperature (stock)</td><td>coolant temperature: raw 168; 168 x 0.75 - 48 = 78 °C by the formula. The formula is not proven; for this sensor it was checked on a car only at raw 158 and 161. <span class="badge unproven" title="the level of the degree formula at this value">unproven</span></td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D0CD">D0CD</a></td></tr>
 <tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#what-is-learned-where-when">What is learned, where, when</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
@@ -1125,7 +1163,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
 <tr><td>meaning</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, meaning</td></tr>
-<tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
+<tr><td>scaling <code>temperature_c</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
 <tr><td>ROM item record at D0CD</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list</td></tr>
 <tr><td>our own notes on D0CD</td><td><span class="badge sim">sim-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
@@ -1146,8 +1184,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Base register</td><td>R68 + 00CCh</td></tr>
 <tr><td>Name in the definition file</td><td><code>lambda_adapt_max_intake_air</code></td></tr>
-<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Scaling</td><td>raw counts; the temperature scale is unproven as a whole (car check T01)</td></tr>
 <tr><td>Stock value</td><td><code>A4</code> = 164 raw</td></tr>
+<tr><td>Temperature (stock)</td><td>intake air temperature: raw 164; 164 x 0.75 - 48 = 75 °C by the formula. The formula is not proven; for this sensor it was checked on a car only at raw 82. <span class="badge unproven" title="the level of the degree formula at this value">unproven</span></td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D0CE">D0CE</a></td></tr>
 <tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#what-is-learned-where-when">What is learned, where, when</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
@@ -1155,7 +1194,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
 <tr><td>meaning</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, meaning</td></tr>
-<tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
+<tr><td>scaling <code>temperature_c</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
 <tr><td>ROM item record at D0CE</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list</td></tr>
 <tr><td>our own notes on D0CE</td><td><span class="badge sim">sim-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
@@ -1294,8 +1333,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Base register</td><td>R68 + 00D1h</td></tr>
 <tr><td>Name in the definition file</td><td><code>purge_coolant_minimum</code></td></tr>
-<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Scaling</td><td>raw counts; the temperature scale is unproven as a whole (car check T01)</td></tr>
 <tr><td>Stock value</td><td><code>9A</code> = 154 raw</td></tr>
+<tr><td>Temperature (stock)</td><td>coolant temperature: raw 154; 154 x 0.75 - 48 = 67.5 °C by the formula. The formula is not proven; for this sensor it was checked on a car only at raw 158 and 161. <span class="badge unproven" title="the level of the degree formula at this value">unproven</span></td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D0D3">D0D3</a></td></tr>
 <tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#the-purge-valve">The purge valve</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
@@ -1303,7 +1343,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
 <tr><td>meaning</td><td><span class="badge sim">sim-confirmed</span></td><td>definition file, meaning</td></tr>
-<tr><td>scaling <code>raw_byte</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
+<tr><td>scaling <code>temperature_c</code></td><td><span class="badge unproven">unproven</span></td><td>definition file, scalings</td></tr>
 <tr><td>ROM item record at D0D3</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list</td></tr>
 <tr><td>our own notes on D0D3</td><td><span class="badge sim">sim-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
@@ -1357,7 +1397,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Stock value</td><td><code>0A</code> = 10 raw</td></tr>
 <tr><td>Car checks that name it</td><td>L03 (<a href="appendix-e.html">appendix E</a>)</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D105">D105</a></td></tr>
-<tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#the-purge-valve">The purge valve</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
+<tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#the-purge-valve">The purge valve</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a>; 17. The other software versions: <a href="17-other-versions.html#what-differs-between-623-and-715-965">What differs between 623 and 715 / 965</a></td></tr>
 </tbody></table>
 <table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
@@ -1414,7 +1454,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Stock value</td><td><code>00 60</code> = 24576 raw</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D24E">D24E</a></td></tr>
-<tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#the-regulator-step">The regulator step</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
+<tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#the-regulator-step">The regulator step</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a>; 15. How to tune: <a href="15-how-to-tune.html#evidence">Evidence</a></td></tr>
 </tbody></table>
 <table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
@@ -1444,7 +1484,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Stock value</td><td><code>00 A0</code> = 40960 raw</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D250">D250</a></td></tr>
-<tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#a-dead-or-a-stuck-sensor">A dead or a stuck sensor</a>, <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#the-regulator-step">The regulator step</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a></td></tr>
+<tr><td>Explained in</td><td>8. Lambda control, adaptation, purge: <a href="08-lambda-adaptation.html#a-dead-or-a-stuck-sensor">A dead or a stuck sensor</a>, <a href="08-lambda-adaptation.html#evidence">Evidence</a>, <a href="08-lambda-adaptation.html#the-regulator-step">The regulator step</a>, <a href="08-lambda-adaptation.html#what-you-can-change">What you can change</a>; 15. How to tune: <a href="15-how-to-tune.html#evidence">Evidence</a></td></tr>
 </tbody></table>
 <table><thead><tr><th>Aspect</th><th>Level</th><th>Recorded in</th></tr></thead><tbody>
 <tr><td>address, size and reader</td><td><span class="badge disasm">disasm-confirmed</span></td><td>definition file, structure</td></tr>
@@ -1460,7 +1500,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D24E">D24E</a>.</p>
 </section>
 <section class="entry" id="c-D270">
-<h2>D270: Engine-speed breakpoint (RD0 count, stock 0x32 = 50 -&gt; 2000 rpm) <a class="tocode" href="code.html#a-D270">full code</a></h2>
+<h2>D270: Engine-speed breakpoint of the sensor heat model <a class="tocode" href="code.html#a-D270">full code</a></h2>
 <p>Single value, one byte. Bytes D270 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Part of the estimate of how hot the oxygen sensor is: above 50 x 40 rpm = 2000 rpm one part of it shrinks. <span class="badge disasm" title="0x55CA-0x560B; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>An engine-speed count in the sensor heat model byte <a class="addr" href="../map/#/v/18B4">0x18B4</a>. One term of the model is added in full while the speed count RD0 is at or below this byte; above it the term is multiplied by this byte and divided by RD0, so it shrinks as the speed rises. It is not a fault threshold. <span class="badge disasm" title="0x55CA-0x560B; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1490,7 +1530,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <ul><li>unknown: what the two terms of the model stand for physically; the model byte is only compared with the byte at <a class="addr" href="#c-D278">0xD278</a>. Car check L02.</li></ul>
 </section>
 <section class="entry" id="c-D271">
-<h2>D271: O2 high limit in raw A/D counts (stock 0xED = 237) <a class="tocode" href="code.html#a-D271">full code</a></h2>
+<h2>D271: O2 high limit, raw A/D counts <a class="tocode" href="code.html#a-D271">full code</a></h2>
 <p>Single value, one byte. Bytes D271 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> What counts as an impossible signal of the oxygen sensor: a signal that is too high for longer than a set time stores a fault. One that is too low for that long first lets the control add more fuel (<a href="#c-D24C">0xD24C</a>); the fault follows only if that is not enough. <span class="badge disasm" title="0x86A9-0x877F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two bytes bound the plausible range of the corrected sensor byte. A byte above the one at <a class="addr" href="#c-D271">0xD271</a> runs a counter down and at zero stores a fault and clears the adaptations of that bank. A byte below the one at <a class="addr" href="#c-D272">0xD272</a> runs a second counter down; when that is at zero the integrator ceiling is raised to the word at <a class="addr" href="#c-D24C">0xD24C</a>. A byte between the two loads the counters again. The low test is skipped, and the counters are loaded, while the start flag or one of three other state bits is set. <span class="badge disasm" title="0x86A9-0x877F; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -1520,7 +1560,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-D272">D272</a>.</p>
 </section>
 <section class="entry" id="c-D272">
-<h2>D272: O2 low limit in raw A/D counts (stock 0x41 = 65) <a class="tocode" href="code.html#a-D272">full code</a></h2>
+<h2>D272: O2 low limit, raw A/D counts <a class="tocode" href="code.html#a-D272">full code</a></h2>
 <p>Single value, one byte. Bytes D272 (1). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> What counts as an impossible signal of the oxygen sensor: a signal that is too high for longer than a set time stores a fault. One that is too low for that long first lets the control add more fuel (<a href="#c-D24C">0xD24C</a>); the fault follows only if that is not enough. <span class="badge disasm" title="0x86A9-0x877F; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The two bytes bound the plausible range of the corrected sensor byte. A byte above the one at <a class="addr" href="#c-D271">0xD271</a> runs a counter down and at zero stores a fault and clears the adaptations of that bank. A byte below the one at <a class="addr" href="#c-D272">0xD272</a> runs a second counter down; when that is at zero the integrator ceiling is raised to the word at <a class="addr" href="#c-D24C">0xD24C</a>. A byte between the two loads the counters again. The low test is skipped, and the counters are loaded, while the start flag or one of three other state bits is set. <span class="badge disasm" title="0x86A9-0x877F; disasm/413_623_466.29.asm">disasm e1</span></p>
