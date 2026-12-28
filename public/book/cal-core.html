@@ -1604,12 +1604,24 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
     if (p === undefined || p < 0) return show(0, focus);
     S.anchor = q.id;
     showPage(p, false);
+    still();
     var t = D.getElementById(q.id);
     if (t && focus !== false) {
       if (!t.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) t.tabIndex = -1;
       t.focus({preventScroll: true});
     }
   }
+
+  /* A browser that follows a link scrolls every box around its target, also the ones without a scroll bar: the page would
+     stand a few pixels off with its edge cut. Nothing but a scroll box may be scrolled, so put the rest back. */
+  function still() {
+    [D.scrollingElement, root, D.body, book, stage, spread, pagesBox].concat(S.shown.map(function (k) { return S.pageEls[k]; }), S.shown.map(function (k) { return S.pageEls[k].children[1]; }))
+      .forEach(function (x) { if (x) { if (x.scrollLeft) x.scrollLeft = 0; if (x.scrollTop) x.scrollTop = 0; } });
+  }
+  D.addEventListener('scroll', function (e) {
+    var t = e.target;
+    if (S.ready && (t === D || t === root || t === D.body || t === book || t === stage || t === spread || t === pagesBox || t.classList && (t.classList.contains('rd-page') || t.classList.contains('rd-body')))) still();
+  }, {capture: true, passive: true});
 
   function setSize(k) {
     var p0 = S.pages[S.shown[0]].frags[0];
