@@ -12,6 +12,7 @@ import { decodeMaps, MapSet } from './engine';
 export * from './definition';
 export * from './engine';
 export * from './edit';
+export * from './proven';
 export { compileEquation, invertScaling } from './scaling';
 
 /** Knowledge files the app ships, one per program. */

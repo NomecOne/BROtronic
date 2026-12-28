@@ -26,6 +26,7 @@ import {
   mapDescription,
   mapTitle,
   PROOF_NOTE,
+  provenNote,
   scalingInfoOf,
   sentence,
   unitsOf,
@@ -157,6 +158,7 @@ export function exportRomRaider(def: Definition, data: Uint8Array): string {
     'Storage addresses are file offsets.',
     AXIS_NOTE,
     PROOF_NOTE,
+    provenNote(def),
     'RomRaider does not correct the M3.x calibration checksum: save through BROtronic or fix it before burning.',
   ].filter(Boolean).join(' ');
 

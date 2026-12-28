@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { ROMFile } from '../../types';
 import type { EditLogEntry } from '../../src/edit';
-import { DecodedArray, DecodedMap, loadMaps, writeCellRaw } from '../../src/maps';
+import { checkedOnlyAt, DecodedArray, DecodedMap, hasRanges, loadMaps, NOT_ON_CAR, writeCellRaw } from '../../src/maps';
 import Visualizer from '../Visualizer';
 import { ConstantPanel, FlagPanel, NotesBlock } from '../SingleValuePanel';
-import MapTableEditor, { axisValue, AxisLabel, formatValue, ProofBadge } from '../MapTableEditor';
+import MapTableEditor, { AxisValue, axisValue, axisValueText, AxisLabel, formatValue, ProofBadge, ScaledValue } from '../MapTableEditor';
 
 const ActiveContextBar = ({ rom }: { rom: ROMFile }) => (
   <div className="flex items-center space-x-4 px-4 py-1 bg-slate-900 border-b border-slate-800 text-[9px] font-black uppercase tracking-widest italic shrink-0">
@@ -83,8 +83,8 @@ const TunerModule: React.FC<TunerModuleProps> = ({ rom, selectedMapId, setSelect
   return (
     <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative z-10">
       <ActiveContextBar rom={rom} />
-      <div className="flex-1 flex min-w-0 overflow-hidden">
-        <aside className="w-72 bg-black/40 border-r border-slate-900/50 flex flex-col shrink-0">
+      <div className="flex-1 flex flex-col md:flex-row min-w-0 min-h-0 overflow-hidden">
+        <aside className="w-full max-h-[35%] md:w-72 md:max-h-none bg-black/40 border-r border-slate-900/50 flex flex-col shrink-0">
           <div className="p-3 border-b border-slate-900/50 space-y-2">
             <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest italic">
               {set.maps.length} maps from the table index at {hex4(set.descriptor.index)}
@@ -274,7 +274,7 @@ const MapView: React.FC<{
           <AxisLabel axis={rowAxis} role="Axis" sources={sources} />
           <div className="flex flex-wrap gap-1 font-mono text-[11px]">
             {rowAxis.raw.map((_, i) => (
-              <span key={i} className="px-2 py-1 rounded bg-slate-900 border border-slate-800 text-blue-300">{axisValue(rowAxis, i, showRaw)}</span>
+              <span key={i} className="px-2 py-1 rounded bg-slate-900 border border-slate-800 text-blue-300"><AxisValue axis={rowAxis} i={i} raw={showRaw} sources={sources} /></span>
             ))}
           </div>
         </div>
@@ -287,12 +287,17 @@ const MapView: React.FC<{
                 xAxis={map.cols > 1 ? rowVals : []}
                 yAxis={map.cols > 1 ? [] : rowVals}
                 inputLabel={`${rowAxis.inputName}${rowAxis.scaling?.units && !showRaw ? ` (${rowAxis.scaling.units}, ${rowAxis.scaling.proof.level})` : ''}`}
+                describeInput={!showRaw && hasRanges(rowAxis.scaling) ? v => (rowVals.includes(v) ? axisValueText(rowAxis, rowVals.indexOf(v), false) : String(v)) : undefined}
                 valueLabel={showRaw || !map.scaling ? 'raw' : `${map.scaling.units || 'value'} (${map.scaling.proof.level})`}
-                seriesNames={colAxis ? colAxis.raw.map((_, i) => `${colAxis.inputName} ${axisValue(colAxis, i, showRaw)}`) : undefined}
+                seriesNames={colAxis ? colAxis.raw.map((_, i) => `${colAxis.inputName} ${axisValueText(colAxis, i, showRaw)}`) : undefined}
               />
             </div>
           )}
-          <div className={`flex-1 min-h-[300px] ${map.used ? "" : "opacity-60 grayscale"}`}>
+          {!showRaw && rowAxis && hasRanges(rowAxis.scaling) && (
+            <p className="text-[10px] text-amber-300">Chart axis, {rowAxis.inputName}: {checkedOnlyAt(rowAxis.scaling, rowAxis.input)} Everything else on it: {NOT_ON_CAR}.</p>
+          )}
+          {/* marked breakpoints need more height: the table then takes what it needs and the page scrolls */}
+          <div className={`${!showRaw && map.axes.some(a => hasRanges(a.scaling)) ? 'shrink-0' : 'flex-1 min-h-[300px]'} ${map.used ? "" : "opacity-60 grayscale"}`}>
             <MapTableEditor map={map} sources={sources} showRaw={showRaw} onWriteCell={onWriteCell} />
           </div>
         </>
@@ -322,7 +327,7 @@ const ArrayView: React.FC<{ array: DecodedArray; sources: Record<string, string>
       <div className="flex flex-wrap gap-1 font-mono text-[11px]">
         {array.raw.map((r, i) => (
           <span key={i} title={`element ${i}, raw ${r}`} className="px-2 py-1 rounded bg-slate-900 border border-slate-800 text-slate-200">
-            {useRaw ? r : formatValue(array.scaled![i], array.scaling)}
+            {useRaw ? r : hasRanges(array.scaling) ? <ScaledValue scaling={array.scaling} raw={r} value={array.scaled![i]} sources={sources} /> : formatValue(array.scaled![i], array.scaling)}
           </span>
         ))}
       </div>

@@ -29,6 +29,7 @@ import {
   mapTitle,
   physicalRange,
   PROOF_NOTE,
+  provenNote,
   scalingInfoOf,
   sentence,
   tunerProEquation,
@@ -204,6 +205,7 @@ export function exportXdf(def: Definition, data: Uint8Array): string {
     'Addresses are file offsets.',
     AXIS_NOTE,
     PROOF_NOTE,
+    provenNote(def),
     'TunerPro does not correct the M3.x calibration checksum (16-bit byte sum, stored high byte first at descriptor END - 2): save through BROtronic or fix it with a checksum tool before burning.',
   ].filter(Boolean).join(' ');
 

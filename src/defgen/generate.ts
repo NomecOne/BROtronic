@@ -514,7 +514,7 @@ export function generateDefinition(data: Uint8Array, analysis: RomAnalysis = ana
   const definition: Definition = {
     $schema: '../schema/definition.schema.json',
     format: 'brotronic-definition',
-    format_version: '0.2',
+    format_version: '0.3',
     generated_by: `${GENERATOR}, live from the loaded file (data stamp ${id.dataVer})${k ? `; names, scalings and proof joined from definitions/${id.boschSw.slice(-3)}.json` : '; structure only'}. stock_raw and stock_values are the bytes of the loaded file.`,
     version: {
       id: vid,

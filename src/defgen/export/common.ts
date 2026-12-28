@@ -4,8 +4,9 @@
  */
 import { analyseRom } from '../../rom';
 import type { DecodedArray, DecodedAxis, DecodedMap, MapSet, ScalingInfo } from '../../maps/engine';
-import { decodeMaps, elementRange } from '../../maps/engine';
+import { decodeMaps, elementRange, scalingInfo } from '../../maps/engine';
 import type { DefConstant, DefFlag, Definition, ElementType, Proof } from '../../maps/definition';
+import { checkedOnlyAt, hasRanges, NOT_ON_CAR, valueNote, valueProof } from '../../maps/proven';
 import { compileEquation } from '../../maps/scaling';
 
 export const AXIS_NOTE =
@@ -16,6 +17,24 @@ export const AXIS_NOTE =
 export const PROOF_NOTE =
   'Every title carries the proof level of what the item does (unproven / disasm-confirmed / sim-confirmed / car-confirmed). ' +
   'Units marked "(unproven)" come from a scaling that is not proven; items marked [NOT USED] are in the calibration but not read by this program.';
+
+/**
+ * File description, for each scaling proven at single values only: the
+ * formula, the values checked, and what every other label and value is.
+ */
+export function provenNote(def: Definition): string {
+  return Object.keys(def.scalings).map(id => scalingInfo(def, id)).filter(hasRanges).map(s => {
+    const f = compileEquation(s.equation);
+    const points = s.provenRanges.map(r => {
+      const raw = r.from === r.to ? `raw ${r.from}` : `raw ${r.from} to ${r.to}`;
+      const val = r.from === r.to ? fmt(f(r.from), s.decimals) : `${fmt(f(r.from), s.decimals)} to ${fmt(f(r.to), s.decimals)}`;
+      const input = r.input ? def.axis_inputs[r.input]?.name ?? `input ${r.input}` : 'every input';
+      return `${raw} = ${val} ${s.units} (${input}, ${r.proof.level})`;
+    });
+    return `Labels and values in ${s.units || 'the unit of this formula'} from ${s.equation} (x = raw count): the formula is ${s.proof.level} as a whole and proven better only at ${points.join('; ')}. ` +
+      `Every other one is "${NOT_ON_CAR}"; the description of each table names its labels of that kind with their raw counts.`;
+  }).join(' ');
+}
 
 /** Text as a sentence: ends with a full stop. */
 export const sentence = (s: string) => (/[.!?]$/.test(s.trim()) ? s.trim() : `${s.trim()}.`);
@@ -49,12 +68,14 @@ export const isUnproven = (p: Proof | null | undefined) => !p || p.level === 'un
 export function unitsOf(s: ScalingInfo | null): string {
   if (!s) return 'raw (unproven)';
   const u = s.units || 'raw';
+  if (hasRanges(s)) return `${u} (${s.proof.level}: formula, see description)`;
   return isUnproven(s.proof) ? `${u} (unproven)` : u;
 }
 
 export function scalingText(s: ScalingInfo | null): string {
   if (!s) return 'Scaling: raw value (unproven).';
-  return `Scaling: ${s.equation} -> ${s.units || 'raw'}, ${s.proof.level}.`;
+  const text = `Scaling: ${s.equation} -> ${s.units || 'raw'}, ${s.proof.level}`;
+  return hasRanges(s) ? `${text} as a whole. ${checkedOnlyAt(s)} Every other value: ${NOT_ON_CAR}.` : `${text}.`;
 }
 
 export function fmt(v: number, decimals: number): string {
@@ -71,8 +92,25 @@ export function axisLabels(a: DecodedAxis): string[] {
 
 export function axisName(a: DecodedAxis): string {
   const u = a.scaling?.units ? ` [${a.scaling.units}]` : '';
+  if (hasRanges(a.scaling)) {
+    const labels = axisLabels(a);
+    const car = labels.filter((_, i) => valueProof(a.scaling, a.raw[i], a.input)!.onCar);
+    return `${a.inputName}${u} (${a.scaling.proof.level}: ${car.length ? `formula, checked on a car only at ${car.join(', ')}` : NOT_ON_CAR})`;
+  }
   const mark = isUnproven(a.inputProof) || isUnproven(a.scaling?.proof) ? ' (unproven)' : '';
   return `${a.inputName}${u}${mark}`;
+}
+
+/** Names the labels of an axis one by one, checked on a car or not; '' for a scaling without proven ranges. */
+function axisLabelNote(a: DecodedAxis, role: string): string {
+  if (!hasRanges(a.scaling)) return '';
+  const all = axisLabels(a).map((l, i) => ({ text: `${l} (raw ${a.raw[i]})`, onCar: valueProof(a.scaling, a.raw[i], a.input)!.onCar }));
+  const list = (onCar: boolean) => all.filter(x => x.onCar === onCar).map(x => x.text).join(', ');
+  return [
+    `${role} labels are ${a.scaling.equation}, x = raw count.`,
+    list(false) && `${role} labels from the ${NOT_ON_CAR}: ${list(false)}.`,
+    list(true) && `${role} labels checked on a car: ${list(true)}.`,
+  ].filter(Boolean).join(' ');
 }
 
 export function mapTitle(m: DecodedMap): string {
@@ -86,14 +124,14 @@ export function mapDescription(m: DecodedMap, ctx: ExportContext): string {
   lines.push(`Table index entry ${m.no} at ${hex4(m.entryAddr)}; data at ${hex4(m.dataAddr!)} (file offset ${hex4(ctx.fileOffset(m.dataAddr!))}), ${shape} x ${m.element}.`);
   lines.push(`Structure: ${m.proof.structure.level}. Meaning: ${m.proof.meaning.level}.`);
   lines.push(scalingText(m.scaling));
-  if (m.axes[0]) lines.push(`Rows: ${axisName(m.axes[0])} (input ${m.axes[0].input}, from the header of map ${m.axes[0].ownerMap}).`);
-  if (m.axes[1]) lines.push(`Columns: ${axisName(m.axes[1])} (input ${m.axes[1].input}, from the header of map ${m.axes[1].ownerMap}).`);
+  if (m.axes[0]) lines.push(`Rows: ${axisName(m.axes[0])} (input ${m.axes[0].input}, from the header of map ${m.axes[0].ownerMap}).`, axisLabelNote(m.axes[0], 'Row'));
+  if (m.axes[1]) lines.push(`Columns: ${axisName(m.axes[1])} (input ${m.axes[1].input}, from the header of map ${m.axes[1].ownerMap}).`, axisLabelNote(m.axes[1], 'Column'));
   if (m.kind === 'data_only') lines.push(`No header of its own: the DME reads it at the axis position of the earlier lookup${m.interpolated ? '' : ' without interpolation'}.`);
   if (m.description) lines.push(sentence(m.description));
   if (!m.used) lines.push(`NOT USED: this program does not read this map (${m.unusedEvidence?.level ?? 'unproven'}); changing it has no effect.`);
   if (m.inUpdateArea) lines.push('In the OEM update area: the DME reads this copy.');
   lines.push(AXIS_NOTE);
-  return lines.join(' ');
+  return lines.filter(Boolean).join(' ');
 }
 
 export function arrayTitle(a: DecodedArray): string {
@@ -113,10 +151,7 @@ export function arrayDescription(a: DecodedArray, ctx: ExportContext): string {
 }
 
 export function scalingInfoOf(def: Definition, id: string | undefined): ScalingInfo | null {
-  if (!id) return null;
-  const s = def.scalings[id];
-  if (!s) return null;
-  return { id, equation: s.equation, inverse: s.inverse, units: s.units ?? '', decimals: s.decimals ?? 2, description: s.description, proof: s.proof, altViews: [] };
+  return scalingInfo(def, id);
 }
 
 export function constantTitle(c: DefConstant): string {
@@ -131,6 +166,8 @@ export function constantDescription(c: DefConstant, def: Definition, ctx: Export
     `Structure: ${c.proof.structure.level}. Meaning: ${c.proof.meaning.level}.`,
     scalingText(s),
   ];
+  const now = hasRanges(s) ? ctx.set.constants.find(x => x.id === c.id) : undefined;
+  if (now) lines.push(`Value in this file: ${fmt(now.scaled!, s!.decimals)} ${s!.units} (${valueNote(s, now.raw)}).`);
   if (c.description && c.description !== c.name) lines.push(sentence(c.description));
   if (c.notes) lines.push(sentence(c.notes));
   return lines.join(' ');

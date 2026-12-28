@@ -1,5 +1,5 @@
 /**
- * Types for the brotronic-general definition files (format 0.1 / 0.2,
+ * Types for the brotronic-general definition files (format 0.1 to 0.3,
  * brotronic-general docs/definition-schema.md). Only the fields the map
  * engine reads are typed; the files carry more.
  */
@@ -23,6 +23,16 @@ export interface Proof {
 
 export type ElementType = 'u8' | 's8' | 'u16le' | 's16le' | 'u16be' | 's16be';
 
+/** 0.3: raw values (both ends inclusive) at which an equation is proven better than as a whole. */
+export interface DefProvenRange {
+  from: number;
+  to: number;
+  /** Key of axis_inputs: holds only for values of this input. Absent = every value of the scaling. */
+  input?: string;
+  proof: Proof;
+  note?: string;
+}
+
 export interface DefScaling {
   equation: string;
   inverse?: string;
@@ -31,6 +41,8 @@ export interface DefScaling {
   description?: string;
   alt_views?: { equation: string; units?: string; note?: string; proof?: Proof }[];
   proof: Proof;
+  /** 0.3: outside these ranges `proof` applies. */
+  proven_ranges?: DefProvenRange[];
 }
 
 export interface DefAxisInput {

@@ -8,13 +8,15 @@ interface VisualizerProps {
   yAxis: number[];
   /** Name of the input along the horizontal axis (tooltip). */
   inputLabel?: string;
+  /** Text of one horizontal position (tooltip); default: the number itself. */
+  describeInput?: (v: number) => string;
   /** Name of each plotted line (multi-line charts), e.g. the second-axis breakpoint. */
   seriesNames?: string[];
   /** Name of the plotted value (tooltip). */
   valueLabel?: string;
 }
 
-const Visualizer: React.FC<VisualizerProps> = ({ data, xAxis, yAxis, inputLabel, seriesNames, valueLabel }) => {
+const Visualizer: React.FC<VisualizerProps> = ({ data, xAxis, yAxis, inputLabel, describeInput, seriesNames, valueLabel }) => {
   const is1DVertical = data.length > 1 && data[0].length === 1;
   const is1DHorizontal = data.length === 1 && data[0].length > 1;
 
@@ -72,7 +74,7 @@ const Visualizer: React.FC<VisualizerProps> = ({ data, xAxis, yAxis, inputLabel,
               const label = k >= 0 && seriesNames?.[k] ? `${valueLabel ?? 'Value'} @ ${seriesNames[k]}` : valueLabel ?? 'Value';
               return [typeof value === 'number' ? value.toFixed(2) : '0.00', label];
             }}
-            labelFormatter={(label) => `${inputLabel ?? 'Input'}: ${label}`}
+            labelFormatter={(label) => `${inputLabel ?? 'Input'}: ${describeInput ? describeInput(Number(label)) : label}`}
           />
           {is1DVertical || is1DHorizontal ? (
             <Area 

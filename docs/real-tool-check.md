@@ -30,7 +30,7 @@ Map 1 is the 5-point curve whose header is at 0xD598 (title starts `#001`).
 
 Axis decoding: the top breakpoint is 256 minus the last byte (256 - 0x48 = 184), each lower one is the next one minus its own byte (184 - 0x50 = 104, 104 - 0x1B = 77, 77 - 0x1A = 51, 51 - 0x1C = 23).
 
-The axis labels in the downloads are those breakpoints put through the input scaling (coolant temperature, x*0.75-48, marked unproven as a whole), so they read -30.75 / -9.75 / 9.75 / 30 / 90, not 23 / 51 / 77 / 104 / 184. The table values are shown raw (scaling `x`).
+The axis labels in the downloads are those breakpoints put through the input scaling (coolant temperature, x*0.75-48, marked unproven as a whole), so they read -30.75 / -9.75 / 9.75 / 30 / 90, not 23 / 51 / 77 / 104 / 184. The table description names each of them with its raw count as "formula, not checked on a car here"; a label at a value measured on a car (raw 161 = 72.75 in table `#083`) is listed separately. The table values are shown raw (scaling `x`).
 
 ## TunerPro
 

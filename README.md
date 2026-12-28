@@ -27,7 +27,7 @@ Open the address that `npm run dev` prints. Your ROM file stays on your PC; noth
 npm test
 ```
 
-Vitest runs 405 tests: ROM parsing, the map engine, definition generation, the download formats and edit safety. Some of them compare against brotronic-general (the explorer fixture and the knowledge file). Set `BROTRONIC_GENERAL` to your brotronic-general checkout so none of them is skipped; the default is `../Brotronic-General` next to this folder. `python -I scripts/export_explorer_maps.py --ref origin/main` rewrites `tests/fixtures/explorer/explorer-623-maps.json`.
+Vitest runs 447 tests: ROM parsing, the map engine, definition generation, the download formats and edit safety. Some of them compare against brotronic-general (the explorer fixture and the knowledge file). Set `BROTRONIC_GENERAL` to your brotronic-general checkout so none of them is skipped; the default is `../Brotronic-General` next to this folder. `python -I scripts/export_explorer_maps.py --ref origin/main` rewrites `tests/fixtures/explorer/explorer-623-maps.json`.
 
 ## Publish a new version
 
@@ -40,6 +40,8 @@ This builds the app and pushes the result to the `gh-pages` branch, which GitHub
 ## How sure are we? (proof levels)
 
 Every fact in the app carries a proof level, from least to most certain: unproven, disasm-confirmed (seen in the disassembled code), sim-confirmed (reproduced in the emulator), car-confirmed (checked on a real car). Do not treat an unproven value as fact.
+
+Some formulas were checked at a few values only. The temperature formula is the first: it is unproven as a whole and was checked on a car at three points. The app and the downloads show the result with its raw count, give the car-confirmed level to those points alone and mark every other value "formula, not checked on a car here".
 
 ## Research
 
