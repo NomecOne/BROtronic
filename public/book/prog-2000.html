@@ -8,6 +8,8 @@ nav.tabs a{padding:2px 8px;color:#1f3a5f;text-decoration:none;border:1px solid #
 h1{font-size:1.8em}h2{margin-top:1.8em;border-bottom:1px solid #ccc}code,pre{font:13px/1.4 Consolas,monospace;background:#f0f0ea}pre{padding:.6em;overflow-x:auto}
 table{border-collapse:collapse;margin:1em 0;font:14px/1.35 system-ui,sans-serif}td,th{border:1px solid #bbb;padding:3px 7px;vertical-align:top;text-align:left}th{background:#e8e8e0}
 thead{display:table-header-group}figure{margin:1em 0;break-inside:avoid}figure svg{max-width:100%;height:auto}
+table.other-sw{border:2px solid #8a7a4a;background:#fffdf4}table.other-sw th{background:#efe6c8}table.other-sw thead tr:first-child th{font-size:1.05em}table.other-sw span:not(.badge){display:block;padding-left:.8em;text-indent:-.8em}table.other-sw tr+tr th{width:24%}table.other-sw tr+tr th:first-child{width:28%}
+@media screen and (max-width:600px){table.other-sw,.rd-flow table.other-sw{font-size:12px}table.other-sw td,table.other-sw th{padding:2px 4px}table.other-sw span:not(.badge){padding-left:.5em;text-indent:-.5em}table.other-sw tr+tr th{width:27%}table.other-sw tr+tr th:first-child{width:19%}}
 a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-ui,sans-serif;border-radius:3px;padding:0 5px;white-space:nowrap;cursor:help;border:1px solid}
 .badge.car{background:#d6f0d6;border-color:#2e7d32}.badge.sim{background:#d6e6f8;border-color:#1565c0}.badge.disasm{background:#fdf1c7;border-color:#b58900}.badge.unproven{background:#f6d5d5;border-color:#b3261e}
 .foot{margin-top:3em;border-top:1px solid #ccc;font:13px system-ui,sans-serif;color:#555}.stub-note{background:#fff3cd;border:1px solid #e0c36a;padding:.6em 1em}
@@ -101,7 +103,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="prog-2000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 28 December 2026, revision 9. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="prog-2000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 28 December 2026, revision 10. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -139,9 +141,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="cal-ignition-3.html">Calibration reference: ignition and dwell (part 3 of 3)</a>
 <a href="cal-knock.html">Calibration reference: knock control (part 1 of 2)</a>
 <a href="cal-knock-2.html">Calibration reference: knock control (part 2 of 2)</a>
-<a href="cal-idle.html">Calibration reference: idle (part 1 of 3)</a>
-<a href="cal-idle-2.html">Calibration reference: idle (part 2 of 3)</a>
-<a href="cal-idle-3.html">Calibration reference: idle (part 3 of 3)</a>
+<a href="cal-idle.html">Calibration reference: idle (part 1 of 2)</a>
+<a href="cal-idle-2.html">Calibration reference: idle (part 2 of 2)</a>
 <a href="cal-vanos.html">Calibration reference: VANOS</a>
 <a href="cal-limits.html">Calibration reference: limits</a>
 <a href="cal-diagnosis.html">Calibration reference: diagnosis and fault memory (part 1 of 4)</a>
@@ -704,8 +705,9 @@ table of jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x20B5 LJMP
 <p><b>What it does.</b> One instruction: a long jump to <a class="addr" href="#r-2F38">0x2F38</a>, the search for the newest entry of the adjustment list. It is one slot
 of the table of jump slots 0x2094-0x20EE. <span class="badge disasm" title="0x20B8 LJMP S_2F38">disasm e1</span></p>
 <p><b>When it runs.</b> Called at one place, 0x5AC2. The branch at 0x5A98 jumps past that call when bit 2 of the calibration byte <a class="addr" href="cal-lambda.html#c-D00B">0xD00B</a>
-is set. The stock byte is 5Fh, bit 2 is set, so on the stock data this slot is never used; it never ran in the
-simulator. <span class="badge disasm" title="0x5A93 LDB R1C, 0009h[R68]; 0x5A98 JBS R1C, 2, L_5AFD; 0x5AC2 LCALL S_20B8; byte at 0xD00B = 5Fh; coverage_run2_623.csv row 20B8-20BA: dead on this ROM, calibration switch">disasm e2</span></p>
+is set. The stock byte is 5Fh, bit 2 is set, so on the stock data this slot is never used. With bit 2
+clear in a copy of the data it ran in the simulator, and the value just written to an assumed chip was taken at the next engine
+start. <span class="badge disasm" title="0x5A93 LDB R1C, 0009h[R68]; 0x5A98 JBS R1C, 2, L_5AFD; 0x5AC2 LCALL S_20B8; byte at 0xD00B = 5Fh; coverage_run2_623.csv row 20B8-20BA: dead on this ROM, calibration switch">disasm e2</span> <span class="badge sim" title="tests/test_tester_commands_slow.py, check command_22_23_trim (0xCB holds A0h after the new start)">sim e3</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>jump slot</td></tr>
 <tr><td>Extent</td><td>20B8-20BA (3 bytes, 1 instruction)</td></tr>
@@ -1385,7 +1387,7 @@ slot of the table of jump slots 0x2094-0x20EE. <span class="badge disasm" title=
 </section>
 <section class="entry" id="r-20F1">
 <h3>20F1 eprom_program <a class="tocode" href="code.html#a-20F1">full code</a></h3>
-<p>Writes a block of bytes into the program memory over the diagnostic link: checks that the write latch works, switches the programming voltage on through PORT1, gives each byte up to 25 programming pulses, then reads everything back and compares. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Writes a block of bytes into the program memory over the diagnostic link: checks that the write latch works, switches the programming voltage on through PORT1, gives each byte exactly 25 programming pulses, then reads everything back and compares. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Writes a few bytes into the EPROM and checks them. The caller passes three words on the stack: the number of
 bytes, the destination address and the address of the source bytes; ten more stack bytes are filled here from
 the constants at <a class="addr" href="prog-4000.html#d-40B8">0x40B8</a> (two delay counts of 67, one of 33, one of 2, the pulse count 25 and the mode byte
@@ -1404,20 +1406,21 @@ after 67 delay passes FFFFh is written to <a class="addr" href="../map/#/v/1FFE"
 (0x224F-0x225A). <span class="badge disasm" title="0x2179 LDB R1C, 11h[SP]; 0x217D JBC R1C, 0, L_21DB; 0x21DB LDB R20, 10h[SP]; 0x21DF LDB R1E, [R24]+; 0x21E2 LDB R1F, 0027h; 0x21ED LDB ZERO_REG, [R26]; 0x21F0 ST R1E, 1FFEh; 0x21FA ANDB RA2, #FBh; 0x2200 LD R1C, 0Ch[SP]; 0x2208 ORB RA2, #F4h; 0x220E DJNZ R20, L_21E7; 0x2211 INC R26; 0x2213 DJNZ R22, L_21DB; 0x2216 LD R1C, #1014h; 0x2224 ORB RA2, #F8h; 0x222A LD R1C, 08h[SP]; 0x2232 LD R1C, #FFFFh; 0x224F LDB R1D, [R26]+; 0x2252 CMPB R1D, [R24]+; 0x2255 JNE L_225D; 0x2257 DJNZ R1C, L_224F">disasm e4</span></p>
 <p>The other path, 0x2180-0x21D9, would run with bit 0 of the mode byte set: per byte it writes 40h, the data
 byte and C0h to the destination itself, reads the byte back and repeats this up to 25 times until it is
-equal. With the mode byte of this ROM it is never taken, and it never ran in the simulator. <span class="badge disasm" title="0x2180 LDB R20, 10h[SP]; 0x218A LDB R1C, #40h; 0x218D STB R1C, [R26]; 0x2190 LDB R1C, [R24]; 0x2193 STB R1C, [R26]; 0x219E LDB R1C, #C0h; 0x21A1 STB R1C, [R26]; 0x21AC LDB R1C, [R26]; 0x21AF CMPB R1C, [R24]; 0x21B2 JE L_21BC; 0x21B4 DJNZ R20, L_2184; 0x21B7 LDB R22, #02h; 0x21C8 STB ZERO_REG, [R26]; coverage_run2_623.csv rows 2180-21DA: not executed, EPROM programming is not modelled">disasm e5</span></p>
+equal. With the mode byte of this ROM it is never taken. <span class="badge disasm" title="0x2180 LDB R20, 10h[SP]; 0x218A LDB R1C, #40h; 0x218D STB R1C, [R26]; 0x2190 LDB R1C, [R24]; 0x2193 STB R1C, [R26]; 0x219E LDB R1C, #C0h; 0x21A1 STB R1C, [R26]; 0x21AC LDB R1C, [R26]; 0x21AF CMPB R1C, [R24]; 0x21B2 JE L_21BC; 0x21B4 DJNZ R20, L_2184; 0x21B7 LDB R22, #02h; 0x21C8 STB ZERO_REG, [R26]; coverage_run2_623.csv rows 2180-21DA: not executed on the plain board; with an assumed chip and bit 0 of the mode byte set they run (e7)">disasm e5</span></p>
 <p><b>When it runs.</b> Called at two places, both in serial command handlers and both with the interrupts switched off around the
 call: 0x2C8D (command 0C) and 0x2E16 (command 23). Both handlers refuse the command unless the engine-speed
 word <a class="addr" href="../map/#/v/14CC">0x14CC</a> is zero. <span class="badge disasm" title="0x2C5C DI; 0x2C8D LCALL S_20F1; 0x2C97 EI; 0x2E02 DI; 0x2E16 LCALL S_20F1; 0x2E20 EI; 0x2C13 CMP ZERO_REG, 14CCh; 0x2C18 JE L_2C1C; 0x2DBC CMP ZERO_REG, 14CCh; 0x2DC1 JE L_2DC6">disasm e6</span></p>
-<p>In the simulator the handlers reach this routine, but the simulated board ignores writes to the EPROM, so the
-compare at the end fails on the first byte; the blocks 0x211F-0x2127, 0x2180-0x21DA and 0x2257-0x225C never
-ran. <span class="badge disasm" title="coverage_run2_623.csv rows 211F-2127, 2180-21DA, 2257-225C: not executed, the board model ignores writes to the EPROM">disasm e7</span></p>
+<p>The simulated board ignores writes to the EPROM, so there the compare at the end fails on the first byte. With an
+assumed chip that takes a byte after enough pulses, both paths ran to the end: 25 pulses of 101.5 us per byte and
+R22 = 1 on this ROM, and with bit 0 of the mode byte set as many tries as the chip needs, 25 at most. This
+shows the program, not the real chip. <span class="badge sim" title="tests/test_program_chip_slow.py (tools/models/eprom.py, assumptions A1-A5 there)">sim e7</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>called routine</td></tr>
 <tr><td>Extent</td><td>20F1-2268 (376 bytes, 134 instructions)</td></tr>
 <tr><td>System</td><td>eprom</td></tr>
 <tr><td>Level of the description</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
 <tr><td>Evidence</td><td>listing 20F1-2268. instructions pinned by a test: 217D JBC R1C, 0, L_21DB</td></tr>
-<tr><td>Explained in</td><td><a href="02-memory-layout-table-index.html#drill-down">2. Memory layout and the table index</a>, <a href="13-serial-protocol.html#the-services-slow-session">13. Serial protocol</a>, <a href="14-checksums-eprom.html#routines-and-cells">14. Checksums and EPROM handling</a></td></tr>
+<tr><td>Explained in</td><td><a href="02-memory-layout-table-index.html#drill-down">2. Memory layout and the table index</a>, <a href="13-serial-protocol.html#evidence">13. Serial protocol</a>, <a href="14-checksums-eprom.html#evidence">14. Checksums and EPROM handling</a></td></tr>
 <tr><td>Branches and ends</td><td>18 conditional branches; RET at 2268</td></tr>
 <tr><td>Simulator</td><td>106 of 376 bytes never ran in the 45 simulator runs behind the code close-out; the blocks and their conditions are in the table below</td></tr>
 </tbody></table>
@@ -1777,7 +1780,8 @@ set; with the handbook formula and the 12 MHz crystal found on the board that is
 <a class="addr" href="../map/#/v/1468">0x1468</a> to 1476h get 0. It also clears RB9 bit 2 and RC9 bits 0 to 4. <span class="badge disasm" title="0x23FB ANDB RB9, #FBh; 0x23FE ANDB RC9, #E0h; 0x2401 LD R1C, #13C4h; 0x2405 LD R1E, #1468h; 0x2409 LDB R20, 4117h; 0x240E STB R20, [R1C]+; 0x2411 LDB R20, #80h; 0x2414 STB R20, [R1C]+; 0x2417 STB R20, [R1C]+; 0x241A STB R20, [R1C]+; 0x241D LDB R20, #08h; 0x2420 STB ZERO_REG, [R1C]+; 0x2423 ST ZERO_REG, [R1E]+; 0x2426 DJNZ R20, L_2420; byte at 0x4117 = 3Ch">disasm e1</span></p>
 <p><a class="addr" href="../map/#/v/13C4">0x13C4</a> shifts the spark, <a class="addr" href="../map/#/v/13C5">0x13C5</a> the fuel, <a class="addr" href="../map/#/v/13C6">0x13C6</a> the injection phase, <a class="addr" href="../map/#/v/13C7">0x13C7</a> the idle target, and the six bytes
 from <a class="addr" href="../map/#/v/13C8">0x13C8</a> on the spark of each ignition slot. They act only while RB9 bit 2 is set, which needs bit 7 of
-<a class="addr" href="cal-lambda.html#c-D00B">0xD00B</a>; the stock data have it clear, so they never act. <span class="badge disasm" title="0x6898 LDBZE R1C, 13C4h; 0x6095 LDB R49, 13C5h; 0x8399 ADDB R1C, 13C6h; 0xA18F ADDB R27, 13C7h; 0xB433 LDBSE R3E, 13C8h[R38]; 0x2337 JBC R1C, 7, L_233D">disasm e3</span></p>
+<a class="addr" href="cal-lambda.html#c-D00B">0xD00B</a>; the stock data have it clear, so they never act. With that bit set in a copy, <a class="addr" href="../map/#/v/13C4">0x13C4</a>, <a class="addr" href="../map/#/v/13C5">0x13C5</a>, <a class="addr" href="../map/#/v/13C7">0x13C7</a> and
+the six bytes were each tried in the simulator and act by the rules of their readers. <span class="badge sim" title="tests/test_tester_commands_slow.py, checks fast_offsets and fast_offsets_stock; tests/test_kline_slow.py, check live_offset_13c7">sim e5</span></p>
 <p>The last two of the twelve bytes (13CEh and 13CFh) can be written by a tester, but nothing reads them: the read at 0xB433 uses the six ignition slots 0 to 5 only, and on the stock data even that read never runs. <span class="badge disasm" title="0xB41E CMPB R38, #05h; 0xB423 SUBB R38, #06h; 0xB433 LDBSE R3E, 13C8h[R38]; 0x2A71 CMP R1E, #13D0h">disasm e4</span></p>
 <p><b>When it runs.</b> Called at 0x227F on every call of the serial link service while a slow session is open, and at <a class="addr" href="#r-2382">0x2382</a> by the
 link reset. So the override bytes are at rest whenever a slow session is open or the link was just dropped;
@@ -3017,9 +3021,8 @@ start address. Any other status of <a class="addr" href="#r-20F1">0x20F1</a>: th
 from the start. <span class="badge disasm" title="0x2C5C DI; 0x2C5D LD R1C, #0038h; 0x2C61 LD R24, #1408h; 0x2C65 LDB R22, 1405h; 0x2C6A LDB R23, [R24]+; 0x2C6D STB R23, [R1C]+; 0x2C70 DJNZ R22, L_2C6A; 0x2C73 SUB SP, #000Ah; 0x2C77 PUSH #0038h; 0x2C7A LDB R1D, 1406h; 0x2C7F LDB R1C, 1407h; 0x2C84 PUSH R1C; 0x2C86 LDBZE R1C, 1405h; 0x2C8B PUSH R1C; 0x2C8D LCALL S_20F1; 0x2C93 ADD SP, #0010h; 0x2C97 EI; 0x2CA2 CMPB R22, #01h; 0x2CA5 JNE L_2CD3; 0x2CA7 STB R1D, 1426h; 0x2CAC STB R1C, 1427h; 0x2CB1 LDB R1C, 1405h; 0x2CB6 STB R1C, 1425h; 0x2CD3 STB R27, 1426h; 0x2CD8 STB R26, 1427h; 0x2CDD SUB R26, R1C; 0x2CE0 STB R26, 1425h; 0x2CE5 STB R22, 1428h; 0x2CEA LDB R1C, #07h; 0x2CF2 LDB R1C, 4025h; 0x2CFC LD R78, #1429h; 0x2D00 SJMP L_2E81; byte at 0x4025 = F9h">disasm e2</span></p>
 <p>The exit 0x2CE5, which builds this reply, is shared with command 23 (jumps from 0x2E33 and 0x2E44).
 <span class="badge disasm" title="0x2E33 SJMP L_2CE5; 0x2E44 SJMP L_2CE5; 0x2CE5 STB R22, 1428h">disasm e3</span></p>
-<p><b>When it runs.</b> Through the handler table for the command byte 0C. In the simulator the handler is reached, but the
-simulated board cannot be programmed: the refusal blocks and the success block 0x2CA7-0x2CBC never ran.
-<span class="badge disasm" title="0x3F74: word 2C13h, entry 5 of the handler table; 0x4012 = 0Ch; coverage_run2_623.csv rows 2C2C-2C50 and 2CA7-2CD2: not executed, EPROM programming is not modelled">disasm e4</span></p>
+<p><b>When it runs.</b> Through the handler table for the command byte 0C. The status 1, 2 and 3 were each seen in the simulator, the
+status 1 with an assumed chip. <span class="badge sim" title="0x3F74: word 2C13h, entry 5 of the handler table; 0x4012 = 0Ch; tests/test_program_chip_slow.py">sim e4</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>target of an indirect jump</td></tr>
 <tr><td>Extent</td><td>2C13-2D01 (239 bytes, 68 instructions)</td></tr>
@@ -3100,7 +3103,8 @@ the byte at <a class="addr" href="cal-diagnosis.html#c-D009">0xD009</a> (171); b
 markers AA55h and 4D65h go to <a class="addr" href="../map/#/v/12E6">0x12E6</a> and <a class="addr" href="../map/#/v/12EA">0x12EA</a>, RCA bit 3 is set and the acknowledge is sent.
 <span class="badge disasm" title="0x2D28 LDB R1C, 1407h; 0x2D2D CMPB R1C, #FFh; 0x2D30 JNE L_2D34; 0x2D32 DECB R1C; 0x2D34 STB R1C, 12E8h; 0x2D39 STB R1C, 12E9h; 0x2D3E STB R1C, RCB; 0x2D41 LD R1C, #AA55h; 0x2D45 ST R1C, 12E6h; 0x2D4A LD R1C, #4D65h; 0x2D4E ST R1C, 12EAh; 0x2D53 ORB RCA, #08h; 0x2D56 SJMP ENTRY_29D7">disasm e2</span></p>
 <p>The stock switch byte is 5Fh: bit 2 is set. On the stock data the command is always refused, and the block
-0x2D18-0x2D57 never ran in the simulator. <span class="badge disasm" title="byte at 0xD00B = 5Fh; 0x2D18 LDB R1C, 0009h[R68]; 0x2D1D JBS R1C, 2, L_2D58; coverage_run2_623.csv row 2D18-2D57: not executed">disasm e3</span></p>
+0x2D18-0x2D57 never runs. With bit 2 cleared in a copy, and a warm engine at idle, the command was run: the value
+arrives in the three cells and the injection time moves by the amount of the rule below. <span class="badge sim" title="tests/test_tester_commands_slow.py, checks command_22_23_trim and command_22_stock">sim e6</span></p>
 <p>The byte is a mixture trim: the curve <a class="addr" href="cal-fuel-2.html#c-D74A">0xD74A</a> turns it into a value around 80h, and the distance of that value
 from 80h, divided by engine speed, is added to or taken from the injection time. RB6 bit 1 is the idle flag, so
 the command asks for a warm engine at idle. <span class="badge disasm" title="0x5AD3 LD R1A, #0024h; 0x5ADA SUBB R49, #80h; 0x5AEB DIVU R48, 14CCh; 0x5AFD ST R48, 1566h; 0xB212 LD R38, 1566h">disasm e5</span></p>
@@ -3158,7 +3162,9 @@ byte EBh) carries a zero byte, the value, and the number of free cells left in t
 one waiting in <a class="addr" href="../map/#/v/12E8">0x12E8</a> when the markers of command 22 are in place (<a class="addr" href="../map/#/v/12E6">0x12E6</a> = AA55h, <a class="addr" href="../map/#/v/12EA">0x12EA</a> = 4D65h, <a class="addr" href="../map/#/v/12E8">0x12E8</a>
 equal to <a class="addr" href="../map/#/v/12E9">0x12E9</a>); otherwise the newest entry of the list. <span class="badge disasm" title="0x2D5A CLRB RDF; 0x2D5C LDB R1C, 0009h[R68]; 0x2D61 JBS R1C, 2, L_2DB9; 0x2D64 SCALL S_2F38; 0x2D66 CMP R1E, 41DEh; 0x2D6B JNC L_2DB9; 0x2D6D STB R1C, 1427h; 0x2D72 LD R1C, 12E6h; 0x2D77 CMP R1C, #AA55h; 0x2D7B JNE L_2D94; 0x2D7D LD R1C, 12EAh; 0x2D82 CMP R1C, #4D65h; 0x2D86 JNE L_2D94; 0x2D88 LDB R1C, 12E8h; 0x2D8D CMPB R1C, 12E9h; 0x2D92 JE L_2D97; 0x2D94 LDB R1C, [R1E]; 0x2D97 STB R1C, 1426h; 0x2D9C STB ZERO_REG, 1425h; 0x2DA1 LDB R1C, #06h; 0x2DA9 LDB R1C, 4027h; 0x2DB3 LD R78, #1428h; 0x2DB7 SJMP L_2E81; 0x2DB9 LJMP L_2A04; byte at 0x4027 = EBh; word at 0x41DE = FE8Ch">disasm e1</span></p>
 <p>The stock switch byte is 5Fh: bit 2 is set. On the stock data the command is always refused, and the block
-0x2D64-0x2DB8 never ran in the simulator. <span class="badge disasm" title="byte at 0xD00B = 5Fh; 0x2D5C LDB R1C, 0009h[R68]; 0x2D61 JBS R1C, 2, L_2DB9; coverage_run2_623.csv row 2D64-2DB8: dead on this ROM, calibration switch">disasm e2</span></p>
+0x2D64-0x2DB8 cannot run. <span class="badge disasm" title="byte at 0xD00B = 5Fh; 0x2D5C LDB R1C, 0009h[R68]; 0x2D61 JBS R1C, 2, L_2DB9; coverage_run2_623.csv row 2D64-2DB8: dead on this ROM, calibration switch">disasm e2</span></p>
+<p>On a copy of the data with bit 2 clear and a value set by command 22 the simulated unit answered EBh, zero,
+that value and 31h, the number of free cells. The branch for no waiting value (0x2D94) did not run. <span class="badge sim" title="tests/test_tester_commands_slow.py, check command_22_23_trim (reply EBh 00h A0h 31h)">sim e4</span></p>
 <p><b>When it runs.</b> Through the handler table for the command byte 21. <span class="badge disasm" title="0x3F86: word 2D5Ah, entry 14 of the handler table; 0x401B = 21h">disasm e3</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>target of an indirect jump</td></tr>
@@ -3218,8 +3224,9 @@ Otherwise the value is put into R38 and <a class="addr" href="#r-20F1">0x20F1</a
 with the interrupts off. The reply is built at 0x2CE5 like that of command 0C: title byte F9h, the address
 and the status. <span class="badge disasm" title="0x2DBC CMP ZERO_REG, 14CCh; 0x2DC1 JE L_2DC6; 0x2DC3 LJMP L_2A04; 0x2DCE LDB R22, #06h; 0x2DD1 SCALL S_2F38; 0x2DD3 JE L_2E35; 0x2DD5 LDB R22, #05h; 0x2DD8 LDB R1C, 1405h; 0x2DDD DJNZ R1C, L_2E35; 0x2DE0 LD R1C, 12E6h; 0x2DE5 CMP R1C, #AA55h; 0x2DE9 JNE L_2E35; 0x2DEB LD R1C, 12EAh; 0x2DF0 CMP R1C, #4D65h; 0x2DF4 JNE L_2E35; 0x2DF6 LDB R1C, 12E8h; 0x2DFB CMPB R1C, 12E9h; 0x2E00 JNE L_2E35; 0x2E02 DI; 0x2E03 STB R1C, R38; 0x2E06 SUB SP, #000Ah; 0x2E0A PUSH #0038h; 0x2E0D ADD R1E, #0001h; 0x2E11 PUSH R1E; 0x2E13 PUSH #0001h; 0x2E16 LCALL S_20F1; 0x2E1C ADD SP, #0010h; 0x2E20 EI; 0x2E21 STB R27, 1426h; 0x2E26 STB R26, 1427h; 0x2E2B LDB R1C, #01h; 0x2E33 SJMP L_2CE5; 0x2E35 STB R1F, 1426h; 0x2E3A STB R1E, 1427h; 0x2E3F STB ZERO_REG, 1425h; 0x2E44 SJMP L_2CE5">disasm e1</span></p>
 <p>This handler does not test the switch byte <a class="addr" href="cal-lambda.html#c-D00B">0xD00B</a>. On the stock data it still cannot program, because the
-markers are set only by command 22, which the stock data refuses: the answer is the status 5. The block
-0x2DEB-0x2E34 never ran in the simulator. <span class="badge disasm" title="0x2D41 LD R1C, #AA55h; 0x2D45 ST R1C, 12E6h; 0x2D4E ST R1C, 12EAh; 0x2D18 LDB R1C, 0009h[R68]; 0x2D1D JBS R1C, 2, L_2D58; byte at 0xD00B = 5Fh; coverage_run2_623.csv row 2DEB-2E34: not executed">disasm e2</span></p>
+markers are set only by command 22, which the stock data refuses: the answer is the status 5. <span class="badge disasm" title="0x2D41 LD R1C, #AA55h; 0x2D45 ST R1C, 12E6h; 0x2D4E ST R1C, 12EAh; 0x2D18 LDB R1C, 0009h[R68]; 0x2D1D JBS R1C, 2, L_2D58; byte at 0xD00B = 5Fh">disasm e2</span></p>
+<p>With bit 2 of <a class="addr" href="cal-lambda.html#c-D00B">0xD00B</a> cleared in a copy and an assumed chip the whole sequence was run: command 22 at idle, engine
+off, command 23. The byte went to 0xFE8D and the answer was the status 1. <span class="badge sim" title="tests/test_tester_commands_slow.py, check command_22_23_trim">sim e4</span></p>
 <p><b>When it runs.</b> Through the handler table for the command byte 23. <span class="badge disasm" title="0x3F8A: word 2DBCh, entry 16 of the handler table; 0x401D = 23h">disasm e3</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>target of an indirect jump</td></tr>

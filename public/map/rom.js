@@ -101,6 +101,9 @@ function evalEquation(eq, x) {
 // ------------------------------------------------------------------ the 623 program
 function parseHexMap(o) { var r = {}; Object.keys(o || {}).forEach(function (k) { r[k] = parseInt(o[k], 16); }); return r; }
 
+// the software versions that have a page of their own (the version selector): 'Bosch HW/Bosch SW' -> name
+var PAGES = { '0261200413/1267357623': '623', '0261200413/1267358715': '715', '0261203506/1267357965': '965' };
+
 function identify(bytes) {
   var info = { size: bytes.length, ident: decodeIdent(bytes), descriptors: [], active: null, oem_update: null, checksum_ok: null };
   var w = walkDescriptors(bytes);
@@ -120,12 +123,17 @@ function analyse(bytes, ECU) {
   var id = info.ident;
   if (!id) { info.reason = 'no Bosch ident string found: this does not look like a Motronic ROM image of a supported size'; return info; }
   if (id.bosch_hw !== S.hw || id.bosch_sw !== S.sw) {
-    info.reason = 'version not supported yet (HW ' + id.bosch_hw + ', SW ' + id.bosch_sw + ', data ' + id.data_ver + '). Only the 623 program (HW ' + S.hw + ', SW ' + S.sw + ') can be shown for now.';
+    var own = PAGES[id.bosch_hw + '/' + id.bosch_sw];
+    if (own) {
+      info.reason = 'this is a ' + own + ' chip (data ' + id.data_ver + '); this page shows ' + (S.name || '623') + '. Choose ' + own + ' at the top, then load the file again.';
+      return info;
+    }
+    info.reason = 'version not supported yet (HW ' + id.bosch_hw + ', SW ' + id.bosch_sw + ', data ' + id.data_ver + '). Only the ' + (S.name || '623') + ' program (HW ' + S.hw + ', SW ' + S.sw + ') can be shown for now.';
     return info;
   }
-  if (bytes.length !== S.size) { info.reason = 'the file is ' + bytes.length + ' bytes; the 623 image is ' + S.size + ' bytes'; return info; }
+  if (bytes.length !== S.size) { info.reason = 'the file is ' + bytes.length + ' bytes; the ' + (S.name || '623') + ' image is ' + S.size + ' bytes'; return info; }
   if (info.active === null) { info.reason = 'no descriptor found in this image, so the active map area cannot be located'; return info; }
-  if (le16(bytes, 0x40AC) !== parseInt(S.cal_start, 16)) { info.reason = 'the calibration start (' + hex(le16(bytes, 0x40AC)) + ') differs from the 623 image (' + S.cal_start + ')'; return info; }
+  if (le16(bytes, 0x40AC) !== parseInt(S.cal_start, 16)) { info.reason = 'the calibration start (' + hex(le16(bytes, 0x40AC)) + ') differs from the ' + (S.name || '623') + ' image (' + S.cal_start + ')'; return info; }
   info.supported = true;
   info.program_same = fnv32(bytes, S.program_len) === parseInt(S.program_fnv, 16);
   try { info.result = decode(bytes, ECU, info.descriptors[info.active]); }
@@ -143,6 +151,7 @@ function axis(b, a, S, tmpl) {
   var ax = { desc: key, count: n, bytes: bs, raw: vals, addr: hex(a), label: (tmpl && tmpl.desc === key) ? tmpl.label : 'RAM ' + key,
     scaled: sc && sc.equation ? vals.map(function (v) { return evalEquation(sc.equation, v); }) : null,
     units: sc ? sc.units : null, scale_eq: sc ? sc.equation : null, scale_status: sc ? sc.status : null, scale_sources: sc ? sc.sources : null, scale_scope: sc ? sc.scope : null };
+  if (tmpl && tmpl.desc === key && tmpl.cell) ax.cell = tmpl.cell;   // the cell that is handed over in this register
   return ax;
 }
 

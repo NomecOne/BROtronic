@@ -8,6 +8,8 @@ nav.tabs a{padding:2px 8px;color:#1f3a5f;text-decoration:none;border:1px solid #
 h1{font-size:1.8em}h2{margin-top:1.8em;border-bottom:1px solid #ccc}code,pre{font:13px/1.4 Consolas,monospace;background:#f0f0ea}pre{padding:.6em;overflow-x:auto}
 table{border-collapse:collapse;margin:1em 0;font:14px/1.35 system-ui,sans-serif}td,th{border:1px solid #bbb;padding:3px 7px;vertical-align:top;text-align:left}th{background:#e8e8e0}
 thead{display:table-header-group}figure{margin:1em 0;break-inside:avoid}figure svg{max-width:100%;height:auto}
+table.other-sw{border:2px solid #8a7a4a;background:#fffdf4}table.other-sw th{background:#efe6c8}table.other-sw thead tr:first-child th{font-size:1.05em}table.other-sw span:not(.badge){display:block;padding-left:.8em;text-indent:-.8em}table.other-sw tr+tr th{width:24%}table.other-sw tr+tr th:first-child{width:28%}
+@media screen and (max-width:600px){table.other-sw,.rd-flow table.other-sw{font-size:12px}table.other-sw td,table.other-sw th{padding:2px 4px}table.other-sw span:not(.badge){padding-left:.5em;text-indent:-.5em}table.other-sw tr+tr th{width:27%}table.other-sw tr+tr th:first-child{width:19%}}
 a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-ui,sans-serif;border-radius:3px;padding:0 5px;white-space:nowrap;cursor:help;border:1px solid}
 .badge.car{background:#d6f0d6;border-color:#2e7d32}.badge.sim{background:#d6e6f8;border-color:#1565c0}.badge.disasm{background:#fdf1c7;border-color:#b58900}.badge.unproven{background:#f6d5d5;border-color:#b3261e}
 .foot{margin-top:3em;border-top:1px solid #ccc;font:13px system-ui,sans-serif;color:#555}.stub-note{background:#fff3cd;border:1px solid #e0c36a;padding:.6em 1em}
@@ -101,7 +103,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="prog-4000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 28 December 2026, revision 9. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="prog-4000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 28 December 2026, revision 10. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -139,9 +141,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="cal-ignition-3.html">Calibration reference: ignition and dwell (part 3 of 3)</a>
 <a href="cal-knock.html">Calibration reference: knock control (part 1 of 2)</a>
 <a href="cal-knock-2.html">Calibration reference: knock control (part 2 of 2)</a>
-<a href="cal-idle.html">Calibration reference: idle (part 1 of 3)</a>
-<a href="cal-idle-2.html">Calibration reference: idle (part 2 of 3)</a>
-<a href="cal-idle-3.html">Calibration reference: idle (part 3 of 3)</a>
+<a href="cal-idle.html">Calibration reference: idle (part 1 of 2)</a>
+<a href="cal-idle-2.html">Calibration reference: idle (part 2 of 2)</a>
 <a href="cal-vanos.html">Calibration reference: VANOS</a>
 <a href="cal-limits.html">Calibration reference: limits</a>
 <a href="cal-diagnosis.html">Calibration reference: diagnosis and fault memory (part 1 of 4)</a>
@@ -230,7 +231,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a href="#r-4178">4178</a></td><td>routine</td><td>int_timer1_overflow</td><td>sched</td><td>4</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 <tr><td><a href="#r-417C">417C</a></td><td>routine</td><td>int_ad_done</td><td>sched</td><td>4</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 <tr><td><a href="#r-4180">4180</a></td><td>routine</td><td>int_hsi_data</td><td>sched</td><td>4</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
-<tr><td><a href="#r-4184">4184</a></td><td>routine</td><td>int_hso</td><td>sched</td><td>4</td><td><span class="badge unproven">unproven</span></td></tr>
+<tr><td><a href="#r-4184">4184</a></td><td>routine</td><td>int_hso</td><td>sched</td><td>4</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 <tr><td><a href="#r-4188">4188</a></td><td>routine</td><td>int_hsi0</td><td>sched</td><td>4</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 <tr><td><a href="#r-418C">418C</a></td><td>routine</td><td>int_software_timer</td><td>sched</td><td>4</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 <tr><td><a href="#r-4190">4190</a></td><td>routine</td><td>int_serial</td><td>comms</td><td>4</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
@@ -584,7 +585,7 @@ block is examined, so ten blocks are examined before the counter reaches zero an
 <tr><td>Level of the type</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
 <tr><td>Level of the extent</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
 <tr><td>Extent comes from</td><td>one byte (LDB)</td></tr>
-<tr><td>Explained in</td><td><a href="02-memory-layout-table-index.html#drill-down">2. Memory layout and the table index</a>, <a href="14-checksums-eprom.html#differences-found-against-earlier-notes">14. Checksums and EPROM handling</a></td></tr>
+<tr><td>Explained in</td><td><a href="02-memory-layout-table-index.html#drill-down">2. Memory layout and the table index</a>, <a href="14-checksums-eprom.html#finding-the-descriptor-the-walk">14. Checksums and EPROM handling</a></td></tr>
 </tbody></table>
 <h4>Instructions that name it</h4>
 <table><thead><tr><th>Routine</th><th>Site</th><th>Instruction</th><th>What it does with the address</th></tr></thead><tbody>
@@ -1766,17 +1767,17 @@ second is a long jump to <a class="addr" href="prog-a000.html#r-A88E">0xA88E</a>
 </section>
 <section class="entry" id="r-4184">
 <h3>4184 int_hso <a class="tocode" href="code.html#a-4184">full code</a></h3>
-<p>Recorded, not proven: High-speed-output interrupt. Entry of the big crank/injection/spark scheduling code; reads which output pins changed and branches on that. <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
+<p>High-speed-output interrupt. Entry of the big crank/injection/spark scheduling code; reads which output pins changed and branches on that. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Two instructions: the first saves the flag word, which holds the interrupt mask, on the stack and clears it; the
-second is a long jump to <a class="addr" href="prog-a000.html#r-A640">0xA640</a>. <span class="badge unproven" title="0x4184 PUSHF; 0x4185 LJMP L_A640">unproven e1</span></p>
+second is a long jump to <a class="addr" href="prog-a000.html#r-A640">0xA640</a>. <span class="badge disasm" title="0x4184 PUSHF; 0x4185 LJMP L_A640">disasm e1</span></p>
 <p><b>When it runs.</b> Entered by the CPU through the vector word at 0x2006, the fourth of the eight words of the table <a class="addr" href="prog-2000.html#d-2000">0x2000</a>.
-<span class="badge unproven" title="0x2006: word 4184h">unproven e2</span></p>
-<p>The code behind it enters the ignition event code <a class="addr" href="prog-3000.html#r-3E50">0x3E50</a> through the slots <a class="addr" href="atlas.html#a-4145">0x4145</a> and <a class="addr" href="prog-2000.html#r-209D">0x209D</a>. <span class="badge unproven" title="0xA649 JBC RA1, 0, L_A654; 0xA651 LJMP L_4145">unproven e3</span></p>
+<span class="badge disasm" title="0x2006: word 4184h">disasm e2</span></p>
+<p>The code behind it enters the ignition event code <a class="addr" href="prog-3000.html#r-3E50">0x3E50</a> through the slots <a class="addr" href="atlas.html#a-4145">0x4145</a> and <a class="addr" href="prog-2000.html#r-209D">0x209D</a>. <span class="badge disasm" title="0xA649 JBC RA1, 0, L_A654; 0xA651 LJMP L_4145">disasm e3</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>interrupt entry</td></tr>
 <tr><td>Extent</td><td>4184-4187 (4 bytes, 2 instructions)</td></tr>
 <tr><td>System</td><td>sched</td></tr>
-<tr><td>Level of the description</td><td><span class="badge unproven">unproven</span> as recorded in the annotations</td></tr>
+<tr><td>Level of the description</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
 <tr><td>Evidence</td><td>listing 4184-4187, 2000, A640-A66A. instructions pinned by a test: A643 LDB R9E, IOS0</td></tr>
 <tr><td>Explained in</td><td><a href="02-memory-layout-table-index.html#drill-down">2. Memory layout and the table index</a></td></tr>
 <tr><td>Branches and ends</td><td>0 conditional branches; no return or reset instruction of its own (it leaves by the jumps listed below)</td></tr>
@@ -1793,7 +1794,7 @@ second is a long jump to <a class="addr" href="prog-a000.html#r-A640">0xA640</a>
 <h4>Data</h4>
 <p>No operand of this routine names a register, a memory cell or a calibration item.</p>
 <h4>Unknown</h4>
-<ul><li>The description is recorded as unproven.</li><li>Which event of the CPU belongs to this vector is unknown from the ROM: the order of the eight vectors is a property of the chip, taken from its handbook. The level of this entry is unknown in the records: the description of the handler behind the slot is recorded as unproven, so the statements here carry that level although the two instructions are quoted. Car check H01.</li></ul>
+<ul><li>Which event of the CPU belongs to this vector is unknown from the ROM: the order of the eight vectors is a property of the chip, taken from its handbook. Car check H01.</li></ul>
 </section>
 <section class="entry" id="r-4188">
 <h3>4188 int_hsi0 <a class="tocode" href="code.html#a-4188">full code</a></h3>
@@ -3016,8 +3017,8 @@ check after a reset: the marker words do not all read CCCCh and the four cells 4
 <p>1 operand(s) go through a pointer register; the cells they reach are not derived here.</p>
 <h4>Never run in the simulator</h4>
 <table><thead><tr><th>Block</th><th>Bytes</th><th>Why</th><th>Condition read from the listing</th><th>Level</th></tr></thead><tbody>
-<tr><td>466C-4700</td><td>149</td><td>runs only when the control unit fails one of its own checks</td><td>runs when (R1C != [1414] (3686)); or (R1C != [16E4] (3690)); or (R1C != [17C2] (369A)); or (R1C != [17F6] (36A4))</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
-<tr><td>4701-476A</td><td>106</td><td>runs only when the control unit fails one of its own checks</td><td>runs when (R1C != [1414] (3686)); or (R1C != [16E4] (3690)); or (R1C != [17C2] (369A)); or (R1C != [17F6] (36A4))</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>466C-4700</td><td>149</td><td>runs only at a start from blank RAM (the memory supply was off), a normal state</td><td>runs when (R1C != [1414] (3686)); or (R1C != [16E4] (3690)); or (R1C != [17C2] (369A)); or (R1C != [17F6] (36A4))</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
+<tr><td>4701-476A</td><td>106</td><td>runs only at a start from blank RAM (the memory supply was off), a normal state</td><td>runs when (R1C != [1414] (3686)); or (R1C != [16E4] (3690)); or (R1C != [17C2] (369A)); or (R1C != [17F6] (36A4))</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
 <ul><li>Cells reached through a pointer register (1 operands): not derived.</li></ul>
@@ -3156,7 +3157,7 @@ ignition off and on again, which rests on an assumed model of the supply. The fo
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
 <tr><td><a class="addr" href="cal-fuel.html#c-D010">D010</a></td><td>calibration</td><td>Air-mass reset value (constant)</td><td>read, word</td><td>4961</td></tr>
 <tr><td><a class="addr" href="cal-lambda.html#c-D038">D038</a></td><td>calibration</td><td>Lambda integrator neutral value (1.0) (constant)</td><td>read, word</td><td>4CB8</td></tr>
-<tr><td><a class="addr" href="cal-lambda.html#c-D03A">D03A</a></td><td>calibration</td><td>After-start timer 127C (reload) (constant); time: (24000 + 1) x 10 ms = 240.01 s (4 min)</td><td>read, word</td><td>4C79</td></tr>
+<tr><td><a class="addr" href="cal-lambda.html#c-D03A">D03A</a></td><td>calibration</td><td>After-start timer, start value (constant); time: (24000 + 1) x 10 ms = 240.01 s (4 min)</td><td>read, word</td><td>4C79</td></tr>
 <tr><td><a class="addr" href="cal-start.html#c-D058">D058</a></td><td>calibration</td><td>Start load scalar (constant)</td><td>read, byte</td><td>498E</td></tr>
 <tr><td><a class="addr" href="cal-diagnosis.html#c-D075">D075</a></td><td>calibration</td><td>Cam signal fault delay (constant); time: (0 + 1) x 10 ms = 10 ms</td><td>read, byte</td><td>4A39</td></tr>
 <tr><td><a class="addr" href="cal-limits.html#c-D076">D076</a></td><td>calibration</td><td>Overrun entry offset, decay interval (constant); time: 200 x 40 ms = 8 s</td><td>read, byte</td><td>49CC 4AD8</td></tr>
@@ -3614,7 +3615,7 @@ listing has no instruction that clears it, so on this ROM the call changes nothi
 <tr><td>System</td><td>lambda</td></tr>
 <tr><td>Level of the description</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
 <tr><td>Evidence</td><td>listing 4F04-4F07, 4A16, 4C9F-4CEC, 8555-855F, 8AA1-8AAC. instructions pinned by a test: 4F04 ORB RE2, #40h</td></tr>
-<tr><td>Explained in</td><td><a href="01-hardware-cpu.html#drill-down">1. Hardware and CPU</a></td></tr>
+<tr><td>Explained in</td><td><a href="01-hardware-cpu.html#drill-down">1. Hardware and CPU</a>, <a href="12-diagnosis-fault-memory.html#evidence">12. Diagnosis and fault memory</a></td></tr>
 <tr><td>Branches and ends</td><td>0 conditional branches; RET at 4F07</td></tr>
 <tr><td>Simulator</td><td>every byte ran in at least one of the 45 simulator runs behind the code close-out</td></tr>
 </tbody></table>
@@ -3674,7 +3675,7 @@ with the engine stopped, which rests on an assumed model of the supply; the bloc
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-limits.html#c-D01D">D01D</a></td><td>calibration</td><td>PORT2.4-low pass limit (constant); time: (24 + 1) x 250 ms = 6.25 s</td><td>read, byte</td><td>4F7D</td></tr>
+<tr><td><a class="addr" href="cal-limits.html#c-D01D">D01D</a></td><td>calibration</td><td>Longest wait while input PORT2.4 is low (constant); time: (24 + 1) x 250 ms = 6.25 s</td><td>read, byte</td><td>4F7D</td></tr>
 <tr><td><a class="addr" href="cal-fuel.html#c-D538">D538</a></td><td>calibration</td><td>RCF step by coolant (array); time: value / 256 of the gap per 250 ms; about two thirds of the way in 256 / value x 250 ms = 12.8 s (5), 9.143 s (7)</td><td>read, byte, start of a table indexed through a register that holds the calibration base</td><td>4F52</td></tr>
 <tr><td><a class="addr" href="cal-fuel-3.html#c-D947">D947</a></td><td>table lookup</td><td>table 43 of the index</td><td>looked up</td><td>4F28</td></tr>
 <tr><td><a class="addr" href="../map/#/v/12EC">12EC</a></td><td>RAM</td><td>maf_multiplier</td><td>written, word</td><td>4F8D</td></tr>

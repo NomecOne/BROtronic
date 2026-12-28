@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/definition.schema.json",
   "format": "brotronic-definition",
-  "format_version": "0.3",
+  "format_version": "0.4",
   "generated_by": "tools/export_definitions.py; values read from the reference image (SHA-1 b7ae88a5...)",
   "version": {
     "id": "413-623",
@@ -58,7 +58,7 @@
         "max_steps_pointer": "0x40B6",
         "max_steps": 11,
         "window": {"start": "0xFD74", "end": "0xFE23"},
-        "rule": "start = [0x40B4] - 0x0F = 0xFE24; step down 16 bytes at a time, at most [0x40B6] = 11 times; the first all-FF block ends the walk and the block just above it is the active descriptor. No FF block: the ECU resets."
+        "rule": "start = [0x40B4] - 0x0F = 0xFE24; step down 16 bytes at a time; at most 10 blocks are compared ([0x40B6] = 11 is decremented first; pass 11 resets); the first all-FF block ends the walk and the block just above it is the active descriptor. No FF block: the ECU resets."
       },
       "word_endian": "be",
       "word_order": ["R68", "R6A", "R6C", "R6E", "END"],
@@ -580,6 +580,20 @@
         }
       ]
     },
+    "temperature_diff_c": {
+      "equation": "x * 0.75",
+      "inverse": "x / 0.75",
+      "units": "C (difference)",
+      "decimals": 2,
+      "description": "Difference between two temperatures in counts of the coolant cell RD7 or the intake-air cell RD3: the step of the formula of temperature_c (0.75 C per count) without its zero point. Unproven like that formula: the car points of temperature_c are single temperatures, no difference was measured.",
+      "proof": {
+        "level": "unproven",
+        "evidence": [
+          {"source": "ASM", "ref": "0x8341, 0x8A27", "note": "ADDB of the value to a coolant threshold before the compare with RD7"},
+          {"source": "TMP", "ref": "Result, (b), (c), What is not proven"}
+        ]
+      }
+    },
     "throttle_adc_counts": {
       "equation": "x",
       "units": "ADC counts above the learned closed-throttle count",
@@ -773,10 +787,15 @@
       "description": "Not the intake-air or coolant cell on 623: those are D3 and D7. The listing writes D4 only at 0x5BDB (LDB RD4,152Dh) and 0x4AC3 (STB ZERO_REG,RD4). 0x152D is the high byte of the copy of the 10 ms tick counter R7C (0x500F-0x5018), so one count is 256 x 10 ms = 2.56 s; it stops above 240 (0x5BE0). Indirect writes are not ruled out by a text search.",
       "scaling": "raw_byte",
       "proof": {
-        "level": "unproven",
+        "level": "disasm-confirmed",
         "evidence": [
           {"source": "ASM", "ref": "0x5BDB, 0x4AC3", "note": "LDB RD4,152Dh ; STB ZERO_REG,RD4"},
-          {"source": "TF", "ref": "section 2", "note": "disputed: IAT (forum posts on the 404 unit) or coolant (a forum post on the 744 unit)"}
+          {"source": "ASM", "ref": "0x500F-0x5018, 0xA59A-0xA5A1", "note": "152C:152D = copy of R7C; INC R7C every 5000 TIMER1 counts"},
+          {
+            "source": "TF",
+            "ref": "section 2",
+            "note": "readings the listing refutes: IAT (forum posts on the 404 unit) or coolant (a forum post on the 744 unit)"
+          }
         ]
       }
     },
@@ -916,7 +935,7 @@
     },
     {
       "id": "inj_phase_start_cold",
-      "name": "Map 2 data (6 bytes, header D5A4)",
+      "name": "Injection phase, start and cold",
       "kind": "2d",
       "index": {"number": 2, "entry_address": "0xE682", "offset": "0x0004"},
       "pointer": "0xD5A4",
@@ -1020,7 +1039,7 @@
     },
     {
       "id": "inj_phase_pt_ret",
-      "name": "Map 4 data (8x8, header D5D2)",
+      "name": "Injection phase, part load, retarded",
       "kind": "3d",
       "index": {"number": 4, "entry_address": "0xE686", "offset": "0x0008"},
       "pointer": "0xD5D2",
@@ -1089,7 +1108,7 @@
     },
     {
       "id": "inj_phase_pt_adv",
-      "name": "Map 5 data (8x8, header D626)",
+      "name": "Injection phase, part load, advanced",
       "kind": "3d",
       "index": {"number": 5, "entry_address": "0xE688", "offset": "0x000A"},
       "pointer": "0xD626",
@@ -1158,7 +1177,7 @@
     },
     {
       "id": "inj_phase_wot_state_a",
-      "name": "Map 6 data (16x1, header D67A)",
+      "name": "Injection phase, full load, state A (retarded)",
       "kind": "2d",
       "index": {"number": 6, "entry_address": "0xE68A", "offset": "0x000C"},
       "pointer": "0xD67A",
@@ -1209,7 +1228,7 @@
     },
     {
       "id": "inj_phase_wot_state_b",
-      "name": "Map 7 data (16x1, header D69C)",
+      "name": "Injection phase, full load, state B (advanced)",
       "kind": "2d",
       "index": {"number": 7, "entry_address": "0xE68C", "offset": "0x000E"},
       "pointer": "0xD69C",
@@ -1260,7 +1279,7 @@
     },
     {
       "id": "inj_phase_coolant_offset",
-      "name": "Map 8 data (6x1, header D6BE, input RD7 coolant cell)",
+      "name": "Injection phase, coolant offset",
       "kind": "2d",
       "index": {"number": 8, "entry_address": "0xE68E", "offset": "0x0010"},
       "pointer": "0xD6BE",
@@ -1358,7 +1377,7 @@
     },
     {
       "id": "end_of_start_speed_by_coolant",
-      "name": "Map 10 (header D6D6, axis D6D8 by coolant RD7 23 51 104 171)",
+      "name": "End of start, speed by coolant",
       "kind": "2d",
       "index": {"number": 10, "entry_address": "0xE692", "offset": "0x0014"},
       "pointer": "0xD6D6",
@@ -1407,7 +1426,7 @@
     },
     {
       "id": "first_firing_speed_by_coolant",
-      "name": "Map 11 (header D6E0, axis D6E2 by coolant RD7 50 104)",
+      "name": "First-firing speed by coolant",
       "kind": "2d",
       "index": {"number": 11, "entry_address": "0xE694", "offset": "0x0016"},
       "pointer": "0xD6E0",
@@ -1456,7 +1475,7 @@
     },
     {
       "id": "vanos_adv_load_min",
-      "name": "Load threshold (RD5 units, 0.05 ms per count) by rpm",
+      "name": "VANOS, load limit by engine speed, entry into the advanced state",
       "kind": "2d",
       "index": {"number": 12, "entry_address": "0xE696", "offset": "0x0018"},
       "pointer": "0xD6E6",
@@ -1511,7 +1530,7 @@
     },
     {
       "id": "vanos_ret_load_max",
-      "name": "Load threshold (RD5 units, x*0.05 ms) by rpm",
+      "name": "VANOS, load limit by engine speed, exit from the advanced state",
       "kind": "2d",
       "index": {"number": 13, "entry_address": "0xE698", "offset": "0x001A"},
       "pointer": "0xD6F8",
@@ -2273,7 +2292,7 @@
           ]
         }
       },
-      "notes": "Scaling fuel_factor_128 (shown by the code): map 26 enters the start product through S_60D4 on D06A x 2^-14, i.e. as value / 128 (reference row M087). Code: 0x5D60 LD R1A, #0034h; 0x5D67 LDB R1F, 0068h[R68]; 0x5D6E SCALL S_60D4. Rows of the reference definition: M087: verdict partly; address shown in the simulator; dimensions and axis shown by the code; scaling confirmed on the car; name shown by the code; later reading: dimensions shown in the simulator."
+      "notes": "Scaling fuel_factor_128 (shown by the code): map 26 enters the start product through S_60D4 on D06A x 2^-14, i.e. as value / 128 (reference row M087). Code: 0x5D60 LD R1A, #0034h; 0x5D67 LDB R1F, 0068h[R68]; 0x5D6E SCALL S_60D4. Rows of the reference definition: M087: verdict partly; address shown in the simulator; dimensions and axis shown by the code; scaling confirmed on the car; name shown by the code; later reading: dimensions shown in the simulator. The scaling meant there is that of the table values (value / 128 as a factor of the injection product; every stock value is 128, so the recording shows the factor 1 only), not that of the temperature axis: the degree formula is unproven as a whole."
     },
     {
       "id": "warmup_corr_a_factor",
@@ -2322,7 +2341,7 @@
           ]
         }
       },
-      "notes": "Rows of the reference definition: M088: verdict identified; address confirmed on the car; axis shown by the code; scaling and name confirmed on the car."
+      "notes": "Rows of the reference definition: M088: verdict identified; address confirmed on the car; axis shown by the code; scaling and name confirmed on the car. The scaling meant there is that of the table values (value / 128 as an enrichment, weighted by map 29; the recordings at 3440 and 6200 rpm fit it), not that of the temperature axis: the degree formula is unproven as a whole."
     },
     {
       "id": "warmup_corr_b_factor",
@@ -2891,7 +2910,7 @@
     },
     {
       "id": "idle_warmup_weight_above_target",
-      "name": "Idle warm-up weight on map 35, speed above target",
+      "name": "Idle warm-up weight above target",
       "kind": "2d",
       "index": {"number": 38, "entry_address": "0xE6CA", "offset": "0x004C"},
       "pointer": "0xD90D",
@@ -2991,7 +3010,7 @@
     },
     {
       "id": "filter_rate_cold",
-      "name": "Filter rate cold",
+      "name": "Idle air base position, filter rate after a start",
       "kind": "2d",
       "index": {"number": 40, "entry_address": "0xE6CE", "offset": "0x0050"},
       "pointer": "0xD925",
@@ -3039,7 +3058,7 @@
     },
     {
       "id": "filter_rate_fall",
-      "name": "Filter rate fall",
+      "name": "Idle air base position, filter rate when falling",
       "kind": "2d",
       "index": {"number": 41, "entry_address": "0xE6D0", "offset": "0x0052"},
       "pointer": "0xD931",
@@ -3134,7 +3153,7 @@
     },
     {
       "id": "hot_soak_air_target_by_coolant",
-      "name": "Map 43 (header 0xD947, coolant RD7, 4 cells, stock 74 82 100 113)",
+      "name": "Hot-soak air target by coolant",
       "kind": "2d",
       "index": {"number": 43, "entry_address": "0xE6D4", "offset": "0x0056"},
       "pointer": "0xD947",
@@ -3184,7 +3203,7 @@
     },
     {
       "id": "hot_soak_decay_by_airmass",
-      "name": "Map 44 (header 0xD951, axis RCE = R8A/16, stock 255 254 250 243)",
+      "name": "Hot-soak decay by air mass",
       "kind": "2d",
       "index": {"number": 44, "entry_address": "0xE6D6", "offset": "0x0058"},
       "pointer": "0xD951",
@@ -3233,7 +3252,7 @@
     },
     {
       "id": "hot_soak_decay_scale_by_rcf",
-      "name": "Map 45 (header 0xD95B, axis RCF, 3 cells stock 26 18 15)",
+      "name": "Hot-soak decay scale by RCF",
       "kind": "2d",
       "index": {"number": 45, "entry_address": "0xE6D8", "offset": "0x005A"},
       "pointer": "0xD95B",
@@ -4983,7 +5002,7 @@
     },
     {
       "id": "wot_spark_vanos_ret",
-      "name": "Map 0x9A",
+      "name": "Full-load base spark, VANOS retarded state",
       "kind": "3d",
       "index": {"number": 77, "entry_address": "0xE718", "offset": "0x009A"},
       "pointer": "0xDD0D",
@@ -5059,7 +5078,7 @@
     },
     {
       "id": "wot_spark_vanos_adv",
-      "name": "Map 0x9C",
+      "name": "Full-load base spark, VANOS advanced state",
       "kind": "3d",
       "index": {"number": 78, "entry_address": "0xE71A", "offset": "0x009C"},
       "pointer": "0xDD87",
@@ -5386,7 +5405,7 @@
     },
     {
       "id": "pt_spark_vanos_ret",
-      "name": "Map 0xA8",
+      "name": "Part-load base spark, VANOS retarded state",
       "kind": "3d",
       "index": {"number": 84, "entry_address": "0xE726", "offset": "0x00A8"},
       "pointer": "0xDE6B",
@@ -5464,7 +5483,7 @@
     },
     {
       "id": "pt_spark_vanos_adv",
-      "name": "Map 0xAA",
+      "name": "Part-load base spark, VANOS advanced state",
       "kind": "3d",
       "index": {"number": 85, "entry_address": "0xE728", "offset": "0x00AA"},
       "pointer": "0xDF4B",
@@ -5585,7 +5604,7 @@
     },
     {
       "id": "knock_prevention_iat_clt",
-      "name": "Knock prevention intake air coolant",
+      "name": "Safe knock retard, first factor (coolant, intake air)",
       "kind": "3d",
       "index": {"number": 87, "entry_address": "0xE72C", "offset": "0x00AE"},
       "pointer": "0xE039",
@@ -5621,7 +5640,7 @@
         "order": "first_axis_major",
         "stock_raw": "17 19 1B 1D 18 1A 1C 1E 19 1B 1D 1F"
       },
-      "description": "Extra anti-knock trim looked up by intake air and coolant temperature (retards spark and adds fuel; 0 normally). Multiplied with E050.",
+      "description": "First factor of the safe knock retard, looked up on the coolant count (RD7) and the intake-air count (RD3). It is multiplied by the value of 0xE050, or of 0xE0A1 while bit 0 of RB6 is set; the high byte of the product is 0x1874, the retard that every slot gets while the knock signal cannot be used (0xA013).",
       "system": "knock",
       "category": "Knock",
       "scaling": "raw_byte",
@@ -5640,14 +5659,16 @@
           ]
         },
         "meaning": {
-          "level": "unproven",
+          "level": "disasm-confirmed",
           "evidence": [
-            {"source": "TF", "ref": "§4"},
+            {"source": "ASM", "ref": "6C47-6C67"},
+            {"source": "ASM", "ref": "A013-A018"},
+            {"source": "SYM", "ref": "maps 0xE039", "note": "our proof notes, reference row M146"},
             {"source": "MT", "ref": "M146", "note": "verdict identified"}
           ]
         }
       },
-      "notes": "Rows of the reference definition: M146: verdict identified; address shown in the simulator; size and dimensions shown by the code; axis shown in the simulator; scaling confirmed on the car; name shown by the code."
+      "notes": "Rows of the reference definition: M146: verdict identified; address shown in the simulator; size and dimensions shown by the code; axis shown in the simulator; scaling confirmed on the car; name shown by the code. The scaling meant there is that of the table values (value x map 88 or 89 / 256 as the safety retard; the recordings cover one value of this table, the first (23)), not that of the temperature axis: the degree formula is unproven as a whole."
     },
     {
       "id": "knock_safety_retard_rpm_load",
@@ -5969,7 +5990,7 @@
     },
     {
       "id": "purge_command_map",
-      "name": "Map (header 0xE17A)",
+      "name": "Purge command by engine speed and load",
       "kind": "3d",
       "index": {"number": 93, "entry_address": "0xE738", "offset": "0x00BA"},
       "pointer": "0xE17A",
@@ -6533,7 +6554,7 @@
     },
     {
       "id": "lambda_cl_load_ceiling_by_rpm",
-      "name": "Lambda cl load ceiling by rpm",
+      "name": "Lambda closed loop, load ceiling by engine speed",
       "kind": "2d",
       "index": {"number": 103, "entry_address": "0xE74C", "offset": "0x00CE"},
       "pointer": "0xE35C",
@@ -6582,7 +6603,7 @@
     },
     {
       "id": "speed_soft_stage_load_map",
-      "name": "Map 104",
+      "name": "Speed limiter, load limit of the soft stage by engine speed",
       "kind": "2d",
       "index": {"number": 104, "entry_address": "0xE74E", "offset": "0x00D0"},
       "pointer": "0xE36A",
@@ -6682,7 +6703,7 @@
     },
     {
       "id": "ra4_1_load_threshold_map",
-      "name": "RA4 1 load threshold map",
+      "name": "Load limit for switching an output, by engine speed (document-level name: oxygen-sensor heater)",
       "kind": "2d",
       "index": {"number": 106, "entry_address": "0xE752", "offset": "0x00D4"},
       "pointer": "0xE382",
@@ -6795,7 +6816,7 @@
         }
       ],
       "data": {"address": "0xE3A2", "element": "u8", "rows": 6, "cols": 1, "size_bytes": 6, "stock_raw": "00 00 00 00 00 00"},
-      "description": "Duration of phase 2 of the timed cold-start output sequence, by coolant (map 108, 6 x 1, header E39A, data E3A2 = 00 x 6). Axis RD7 71 / 72 / 108 / 109 / 129 / 131. Zero at every point = sequence off: RBC.4 is never set on stock 623. Time: (value x 256 + 1) x 10 ms = 10 ms (0). Counted by the 10 ms tick (R7C) at 0x582F (the value is the high byte of the timer 0x158C; the count has to be passed by one tick).",
+      "description": "Duration of phase 2 of the timed cold-start output sequence, by coolant (map 108, 6 x 1, header E39A, data E3A2 = 00 x 6). Axis RD7 71 / 72 / 108 / 109 / 129 / 131. Zero at every point = sequence off: RBC.4 is never set on stock 623. Time: (value x 256 + 1) x 10 ms = no time, the sequence is off (0x587D) (0). Counted by the 10 ms tick (R7C) at 0x582F (the value is the high byte of the timer 0x158C; the count has to be passed by one tick).",
       "system": "fuel",
       "category": "Fuel",
       "scaling": "raw_byte",
@@ -6917,7 +6938,7 @@
     },
     {
       "id": "idle_valve_base",
-      "name": "Target of the filtered word 0x157C by engine speed and coolant count",
+      "name": "Idle air base position, target by engine speed and coolant",
       "kind": "3d",
       "index": {"number": 111, "entry_address": "0xE75C", "offset": "0x00DE"},
       "pointer": "0xE3BC",
@@ -7370,7 +7391,7 @@
     },
     {
       "id": "idle_target_fall_factor",
-      "name": "Idle target fall factor by coolant (RD7, 4 points, header 0xE472)",
+      "name": "Idle target fall factor by coolant",
       "kind": "2d",
       "index": {"number": 120, "entry_address": "0xE76E", "offset": "0x00F0"},
       "pointer": "0xE472",
@@ -7470,7 +7491,7 @@
     },
     {
       "id": "idle_target_at",
-      "name": "Idle target speed, RBA.2 set, input R9C.4 clear (document-level name: A/T in D or R)",
+      "name": "Idle target speed, automatic in drive, input R9C.4 clear (gearbox state known from documents only)",
       "kind": "2d",
       "index": {"number": 122, "entry_address": "0xE772", "offset": "0x00F4"},
       "pointer": "0xE486",
@@ -7523,7 +7544,7 @@
     },
     {
       "id": "idle_target_at_ac",
-      "name": "Idle target speed, RBA.2 set, input R9C.4 set (document-level name: A/T in D or R)",
+      "name": "Idle target speed, automatic in drive, input R9C.4 set (gearbox state known from documents only)",
       "kind": "2d",
       "index": {"number": 123, "entry_address": "0xE774", "offset": "0x00F6"},
       "pointer": "0xE490",
@@ -7626,7 +7647,7 @@
     },
     {
       "id": "idle_target_mt",
-      "name": "Idle target speed, RBA.2 clear (document-level name: manual, or A/T in P/N)",
+      "name": "Idle target speed, manual or automatic not in drive (gearbox state known from documents only)",
       "kind": "2d",
       "index": {"number": 125, "entry_address": "0xE778", "offset": "0x00FA"},
       "pointer": "0xE4A4",
@@ -7768,7 +7789,7 @@
         "order": "first_axis_major",
         "stock_raw": "1D 1F 1D 1F 1D 1E 1D 1E 1D 1E 1D 1E 1E 1E 1E 1F 1E 1F 1E 1F"
       },
-      "description": "Knock window position. 0x17A4 = map 127 clamped to [0x14FF, 40 - 0x14FF] (0x69EB-0x6A54); the measuring window closes (HSO.4 set, integral read) at 0x17A4 + 40 TIMER2 counts after the segment reference (0xA685). 10x2 RD0 x RD5: rpm 9..153 x40 = 360..6120, load 76/100 x0.05 = 3.8/5.0 ms. Time: value x 3 degrees; value x 3 / (6 x rpm) s = 4.833 ms (value 29), 5.167 ms (value 31) at 3000 rpm. Counted by the TIMER2 count of 3 degrees at 0xA678 (the edges missing in the gap are allowed for at 0xA693 and 0xA6D8).",
+      "description": "Knock window position. 0x17A4 = map 127 clamped to [0x14FF, 40 - 0x14FF] (0x69EB-0x6A54); the window pin HSO.4 is set at 0x17A4 + 40 TIMER2 counts after the segment reference (0xA685). 10x2 RD0 x RD5: rpm 9..153 x40 = 360..6120, load 76/100 x0.05 = 3.8/5.0 ms. Time: value x 3 degrees; value x 3 / (6 x rpm) s = 4.833 ms (value 29), 5.167 ms (value 31) at 3000 rpm. Counted by the TIMER2 count of 3 degrees at 0xA678 (the edges missing in the gap are allowed for at 0xA693 and 0xA6D8).",
       "system": "knock",
       "category": "Knock",
       "scaling": "raw_byte",
@@ -7852,7 +7873,7 @@
     },
     {
       "id": "knock_tipin_threshold_curve",
-      "name": "Curve 129 (data only, 10 points on rpm)",
+      "name": "Knock, tip-in value that starts the dynamic mode, by engine speed",
       "kind": "data_only",
       "index": {"number": 129, "entry_address": "0xE780", "offset": "0x0102"},
       "pointer": "0xE4E8",
@@ -7907,7 +7928,7 @@
         {"source": "reuse_previous", "from_map": 128, "interpolated": true, "dimensions": 1, "evidence_site": "0x6A17"}
       ],
       "data": {"address": "0xE4F2", "element": "u8", "rows": 10, "cols": 1, "size_bytes": 10, "stock_raw": "0F 10 12 12 12 13 14 14 15 15"},
-      "description": "Knock window length offset. 0x17A5 = 0x17A4 + map 130 (clamped like 127, 0x6A13-0x6A4E): the window opens (HSO.4 cleared) at 0x17A5 counts, so it lasts 40 - value TIMER2 counts. Curve on axis 128, interpolated. Column 2 of M179. Time: value x 3 degrees; value x 3 / (6 x rpm) s = 2.5 ms (value 15), 3.5 ms (value 21) at 3000 rpm. Counted by the TIMER2 count of 3 degrees at 0x6A4E (the measuring window is 40 - value counts long; the edges missing in the gap are allowed for at 0xA693 and 0xA6D8).",
+      "description": "Knock window length offset. 0x17A5 = 0x17A4 + map 130 (clamped like 127, 0x6A13-0x6A4E): the window pin HSO.4 is cleared and the knock number read at 0x17A5 counts, so the pin is high for value TIMER2 counts. Curve on axis 128, interpolated. Column 2 of M179. Time: value x 3 degrees; value x 3 / (6 x rpm) s = 2.5 ms (value 15), 3.5 ms (value 21) at 3000 rpm. Counted by the TIMER2 count of 3 degrees at 0x6A4E (the window pin is high for value counts; the edges missing in the gap are allowed for at 0xA693 and 0xA6D8).",
       "system": "knock",
       "category": "Knock",
       "scaling": "raw_byte",
@@ -7939,7 +7960,7 @@
     },
     {
       "id": "knock_control_load_threshold_curve",
-      "name": "Curve 131 (data only, 10 points on rpm)",
+      "name": "Knock control, lowest load by engine speed",
       "kind": "data_only",
       "index": {"number": 131, "entry_address": "0xE784", "offset": "0x0106"},
       "pointer": "0xE4FC",
@@ -8012,11 +8033,12 @@
             {"source": "SYM", "ref": "maps 0xE506", "note": "our proof notes, reference row M179"},
             {"source": "ASM", "ref": "6A65"},
             {"source": "SYM", "ref": "maps 0xE506", "note": "our proof notes"},
-            {"source": "TF", "ref": "§6 [CONFLICT]"}
+            {"source": "ASM", "ref": "6A65-6A6E"},
+            {"source": "ASM", "ref": "B812"}
           ]
         }
       },
-      "notes": "Our own notes name byte 0xE508 (data byte 2) \"knock_load_threshold\": Knock control load threshold. CONFLICT on what 0 means. Status unproven; not applied to the whole map."
+      "notes": "Our own notes name byte 0xE508 (data byte 2) \"knock_step_back_count_point_3\": Point 3 of the ten points of curve 132 (0xE506), the number of knock-free combustions per step back of the adaptation cell. The code does not compare this byte with the load: 6A65 adds the point number of the speed axis to the start of the curve. Status shown by the code; not applied to the whole map."
     },
     {
       "id": "knock_max_retard_curve",
@@ -8234,7 +8256,7 @@
     },
     {
       "id": "knock_detection_threshold_slot_0",
-      "name": "Map 138 (data only, 16 rpm rows x 2 load columns, row-major)",
+      "name": "Knock threshold factor, slot 0",
       "kind": "data_only",
       "index": {"number": 138, "entry_address": "0xE792", "offset": "0x0114"},
       "pointer": "0xE544",
@@ -8282,7 +8304,7 @@
     },
     {
       "id": "knock_detection_threshold_slot_1",
-      "name": "Map 139 (data only, 16 rpm rows x 2 load columns, row-major)",
+      "name": "Knock threshold factor, slot 1",
       "kind": "data_only",
       "index": {"number": 139, "entry_address": "0xE794", "offset": "0x0116"},
       "pointer": "0xE564",
@@ -8330,7 +8352,7 @@
     },
     {
       "id": "knock_detection_threshold_slot_2",
-      "name": "Map 140 (data only, 16 rpm rows x 2 load columns, row-major)",
+      "name": "Knock threshold factor, slot 2",
       "kind": "data_only",
       "index": {"number": 140, "entry_address": "0xE796", "offset": "0x0118"},
       "pointer": "0xE584",
@@ -8378,7 +8400,7 @@
     },
     {
       "id": "knock_detection_threshold_slot_3",
-      "name": "Map 141 (data only, 16 rpm rows x 2 load columns, row-major)",
+      "name": "Knock threshold factor, slot 3",
       "kind": "data_only",
       "index": {"number": 141, "entry_address": "0xE798", "offset": "0x011A"},
       "pointer": "0xE5A4",
@@ -8426,7 +8448,7 @@
     },
     {
       "id": "knock_detection_threshold_slot_4",
-      "name": "Map 142 (data only, 16 rpm rows x 2 load columns, row-major)",
+      "name": "Knock threshold factor, slot 4",
       "kind": "data_only",
       "index": {"number": 142, "entry_address": "0xE79A", "offset": "0x011C"},
       "pointer": "0xE5C4",
@@ -8474,7 +8496,7 @@
     },
     {
       "id": "knock_detection_threshold_slot_5",
-      "name": "Map 143 (data only, 16 rpm rows x 2 load columns, row-major)",
+      "name": "Knock threshold factor, slot 5",
       "kind": "data_only",
       "index": {"number": 143, "entry_address": "0xE79C", "offset": "0x011E"},
       "pointer": "0xE5E4",
@@ -9009,9 +9031,10 @@
           ]
         },
         "meaning": {
-          "level": "unproven",
+          "level": "disasm-confirmed",
           "evidence": [
-            {"source": "TF", "ref": "section 11", "note": "0xD19A-0xD20C blink codes 12xx"},
+            {"source": "ASM", "ref": "0x32B2-0x32E8", "note": "the word at the place of the matching fault code goes to 0x147E"},
+            {"source": "ASM", "ref": "0x330D-0x3384", "note": "SHLL R1C, #4: next hex digit into 0x144F; output on and off once per count"},
             {"source": "SYM", "ref": "calibration 0xD19A"}
           ]
         }
@@ -9020,7 +9043,7 @@
     },
     {
       "id": "throttle_closed_offset",
-      "name": "Table D53C: Idle throttle threshold added to R26 by rpm band",
+      "name": "Throttle closed offset",
       "description": "Table D53C: Idle throttle threshold added to R26 by rpm band",
       "category": "Idle",
       "system": "idle",
@@ -9055,7 +9078,7 @@
           ]
         }
       },
-      "notes": "Scaling: raw ADC counts above R26. Unit: counts. Address, size and reader: shown by the code. Meaning and scaling: as stated in the text. Evidence: 988C ADDB R24, R26, 02AEh[R1A]; 9BA3 CMPB R26, 02AEh[R6C]; index: R1A = 0 for RD0 <= 28h, else min((RD0 - 28h) >> 3, 3); bound: 0x987E SHRB R1A,#3 / 0x9881 CMPB R1A,#03h; use: 988C ADDB R24,R26,D53C[i]: R26 plus the table byte, an idle throttle threshold (R26 = learned closed position 11E1, 9858 LDB R26,11E1h). Reference row: M052. Unproven: Four offsets (stock 2, 3, 3, 4) added to the learned closed-throttle position 0x11E1 to form a closed-throttle threshold, chosen by RD0 band (index (RD0 - 40) >> 3, capped at 3, RD0 <= 40 uses the first). Shown by the code: on this ROM (D00B bit 3 set, 98D4), outside the throttle fault mode, this threshold decides RB6.1. 0x9858 LDB R26,11E1h ; 0x9871-0x9889 index ; 0x988C ADDB R24,R26,02AEh[R1A] (R1A offset by R6C = 0xD28E, 0x02AE -> 0xD53C). D540 (0x90) is the separate WOT threshold. R24 is compared with the throttle byte R20: 994E CMPB R20,R24 sets RB6.1 at 9955 when R20 is below it, and 9912 keeps RB6.1 while R20 is at or below it."
+      "notes": "Scaling: raw ADC counts above R26. Unit: counts. Address, size, reader and meaning: shown by the code. Evidence: 988C ADDB R24, R26, 02AEh[R1A]; 9BA3 CMPB R26, 02AEh[R6C]; index: R1A = 0 for RD0 <= 28h, else min((RD0 - 28h) >> 3, 3); bound: 0x987E SHRB R1A,#3 / 0x9881 CMPB R1A,#03h; use: 988C ADDB R24,R26,D53C[i]: R26 plus the table byte, an idle throttle threshold (R26 = learned closed position 11E1, 9858 LDB R26,11E1h). Reference row: M052. Shown by the code: Four offsets (stock 2, 3, 3, 4) added to the learned closed-throttle position 0x11E1 to form a closed-throttle threshold, chosen by RD0 band (index (RD0 - 40) >> 3, capped at 3, RD0 <= 40 uses the first). Shown by the code: on this ROM (D00B bit 3 set, 98D4), outside the throttle fault mode, this threshold decides RB6.1. 0x9858 LDB R26,11E1h ; 0x9871-0x9889 index ; 0x988C ADDB R24,R26,02AEh[R1A] (R1A offset by R6C = 0xD28E, 0x02AE -> 0xD53C). D540 (0x90) is the separate WOT threshold. R24 is compared with the throttle byte R20: 994E CMPB R20,R24 sets RB6.1 at 9955 when R20 is below it, and 9912 keeps RB6.1 while R20 is at or below it."
     },
     {
       "id": "wot_tps",
@@ -9095,7 +9118,7 @@
           ]
         }
       },
-      "notes": "98AC SUBB R1A,#28h, 98B6 SHRB R1A,#4, 98B9 CMPB R1A,#03h, 98C4 ADDB R25,R26,02B2h[R1A] (D28E + 02B2 = D540; 98CA JNC / 98CC LDB R25,#FFh saturates; R25 = FFh when 1023 is non-zero), 9936 CMPB R20,R25 / 993B CMP ZERO_REG,127Ch / 9942 CMPB RD7,00BCh[R68] / 9949 ORB RB6,#01h. In the second path 9BD4 CMPB R26,02B2h[R6C] / 9BDB ORB RB6,#01h compares RCC with cell 0. The thresholds are shown in the simulator. The table is not read on a fixed rpm axis (M053): index (RD0-40)>>4 clipped to 3, cell 1 from RD0 = 56. Stock cells are all equal so stock data shows no difference. The table is four cells, not one. Unproven: Table D540: WOT throttle threshold added to R26 by rpm band Scaling: raw ADC counts above R26. Unit: counts. Address, size and reader: shown by the code. Meaning and scaling: as stated in the text. Evidence: 98C4 ADDB R25, R26, 02B2h[R1A]; 9BD4 CMPB R26, 02B2h[R6C]; index: R1A = 0 for RD0 <= 28h, else min((RD0 - 28h) >> 4, 3); bound: 0x98B6 SHRB R1A,#4 / 0x98B9 CMPB R1A,#03h; use: 98C4 ADDB R25,R26,D540[i]: R26 plus the table byte, a WOT throttle threshold (R26 as for D53C). Reference row: M053."
+      "notes": "98AC SUBB R1A,#28h, 98B6 SHRB R1A,#4, 98B9 CMPB R1A,#03h, 98C4 ADDB R25,R26,02B2h[R1A] (D28E + 02B2 = D540; 98CA JNC / 98CC LDB R25,#FFh saturates; R25 = FFh when 1023 is non-zero), 9936 CMPB R20,R25 / 993B CMP ZERO_REG,127Ch / 9942 CMPB RD7,00BCh[R68] / 9949 ORB RB6,#01h. In the second path 9BD4 CMPB R26,02B2h[R6C] / 9BDB ORB RB6,#01h compares RCC with cell 0. The thresholds are shown in the simulator. The table is not read on a fixed rpm axis (M053): index (RD0-40)>>4 clipped to 3, cell 1 from RD0 = 56. Stock cells are all equal so stock data shows no difference. The table is four cells, not one. Shown by the code: Table D540: WOT throttle threshold added to R26 by rpm band Scaling: raw ADC counts above R26. Unit: counts. Address, size, reader and meaning: shown by the code. Evidence: 98C4 ADDB R25, R26, 02B2h[R1A]; 9BD4 CMPB R26, 02B2h[R6C]; index: R1A = 0 for RD0 <= 28h, else min((RD0 - 28h) >> 4, 3); bound: 0x98B6 SHRB R1A,#4 / 0x98B9 CMPB R1A,#03h; use: 98C4 ADDB R25,R26,D540[i]: R26 plus the table byte, a WOT throttle threshold (R26 as for D53C). Reference row: M053."
     },
     {
       "id": "rcf_step_by_coolant",
@@ -9133,7 +9156,7 @@
           ]
         }
       },
-      "notes": "4F37 LDBZE R1A,RD7, 4F3A SUBB R1A,#0Ah, 4F3D JH L_4F44, 4F3F LD R1A,R6C (index 0), 4F44 SHRB R1A,#6, 4F47 CMPB R1A,#03h, 4F4C LDB R1A,#03h, 4F4F ADD R1A,R6C, 4F52 LDBZE R24,02AAh[R1A] (D28E + 02AA = D538), 4F57 ST R24,1548h; the same at 8090-80C4. Bands RD7 <= 73 / 74-137 / 138-201 / 202 and up (x*0.75-48 puts them at about 7.5 / 55 / 103 C, scale unproven off the two car points). Simulator: all 256 RD7 values. The code does not read this as throttle percent on an rpm axis (M051). What starts the routines at 4F08 and 8086 (called at 50E1) is not traced. Unproven: Table D538: RCF filter step weight by coolant band, stored to 0x1548 Scaling: raw byte; no factor proven (see note). Address, size and reader: shown by the code. Meaning and scaling: as stated in the text. Evidence: 4F52 LDBZE R24, 02AAh[R1A]; 80BF LDBZE R24, 02AAh[R1A]; index: R1A = 0 for RD7 <= 0Ah, else min((RD7 - 0Ah) >> 6, 3) (0x4F37-0x4F4F, 0x80A4-0x80BC); bound: 0x4F47 CMPB R1A,#03h (and 0x80B4); use: stored to 0x1548 (RCF filter step weight by coolant band). Reference row: M051."
+      "notes": "4F37 LDBZE R1A,RD7, 4F3A SUBB R1A,#0Ah, 4F3D JH L_4F44, 4F3F LD R1A,R6C (index 0), 4F44 SHRB R1A,#6, 4F47 CMPB R1A,#03h, 4F4C LDB R1A,#03h, 4F4F ADD R1A,R6C, 4F52 LDBZE R24,02AAh[R1A] (D28E + 02AA = D538), 4F57 ST R24,1548h; the same at 8090-80C4. Bands RD7 <= 73 / 74-137 / 138-201 / 202 and up (x*0.75-48 puts them at about 7.5 / 55 / 103 C, scale unproven off the two car points). Simulator: all 256 RD7 values. The code does not read this as throttle percent on an rpm axis (M051). What starts the routines at 4F08 and 8086 (called at 50E1) is not traced. Shown by the code: Table D538: RCF filter step weight by coolant band, stored to 0x1548 Scaling: raw byte; no factor proven (see note). Address, size, reader and meaning: shown by the code. Evidence: 4F52 LDBZE R24, 02AAh[R1A]; 80BF LDBZE R24, 02AAh[R1A]; index: R1A = 0 for RD7 <= 0Ah, else min((RD7 - 0Ah) >> 6, 3) (0x4F37-0x4F4F, 0x80A4-0x80BC); bound: 0x4F47 CMPB R1A,#03h (and 0x80B4); use: stored to 0x1548 (RCF filter step weight by coolant band). Reference row: M051."
     },
     {
       "id": "spark_ramp_step_table_period_step_per_state_1_3",
@@ -9241,7 +9264,7 @@
           ]
         }
       },
-      "notes": "Breakpoints x = 1024 + 2048 i, i = 0..27 (constants 411A = 0400h, 411C = 001Bh, 411E = 0Bh; routine 35A8). Axis in 188C counts: 4 + 8 i (the high byte of R20); in R8A counts 8 + 16 i (one 188C count = 2 R8A counts); at the tester's 0.25 kg/h per R8A count that is 2 + 4 i kg/h, scale unproven (an earlier text, '1 + 2 i kg/h', used 0.25 kg/h per 188C count, which is wrong by a factor 2). Table spans D490..D4C7 (last word FFFFh at D4C6). Only caller A412 (idle task): A40F LD R1E,R20, A412 LCALL S_20BB, A415 LD R22,R48; optional correction (RB6.2 clear, map 126); high byte clamped to D0AE..D0AF; A457 MULU R1C,R22,#1388h gives on-time = R22 x 5000 / 65536, limited to 01F4h..1194h (500..4500 counts), A473 ST R1C,0084h; A58E-A5B6 issue HSO commands 33h and 02h at R82 + R84 with A59A ADD R82,#1388h: a 5000-count period (10 ms with TIMER1 at 2 us). Whether this is a two-winding rotary idle valve and which HSO line drives which winding is not proven here (document-level at best). Axis not decoded in the reference definition. Simulator: 1779 inputs, 0 mismatches. Unproven: Table D490: curve of 28 words interpolated at 0x35FB-0x3602 (axis 1024 + 2048 x i on the word the caller passes); the idle-valve duty curve (meaning: see the first part of this note) Scaling: u16 raw; X / 655.35 (confirmed, M049). Address, size and reader: shown by the code. Meaning and scaling: as stated in the text. Evidence: 35EE LD R50, 0202h[R4C]; 35F3 LD R48, 0202h[R4E]; index: R5A = (R1E - [411Ah]) >> ([411Eh] = 11) = (R1E - 1024) / 2048, capped at [411Ch] = 27; R4C = 2 x R5A, R4E = R4C + 2 (0x35AA-0x35E6); R1E is the word the caller passes; bound: 0x35C3 CMP R5A,411Ch with [411C] = 001Bh = 27: entries 0..27 = 28 words; use: axis of an interpolation: R48 = R50 + (D490[i+1] - D490[i]) x R58 (0x35FB-0x3602). Reference row: M049."
+      "notes": "Breakpoints x = 1024 + 2048 i, i = 0..27 (constants 411A = 0400h, 411C = 001Bh, 411E = 0Bh; routine 35A8). Axis in 188C counts: 4 + 8 i (the high byte of R20); in R8A counts 8 + 16 i (one 188C count = 2 R8A counts); at the tester's 0.25 kg/h per R8A count that is 2 + 4 i kg/h, scale unproven (an earlier text, '1 + 2 i kg/h', used 0.25 kg/h per 188C count, which is wrong by a factor 2). Table spans D490..D4C7 (last word FFFFh at D4C6). Only caller A412 (idle task): A40F LD R1E,R20, A412 LCALL S_20BB, A415 LD R22,R48; optional correction (RB6.2 clear, map 126); high byte clamped to D0AE..D0AF; A457 MULU R1C,R22,#1388h gives on-time = R22 x 5000 / 65536, limited to 01F4h..1194h (500..4500 counts), A473 ST R1C,0084h; A58E-A5B6 issue HSO commands 33h and 02h at R82 + R84 with A59A ADD R82,#1388h: a 5000-count period (10 ms with TIMER1 at 2 us). Whether this is a two-winding rotary idle valve and which HSO line drives which winding is not proven here (document-level at best). Axis not decoded in the reference definition. Simulator: 1779 inputs, 0 mismatches. Shown by the code: Table D490: curve of 28 words interpolated at 0x35FB-0x3602 (axis 1024 + 2048 x i on the word the caller passes); the idle-valve duty curve (meaning: see the first part of this note) Scaling: u16 raw; X / 655.35 (confirmed, M049). Address, size, reader and meaning: shown by the code. Evidence: 35EE LD R50, 0202h[R4C]; 35F3 LD R48, 0202h[R4E]; index: R5A = (R1E - [411Ah]) >> ([411Eh] = 11) = (R1E - 1024) / 2048, capped at [411Ch] = 27; R4C = 2 x R5A, R4E = R4C + 2 (0x35AA-0x35E6); R1E is the word the caller passes; bound: 0x35C3 CMP R5A,411Ch with [411C] = 001Bh = 27: entries 0..27 = 28 words; use: axis of an interpolation: R48 = R50 + (D490[i+1] - D490[i]) x R58 (0x35FB-0x3602). Reference row: M049."
     },
     {
       "id": "ign_idle_speed_term_advance_vs_speed_deficit_coast_refer",
@@ -9642,7 +9665,8 @@
       "address": "0xD004",
       "element": "u8",
       "base_relative": {"register": "R68", "displacement": "0x0002"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D7",
       "stock_raw": "10",
       "stock_value": 16,
       "code_refs": ["0x8339"],
@@ -9662,7 +9686,8 @@
             {"source": "SYM", "ref": "calibration 0xD004", "note": "our proof notes"}
           ]
         }
-      }
+      },
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): the program compares it with the coolant cell RD7. Code: 0x8339 LDB R1C, 0002h[R68]; 0x8346 CMPB RD7, R1C."
     },
     {
       "id": "inj_phase_cold_hysteresis",
@@ -9673,7 +9698,8 @@
       "address": "0xD005",
       "element": "u8",
       "base_relative": {"register": "R68", "displacement": "0x0003"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_diff_c",
+      "input": "D7",
       "stock_raw": "05",
       "stock_value": 5,
       "code_refs": ["0x8341"],
@@ -9693,7 +9719,8 @@
             {"source": "SYM", "ref": "calibration 0xD005", "note": "our proof notes"}
           ]
         }
-      }
+      },
+      "notes": "Scaling temperature_diff_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): added to the threshold D004 before the compare with the coolant cell RD7. Code: 0x8341 ADDB R1C, 0003h[R68]; 0x8346 CMPB RD7, R1C."
     },
     {
       "id": "co_processor_init_byte_14",
@@ -9759,7 +9786,7 @@
     },
     {
       "id": "inj_phase_step_limit",
-      "name": "Injection phase, largest step of 0x1464 per pass",
+      "name": "Injection phase, step limit",
       "description": "Injection phase, largest step of 0x1464 per pass. 0x1464 (burst byte 4, injection-phase byte) moves toward the map value by at most D008 per main-loop pass (both directions); not limited when RB7.5 (engine stopped). Time: 21 per main-loop pass; way / 21 x pass time: no fixed time; 840 counts per second with a pass of 25 ms (idle recording). Counted by the main-loop pass at 0x83D6.",
       "category": "Fuel",
       "system": "fuel",
@@ -9800,7 +9827,8 @@
       "address": "0xD009",
       "element": "u8",
       "base_relative": {"register": "R68", "displacement": "0x0007"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D7",
       "stock_raw": "AB",
       "stock_value": 171,
       "code_refs": ["0x2D11"],
@@ -9818,7 +9846,8 @@
             {"source": "SYM", "ref": "calibration 0xD009", "note": "our proof notes"}
           ]
         }
-      }
+      },
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): the program compares it with the coolant cell RD7. Code: 0x2D11 CMPB RD7, 0007h[R68]."
     },
     {
       "id": "knock_enrichment_factor_part_load",
@@ -10057,7 +10086,7 @@
     },
     {
       "id": "port2_4_low_pass_limit",
-      "name": "PORT2.4-low pass limit",
+      "name": "Longest wait while input PORT2.4 is low",
       "description": "PORT2.4-low pass limit. Number of counts of 0x12F0, one per 25 passes of S_4F08 with PORT2.4 low (divider 154D), before the DME resets the air-flow gain (12EC = 0x0100, 12EE = 0) and parks in a watchdog-kicking loop that ends in RST when PORT2.4 is high again. The counter 0x12F0 has one zeroing store, 0x4F1F (on a divider pass with RBA.0 set); a pass with PORT2.4 high does not clear it. Time: (24 + 1) x 250 ms = 6.25 s. Counted by the step of 25 ticks (0x154D) at 0x4F76 (the count has to be passed).",
       "category": "Limits",
       "system": "limits",
@@ -10582,7 +10611,7 @@
     },
     {
       "id": "after_start_timer_127c_reload",
-      "name": "After-start timer 127C (reload)",
+      "name": "After-start timer, start value",
       "description": "After-start timer 127C (reload). 127C = D03A in the init block 4C60-4CCC (runs at boot: 127C = 23954 after 500 ms in the board model); S_89D4 decrements it once per lambda pass (89DB-89E2). While it runs, the closed-loop full-load gate (RB6.0 with RD0 >= D0BD) is skipped when vehicle speed 187B < D0BC. RB6.0 (full load) is also set while running only when 127C = 0 (981F, 993B). Time: (24000 + 1) x 10 ms = 240.01 s (4 min). Counted by the pass of the 10 ms task at 0x89E0 (the counter is empty after 24000 passes; its readers look at it before it is counted, so they see that one pass later).",
       "category": "Lambda",
       "system": "lambda",
@@ -11006,9 +11035,9 @@
     {
       "id": "purge_correction_weight_decay_closed_loop_off_fault",
       "name": "Purge correction weight decay, closed loop off / fault",
-      "description": "Purge correction weight decay, closed loop off / fault. Purge enabled but closed loop not released (1283.3 clear) or a fault present (18A1.5, set at 6EB7-6EF7): weight 1576 -= D056 per pass while the ramp falls by D04E (8D8B-8D95): the fall step of the purge weight 0x1576, read at 8D8B LD R1C,54h[R68]. The system tag diag is the filing of the entry, not what the word does. Time: 52 per 10 ms = 5200 per second; the whole way of 65535: 65535 / 52 = 1260.3, so 1261 passes x 10 ms = 12.61 s. Counted by the pass of the 10 ms task at 0x8F0A.",
-      "category": "Diagnosis",
-      "system": "diag",
+      "description": "Purge correction weight decay, closed loop off / fault. Purge enabled but closed loop not released (1283.3 clear) or a fault present (18A1.5, set at 6EB7-6EF7): weight 1576 -= D056 per pass while the ramp falls by D04E (8D8B-8D95): the fall step of the purge weight 0x1576, read at 8D8B LD R1C,54h[R68]. Time: 52 per 10 ms = 5200 per second; the whole way of 65535: 65535 / 52 = 1260.3, so 1261 passes x 10 ms = 12.61 s. Counted by the pass of the 10 ms task at 0x8F0A.",
+      "category": "Lambda",
+      "system": "lambda",
       "address": "0xD056",
       "element": "u16le",
       "base_relative": {"register": "R68", "displacement": "0x0054"},
@@ -11104,7 +11133,8 @@
       "address": "0xD05A",
       "element": "u8",
       "base_relative": {"register": "R68", "displacement": "0x0058"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D7",
       "stock_raw": "47",
       "stock_value": 71,
       "code_refs": ["0x8188"],
@@ -11122,7 +11152,8 @@
             {"source": "SYM", "ref": "calibration 0xD05A", "note": "our proof notes"}
           ]
         }
-      }
+      },
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): the program compares it with the coolant cell RD7. Code: 0x8188 CMPB RD7, 0058h[R68]."
     },
     {
       "id": "start_hot_coolant_limit",
@@ -11133,7 +11164,8 @@
       "address": "0xD05B",
       "element": "u8",
       "base_relative": {"register": "R68", "displacement": "0x0059"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D7",
       "stock_raw": "E7",
       "stock_value": 231,
       "code_refs": ["0x5C69"],
@@ -11153,7 +11185,8 @@
             {"source": "SYM", "ref": "calibration 0xD05B", "note": "our proof notes"}
           ]
         }
-      }
+      },
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): the program compares it with the coolant cell RD7. Code: 0x5C69 CMPB RD7, 0059h[R68]."
     },
     {
       "id": "start_cold_coolant_limit",
@@ -11164,7 +11197,8 @@
       "address": "0xD05C",
       "element": "u8",
       "base_relative": {"register": "R68", "displacement": "0x005A"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D7",
       "stock_raw": "90",
       "stock_value": 144,
       "code_refs": ["0x5C73"],
@@ -11184,7 +11218,8 @@
             {"source": "SYM", "ref": "calibration 0xD05C", "note": "our proof notes"}
           ]
         }
-      }
+      },
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): the program compares it with the coolant cell RD7. Code: 0x5C73 CMPB RD7, 005Ah[R68]."
     },
     {
       "id": "start_cycles_before_first_firing",
@@ -11250,7 +11285,7 @@
     },
     {
       "id": "lower_bound_of_13e9_1_window",
-      "name": "Lower bound of 13E9.1 window",
+      "name": "Short-run window, lower bound",
       "description": "Lower bound of 13E9.1 window. 0x13E9.1 is set while RC0.1 and D05F < 0x151D < D060 and cleared otherwise; at the next reset 0x13E9.1 copies to RC0.5. Time: (4 + 1) x 256 x 1 ms = 1.28 s. Counted by the millisecond count of the main loop (0x1534) at 0x5D34 (the high byte of a millisecond counter is compared; the count has to be passed).",
       "category": "Start",
       "system": "start",
@@ -11279,7 +11314,7 @@
     },
     {
       "id": "start_accum_threshold",
-      "name": "Upper bound of 13E9.1 window",
+      "name": "Short-run window, upper bound",
       "description": "Upper bound of 13E9.1 window. See D05F; the code does not use D060:D061 as a 16-bit rev limit (M010). Time: 240 x 256 x 1 ms = 61.44 s. Counted by the millisecond count of the main loop (0x1534) at 0x5D2D (the high byte of a millisecond counter is compared; reaching the value is enough).",
       "category": "Start",
       "system": "start",
@@ -11598,7 +11633,7 @@
     },
     {
       "id": "target_lambda_factor",
-      "name": "Global fuel factor (stock 0x80), value/128, 0x80 = x1.0",
+      "name": "Global fuel factor",
       "description": "Global fuel factor (stock 0x80), value/128, 0x80 = x1.0: the start value of the injection product, applied to every injection time. Halving it halves the injection time. The ROM holds no air-fuel target here, so reading it as 'target AFR' is not supported in closed loop.",
       "category": "Fuel",
       "system": "fuel",
@@ -11908,7 +11943,7 @@
     },
     {
       "id": "after_start_fade_multiplier",
-      "name": "After-start enrichment fade multiplier (stock 160)",
+      "name": "After-start enrichment fade multiplier",
       "description": "After-start enrichment fade multiplier (stock 160): below the D073 level the coefficient becomes min(255, coef x D074 / 64), i.e. x 2.5 on stock. No time in ms: a factor on the fade rate of table 0xD7B8, not a count.",
       "category": "Fuel",
       "system": "fuel",
@@ -12586,7 +12621,7 @@
     },
     {
       "id": "shift_retard_s_9dd5_rpm_gradient_sampling_period",
-      "name": "Retard on a request (S_9DD5), rpm-gradient sampling period (document-level name: shift retard)",
+      "name": "Spark retard on a request, time between two looks at the engine speed (document-level name: shift retard)",
       "description": "Retard on a request (S_9DD5), rpm-gradient sampling period (document-level name: shift retard). Every D08D passes of 10 ms S_9DD5 compares RD0 with the last sample (0x15E9) to set RC6.0 (see D08E). Time: 5 x 10 ms = 50 ms. Counted by the pass of the 10 ms task at 0x9E1F.",
       "category": "Ignition",
       "system": "ignition",
@@ -12616,7 +12651,7 @@
     },
     {
       "id": "shift_retard_s_9dd5_rpm_rise_threshold",
-      "name": "Retard on a request (S_9DD5), rpm-rise threshold (document-level name: shift retard)",
+      "name": "Spark retard on a request, speed rise that counts as rising (document-level name: shift retard)",
       "description": "Retard on a request (S_9DD5), rpm-rise threshold (document-level name: shift retard). RC6.0 is cleared when RD0 rose by D08E or more in the last sample period, set otherwise; at the start of a request RC6.0 picks the start retard 0x15E7 (map 91, RC6.0 set) or 0x15E6 (map 92). Time: compared with the change over 5 x 10 ms = 50 ms. Counted by the pass of the 10 ms task at 0x9E1F (5 passes = 0xD08D).",
       "category": "Ignition",
       "system": "ignition",
@@ -12645,10 +12680,10 @@
     },
     {
       "id": "rd0_offset_9dd5",
-      "name": "Retard on a request (S_9DD5), rpm offset for the fast ramp-out (document-level name: shift retard)",
+      "name": "Spark retard on a request, speed margin for the fast way back (document-level name: shift retard)",
       "description": "Retard on a request (S_9DD5), rpm offset for the fast ramp-out (document-level name: shift retard). When the request on input R9D.0 ends, RC6.1 is set if RD0 - D08F < RD0 at the start of the request (0x15EA), i.e. RD0 < start + D08F (with stock 0: the speed has dropped); RC6.1 set selects the fast ramp-out divisor D090, clear the slow divisor D091",
-      "category": "Idle",
-      "system": "idle",
+      "category": "Ignition",
+      "system": "ignition",
       "address": "0xD08F",
       "element": "u8",
       "base_relative": {"register": "R68", "displacement": "0x008D"},
@@ -12680,7 +12715,7 @@
     },
     {
       "id": "shift_retard_s_9dd5_fast_ramp_out_divisor_rpm_dropped",
-      "name": "Retard on a request (S_9DD5), fast ramp-out divisor, rpm dropped (document-level name: shift retard)",
+      "name": "Spark retard on a request, divisor of the fast way back, speed dropped (document-level name: shift retard)",
       "description": "Retard on a request (S_9DD5), fast ramp-out divisor, rpm dropped (document-level name: shift retard). After the request, the spark floor 0x189F is blended from its start value back to RAF in steps of 255/D090 per 10 ms pass when RC6.1 is set (RD0 - D08F < request-start RD0, i.e. RD0 < start + D08F): 9E88 falls through to 9E8B. Time: 255 / 5 = 51 per pass; ends when the sum passes 255: 6 passes x 10 ms = 60 ms. Counted by the pass of the 10 ms task at 0x9E97.",
       "category": "Ignition",
       "system": "ignition",
@@ -12709,7 +12744,7 @@
     },
     {
       "id": "shift_retard_s_9dd5_slow_ramp_out_divisor_rpm_not_droppe",
-      "name": "Retard on a request (S_9DD5), slow ramp-out divisor, rpm not dropped (document-level name: shift retard)",
+      "name": "Spark retard on a request, divisor of the slow way back, speed not dropped (document-level name: shift retard)",
       "description": "Retard on a request (S_9DD5), slow ramp-out divisor, rpm not dropped (document-level name: shift retard). As D090 when RC6.1 is clear (RD0 >= request-start RD0 + D08F): 9E88 JBC RC6,1 jumps to 9E92. Time: 255 / 20 = 12 per pass; ends when the sum passes 255: 22 passes x 10 ms = 0.22 s. Counted by the pass of the 10 ms task at 0x9E97.",
       "category": "Ignition",
       "system": "ignition",
@@ -13071,7 +13106,7 @@
     },
     {
       "id": "valve_term_1580_filter_rate",
-      "name": "Valve term 1580 filter rate",
+      "name": "Idle air for the extra load request, filter rate (valve term 1580)",
       "description": "Valve term 1580 filter rate. Rate of the first-order filter that moves the 1580 valve term toward its target (0 or the map 109/110 value); the high byte of 1580 is added to R21 (1887). Time: 81 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 81 x 20 ms = 63.21 ms. Counted by the 20 ms unit (0x1537) at 0x62FD.",
       "category": "Idle",
       "system": "idle",
@@ -13100,7 +13135,7 @@
     },
     {
       "id": "valve_term_157e_filter_rate",
-      "name": "Valve term 157E filter rate",
+      "name": "Idle air for the drive input, filter rate (valve term 157E; document-level name of the input)",
       "description": "Valve term 157E filter rate. Rate of the filter that moves the 157E term toward map 116 (A/T drive offset, RBA.2) or 0; high byte added to R21. Time: 32 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 32 x 20 ms = 0.16 s. Counted by the 20 ms unit (0x1537) at 0x6232.",
       "category": "Idle",
       "system": "idle",
@@ -13129,7 +13164,7 @@
     },
     {
       "id": "filter_157c_rise_rate",
-      "name": "Base position 157C opening filter rate",
+      "name": "Idle air base position, filter rate when opening (word 157C)",
       "description": "Base position 157C opening filter rate. Rate of the filter that moves the base valve position 157C toward its map target while the target is not below it (opening); closing uses map 41 (index 0x52) rate, the post-start ramp (RC1.5) map 40 (index 0x50). Time: 28 / 256 of the gap per 20 ms; about two thirds of the way in 256 / 28 x 20 ms = 0.1829 s. Counted by the 20 ms unit (0x1537) at 0x6209.",
       "category": "Idle",
       "system": "idle",
@@ -13160,7 +13195,7 @@
     },
     {
       "id": "item_1582_throttle_term_decay",
-      "name": "1582 throttle term decay",
+      "name": "Idle air added by the throttle opening, decay rate (valve term 1582)",
       "description": "1582 throttle term decay. Decay of the 1582 term (map 119 of RCC): 1582 rises at once to the map value and falls linearly at 8 x D09F word units per R7C tick; 1582 high byte added to R21; 1582 = 0 with 101A.0 set. Time: 5 x 8 per 10 ms = 4000 per second; the whole way of 256 takes 256 / (5 x 8) x 10 ms = 64 ms. Counted by the 10 ms tick (R7C) at 0x6332 (256 is one count of the valve value).",
       "category": "Idle",
       "system": "idle",
@@ -13189,7 +13224,7 @@
     },
     {
       "id": "limit_of_1580_high_byte_no_drive",
-      "name": "Limit of 1580 high byte, RBA.2 clear (document-level name: no drive)",
+      "name": "Idle air for the extra load request, limit, RBA.2 clear (document-level name: no drive)",
       "description": "Limit of 1580 high byte, RBA.2 clear (document-level name: no drive). With RBC.6 clear and RBA.2 clear: with input bit R9C.4 set the byte (as high byte) is the target the filtered word 1580 moves toward, and the high byte of 1580 is never left above it (62D2-62E9); with R9C.4 clear the high byte of 1580 is cut down to the byte (626B-627F) and the word then moves toward zero",
       "category": "Idle",
       "system": "idle",
@@ -13219,7 +13254,7 @@
     },
     {
       "id": "limit_of_1580_high_byte_drive",
-      "name": "Limit of 1580 high byte, RBA.2 set (document-level name: drive)",
+      "name": "Idle air for the extra load request, limit, RBA.2 set (document-level name: drive)",
       "description": "Limit of 1580 high byte, RBA.2 set (document-level name: drive). The same byte as D0A0 for RBA.2 set: filter target and upper stop of the high byte of 1580 with R9C.4 set (62DD-62E9), cut with R9C.4 clear (6273-627F)",
       "category": "Idle",
       "system": "idle",
@@ -13249,7 +13284,7 @@
     },
     {
       "id": "a_c_engage_kick_request_accepted",
-      "name": "Kick when input R9C.4 is on as the request on input R9C.3 is accepted (document-level name: A/C engage)",
+      "name": "Kick of idle air when the request on input R9C.3 is accepted and input R9C.4 is on (document-level name: A/C engage)",
       "description": "Kick when input R9C.4 is on as the request on input R9C.3 is accepted (document-level name: A/C engage). When input R9C.4 is on while the request on input R9C.3 is accepted (RBC.6 set), RC1.2 clear and timer 188A != 0: R21 gets +D0A2 at once and 1580 is preset to D0A2 x 256; RC1.2 set; afterwards 1580 follows map 109/110",
       "category": "Idle",
       "system": "idle",
@@ -13608,7 +13643,7 @@
     },
     {
       "id": "idle_duty_high_byte_min",
-      "name": "Minimum of the high byte of word R22 (document-level name: minimum valve duty)",
+      "name": "Idle valve duty, minimum (high byte of word R22; document-level name of the device)",
       "description": "Minimum of the high byte of word R22 (document-level name: minimum valve duty). Lower limit of the high byte of the valve duty word R22 (after the D490 curve): duty fraction >= D0AE/256",
       "category": "Idle",
       "system": "idle",
@@ -13640,7 +13675,7 @@
     },
     {
       "id": "idle_duty_high_byte_max",
-      "name": "Maximum of the high byte of word R22 (document-level name: maximum valve duty)",
+      "name": "Idle valve duty, maximum (high byte of word R22; document-level name of the device)",
       "description": "Maximum of the high byte of word R22 (document-level name: maximum valve duty). Upper limit of the high byte of the valve duty word R22: duty fraction <= D0AF/256",
       "category": "Idle",
       "system": "idle",
@@ -13673,7 +13708,7 @@
     },
     {
       "id": "no_read_site",
-      "name": "No read site",
+      "name": "Unused byte",
       "description": "no read site. No instruction reads 00AEh[R68]; value A0h unexplained",
       "category": "Idle",
       "system": "idle",
@@ -13714,7 +13749,8 @@
       "address": "0xD0B1",
       "element": "u8",
       "base_relative": {"register": "R68", "displacement": "0x00AF"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D7",
       "stock_raw": "B1",
       "stock_value": 177,
       "code_refs": ["0x63C6"],
@@ -13734,7 +13770,8 @@
             {"source": "SYM", "ref": "calibration 0xD0B1", "note": "our proof notes"}
           ]
         }
-      }
+      },
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): the program compares it with the coolant cell RD7. Code: 0x63C6 CMPB RD7, 00AFh[R68]."
     },
     {
       "id": "adaptation_delay",
@@ -13886,7 +13923,7 @@
     },
     {
       "id": "adaptation_limit_request_accepted_positive",
-      "name": "Adaptation limit request accepted positive",
+      "name": "Adaptation limit while the request on input R9C.3 is accepted, positive",
       "description": "Adaptation limit while the request on input R9C.3 is accepted, positive. Upper limit of the second adaptation byte 11E9 above 80h = D0B7/2 (used with RBC.6)",
       "category": "Idle",
       "system": "idle",
@@ -13916,7 +13953,7 @@
     },
     {
       "id": "adaptation_limit_request_accepted_negative",
-      "name": "Adaptation limit request accepted negative",
+      "name": "Adaptation limit while the request on input R9C.3 is accepted, negative",
       "description": "Adaptation limit while the request on input R9C.3 is accepted, negative. Lower limit of 11E9 below 80h = D0B8/2",
       "category": "Idle",
       "system": "idle",
@@ -14033,7 +14070,7 @@
     },
     {
       "id": "closed_loop_full_load_gate_speed_threshold_during_127c",
-      "name": "Closed loop full load gate speed threshold during 127c",
+      "name": "Full-load gate of the closed loop, road-speed limit while the after-start timer runs",
       "description": "Closed-loop full-load gate, speed threshold during 127C. While 127C (D03A) runs, vehicle speed 187B < D0BC skips the full-load gate of the closed-loop release (89E7-89F1); at or above it (or after 127C) the gate applies. Time: 74 pulses / 0.65536 s = 112.9 pulses per second. Counted by the road-speed window of 5 TIMER1 overflows at 0xA492.",
       "category": "Lambda",
       "system": "lambda",
@@ -14098,7 +14135,8 @@
       "address": "0xD0BE",
       "element": "u8",
       "base_relative": {"register": "R68", "displacement": "0x00BC"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D7",
       "stock_raw": "97",
       "stock_value": 151,
       "code_refs": ["0x9826", "0x9942"],
@@ -14119,7 +14157,8 @@
             {"source": "SYM", "ref": "calibration 0xD0BE", "note": "our proof notes"}
           ]
         }
-      }
+      },
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): the program compares it with the coolant cell RD7. Code: 0x9826 CMPB RD7, 00BCh[R68]; 0x9942 CMPB RD7, 00BCh[R68]."
     },
     {
       "id": "closed_loop_coolant_threshold_part_load",
@@ -14130,7 +14169,8 @@
       "address": "0xD0BF",
       "element": "u8",
       "base_relative": {"register": "R68", "displacement": "0x00BD"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D7",
       "stock_raw": "86",
       "stock_value": 134,
       "code_refs": ["0x8A17"],
@@ -14148,7 +14188,8 @@
             {"source": "SYM", "ref": "calibration 0xD0BF", "note": "our proof notes"}
           ]
         }
-      }
+      },
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): the program compares it with the coolant cell RD7. Code: 0x8A17 LDB R1C, 00BDh[R68]; 0x8A2E CMPB R1C, RD7."
     },
     {
       "id": "closed_loop_coolant_threshold_idle",
@@ -14159,7 +14200,8 @@
       "address": "0xD0C0",
       "element": "u8",
       "base_relative": {"register": "R68", "displacement": "0x00BE"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D7",
       "stock_raw": "83",
       "stock_value": 131,
       "code_refs": ["0x8A1F"],
@@ -14177,7 +14219,8 @@
             {"source": "SYM", "ref": "calibration 0xD0C0", "note": "our proof notes"}
           ]
         }
-      }
+      },
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): the program compares it with the coolant cell RD7. Code: 0x8A1F LDB R1C, 00BEh[R68]; 0x8A2E CMPB R1C, RD7."
     },
     {
       "id": "closed_loop_coolant_hysteresis",
@@ -14188,7 +14231,8 @@
       "address": "0xD0C1",
       "element": "u8",
       "base_relative": {"register": "R68", "displacement": "0x00BF"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_diff_c",
+      "input": "D7",
       "stock_raw": "08",
       "stock_value": 8,
       "code_refs": ["0x8A27"],
@@ -14206,7 +14250,8 @@
             {"source": "SYM", "ref": "calibration 0xD0C1", "note": "our proof notes"}
           ]
         }
-      }
+      },
+      "notes": "Scaling temperature_diff_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): added to the threshold D0BF or D0C0 before the compare with the coolant cell RD7. Code: 0x8A27 ADDB R1C, 00BFh[R68]; 0x8A2E CMPB R1C, RD7."
     },
     {
       "id": "o2_rich_lean_threshold",
@@ -14544,7 +14589,8 @@
       "address": "0xD0CD",
       "element": "u8",
       "base_relative": {"register": "R68", "displacement": "0x00CB"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D7",
       "stock_raw": "A8",
       "stock_value": 168,
       "code_refs": ["0x8BDF"],
@@ -14564,7 +14610,8 @@
             {"source": "SYM", "ref": "calibration 0xD0CD", "note": "our proof notes"}
           ]
         }
-      }
+      },
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): the program compares it with the coolant cell RD7. Code: 0x8BDF CMPB RD7, 00CBh[R68]."
     },
     {
       "id": "lambda_adapt_max_intake_air",
@@ -14575,7 +14622,8 @@
       "address": "0xD0CE",
       "element": "u8",
       "base_relative": {"register": "R68", "displacement": "0x00CC"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D3",
       "stock_raw": "A4",
       "stock_value": 164,
       "code_refs": ["0x8BE9"],
@@ -14595,7 +14643,8 @@
             {"source": "SYM", "ref": "calibration 0xD0CE", "note": "our proof notes"}
           ]
         }
-      }
+      },
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): the program compares it with the intake-air cell RD3. Code: 0x8BE9 CMPB RD3, 00CCh[R68]."
     },
     {
       "id": "purge_correction_upper_limit",
@@ -14725,7 +14774,8 @@
       "address": "0xD0D3",
       "element": "u8",
       "base_relative": {"register": "R68", "displacement": "0x00D1"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D7",
       "stock_raw": "9A",
       "stock_value": 154,
       "code_refs": ["0x8CF9"],
@@ -14743,7 +14793,8 @@
             {"source": "SYM", "ref": "calibration 0xD0D3", "note": "our proof notes"}
           ]
         }
-      }
+      },
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): the program compares it with the coolant cell RD7. Code: 0x8CF9 CMPB RD7, 00D1h[R68]."
     },
     {
       "id": "purge_correction_learning_rate",
@@ -14815,7 +14866,8 @@
       "address": "0xD0D6",
       "element": "u8",
       "base_relative": {"register": "R68", "displacement": "0x00D4"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D7",
       "stock_raw": "6F",
       "stock_value": 111,
       "code_refs": ["0x9F2C"],
@@ -14835,7 +14887,8 @@
             {"source": "SYM", "ref": "calibration 0xD0D6", "note": "our proof notes"}
           ]
         }
-      }
+      },
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): the program compares it with the coolant cell RD7. Code: 0x9F2C CMPB RD7, 00D4h[R68]."
     },
     {
       "id": "knock_band_coolant_limit",
@@ -14846,7 +14899,8 @@
       "address": "0xD0D7",
       "element": "u8",
       "base_relative": {"register": "R68", "displacement": "0x00D5"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D7",
       "stock_raw": "AB",
       "stock_value": 171,
       "code_refs": ["0xA030"],
@@ -14866,7 +14920,8 @@
             {"source": "SYM", "ref": "calibration 0xD0D7", "note": "our proof notes"}
           ]
         }
-      }
+      },
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): the program compares it with the coolant cell RD7. Code: 0xA030 CMPB RD7, 00D5h[R68]."
     },
     {
       "id": "knock_reference_floor",
@@ -15376,7 +15431,8 @@
       "address": "0xD0E8",
       "element": "u8",
       "base_relative": {"register": "R68", "displacement": "0x00E6"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D7",
       "stock_raw": "90",
       "stock_value": 144,
       "code_refs": ["0x58AB"],
@@ -15397,7 +15453,8 @@
             {"source": "SYM", "ref": "calibration 0xD0E8", "note": "our proof notes"}
           ]
         }
-      }
+      },
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): the program compares it with the coolant cell RD7. Code: 0x58AB CMPB RD7, 00E6h[R68]."
     },
     {
       "id": "vanos_iat_min",
@@ -15408,7 +15465,8 @@
       "address": "0xD0E9",
       "element": "u8",
       "base_relative": {"register": "R68", "displacement": "0x00E7"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D3",
       "stock_raw": "4D",
       "stock_value": 77,
       "code_refs": ["0x58B2"],
@@ -15429,7 +15487,8 @@
             {"source": "SYM", "ref": "calibration 0xD0E9", "note": "our proof notes"}
           ]
         }
-      }
+      },
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): the program compares it with the intake-air cell RD3. Code: 0x58B2 CMPB RD3, 00E7h[R68]."
     },
     {
       "id": "gearbox_intervention_timeout",
@@ -15853,7 +15912,8 @@
       "address": "0xD0F8",
       "element": "u8",
       "base_relative": {"register": "R68", "displacement": "0x00F6"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D7",
       "stock_raw": "83",
       "stock_value": 131,
       "code_refs": ["0x57BB"],
@@ -15873,7 +15933,8 @@
             {"source": "SYM", "ref": "calibration 0xD0F8", "note": "our proof notes"}
           ]
         }
-      }
+      },
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): the program compares it with the coolant cell RD7. Code: 0x57BB CMPB RD7, 00F6h[R68]."
     },
     {
       "id": "cold_seq_abort_load",
@@ -16199,7 +16260,7 @@
     {
       "id": "fault_041_descriptor_blink_1215",
       "name": "Fault 041 descriptor (blink 1215)",
-      "description": "Fault 041 descriptor (blink 1215). Descriptor word 0x1029: fault code 041, lamp / blink bit 4 = 1, blink word at D1A4 = 1215. Air-mass plausibility: type 1 = table value >= D23E (3000, at once), type 2 = value < D240 (20) above RD0 > D242, type 1/2 = 153C >= 14CC x D244 / 65536 for D25D (200) passes; lamp bit. Substitute alpha-N (shown in the simulator).",
+      "description": "Fault 041 descriptor (blink 1215). Descriptor word 0x1029: fault code 041, lamp / blink bit 4 = 1, blink word at D1A4 = 1215. Air-mass plausibility: type 1 = table value >= D23E (3000, at once), type 2 = value < D240 (20) above RD0 > D242, type 1 also when 153C >= 14CC x D244 / 65536 for D25D (200) passes (9AB3, 9AE1); lamp bit. Substitute alpha-N (shown in the simulator).",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD112",
@@ -16364,7 +16425,7 @@
     {
       "id": "fault_013_descriptor_blink_1221",
       "name": "Fault 013 descriptor (blink 1221)",
-      "description": "Fault 013 descriptor (blink 1221). Descriptor word 0x100D: fault code 013, lamp / blink bit 4 = 1, blink word at D1AE = 1221. Lambda-sensor monitor (name inferred from the routine context, not proven), chosen by RB8.6 clear (sensor index R26, counters 12A2 / 12A3 / 12A5 / 12A6): type 1 at 8724 when the window timer 12A2[R26] has run out; type 2 at 874D after 12A5[R26] passes below 1288[R26]; healed 87D3.",
+      "description": "Fault 013 descriptor (blink 1221). Descriptor word 0x100D: fault code 013, lamp / blink bit 4 = 1, blink word at D1AE = 1221. Lambda-sensor monitor (name inferred from the routine context, not proven), chosen by RB8.6 clear (sensor index R26, counters 12A2 / 12A3 / 12A5 / 12A6): type 1 at 8724 when the window timer 12A2[R26] has run out; type 2 at 874D after 12A5[R26] passes below 1288[R26]; type 4 with 16h[R6A] loaded at 8814 (8822 ORB R55,#04h), store 882F; healed 87D3.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD11C",
@@ -16398,7 +16459,7 @@
     {
       "id": "fault_012_descriptor_blink_1212",
       "name": "Fault 012 descriptor (blink 1212)",
-      "description": "Fault 012 descriptor (blink 1212). Descriptor word 0x000C: fault code 012, lamp / blink bit 4 = 0, blink word at D1B0 = 1212. Same lambda-sensor monitor with RB8.6 set (second sensor).",
+      "description": "Fault 012 descriptor (blink 1212). Descriptor word 0x000C: fault code 012, lamp / blink bit 4 = 0, blink word at D1B0 = 1212. Same lambda-sensor monitor as D11C with RB8.6 set (second sensor). Never reached on 623: RE2.6 is set at 4A16 and 4F04 and no instruction clears it, so 8555 JBS RE2,6 skips the second bank and RB8.6 stays clear.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD11E",
@@ -16432,7 +16493,7 @@
     {
       "id": "fault_201_descriptor_blink_1222",
       "name": "Fault 201 descriptor (blink 1222)",
-      "description": "Fault 201 descriptor (blink 1222). Descriptor word 0x10C9: fault code 201, lamp / blink bit 4 = 1, blink word at D1B2 = 1222. Lambda-sensor heater / second monitor, RB8.6 clear: types 1, 2 (899B, 8988).",
+      "description": "Fault 201 descriptor (blink 1222). Descriptor word 0x10C9: fault code 201, lamp / blink bit 4 = 1, blink word at D1B2 = 1222. Lambda integrator limit monitor, RB8.6 clear (bank 1): the integrator 1288 stays at its upper limit 12A0 (type 1, 899B) or at its lower limit D24E (type 2, 8988) until the pass counter 128E, loaded from D252, has run out.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD120",
@@ -16465,7 +16526,7 @@
     {
       "id": "fault_203_descriptor_blink_1213",
       "name": "Fault 203 descriptor (blink 1213)",
-      "description": "Fault 203 descriptor (blink 1213). Descriptor word 0x00CB: fault code 203, lamp / blink bit 4 = 0, blink word at D1B4 = 1213. Same second monitor with RB8.6 set.",
+      "description": "Fault 203 descriptor (blink 1213). Descriptor word 0x00CB: fault code 203, lamp / blink bit 4 = 0, blink word at D1B4 = 1213. Same integrator limit monitor as D120 with RB8.6 set (bank 2). Never reached on 623: RE2.6 is set at 4A16 and 4F04 and no instruction clears it, so 8555 JBS RE2,6 skips the second bank and RB8.6 stays clear.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD122",
@@ -16846,7 +16907,7 @@
     {
       "id": "fault_009_descriptor_blink_1257",
       "name": "Fault 009 descriptor (blink 1257)",
-      "description": "Fault 009 descriptor (blink 1257). Descriptor word 0x0009: fault code 009, lamp / blink bit 4 = 0, blink word at D1C2 = 1257. Injector-driver diagnostics (name inferred from the co-processor context, not proven): descriptor picked by bit index from R6A + 0xA step 2 (1Eh[R24] / 1Ch[R24], 7497-74A6, 74F6-7505) when the co-processor status masks R1D / R1C flag a channel; stored through 74D8 (type 1) / 7537 (type 2); healed at 74B6 / 7515 / 7561. Channel to cylinder assignment not traced.",
+      "description": "Fault 009 descriptor (blink 1257). Descriptor word 0x0009: fault code 009, lamp / blink bit 4 = 0, blink word at D1C2 = 1257. Injector-driver diagnostics (name inferred from the co-processor context, not proven): descriptor picked by bit index from R6A + 0xA step 2 (1Eh[R24] / 1Ch[R24], 7497-74A6, 74F6-7505) when the co-processor status masks R1D / R1C flag a channel. Never stored by the ROM code on 623: the walks 7488-74A6, 74E7-7505 and 754C-755D cover the status bits 0 to 5 only (D124 to D12E), so bit 6 never selects this descriptor.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD130",
@@ -16883,7 +16944,7 @@
     {
       "id": "fault_035_descriptor_blink_1258",
       "name": "Fault 035 descriptor (blink 1258)",
-      "description": "Fault 035 descriptor (blink 1258). Descriptor word 0x0023: fault code 035, lamp / blink bit 4 = 0, blink word at D1C4 = 1258. Injector-driver diagnostics (name inferred from the co-processor context, not proven): descriptor picked by bit index from R6A + 0xA step 2 (1Eh[R24] / 1Ch[R24], 7497-74A6, 74F6-7505) when the co-processor status masks R1D / R1C flag a channel; stored through 74D8 (type 1) / 7537 (type 2); healed at 74B6 / 7515 / 7561. Channel to cylinder assignment not traced.",
+      "description": "Fault 035 descriptor (blink 1258). Descriptor word 0x0023: fault code 035, lamp / blink bit 4 = 0, blink word at D1C4 = 1258. Injector-driver diagnostics (name inferred from the co-processor context, not proven): descriptor picked by bit index from R6A + 0xA step 2 (1Eh[R24] / 1Ch[R24], 7497-74A6, 74F6-7505) when the co-processor status masks R1D / R1C flag a channel. Never stored by the ROM code on 623: the walks 7488-74A6, 74E7-7505 and 754C-755D cover the status bits 0 to 5 only (D124 to D12E), so bit 7 never selects this descriptor.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD132",
@@ -17241,7 +17302,7 @@
     {
       "id": "fault_022_descriptor_blink_1277",
       "name": "Fault 022 descriptor (blink 1277)",
-      "description": "Fault 022 descriptor (blink 1277). Descriptor word 0x0016: fault code 022, lamp / blink bit 4 = 0, blink word at D1D4 = 1277. No store site found (no 3Ch[R6A] operand, not reached by the 1Eh[R24] / 15F8 tables); possibly unused on 623.",
+      "description": "Fault 022 descriptor (blink 1277). Descriptor word 0x0016: fault code 022, lamp / blink bit 4 = 0, blink word at D1D4 = 1277. No store site found (no 3Ch[R6A] operand, not reached by the 1Eh[R24] / 15F8 tables); never stored by the ROM code on 623.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD142",
@@ -17897,7 +17958,7 @@
     {
       "id": "fault_015_descriptor_blink_1247",
       "name": "Fault 015 descriptor (blink 1247)",
-      "description": "Fault 015 descriptor (blink 1247). Descriptor word 0x000F: fault code 015, lamp / blink bit 4 = 0, blink word at D1F8 = 1247. All six cylinders cut by the missing-spark counters: type 8; RE1 cleared.",
+      "description": "Fault 015 descriptor (blink 1247). Descriptor word 0x000F: fault code 015, lamp / blink bit 4 = 0, blink word at D1F8 = 1247. All six cut bits set by the missing-spark counters: type 8. The copy R26 of the cut bits RE1 is set to 0 (8002), so in this pass no code of a single cylinder is stored and the stored ones are healed. While this code is stored (0x1018 bit 6) no cylinder is cut (AD66-AD6E, B306-B316).",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD166",
@@ -17929,7 +17990,7 @@
     {
       "id": "fault_206_descriptor_blink_1286",
       "name": "Fault 206 descriptor (blink 1286)",
-      "description": "Fault 206 descriptor (blink 1286). Descriptor word 0x00CE: fault code 206, lamp / blink bit 4 = 0, blink word at D1FA = 1286. Knock-sensor fault group (document-level name): type 1 stored with the descriptor 62h[R6A]; healed 6B84.",
+      "description": "Fault 206 descriptor (blink 1286). Descriptor word 0x00CE: fault code 206, lamp / blink bit 4 = 0, blink word at D1FA = 1286. Knock-sensor fault group (document-level name): type 1 when RC5.1 is set (6B76), type 2 when RC5.0 is set (6B7E), stored with the descriptor 62h[R6A]; healed 6B84.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD168",
@@ -18048,7 +18109,7 @@
     {
       "id": "fault_068_descriptor_blink_1227",
       "name": "Fault 068 descriptor (blink 1227)",
-      "description": "Fault 068 descriptor (blink 1227). Descriptor word 0x0044: fault code 068, lamp / blink bit 4 = 0, blink word at D200 = 1227. Knock channel fault: descriptor 62h[R22] by sensor slot, type 8, on the next hit of the gain index once the counter has reached D287 (a hit adds one, a pass without a hit takes one off); codes 070 / 069 (confirmed on the car), 068 / 067 not reached in the dumps.",
+      "description": "Fault 068 descriptor (blink 1227). Descriptor word 0x0044: fault code 068, lamp / blink bit 4 = 0, blink word at D200 = 1227. Knock channel fault: descriptor 62h[R22] by sensor slot, type 8, on the next hit of the gain index once the counter has reached D287 (a hit adds one, a pass without a hit takes one off); codes 070 / 069 are confirmed on the car. No reachable store on 623: channel 3 needs bit 08h in R21, and table 4261 supplies only 02h / 04h (channels 1 and 2, D16A / D16C) (6AD6-6B20).",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD16E",
@@ -18085,7 +18146,7 @@
     {
       "id": "fault_067_descriptor_blink_1228",
       "name": "Fault 067 descriptor (blink 1228)",
-      "description": "Fault 067 descriptor (blink 1228). Descriptor word 0x0043: fault code 067, lamp / blink bit 4 = 0, blink word at D202 = 1228. Knock channel fault: descriptor 62h[R22] by sensor slot, type 8, on the next hit of the gain index once the counter has reached D287 (a hit adds one, a pass without a hit takes one off); codes 070 / 069 (confirmed on the car), 068 / 067 not reached in the dumps.",
+      "description": "Fault 067 descriptor (blink 1228). Descriptor word 0x0043: fault code 067, lamp / blink bit 4 = 0, blink word at D202 = 1228. Knock channel fault: descriptor 62h[R22] by sensor slot, type 8, on the next hit of the gain index once the counter has reached D287 (a hit adds one, a pass without a hit takes one off); codes 070 / 069 are confirmed on the car. No reachable store on 623: channel 4 needs bit 10h in R21, and table 4261 supplies only 02h / 04h (channels 1 and 2, D16A / D16C) (6AD6-6B20).",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD170",
@@ -18155,7 +18216,7 @@
     {
       "id": "fault_057_descriptor_blink_1245",
       "name": "Fault 057 descriptor (blink 1245)",
-      "description": "Fault 057 descriptor (blink 1245). Descriptor word 0x1039: fault code 057, lamp / blink bit 4 = 1, blink word at D206 = 1245. S_9DD5 path with R9D.0 clear and the timer 18A0 run out (R26 == 0 after D0EA / RC6 steps): type 2, once (R27.2); healed at 9DFF when D00B bit 5 tests the routine off.",
+      "description": "Fault 057 descriptor (blink 1245). Descriptor word 0x1039: fault code 057, lamp / blink bit 4 = 1, blink word at D206 = 1245. S_9DD5 path with R9D.0 set (9E52 JBS R9D,0) and the timer 18A0 run out (R26 == 0 after D0EA / RC6 steps): type 2, once (RC6.2, tested at 9E13); healed at 9DFF when RB7.5 is set (9DE3) and R27.2 is set (9DF8); with D00B bit 5 set the routine returns at 9DDD before any of this.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD174",
@@ -18618,7 +18679,7 @@
     },
     {
       "id": "maf_rpm_gate",
-      "name": "Engine-speed gate of the MAF LOW check only",
+      "name": "MAF low limit, engine speed above which it is checked",
       "description": "Engine-speed gate of the MAF LOW check only: it runs when RD0 is above this (stock 3 = 120 rpm). No instruction reads 0xD23D as a byte; this is the real gate.",
       "category": "Diagnosis",
       "system": "diag",
@@ -18968,14 +19029,15 @@
     },
     {
       "id": "coolant_rd_high_limit",
-      "name": "Coolant RD high limit",
+      "name": "Coolant temperature, high limit (sensor fault)",
       "description": "High limit (stock 251) of the table-D5B2 output R49 for the coolant input: at or above it is a coolant-sensor fault with the substitute D259. The scale is the RD count.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD256",
       "element": "u8",
       "base_relative": {"register": "R6A", "displacement": "0x0150"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D7",
       "stock_raw": "FB",
       "stock_value": 251,
       "code_refs": ["0x5358"],
@@ -18998,18 +19060,19 @@
           ]
         }
       },
-      "notes": "Rows of the reference definition: M026: verdict partly; address shown in the simulator; size shown by the code; scaling shown in the simulator; unit confirmed on the car; name wrong."
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): compared with the result of table D5B2 for the coolant sensor, which then becomes the coolant cell RD7. Code: 0x5355 LCALL S_20C7; 0x5358 CMPB R49, 0150h[R6A]; 0x53BC STB R49, RD7. Rows of the reference definition: M026: verdict partly; address shown in the simulator; size shown by the code; scaling shown in the simulator; unit confirmed on the car; name wrong. The unit meant there is the temperature count of the sensor cell, not this value: no car reading lies at this raw count, and the degree formula is unproven as a whole."
     },
     {
       "id": "coolant_rd_low_limit",
-      "name": "Low limit (stock 18) of the coolant table output R49",
+      "name": "Coolant temperature, low limit (sensor fault)",
       "description": "Low limit (stock 18) of the coolant table output R49: at or below it is a low fault, but only if R26 bit 6 is set, or R26 bit 1 is clear and RD3 is above D258.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD257",
       "element": "u8",
       "base_relative": {"register": "R6A", "displacement": "0x0151"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D7",
       "stock_raw": "12",
       "stock_value": 18,
       "code_refs": ["0x535F"],
@@ -19033,7 +19096,7 @@
           ]
         }
       },
-      "notes": "Rows of the reference definition: M027: verdict partly; address shown in the simulator; size shown by the code; unit confirmed on the car; name wrong."
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): compared with the result of table D5B2 for the coolant sensor, which then becomes the coolant cell RD7. Code: 0x5355 LCALL S_20C7; 0x535F CMPB R49, 0151h[R6A]; 0x53BC STB R49, RD7. Rows of the reference definition: M027: verdict partly; address shown in the simulator; size shown by the code; unit confirmed on the car; name wrong. The unit meant there is the temperature count of the sensor cell, not this value: no car reading lies at this raw count, and the degree formula is unproven as a whole."
     },
     {
       "id": "coolant_low_fault_rd3_gate",
@@ -19044,7 +19107,8 @@
       "address": "0xD258",
       "element": "u8",
       "base_relative": {"register": "R6A", "displacement": "0x0152"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D3",
       "stock_raw": "40",
       "stock_value": 64,
       "code_refs": ["0x538D"],
@@ -19064,7 +19128,8 @@
             {"source": "SYM", "ref": "calibration 0xD258", "note": "our proof notes"}
           ]
         }
-      }
+      },
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): the program compares it with the intake-air cell RD3. Code: 0x538D CMPB RD3, 0152h[R6A]."
     },
     {
       "id": "coolant_fault_substitute",
@@ -19075,7 +19140,8 @@
       "address": "0xD259",
       "element": "u8",
       "base_relative": {"register": "R6A", "displacement": "0x0153"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D7",
       "stock_raw": "D9",
       "stock_value": 217,
       "code_refs": ["0x53B4"],
@@ -19098,18 +19164,19 @@
           ]
         }
       },
-      "notes": "Rows of the reference definition: M028: verdict partly; address shown in the simulator; size shown by the code; unit confirmed on the car; name wrong."
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): the program writes it into the coolant cell RD7. Code: 0x53B4 LDB R49, 0153h[R6A]; 0x53BC STB R49, RD7. Rows of the reference definition: M028: verdict partly; address shown in the simulator; size shown by the code; unit confirmed on the car; name wrong. The unit meant there is the temperature count of the sensor cell, not this value: no car reading lies at this raw count, and the degree formula is unproven as a whole."
     },
     {
       "id": "iat_rd_high_limit",
-      "name": "Intake air RD high limit",
+      "name": "Intake air temperature, high limit (sensor fault)",
       "description": "High limit (stock 251) of the table-D5B2 output R49 for the intake-air input: at or above it is a fault with the substitute D25C. The scale is the RD count.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD25A",
       "element": "u8",
       "base_relative": {"register": "R6A", "displacement": "0x0154"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D3",
       "stock_raw": "FB",
       "stock_value": 251,
       "code_refs": ["0x52F5"],
@@ -19132,18 +19199,19 @@
           ]
         }
       },
-      "notes": "Rows of the reference definition: M029: verdict partly; address shown in the simulator; size shown by the code; unit confirmed on the car; name wrong."
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): compared with the result of table D5B2 for the intake-air sensor, which then becomes the intake-air cell RD3. Code: 0x52F2 LCALL S_20C7; 0x52F5 CMPB R49, 0154h[R6A]; 0x5349 STB R49, RD3. Rows of the reference definition: M029: verdict partly; address shown in the simulator; size shown by the code; unit confirmed on the car; name wrong. The unit meant there is the temperature count of the sensor cell, not this value: no car reading lies at this raw count, and the degree formula is unproven as a whole."
     },
     {
       "id": "iat_rd_low_limit",
-      "name": "Low limit (stock 18) of the intake-air table output R49",
+      "name": "Intake air temperature, low limit (sensor fault)",
       "description": "Low limit (stock 18) of the intake-air table output R49: at or below it an already latched fault (R26 bit 1) goes straight to the substitute (0x5321 JBS R26,1); otherwise the low result is used as it is while R26 bit 5 is clear (0x5324) and is stored as a fault once bit 5 is set.",
       "category": "Diagnosis",
       "system": "diag",
       "address": "0xD25B",
       "element": "u8",
       "base_relative": {"register": "R6A", "displacement": "0x0155"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D3",
       "stock_raw": "12",
       "stock_value": 18,
       "code_refs": ["0x52FC"],
@@ -19166,7 +19234,7 @@
           ]
         }
       },
-      "notes": "Rows of the reference definition: M030: verdict partly; address shown in the simulator; size shown by the code; unit confirmed on the car; name wrong."
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): compared with the result of table D5B2 for the intake-air sensor, which then becomes the intake-air cell RD3. Code: 0x52F2 LCALL S_20C7; 0x52FC CMPB R49, 0155h[R6A]; 0x5349 STB R49, RD3. Rows of the reference definition: M030: verdict partly; address shown in the simulator; size shown by the code; unit confirmed on the car; name wrong. The unit meant there is the temperature count of the sensor cell, not this value: no car reading lies at this raw count, and the degree formula is unproven as a whole."
     },
     {
       "id": "iat_fault_substitute",
@@ -19177,7 +19245,8 @@
       "address": "0xD25C",
       "element": "u8",
       "base_relative": {"register": "R6A", "displacement": "0x0156"},
-      "scaling": "raw_byte",
+      "scaling": "temperature_c",
+      "input": "D3",
       "stock_raw": "90",
       "stock_value": 144,
       "code_refs": ["0x5344"],
@@ -19200,11 +19269,11 @@
           ]
         }
       },
-      "notes": "Rows of the reference definition: M031: verdict partly; address shown in the simulator; size shown by the code; unit confirmed on the car; name wrong."
+      "notes": "Scaling temperature_c (the link to the sensor: shown by the code; the degree formula: unproven as a whole): the program writes it into the intake-air cell RD3. Code: 0x5344 LDB R49, 0156h[R6A]; 0x5349 STB R49, RD3. Rows of the reference definition: M031: verdict partly; address shown in the simulator; size shown by the code; unit confirmed on the car; name wrong. The unit meant there is the temperature count of the sensor cell, not this value: no car reading lies at this raw count, and the degree formula is unproven as a whole."
     },
     {
       "id": "maf_ratio_count",
-      "name": "MAF ratio count",
+      "name": "Air-per-revolution limit, passes before the fault",
       "description": "Number of consecutive passes with the air-per-revolution limit exceeded before fault 041 type 1 is stored (stock 200). Time: 200 x 10 ms = 2 s. Counted by the pass of the 10 ms task at 0x9ADF (passes in a row).",
       "category": "Diagnosis",
       "system": "diag",
@@ -19268,7 +19337,7 @@
     },
     {
       "id": "throttle_adc_high_limit",
-      "name": "High limit (stock 246) of the raw throttle A/D byte 1454",
+      "name": "Throttle A/D high limit",
       "description": "High limit (stock 246) of the raw throttle A/D byte 1454: above it the throttle signal is faulted (fault entry, RCC = D261). A second routine compares the same byte at 0x9B8C with JC at 0x9B91: there a byte equal to the limit already takes the substitute.",
       "category": "Diagnosis",
       "system": "diag",
@@ -19307,7 +19376,7 @@
     },
     {
       "id": "throttle_adc_low_limit",
-      "name": "Low limit (stock 10) of the raw throttle A/D byte 1454",
+      "name": "Throttle A/D low limit",
       "description": "Low limit (stock 10) of the raw throttle A/D byte 1454: at or below it the throttle signal is faulted; the learned values at 11E0 / 11DE are reset (9744, 9749).",
       "category": "Diagnosis",
       "system": "diag",
@@ -19529,7 +19598,7 @@
     },
     {
       "id": "supply_high_limit",
-      "name": "High limit (stock 235) of RD8",
+      "name": "Supply high limit",
       "description": "High limit (stock 235) of RD8: above it the supply fault entry (R55 bit 0) is taken, RD8 stays unchanged. The volts per count are unproven.",
       "category": "Diagnosis",
       "system": "diag",
@@ -19567,7 +19636,7 @@
     },
     {
       "id": "supply_low_limit",
-      "name": "Low limit (stock 132) of RD8",
+      "name": "Supply low limit",
       "description": "Low limit (stock 132) of RD8: from D269 up to just below it a low fault (R55 bit 1) is taken, but only when 101A bit 7 is set (set once R7C is at or above D24A, a time since start). The volts per count are unproven.",
       "category": "Diagnosis",
       "system": "diag",
@@ -19669,7 +19738,7 @@
     },
     {
       "id": "supply_low_flag_threshold",
-      "name": "RD8 threshold (stock 139)",
+      "name": "Supply low flag threshold",
       "description": "RD8 threshold (stock 139): at or below it 101A bit 6 and RC7 bit 5 are set, otherwise cleared. The compare at 0x5569 uses the value just stored in RD8 at 0x5566; on the fault path that is the substitute, so the compare sees the substituted value. While 101A bit 6 is set, output-stage check sequences (78AF, 7B4C) are skipped and 7387 resets its timers.",
       "category": "Diagnosis",
       "system": "diag",
@@ -19823,7 +19892,7 @@
     },
     {
       "id": "o2_model_rpm_breakpoint",
-      "name": "Engine-speed breakpoint (RD0 count, stock 0x32 = 50 -> 2000 rpm)",
+      "name": "Engine-speed breakpoint of the sensor heat model",
       "description": "Engine-speed breakpoint (RD0 count, stock 0x32 = 50 -> 2000 rpm): above it the heater term of the O2 sensor temperature model 18B4 is scaled by D270/RD0. Not a DTC threshold.",
       "category": "Lambda",
       "system": "lambda",
@@ -19857,7 +19926,7 @@
     },
     {
       "id": "o2_high_limit",
-      "name": "O2 high limit in raw A/D counts (stock 0xED = 237)",
+      "name": "O2 high limit, raw A/D counts",
       "description": "O2 high limit in raw A/D counts (stock 0xED = 237): a corrected O2 byte above it counts down 12A2 (reload D273) and then sets a fault. Volts per count not proven.",
       "category": "Lambda",
       "system": "lambda",
@@ -19891,7 +19960,7 @@
     },
     {
       "id": "o2_low_limit",
-      "name": "O2 low limit in raw A/D counts (stock 0x41 = 65)",
+      "name": "O2 low limit, raw A/D counts",
       "description": "O2 low limit in raw A/D counts (stock 0x41 = 65): a byte below it counts down 12A3; with the integrator at its raised limit D24C, 12A5 counts to the lean fault. FE makes almost every reading low, 0 disables the low path.",
       "category": "Lambda",
       "system": "lambda",
@@ -20105,7 +20174,7 @@
     },
     {
       "id": "vss_min_valid",
-      "name": "Speed-sensor check",
+      "name": "Speed-sensor check, speed count above which the signal counts as present",
       "description": "Speed-sensor check: a speed count 0x187B above this (stock 9) means the speed signal is present and heals fault 042. Count unit as D094; km/h unproven. Time: 9 pulses / 0.65536 s = 13.73 pulses per second. Counted by the road-speed window of 5 TIMER1 overflows at 0xA492.",
       "category": "Diagnosis",
       "system": "diag",
@@ -20139,7 +20208,7 @@
     },
     {
       "id": "vss_dtc_rpm",
-      "name": "Speed-sensor check minimum engine speed",
+      "name": "Speed-sensor check, engine speed above which it runs",
       "description": "Speed-sensor check arms only when RD0 is above this (stock 63 = 2520 rpm); with 255 the check can never arm.",
       "category": "Diagnosis",
       "system": "diag",
@@ -20175,7 +20244,7 @@
     },
     {
       "id": "vss_check_load_min",
-      "name": "Speed-signal check, load threshold",
+      "name": "Speed-sensor check, load above which it runs",
       "description": "Speed-signal check, load threshold. Fault 042 (D164) is stored when speed count 187B <= D27A, RD5 > D27C, RD0 > D27B, the R7A count since 0x18AB was last written > D27D and 1022.2 is clear; heals when 187B > D27A. 0x18AB is rewritten, so the wait restarts, on a reading above D27A and also whenever RD5 or RD0 is not above its threshold (92AE / 92B5 JNH to 92EC STB R7A,18ABh). Stock 60 x 0.05 ms = 3.0 ms.",
       "category": "Diagnosis",
       "system": "diag",
@@ -20208,7 +20277,7 @@
     },
     {
       "id": "vss_check_ticks",
-      "name": "Vehicle speed check ticks",
+      "name": "Speed-sensor check, time with too few pulses before the fault",
       "description": "Speed-sensor fault 042 is stored when the check conditions have held for more than this many R7A ticks (stock 76; the check looks every 5 ticks, so at 80 x 131.072 ms = 10.49 s; one tick per TIMER1 overflow of 65536 x 2 us). A smaller value makes the fault faster. Time: (76 + 1) x 131.072 ms = 10.09 s; looked at every 5 overflows, so the fault comes at 80 x 131.072 ms = 10.49 s. Counted by the TIMER1 overflow (R7A) at 0x92B7 (the count has to be passed).",
       "category": "Diagnosis",
       "system": "diag",
@@ -20242,7 +20311,7 @@
     },
     {
       "id": "rev_limit_no_speed",
-      "name": "Rev limit no speed",
+      "name": "Engine speed above which the soft limiter stage sets when no road speed arrives",
       "description": "With speed fault 042 latched, RD0 above this (stock 150 = 6000 rpm) sets the soft limiting stage RE2.1 (fuel factor map 51 and spark ramp), not a fuel cut.",
       "category": "Limits",
       "system": "limits",
@@ -20343,7 +20412,7 @@
     },
     {
       "id": "spark_miss_threshold",
-      "name": "Missing-spark threshold (stock 40)",
+      "name": "Missing-spark threshold",
       "description": "Missing-spark threshold (stock 40): a segment whose counter is above it gets its cut bit set in RE1 and a coil fault stored; if all six exceed it, fault 015 is stored and nothing is cut. Time: (40 / 4 + 1) x 120 / rpm s = 0.44 s at 3000 rpm (11 missing sparks). Counted by the engine cycle of 720 degrees at 0xAB3B (0xD27F = 4 counts for each missing spark).",
       "category": "Diagnosis",
       "system": "diag",
@@ -20747,7 +20816,7 @@
     },
     {
       "id": "supply_gain_trim",
-      "name": "Gain trim byte K of the supply-sense value RD8 (EPROM tail)",
+      "name": "Supply gain trim",
       "description": "Gain trim byte K of the supply-sense value RD8 (EPROM tail): RD8 = floor(adc x K / 256) + floor(adc / 2). FF (stock) means K = 80h is used instead.",
       "category": "Diagnosis",
       "system": "diag",
@@ -20783,8 +20852,8 @@
       "kind": "switch",
       "address": "0xD00B",
       "mask": "0x04",
-      "set_means": "O2 sensor control on",
-      "clear_means": "O2 sensor control off",
+      "set_means": "O2 sensor control on: the lambda factor corrects the injection time",
+      "clear_means": "O2 sensor control off: the lambda factor stays at 1.0 and nothing is learned",
       "stock_raw": "5F",
       "code_refs": ["0x2332", "0x2D18", "0x2D5C", "0x5A93", "0x84C8", "0x8F82", "0x97A8", "0x97D0", "0x9838", "0x98CF", "0x9DD5", "0x9E0B", "0xA0BF", "0xB20A", "0xB2A3", "0xB47E"],
       "community_ids": ["M001"],
@@ -20803,9 +20872,12 @@
           ]
         },
         "meaning": {
-          "level": "unproven",
+          "level": "sim-confirmed",
           "evidence": [
-            {"source": "TF", "ref": "section 4 closed loop"}
+            {"source": "EMU", "ref": "oxygen-sensor runs, bit 2 clear", "note": "lean mixture: 0x1288 and 0x1564 stay at 8000h, nothing is learned"},
+            {"source": "ASM", "ref": "0x84CD-0x8508", "note": "bit clear: 0x1288, 0x12AC, 0x155E and 0x1560 get the word at 0xD038"},
+            {"source": "ASM", "ref": "0xB2A8-0xB2AB", "note": "bit clear: the product with 0x1564 is skipped"},
+            {"source": "SYM", "ref": "calibration 0xD00B", "note": "bit 2"}
           ]
         }
       }
@@ -20816,8 +20888,8 @@
       "kind": "switch",
       "address": "0xD00B",
       "mask": "0x40",
-      "set_means": "automatic gearbox",
-      "clear_means": "manual gearbox",
+      "set_means": "input bit R9C.0 sets bit 2 of RBA (document-level name: automatic gearbox)",
+      "clear_means": "input bit R9C.0 has no effect on RBA (document-level name: manual gearbox)",
       "stock_raw": "5F",
       "code_refs": ["0x2332", "0x2D18", "0x2D5C", "0x5A93", "0x84C8", "0x8F82", "0x97A8", "0x97D0", "0x9838", "0x98CF", "0x9DD5", "0x9E0B", "0xA0BF", "0xB20A", "0xB2A3", "0xB47E"],
       "proof": {
@@ -20831,20 +20903,22 @@
           ]
         },
         "meaning": {
-          "level": "unproven",
+          "level": "disasm-confirmed",
           "evidence": [
-            {"source": "CF", "ref": "calibration items", "note": "bit 6 = automatic gearbox"}
+            {"source": "ASM", "ref": "0x8F7F-0x8F8D", "note": "ANDB RBA, #FBh ; JBC R1C, 6 ; JBC R9C, 0 ; ORB RBA, #04h"},
+            {"source": "SYM", "ref": "calibration 0xD00B", "note": "bit 6"},
+            {"source": "CF", "ref": "calibration items", "note": "the name automatic gearbox only (not shown by the code)"}
           ]
         }
       }
     },
     {
       "id": "vanos_output_always_on",
-      "name": "VANOS output stage always on",
+      "name": "VANOS output held at 0",
       "kind": "switch",
       "address": "0xD00C",
       "mask": "0x10",
-      "set_means": "VANOS output always on (no fault code, advanced maps only)",
+      "set_means": "VANOS output bit stays 0 whatever the decision asks for; the map choice still follows the request",
       "clear_means": "normal VANOS control",
       "stock_raw": "08",
       "code_refs": ["0x5202", "0x5207", "0x717E", "0x73B0", "0x73E9", "0x76A9", "0x7714", "0x78B7", "0x7B62", "0x7B95", "0x7C9F", "0x7CB9", "0x7D5F", "0x7D79", "0x7DD4", "0x7EA4", "0x7F4F", "0x7F5B", "0x7F96", "0x7FA2"],
@@ -20868,9 +20942,16 @@
           ]
         },
         "meaning": {
-          "level": "unproven",
+          "level": "sim-confirmed",
           "evidence": [
-            {"source": "TF", "ref": "section 8"}
+            {
+              "source": "EMU",
+              "ref": "camshaft decision with 0xD00C = 10h and 18h",
+              "note": "bit 3 of 0x1886 stays 0 for both requests and RE2.3 is not set"
+            },
+            {"source": "ASM", "ref": "0x524B-0x5260", "note": "power-on: bit 3 of 0x1886 cleared, written to 0x0421, zero to 0x0405"},
+            {"source": "ASM", "ref": "0x5936, 0x596F", "note": "JBS RBE, 4: both writes of the bit are skipped"},
+            {"source": "SYM", "ref": "calibration 0xD00C", "note": "bit 4"}
           ]
         }
       }

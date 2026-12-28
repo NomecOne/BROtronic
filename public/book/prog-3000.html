@@ -8,6 +8,8 @@ nav.tabs a{padding:2px 8px;color:#1f3a5f;text-decoration:none;border:1px solid #
 h1{font-size:1.8em}h2{margin-top:1.8em;border-bottom:1px solid #ccc}code,pre{font:13px/1.4 Consolas,monospace;background:#f0f0ea}pre{padding:.6em;overflow-x:auto}
 table{border-collapse:collapse;margin:1em 0;font:14px/1.35 system-ui,sans-serif}td,th{border:1px solid #bbb;padding:3px 7px;vertical-align:top;text-align:left}th{background:#e8e8e0}
 thead{display:table-header-group}figure{margin:1em 0;break-inside:avoid}figure svg{max-width:100%;height:auto}
+table.other-sw{border:2px solid #8a7a4a;background:#fffdf4}table.other-sw th{background:#efe6c8}table.other-sw thead tr:first-child th{font-size:1.05em}table.other-sw span:not(.badge){display:block;padding-left:.8em;text-indent:-.8em}table.other-sw tr+tr th{width:24%}table.other-sw tr+tr th:first-child{width:28%}
+@media screen and (max-width:600px){table.other-sw,.rd-flow table.other-sw{font-size:12px}table.other-sw td,table.other-sw th{padding:2px 4px}table.other-sw span:not(.badge){padding-left:.5em;text-indent:-.5em}table.other-sw tr+tr th{width:27%}table.other-sw tr+tr th:first-child{width:19%}}
 a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-ui,sans-serif;border-radius:3px;padding:0 5px;white-space:nowrap;cursor:help;border:1px solid}
 .badge.car{background:#d6f0d6;border-color:#2e7d32}.badge.sim{background:#d6e6f8;border-color:#1565c0}.badge.disasm{background:#fdf1c7;border-color:#b58900}.badge.unproven{background:#f6d5d5;border-color:#b3261e}
 .foot{margin-top:3em;border-top:1px solid #ccc;font:13px system-ui,sans-serif;color:#555}.stub-note{background:#fff3cd;border:1px solid #e0c36a;padding:.6em 1em}
@@ -101,7 +103,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="prog-3000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 8. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="prog-3000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 28 December 2026, revision 10. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -139,9 +141,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="cal-ignition-3.html">Calibration reference: ignition and dwell (part 3 of 3)</a>
 <a href="cal-knock.html">Calibration reference: knock control (part 1 of 2)</a>
 <a href="cal-knock-2.html">Calibration reference: knock control (part 2 of 2)</a>
-<a href="cal-idle.html">Calibration reference: idle (part 1 of 3)</a>
-<a href="cal-idle-2.html">Calibration reference: idle (part 2 of 3)</a>
-<a href="cal-idle-3.html">Calibration reference: idle (part 3 of 3)</a>
+<a href="cal-idle.html">Calibration reference: idle (part 1 of 2)</a>
+<a href="cal-idle-2.html">Calibration reference: idle (part 2 of 2)</a>
 <a href="cal-vanos.html">Calibration reference: VANOS</a>
 <a href="cal-limits.html">Calibration reference: limits</a>
 <a href="cal-diagnosis.html">Calibration reference: diagnosis and fault memory (part 1 of 4)</a>
@@ -194,22 +195,22 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td><a href="#r-363D">363D</a></td><td>routine</td><td>lowpass32_to_byte</td><td>core</td><td>8</td><td><span class="badge sim">sim-confirmed</span></td></tr>
 <tr><td><a href="#r-3645">3645</a></td><td>routine</td><td>lowpass32_to_byte_n</td><td>core</td><td>3</td><td><span class="badge sim">sim-confirmed</span></td></tr>
 <tr><td><a href="#r-3648">3648</a></td><td>routine</td><td>lowpass32_to_word_n</td><td>core</td><td>49</td><td><span class="badge sim">sim-confirmed</span></td></tr>
-<tr><td><a href="#r-3679">3679</a></td><td>routine</td><td>ram_marker_check</td><td>eprom</td><td>156</td><td><span class="badge unproven">unproven</span></td></tr>
+<tr><td><a href="#r-3679">3679</a></td><td>routine</td><td>ram_marker_check</td><td>eprom</td><td>156</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 <tr><td><a href="#r-3712">3712</a></td><td>routine</td><td>register_ram_test</td><td>eprom</td><td>256</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 <tr><td><a href="#r-380F">380F</a></td><td>routine</td><td>ram_markers_check</td><td>eprom</td><td>35</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 <tr><td><a href="#r-3832">3832</a></td><td>routine</td><td>ram_self_test</td><td>eprom</td><td>500</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 <tr><td><a href="#r-3A26">3A26</a></td><td>routine</td><td>ram_fill_verify_pattern</td><td>eprom</td><td>45</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 <tr><td><a href="#r-3A53">3A53</a></td><td>routine</td><td>ram_fill_verify_counter</td><td>eprom</td><td>91</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
-<tr><td><a href="#r-3AAE">3AAE</a></td><td>routine</td><td>snapshot_record_copy</td><td>comms</td><td>95</td><td><span class="badge unproven">unproven</span></td></tr>
+<tr><td><a href="#r-3AAE">3AAE</a></td><td>routine</td><td>snapshot_record_copy</td><td>comms</td><td>95</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 <tr><td><a href="#r-3B0D">3B0D</a></td><td>routine</td><td>poll_wait_loop</td><td>sched</td><td>270</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 <tr><td><a href="#r-3C1B">3C1B</a></td><td>routine</td><td>housekeeping_task</td><td>sched</td><td>75</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 <tr><td><a href="#r-3C66">3C66</a></td><td>routine</td><td>rom_checksum</td><td>eprom</td><td>338</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 <tr><td><a href="#r-3DB8">3DB8</a></td><td>routine</td><td>ign_event_none_pending</td><td>ignition</td><td>6</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 <tr><td><a href="#r-3DE7">3DE7</a></td><td>routine</td><td>ign_event_take_next</td><td>ignition</td><td>146</td><td><span class="badge unproven">unproven</span></td></tr>
 <tr><td><a href="#r-3E50">3E50</a></td><td>routine</td><td>ign_event_interrupt</td><td>ignition</td><td>3</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
-<tr><td><a href="#r-3E53">3E53</a></td><td>routine</td><td>ign_event_hsi_capture</td><td>ignition</td><td>164</td><td><span class="badge unproven">unproven</span></td></tr>
+<tr><td><a href="#r-3E53">3E53</a></td><td>routine</td><td>ign_event_hsi_capture</td><td>ignition</td><td>164</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 <tr><td><a href="#r-3EF7">3EF7</a></td><td>routine</td><td>ign_event_coil_latch</td><td>ignition</td><td>44</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
-<tr><td><a href="#r-3F23">3F23</a></td><td>routine</td><td>ign_event_subtooth_delay</td><td>ignition</td><td>75</td><td><span class="badge unproven">unproven</span></td></tr>
+<tr><td><a href="#r-3F23">3F23</a></td><td>routine</td><td>ign_event_subtooth_delay</td><td>ignition</td><td>75</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 <tr><td><a href="#d-3F6C">3F6C</a></td><td>table</td><td>cmd_handler_table</td><td>comms</td><td>36</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 <tr><td><a href="#d-3F90">3F90</a></td><td>table</td><td>cmd_fastpath_table</td><td>comms</td><td>8</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 <tr><td><a href="#d-3F98">3F98</a></td><td>table</td><td>unknown_3f98</td><td>unknown</td><td>50</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
@@ -267,7 +268,7 @@ complete pattern, whether the address matched or not (0x300C, 0x3013, 0x302D). <
 </section>
 <section class="entry" id="r-3046">
 <h3>3046 diag_lamp_task <a class="tocode" href="code.html#a-3046">full code</a></h3>
-<p>Runs every 10 ms: keeps the diagnostic lamp on for the first seconds after power-on, counts full-throttle presses that request the fault codes, and flashes the fault codes out on the lamp. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Runs every 10 ms while the program is in the wait loop: keeps the diagnostic lamp on for the first seconds after power-on, counts full-throttle presses that request the fault codes, and flashes the fault codes out on the lamp. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> The head of the blink-code task. It loads the flag byte <a class="addr" href="bits.html#v-1449">0x1449</a> into R27 and copies the full-load flag RB6
 bit 0 into bit 3 of it. Then it calls the request detector <a class="addr" href="#r-3066">0x3066</a> and jumps to the blink output <a class="addr" href="#r-319D">0x319D</a>.
@@ -486,7 +487,7 @@ memory starts at <a class="addr" href="../map/#/v/1038">0x1038</a> with six byte
 records: R27 bit 1 is set and the code is the word at <a class="addr" href="cal-diagnosis-3.html#c-D22E">0xD22E</a> (1000h); the same happens when the record's
 code is not found in the list below. <span class="badge disasm" title="0x3274 ORB R27, #04h; 0x3277 LD R1C, 0126h[R6A]; 0x327C ST R1C, 147Eh; 0x3283 CMPB R1C, 144Eh; 0x3288 JC L_3299; 0x328A ORB R27, #02h; 0x328D LD R1C, 0128h[R6A]; 0x3292 ST R1C, 147Eh; 0x32BE ORB R27, #02h; 0x32C1 LD R1C, 0128h[R6A]; 0x32C6 ST R1C, 147Eh; words: 0xD22C = 1444h, 0xD22E = 1000h">disasm e2</span></p>
 <p>Otherwise the first byte of the record is searched in the low bytes of the fault list, the words from
-<a class="addr" href="cal-diagnosis.html#c-D108">0xD108</a> to 0xD198. When it is found and bits 5 and 4 of the record's second byte are both set, the code is
+<a class="addr" href="cal-diagnosis.html#c-D108">0xD108</a> to <a class="addr" href="cal-diagnosis-3.html#c-D17A">0xD198</a>. When it is found and bits 5 and 4 of the record's second byte are both set, the code is
 the word 92h bytes above the list word that matched, in the second list that starts at <a class="addr" href="cal-diagnosis-3.html#c-D19A">0xD19A</a>. A record
 without both bits is passed over and the next one is tried. <span class="badge disasm" title="0x3299 ADD R22, R6A, #0094h; 0x329E ADD R1C, R6A, #0002h; 0x32A3 LDB R1E, 144Eh; 0x32A8 MULUB R1E, #06h; 0x32AB ADD R1E, #1032h; 0x32AF LD R1E, [R1E]; 0x32B2 CMPB R1E, [R1C]+; 0x32B5 JE L_32CD; 0x32B7 INC R1C; 0x32B9 CMP R1C, R22; 0x32BC JNC L_32B2; 0x32CD JBC R1F, 5, L_32D3; 0x32D0 JBS R1F, 4, L_32E1; 0x32D3 LDB R1C, 144Eh; 0x32D8 INCB R1C; 0x32DA STB R1C, 144Eh; 0x32DF SJMP L_3263; 0x32E1 ADD R1C, #0091h; 0x32E5 LD R1C, [R1C]; 0x32E8 ST R1C, 147Eh">disasm e3</span></p>
 <p>Last the next state is chosen: 6 (flash the digits) for a code that is not zero; for a code of zero, state 9
@@ -1061,26 +1062,26 @@ filter stops. <span class="badge sim" title="tests/test_names_2000_3fff.py lowpa
 </section>
 <section class="entry" id="r-3679">
 <h3>3679 ram_marker_check <a class="tocode" href="code.html#a-3679">full code</a></h3>
-<p>Recorded, not proven: After reset: looks at four marker words in RAM to see whether the RAM contents survived; if not, tries to restore them from the backup copy at <a class="addr" href="../map/#/v/1400">0x1400</a>-0x17FF, else falls back to the cold RAM initialisation. <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
+<p>After reset: looks at four marker words in RAM to see whether the RAM contents survived; if not, tries to restore them from the backup copy at <a class="addr" href="../map/#/v/1400">0x1400</a>-0x17FF, else falls back to the cold RAM initialisation. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> The first check after the hardware set-up: did the RAM keep its content while the unit was off? It sets the
 stack pointer to 0100h and asks <a class="addr" href="#r-380F">0x380F</a> whether the four marker words <a class="addr" href="../map/#/v/1014">0x1014</a>, <a class="addr" href="../map/#/v/12E4">0x12E4</a>, <a class="addr" href="../map/#/v/13C2">0x13C2</a> and <a class="addr" href="../map/#/v/13F6">0x13F6</a> all
 read CCCCh. If they do, the RAM is taken as kept: bit 7 of <a class="addr" href="bits.html#v-1018">0x1018</a> is cleared, the byte <a class="addr" href="../map/#/v/13D2">0x13D2</a> is counted up
-(it stops at FFh), and the code runs on into the register test <a class="addr" href="#r-3712">0x3712</a>. <span class="badge unproven" title="0x3679 LD SP, #0100h; 0x367D LCALL S_380F; 0x3680 CMP R1C, #CCCCh; 0x3684 JE L_36F7; 0x36F7 LDB R27, 1018h; 0x36FC ANDB R27, #7Fh; 0x36FF STB R27, 1018h; 0x3704 LDB R1C, 13D2h; 0x3709 INCB R1C; 0x370B JC L_3712; 0x370D STB R1C, 13D2h">unproven e1</span></p>
+(it stops at FFh), and the code runs on into the register test <a class="addr" href="#r-3712">0x3712</a>. <span class="badge disasm" title="0x3679 LD SP, #0100h; 0x367D LCALL S_380F; 0x3680 CMP R1C, #CCCCh; 0x3684 JE L_36F7; 0x36F7 LDB R27, 1018h; 0x36FC ANDB R27, #7Fh; 0x36FF STB R27, 1018h; 0x3704 LDB R1C, 13D2h; 0x3709 INCB R1C; 0x370B JC L_3712; 0x370D STB R1C, 13D2h">disasm e1</span></p>
 <p>If they do not, the four cells 400h above the markers (<a class="addr" href="../map/#/v/1414">0x1414</a>, <a class="addr" href="../map/#/v/16E4">0x16E4</a>, <a class="addr" href="../map/#/v/17C2">0x17C2</a>, <a class="addr" href="../map/#/v/17F6">0x17F6</a>) are looked at. If
 any of them is not 0, the code jumps through the slot <a class="addr" href="atlas.html#a-4126">0x4126</a> to the cold initialisation <a class="addr" href="prog-4000.html#r-466C">0x466C</a>. This is the
-path from a blank RAM that reads FFh everywhere, the state after the unit was without supply. <span class="badge unproven" title="0x3686 CMP R1C, 1414h; 0x368B JE L_3690; 0x368D LJMP L_4126; 0x3690 CMP R1C, 16E4h; 0x3695 JE L_369A; 0x3697 LJMP L_4126; 0x369A CMP R1C, 17C2h; 0x369F JE L_36A4; 0x36A1 LJMP L_4126; 0x36A4 CMP R1C, 17F6h; 0x36A9 JE L_36AE; 0x36AB LJMP L_4126; 0x4126 LJMP L_466C; 0x382F CLR R1C">unproven e2</span></p>
+path from a blank RAM that reads FFh everywhere, the state after the unit was without supply. <span class="badge disasm" title="0x3686 CMP R1C, 1414h; 0x368B JE L_3690; 0x368D LJMP L_4126; 0x3690 CMP R1C, 16E4h; 0x3695 JE L_369A; 0x3697 LJMP L_4126; 0x369A CMP R1C, 17C2h; 0x369F JE L_36A4; 0x36A1 LJMP L_4126; 0x36A4 CMP R1C, 17F6h; 0x36A9 JE L_36AE; 0x36AB LJMP L_4126; 0x4126 LJMP L_466C; 0x382F CLR R1C">disasm e2</span></p>
 <p>If all four read 0, the block 0x1400-0x17FF is copied over 0x1000 to 13FFh, each word read twice and each
 stored word read back, and the code goes on as for a kept RAM. The copy loop runs its outer pass once: its
-limits are the constants 1000h and 1000h + 0400h. <span class="badge unproven" title="0x36AE LDB WATCHDOG, #1Eh; 0x36B4 LD R1C, #1000h; 0x36B8 LD R1E, #1400h; 0x36BC ADD R20, R1C, #0400h; 0x36C1 CMP R20, #1400h; 0x36C5 JNH L_36CB; 0x36CB LD R26, [R1E]; 0x36CE CMP R26, [R1E]+; 0x36D1 JNE L_36DF; 0x36D3 ST R26, [R1C]; 0x36D6 CMP R26, [R1C]+; 0x36D9 JE L_36E6; 0x36DB SUB R1C, #0002h; 0x36DF LD R24, -02h[R1E]; 0x36E3 ST R24, [R1C]+; 0x36E6 CMP R1C, R20; 0x36E9 JNC L_36CB; 0x36F1 CMP R1C, #1400h; 0x36F5 JNC L_36BC">unproven e3</span></p>
+limits are the constants 1000h and 1000h + 0400h. <span class="badge disasm" title="0x36AE LDB WATCHDOG, #1Eh; 0x36B4 LD R1C, #1000h; 0x36B8 LD R1E, #1400h; 0x36BC ADD R20, R1C, #0400h; 0x36C1 CMP R20, #1400h; 0x36C5 JNH L_36CB; 0x36CB LD R26, [R1E]; 0x36CE CMP R26, [R1E]+; 0x36D1 JNE L_36DF; 0x36D3 ST R26, [R1C]; 0x36D6 CMP R26, [R1C]+; 0x36D9 JE L_36E6; 0x36DB SUB R1C, #0002h; 0x36DF LD R24, -02h[R1E]; 0x36E3 ST R24, [R1C]+; 0x36E6 CMP R1C, R20; 0x36E9 JNC L_36CB; 0x36F1 CMP R1C, #1400h; 0x36F5 JNC L_36BC">disasm e3</span></p>
 <p><b>When it runs.</b> Entered once per reset, by the jump at the end of the hardware set-up (0x4812, through the slot <a class="addr" href="prog-2000.html#r-2097">0x2097</a>).
 In the simulator the jump to the cold initialisation at 0x368D ran from a power-up RAM filled with FFh, and
 the one at 0x36AB from a power-up RAM of zeros in one scenario; the exits 0x3697 and 0x36A1 and the repair
-path 0x36DB-0x36E5 never ran. <span class="badge unproven" title="0x4812 LJMP L_2097; 0x2097 LJMP L_3679; coverage_run2_623.csv: 368D-368F executed in cold_start (power-up RAM filled FFh), 36AB-36AD in cov_cam_phase_1 (power-up RAM all zero), 3697-3699, 36A1-36A3, 36DB-36E5 not executed, 36C7-36CA dead on this ROM">unproven e4</span></p>
+path 0x36DB-0x36E5 never ran. <span class="badge disasm" title="0x4812 LJMP L_2097; 0x2097 LJMP L_3679; coverage_run2_623.csv: 368D-368F executed in cold_start (power-up RAM filled FFh), 36AB-36AD in cov_cam_phase_1 (power-up RAM all zero), 3697-3699, 36A1-36A3, 36DB-36E5 not executed, 36C7-36CA dead on this ROM">disasm e4</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>block entered by a jump</td></tr>
 <tr><td>Extent</td><td>3679-3711, 4126-4128 (156 bytes, 47 instructions)</td></tr>
 <tr><td>System</td><td>eprom</td></tr>
-<tr><td>Level of the description</td><td><span class="badge unproven">unproven</span> as recorded in the annotations</td></tr>
+<tr><td>Level of the description</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
 <tr><td>Evidence</td><td>listing 3679-36F7, 4126, 474A-475D. instructions pinned by a test: 3680 CMP R1C, #CCCCh</td></tr>
 <tr><td>Explained in</td><td><a href="12-diagnosis-fault-memory.html#evidence">12. Diagnosis and fault memory</a></td></tr>
 <tr><td>Branches and ends</td><td>11 conditional branches; no return or reset instruction of its own (it leaves by the jumps listed below)</td></tr>
@@ -1127,7 +1128,7 @@ path 0x36DB-0x36E5 never ran. <span class="badge unproven" title="0x4812 LJMP L_
 <tr><td>4126-4128</td><td>3</td><td>runs only when the control unit fails one of its own checks</td><td>runs when (R1C != [1414] (3686)); or (R1C != [16E4] (3690)); or (R1C != [17C2] (369A)); or (R1C != [17F6] (36A4))</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>Cells reached through a pointer register (6 operands): not derived.</li><li>The description is recorded as unproven.</li><li>Why the copy is taken when the four upper cells read 0 is unknown. The RAM self-test <a class="addr" href="#r-3832">0x3832</a> makes its copy while the markers still read CCCCh, so a copy left by it would hold CCCCh in those cells, not 0. The level of this entry is unknown in the records: the description is recorded as unproven, so every statement here carries that level although the instructions are quoted. Register entry X13.</li></ul>
+<ul><li>Cells reached through a pointer register (6 operands): not derived.</li><li>Why the copy is taken when the four upper cells read 0 is unknown. The RAM self-test <a class="addr" href="#r-3832">0x3832</a> makes its copy while the markers still read CCCCh, so a copy left by it would hold CCCCh in those cells, not 0. Register entry X13.</li></ul>
 </section>
 <section class="entry" id="r-3712">
 <h3>3712 register_ram_test <a class="tocode" href="code.html#a-3712">full code</a></h3>
@@ -1435,23 +1436,23 @@ below the start. With the 04E2h (1250) bytes the callers pass, the upper RAM is 
 </section>
 <section class="entry" id="r-3AAE">
 <h3>3AAE snapshot_record_copy <a class="tocode" href="code.html#a-3AAE">full code</a></h3>
-<p>Recorded, not proven: Copies a short list of live values (registers or bytes picked by an address list in the EPROM tail) into a buffer, when the list's flag byte allows it. <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
+<p>Copies a short list of live values (registers or bytes picked by an address list in the EPROM tail) into a buffer, when the list's flag byte allows it. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Copies a short list of register bytes to an address given by the identification area of the EPROM. The list
 stands at 0xFFD0: a count byte (6 on this ROM, at most 20 are taken), a flag byte, then one address word per
 value. The routine works only when bit 0 of the flag byte is set and bit 1 is clear (01h on this ROM).
-<span class="badge unproven" title="0x3AAE LD R1E, 41E0h; 0x3AB3 INC R1E; 0x3AB5 LDB R1D, [R1E]; 0x3AB8 JBC R1D, 0, L_3B0C; 0x3ABB JBS R1D, 1, L_3B0C; 0x3ABE DEC R1E; 0x3AC0 ADDB R1C, ZERO_REG, [R1E]+; 0x3AC4 JE L_3B0C; 0x3AC6 CMPB R1C, #14h; 0x3AC9 JNH L_3ACE; 0x3ACB LDB R1C, #14h; ROM bytes 0xFFD0: 06 01; word at 0x41E0 = FFD0h">unproven e1</span></p>
+<span class="badge disasm" title="0x3AAE LD R1E, 41E0h; 0x3AB3 INC R1E; 0x3AB5 LDB R1D, [R1E]; 0x3AB8 JBC R1D, 0, L_3B0C; 0x3ABB JBS R1D, 1, L_3B0C; 0x3ABE DEC R1E; 0x3AC0 ADDB R1C, ZERO_REG, [R1E]+; 0x3AC4 JE L_3B0C; 0x3AC6 CMPB R1C, #14h; 0x3AC9 JNH L_3ACE; 0x3ACB LDB R1C, #14h; ROM bytes 0xFFD0: 06 01; word at 0x41E0 = FFD0h">disasm e1</span></p>
 <p>The destination is the word stored at <a class="addr" href="atlas.html#a-FFCE">0xFFCE</a> (F000h on this ROM). The count goes there first, then one byte
 per list word: for an odd address the byte at that address; for an even address the low byte of the word
 there, and the high byte too when the next list word names the address just above it. For a list word of
-18h or less nothing is read and the byte read last is stored again. On this ROM the six words name RD0, RD7, RD3, R8E, RAE and RD5. <span class="badge unproven" title="0x3ACE INC R1E; 0x3AD0 LD R20, 41E2h; 0x3AD5 LD R20, [R20]; 0x3AD8 STB R1C, [R20]+; 0x3ADB LD R22, [R1E]+; 0x3ADE CMP R22, #0018h; 0x3AE2 JNH L_3B06; 0x3AE4 JBC R22, 0, L_3AEC; 0x3AE7 LDB R24, [R22]; 0x3AEC LD R24, [R22]; 0x3AEF SUB R22, [R1E]; 0x3AF2 INC R22; 0x3AF4 JNC L_3B06; 0x3AF6 STB R24, [R20]+; 0x3AF9 DJNZ R1C, L_3AFD; 0x3AFD LDB R24, 0025h; 0x3B02 ADD R1E, #0002h; 0x3B06 STB R24, [R20]+; 0x3B09 DJNZ R1C, L_3ADB; ROM bytes 0xFFCE: 00 F0; 0xFFD2: D0 00 D7 00 D3 00 8E 00 AE 00 D5 00; word at 0x41E2 = FFCEh">unproven e2</span></p>
+18h or less nothing is read and the byte read last is stored again. On this ROM the six words name RD0, RD7, RD3, R8E, RAE and RD5. <span class="badge disasm" title="0x3ACE INC R1E; 0x3AD0 LD R20, 41E2h; 0x3AD5 LD R20, [R20]; 0x3AD8 STB R1C, [R20]+; 0x3ADB LD R22, [R1E]+; 0x3ADE CMP R22, #0018h; 0x3AE2 JNH L_3B06; 0x3AE4 JBC R22, 0, L_3AEC; 0x3AE7 LDB R24, [R22]; 0x3AEC LD R24, [R22]; 0x3AEF SUB R22, [R1E]; 0x3AF2 INC R22; 0x3AF4 JNC L_3B06; 0x3AF6 STB R24, [R20]+; 0x3AF9 DJNZ R1C, L_3AFD; 0x3AFD LDB R24, 0025h; 0x3B02 ADD R1E, #0002h; 0x3B06 STB R24, [R20]+; 0x3B09 DJNZ R1C, L_3ADB; ROM bytes 0xFFCE: 00 F0; 0xFFD2: D0 00 D7 00 D3 00 8E 00 AE 00 D5 00; word at 0x41E2 = FFCEh">disasm e2</span></p>
 <p><b>When it runs.</b> Called at one place, 0x96DB, through the slot <a class="addr" href="prog-2000.html#r-20BE">0x20BE</a>, in the main loop right after the calls of the wake-up
 decoder and the serial link service. The blocks 0x3ACB-0x3ACD and 0x3AF6-0x3B05 never ran in the simulator.
-<span class="badge unproven" title="0x96D5 LCALL S_20A0; 0x96D8 LCALL S_20A9; 0x96DB LCALL S_20BE; 0x20BE LJMP L_3AAE; coverage_run2_623.csv rows 3ACB-3ACD, 3AF6-3B05: not executed">unproven e3</span></p>
+<span class="badge disasm" title="0x96D5 LCALL S_20A0; 0x96D8 LCALL S_20A9; 0x96DB LCALL S_20BE; 0x20BE LJMP L_3AAE; coverage_run2_623.csv rows 3ACB-3ACD, 3AF6-3B05: not executed">disasm e3</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>routine called through a jump slot</td></tr>
 <tr><td>Extent</td><td>3AAE-3B0C (95 bytes, 33 instructions)</td></tr>
 <tr><td>System</td><td>comms</td></tr>
-<tr><td>Level of the description</td><td><span class="badge unproven">unproven</span> as recorded in the annotations</td></tr>
+<tr><td>Level of the description</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
 <tr><td>Evidence</td><td>listing 3AAE-3B0C. instructions pinned by a test: 3AD8 STB R1C, [R20]+</td></tr>
 <tr><td>Explained in</td><td><a href="14-checksums-eprom.html#accounting-the-items-of-this-chapter">14. Checksums and EPROM handling</a></td></tr>
 <tr><td>Branches and ends</td><td>9 conditional branches; RET at 3AFC, RET at 3B0C</td></tr>
@@ -1484,7 +1485,7 @@ decoder and the serial link service. The blocks 0x3ACB-0x3ACD and 0x3AF6-0x3B05 
 <tr><td>3AFD-3B05</td><td>9</td><td>needs an input or operating state that no run produced</td><td>runs when carry out of `INC R22` at 3AF2 (result above FFFFh) and R1C not yet 0</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>Cells reached through a pointer register (10 operands): not derived.</li><li>The description is recorded as unproven.</li><li>What receives the bytes is unknown. The destination F000h lies in the EPROM area of this ROM image, where a write changes nothing; a device that takes writes at that address would be something added to the board. The level of this entry is unknown in the records: the description is recorded as unproven, so every statement here carries that level although the instructions are quoted. Register entry X16.</li></ul>
+<ul><li>Cells reached through a pointer register (10 operands): not derived.</li><li>What receives the bytes is unknown. The destination F000h lies in the EPROM area of this ROM image, where a write changes nothing; a device that takes writes at that address would be something added to the board. Register entry X16.</li></ul>
 </section>
 <section class="entry" id="r-3B0D">
 <h3>3B0D poll_wait_loop <a class="tocode" href="code.html#a-3B0D">full code</a></h3>
@@ -1608,7 +1609,7 @@ ignition off and on again, which rests on an assumed model of the supply. The br
 <h3>3C1B housekeeping_task <a class="tocode" href="code.html#a-3C1B">full code</a></h3>
 <p><b>What it does.</b> The task that the wait loop runs on every tick. It clears the tick flag RB9 bit 1, converts two raw sensor
 bytes and calls a row of slow jobs. <span class="badge disasm" title="0x3C1B ANDB RB9, #FDh">disasm e1</span></p>
-<p>The 10 ms task: converts the raw intake-air and coolant readings, then runs the wake-up decoder, the diagnostic lamp, the serial link and the other slow tasks. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>The 10 ms task of the wait loop: converts the raw intake-air and coolant readings, then runs the wake-up decoder, the diagnostic lamp, the serial link and the other slow tasks. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p>Conversion: the raw byte <a class="addr" href="../map/#/v/1450">0x1450</a> is put through the curve at position 6 of the table index and stored in RD3;
 the raw byte <a class="addr" href="../map/#/v/1451">0x1451</a> goes through the same curve into RD7. Then the throttle evaluation <a class="addr" href="prog-9000.html#r-9B87">0x9B87</a> is called.
@@ -1896,21 +1897,21 @@ of that status has changed since the last interrupt (0xA640-0xA649). <span class
 <h3>3E53 ign_event_hsi_capture <a class="tocode" href="code.html#a-3E53">full code</a></h3>
 <p><b>What it does.</b> Measures how long the last tooth of the crank wheel took. From that time the program can tell how far the
 crankshaft moves until the next tooth and place the spark between two teeth. <span class="badge unproven" title="0x3E53 ORB R9F, IOS1; 0x3E56 JBC R9F, 7, L_3ECB; 0x3E59 JBC RA8, 3, L_3EA9; 0x3EA9 JBS RBF, 1, L_3ECD; 0x3EAC LD R5C, R28; 0x3EAF LD R28, HSI_TIME; 0x3EB2 ANDB R9F, #3Fh; 0x3EB5 ORB R9F, IOS1; 0x3EB8 JBS R9F, 7, L_3EAC; 0x3EBB ST TIMER2, R80; 0x3EBE SUB R92, R28, R5C; 0x3EC2 ANDB INT_PENDING, #FBh; 0x3EC5 ORB R9F, IOS1; 0x3EC8 JBS R9F, 7, L_3EAC; 0x3ECB SJMP L_3EF7; 0x3EF4 LD R92, R60">unproven e1</span></p>
-<p>Recorded, not proven: Ignition event handler, capture path: reads the crank tooth time from the HSI FIFO, computes the tooth period and resets TIMER2 to its reload value. <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
+<p>Ignition event handler, capture path: reads the time of the captured edge from the HSI FIFO, computes the time between two edges (the crank tooth period, by documents) and keeps the count of TIMER2. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>The capture step of the ignition event code. If the input capture unit holds an edge time, it takes it: R28
 gets the new edge time, the old one is kept, the present count of timer 2 is copied into R80, and the
 difference of the two edge times, the tooth period, goes into R92. Then it goes on to the output step
-<a class="addr" href="#r-3EF7">0x3EF7</a>. Without an edge time it goes there directly. <span class="badge unproven" title="0x3E53 ORB R9F, IOS1; 0x3E56 JBC R9F, 7, L_3ECB; 0x3E59 JBC RA8, 3, L_3EA9; 0x3EA9 JBS RBF, 1, L_3ECD; 0x3EAC LD R5C, R28; 0x3EAF LD R28, HSI_TIME; 0x3EB2 ANDB R9F, #3Fh; 0x3EB5 ORB R9F, IOS1; 0x3EB8 JBS R9F, 7, L_3EAC; 0x3EBB ST TIMER2, R80; 0x3EBE SUB R92, R28, R5C; 0x3EC2 ANDB INT_PENDING, #FBh; 0x3EC5 ORB R9F, IOS1; 0x3EC8 JBS R9F, 7, L_3EAC; 0x3ECB SJMP L_3EF7; 0x3EF4 LD R92, R60">unproven e1</span></p>
+<a class="addr" href="#r-3EF7">0x3EF7</a>. Without an edge time it goes there directly. <span class="badge disasm" title="0x3E53 ORB R9F, IOS1; 0x3E56 JBC R9F, 7, L_3ECB; 0x3E59 JBC RA8, 3, L_3EA9; 0x3EA9 JBS RBF, 1, L_3ECD; 0x3EAC LD R5C, R28; 0x3EAF LD R28, HSI_TIME; 0x3EB2 ANDB R9F, #3Fh; 0x3EB5 ORB R9F, IOS1; 0x3EB8 JBS R9F, 7, L_3EAC; 0x3EBB ST TIMER2, R80; 0x3EBE SUB R92, R28, R5C; 0x3EC2 ANDB INT_PENDING, #FBh; 0x3EC5 ORB R9F, IOS1; 0x3EC8 JBS R9F, 7, L_3EAC; 0x3ECB SJMP L_3EF7; 0x3EF4 LD R92, R60">disasm e1</span></p>
 <p>With RA8 bit 3 set it also keeps the overflow count between the two edges (R62, from R7A and <a class="addr" href="../map/#/v/14C2">0x14C2</a>). With
 RBF bit 1 set the edge times, or with RA8 bit 3 set half the period, are written into a list through the
-pointer R72, and R92 is left unchanged when that pointer stands at 0032h. <span class="badge unproven" title="0x3E5C LD R5C, R28; 0x3E5F LD R28, HSI_TIME; 0x3E62 ST TIMER2, R80; 0x3E65 ANDB R9F, #3Fh; 0x3E68 ORB R9F, IOS1; 0x3E6B ANDB INT_PENDING, #FBh; 0x3E6E SUB R62, R7A, 14C2h; 0x3E74 SUB R60, R28, R5C; 0x3E78 JC L_3E7C; 0x3E7A DEC R62; 0x3E7C ST R7A, 14C2h; 0x3E81 JBC INT_PENDING, 0, L_3E95; 0x3E84 JBS R29, 7, L_3E95; 0x3E87 INC R62; 0x3E89 LD R5C, 14C2h; 0x3E95 JBC RBF, 1, L_3EF4; 0x3E98 LD R5C, R60; 0x3E9B LD R5E, 0062h; 0x3EA0 SHRL R5C, #1; 0x3EA3 ST R5C, [R72]+; 0x3EA6 LJMP L_3EEE; 0x3ECD ST HSI_TIME, [R72]+; 0x3ED0 ANDB R9F, #3Fh; 0x3ED9 ST TIMER2, R80; 0x3EE2 LD R62, -02h[R72]; 0x3EE6 SUB R60, R62, -04h[R72]; 0x3EEB ST R62, R28; 0x3EEE CMP R72, #0032h; 0x3EF2 JE L_3EF7">unproven e2</span></p>
+pointer R72, and R92 is left unchanged when that pointer stands at 0032h. <span class="badge disasm" title="0x3E5C LD R5C, R28; 0x3E5F LD R28, HSI_TIME; 0x3E62 ST TIMER2, R80; 0x3E65 ANDB R9F, #3Fh; 0x3E68 ORB R9F, IOS1; 0x3E6B ANDB INT_PENDING, #FBh; 0x3E6E SUB R62, R7A, 14C2h; 0x3E74 SUB R60, R28, R5C; 0x3E78 JC L_3E7C; 0x3E7A DEC R62; 0x3E7C ST R7A, 14C2h; 0x3E81 JBC INT_PENDING, 0, L_3E95; 0x3E84 JBS R29, 7, L_3E95; 0x3E87 INC R62; 0x3E89 LD R5C, 14C2h; 0x3E95 JBC RBF, 1, L_3EF4; 0x3E98 LD R5C, R60; 0x3E9B LD R5E, 0062h; 0x3EA0 SHRL R5C, #1; 0x3EA3 ST R5C, [R72]+; 0x3EA6 LJMP L_3EEE; 0x3ECD ST HSI_TIME, [R72]+; 0x3ED0 ANDB R9F, #3Fh; 0x3ED9 ST TIMER2, R80; 0x3EE2 LD R62, -02h[R72]; 0x3EE6 SUB R60, R62, -04h[R72]; 0x3EEB ST R62, R28; 0x3EEE CMP R72, #0032h; 0x3EF2 JE L_3EF7">disasm e2</span></p>
 <p><b>When it runs.</b> By running on from <a class="addr" href="#r-3E50">0x3E50</a> with bit 0 of R9E set, and by the jump at 0x3E4E for an event that is already due.
-The blocks 0x3E84-0x3E94 and 0x3E98-0x3EA8 never ran in the simulator. <span class="badge unproven" title="0x3E50 JBC R9E, 0, L_3DE7; 0x3E4E SJMP L_3E53; coverage_run2_623.csv rows 3E84-3E94, 3E98-3EA8: not executed">unproven e3</span></p>
+The blocks 0x3E84-0x3E94 and 0x3E98-0x3EA8 never ran in the simulator. <span class="badge disasm" title="0x3E50 JBC R9E, 0, L_3DE7; 0x3E4E SJMP L_3E53; coverage_run2_623.csv rows 3E84-3E94, 3E98-3EA8: not executed">disasm e3</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>block entered by a jump</td></tr>
 <tr><td>Extent</td><td>3E53-3EF6 (164 bytes, 51 instructions)</td></tr>
 <tr><td>System</td><td>ignition</td></tr>
-<tr><td>Level of the description</td><td><span class="badge unproven">unproven</span> as recorded in the annotations</td></tr>
+<tr><td>Level of the description</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
 <tr><td>Evidence</td><td>listing 3E53-3EF6. instructions pinned by a test: 3E5F LD R28, HSI_TIME</td></tr>
 <tr><td>Branches and ends</td><td>12 conditional branches; no return or reset instruction of its own (it leaves by the jumps listed below)</td></tr>
 <tr><td>Simulator</td><td>34 of 164 bytes never ran in the 45 simulator runs behind the code close-out; the blocks and their conditions are in the table below</td></tr>
@@ -1954,7 +1955,7 @@ The blocks 0x3E84-0x3E94 and 0x3E98-0x3EA8 never ran in the simulator. <span cla
 <tr><td>3E98-3EA8</td><td>17</td><td>needs an input or operating state that no run produced</td><td>runs when RBF bit 1 = 1 (3E95)</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>Cells reached through a pointer register (4 operands): not derived.</li><li>The description is recorded as unproven.</li><li>Which signal the captured edges belong to is unknown from the code; that it is the crank tooth signal is the reading of the hardware chapter. The entry is recorded as unproven. Register entry X11.</li></ul>
+<ul><li>Cells reached through a pointer register (4 operands): not derived.</li><li>Which signal the captured edges belong to is unknown from the code; that it is the crank tooth signal is the reading of the hardware chapter, so the first paragraph stays unproven. Register entry X11.</li></ul>
 </section>
 <section class="entry" id="r-3EF7">
 <h3>3EF7 ign_event_coil_latch <a class="tocode" href="code.html#a-3EF7">full code</a></h3>
@@ -2014,22 +2015,22 @@ belongs to, is unknown from the code; it is document-level. Car check C01.</li><
 <h3>3F23 ign_event_subtooth_delay <a class="tocode" href="code.html#a-3F23">full code</a></h3>
 <p><b>What it does.</b> Places the coil event between two teeth of the crank wheel. The teeth alone are too coarse for the spark, so
 the rest of the angle is turned into a time. <span class="badge unproven" title="0x3F23 LDBZE R5C, R96; 0x3F26 SUB R60, R80, R94; 0x3F2A JE L_3F43; 0x3F2C AND R60, #000Eh; 0x3F30 SHL R60, #2; 0x3F33 SUB R5C, R60; 0x3F36 JC L_3F43; 0x3F38 LDB HSO_TIME, #10h; 0x3F3B ADD HSI_TIME, WATCHDOG, #0004h; 0x3F40 LJMP L_4148">unproven e1</span></p>
-<p>Recorded, not proven: Ignition event handler, last step: turns the event's sub-tooth part into a time and programs the HSO output for it, or rearms at once. <span class="badge unproven">unproven</span> <i>(from the annotations)</i></p>
+<p>Ignition event handler, last step: turns the event's sub-tooth part into a time and programs the HSO output for it, or rearms at once. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>The timing step of the ignition event code: it sets the moment of the next output event inside the tooth
 that was just captured. The fine part of the event (the byte R96) is first reduced by four times the even
 part of the tooth counts that have passed since the event's due count. If nothing is left, the timed output
-command 10h is written four counts of timer 1 ahead, which is at once. <span class="badge unproven" title="0x3F23 LDBZE R5C, R96; 0x3F26 SUB R60, R80, R94; 0x3F2A JE L_3F43; 0x3F2C AND R60, #000Eh; 0x3F30 SHL R60, #2; 0x3F33 SUB R5C, R60; 0x3F36 JC L_3F43; 0x3F38 LDB HSO_TIME, #10h; 0x3F3B ADD HSI_TIME, WATCHDOG, #0004h; 0x3F40 LJMP L_4148">unproven e1</span></p>
+command 10h is written four counts of timer 1 ahead, which is at once. <span class="badge disasm" title="0x3F23 LDBZE R5C, R96; 0x3F26 SUB R60, R80, R94; 0x3F2A JE L_3F43; 0x3F2C AND R60, #000Eh; 0x3F30 SHL R60, #2; 0x3F33 SUB R5C, R60; 0x3F36 JC L_3F43; 0x3F38 LDB HSO_TIME, #10h; 0x3F3B ADD HSI_TIME, WATCHDOG, #0004h; 0x3F40 LJMP L_4148">disasm e1</span></p>
 <p>Otherwise the rest is turned into a time: rest times the tooth period R92, divided by 8. If that time is
 not later than now plus 16 counts, the command is again written four counts ahead; else it is written for
 the edge time R28 plus that time. Every path leaves through the slot <a class="addr" href="atlas.html#a-4148">0x4148</a> into the interrupt code at
-0xA654. <span class="badge unproven" title="0x3F43 MULU R5C, R92; 0x3F46 SHRL R5C, #3; 0x3F49 CMP R5E, ZERO_REG; 0x3F4C JE L_3F52; 0x3F4E LD R5C, #FFFFh; 0x3F52 SUB R5E, WATCHDOG, R28; 0x3F56 ADD R5E, #0010h; 0x3F5A CMP R5C, 005Eh; 0x3F5F JNH L_3F38; 0x3F61 LDB HSO_TIME, #10h; 0x3F64 ADD HSI_TIME, R28, R5C; 0x3F68 LJMP L_4148; slot 0x4148: LJMP L_A654">unproven e2</span></p>
+0xA654. <span class="badge disasm" title="0x3F43 MULU R5C, R92; 0x3F46 SHRL R5C, #3; 0x3F49 CMP R5E, ZERO_REG; 0x3F4C JE L_3F52; 0x3F4E LD R5C, #FFFFh; 0x3F52 SUB R5E, WATCHDOG, R28; 0x3F56 ADD R5E, #0010h; 0x3F5A CMP R5C, 005Eh; 0x3F5F JNH L_3F38; 0x3F61 LDB HSO_TIME, #10h; 0x3F64 ADD HSI_TIME, R28, R5C; 0x3F68 LJMP L_4148; slot 0x4148: LJMP L_A654">disasm e2</span></p>
 <p><b>When it runs.</b> By running on from the output step <a class="addr" href="#r-3EF7">0x3EF7</a>, and by the branch at 0x3EFF. The block 0x3F4E-0x3F51 (time above
-16 bits) never ran in the simulator. <span class="badge unproven" title="0x3EFF JBS RC7, 0, L_3F23; 0x3F1E STB RA6, 0441h; coverage_run2_623.csv row 3F4E-3F51: not executed">unproven e3</span></p>
+16 bits) never ran in the simulator. <span class="badge disasm" title="0x3EFF JBS RC7, 0, L_3F23; 0x3F1E STB RA6, 0441h; coverage_run2_623.csv row 3F4E-3F51: not executed">disasm e3</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>block entered by a jump</td></tr>
 <tr><td>Extent</td><td>3F23-3F6A, 4148-414A (75 bytes, 23 instructions)</td></tr>
 <tr><td>System</td><td>ignition</td></tr>
-<tr><td>Level of the description</td><td><span class="badge unproven">unproven</span> as recorded in the annotations</td></tr>
+<tr><td>Level of the description</td><td><span class="badge disasm">disasm-confirmed</span> as recorded in the annotations</td></tr>
 <tr><td>Evidence</td><td>listing 3F23-3F68. instructions pinned by a test: 3F46 SHRL R5C, #3</td></tr>
 <tr><td>Explained in</td><td><a href="01-hardware-cpu.html#drill-down">1. Hardware and CPU</a>, <a href="06-ignition-dwell.html#routines">6. Ignition and dwell</a></td></tr>
 <tr><td>Branches and ends</td><td>4 conditional branches; no return or reset instruction of its own (it leaves by the jumps listed below)</td></tr>
@@ -2066,7 +2067,7 @@ the edge time R28 plus that time. Every path leaves through the slot <a class="a
 <tr><td>3F4E-3F51</td><td>4</td><td>needs an input or operating state that no run produced</td><td>runs when R5E != ZERO_REG (3F49); purpose: MULU high word not zero: R5C clamped to FFFFh</td><td><span class="badge disasm">disasm-confirmed</span></td></tr>
 </tbody></table>
 <h4>Unknown</h4>
-<ul><li>The description is recorded as unproven.</li><li>The unit of the fine part, an eighth of a tooth period by the division at 0x3F46, and the angle it stands for are unknown at the level of proof: the entry is recorded as unproven and the simulator does not reproduce this delay. Register entry X05.</li></ul>
+<ul><li>The unit of the fine part, an eighth of a tooth period by the division at 0x3F46, and the angle it stands for are unknown at the level of proof, and the simulator does not reproduce this delay, so the first paragraph stays unproven. Register entry X05.</li></ul>
 </section>
 <section class="entry" id="d-3F6C">
 <h3>3F6C cmd_handler_table <a class="tocode" href="code.html#a-3F6C">full code</a></h3>

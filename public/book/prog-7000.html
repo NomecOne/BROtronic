@@ -8,6 +8,8 @@ nav.tabs a{padding:2px 8px;color:#1f3a5f;text-decoration:none;border:1px solid #
 h1{font-size:1.8em}h2{margin-top:1.8em;border-bottom:1px solid #ccc}code,pre{font:13px/1.4 Consolas,monospace;background:#f0f0ea}pre{padding:.6em;overflow-x:auto}
 table{border-collapse:collapse;margin:1em 0;font:14px/1.35 system-ui,sans-serif}td,th{border:1px solid #bbb;padding:3px 7px;vertical-align:top;text-align:left}th{background:#e8e8e0}
 thead{display:table-header-group}figure{margin:1em 0;break-inside:avoid}figure svg{max-width:100%;height:auto}
+table.other-sw{border:2px solid #8a7a4a;background:#fffdf4}table.other-sw th{background:#efe6c8}table.other-sw thead tr:first-child th{font-size:1.05em}table.other-sw span:not(.badge){display:block;padding-left:.8em;text-indent:-.8em}table.other-sw tr+tr th{width:24%}table.other-sw tr+tr th:first-child{width:28%}
+@media screen and (max-width:600px){table.other-sw,.rd-flow table.other-sw{font-size:12px}table.other-sw td,table.other-sw th{padding:2px 4px}table.other-sw span:not(.badge){padding-left:.5em;text-indent:-.5em}table.other-sw tr+tr th{width:27%}table.other-sw tr+tr th:first-child{width:19%}}
 a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-ui,sans-serif;border-radius:3px;padding:0 5px;white-space:nowrap;cursor:help;border:1px solid}
 .badge.car{background:#d6f0d6;border-color:#2e7d32}.badge.sim{background:#d6e6f8;border-color:#1565c0}.badge.disasm{background:#fdf1c7;border-color:#b58900}.badge.unproven{background:#f6d5d5;border-color:#b3261e}
 .foot{margin-top:3em;border-top:1px solid #ccc;font:13px system-ui,sans-serif;color:#555}.stub-note{background:#fff3cd;border:1px solid #e0c36a;padding:.6em 1em}
@@ -101,7 +103,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="prog-7000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 28 December 2026, revision 9. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="prog-7000" data-part="III" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a class="cur" aria-current="true" href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 28 December 2026, revision 10. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -139,9 +141,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="cal-ignition-3.html">Calibration reference: ignition and dwell (part 3 of 3)</a>
 <a href="cal-knock.html">Calibration reference: knock control (part 1 of 2)</a>
 <a href="cal-knock-2.html">Calibration reference: knock control (part 2 of 2)</a>
-<a href="cal-idle.html">Calibration reference: idle (part 1 of 3)</a>
-<a href="cal-idle-2.html">Calibration reference: idle (part 2 of 3)</a>
-<a href="cal-idle-3.html">Calibration reference: idle (part 3 of 3)</a>
+<a href="cal-idle.html">Calibration reference: idle (part 1 of 2)</a>
+<a href="cal-idle-2.html">Calibration reference: idle (part 2 of 2)</a>
 <a href="cal-vanos.html">Calibration reference: VANOS</a>
 <a href="cal-limits.html">Calibration reference: limits</a>
 <a href="cal-diagnosis.html">Calibration reference: diagnosis and fault memory (part 1 of 4)</a>
@@ -324,7 +325,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output stage always on (switch)</td><td>read, byte</td><td>717E</td></tr>
+<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output held at 0 (switch)</td><td>read, byte</td><td>717E</td></tr>
 <tr><td><a class="addr" href="bits.html#v-101C">101C</a></td><td>RAM</td><td>out_fault_flags</td><td>read, word</td><td>7129</td></tr>
 <tr><td><a class="addr" href="bits.html#v-1020">1020</a></td><td>RAM</td><td>outchk_state_1020</td><td>read and written, byte</td><td>7107 713A 7164</td></tr>
 <tr><td><a class="addr" href="../map/#/v/15FA">15FA</a></td><td>RAM</td><td>outchk1_timer</td><td>read and written, word</td><td>712E 7179</td></tr>
@@ -438,7 +439,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </section>
 <section class="entry" id="r-7202">
 <h3>7202 outchk1_seq_a_group_check <a class="tocode" href="code.html#a-7202">full code</a></h3>
-<p>Sequence A, step 4: if PORT1.4 is still low with all four lines high, stores the group fault 0x64 (the group code of these outputs) with type bit 0 and switches to sequence B; otherwise goes on to test the lines one by one. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Sequence A, step 4: if PORT1.4 is still low with all four lines high, stores the group fault 0x64 (the group code of these outputs) as type 01h and switches to sequence B; otherwise goes on to test the lines one by one. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Sequence A, group check. Without RBD bit 4 it just advances. With it set and bit 6 of <a class="addr" href="bits.html#v-101C">0x101C</a> clear, it stores the record with code 64h (descriptor <a class="addr" href="cal-diagnosis-2.html#c-D156">0xD156</a>, type 01h; snapshots RD0 and RD5) and sets bit 6 of both <a class="addr" href="bits.html#v-101C">0x101C</a> and <a class="addr" href="bits.html#v-101D">0x101D</a>. Then it sets bit 3 of <a class="addr" href="bits.html#v-1020">0x1020</a>, clears bit 4, and jumps to slot 0x4590 (sequence B). <span class="badge disasm" title="0x7202 JBS RBD, 4, L_7208; 0x720D JBS R26, 6, L_7232; 0x7210 LD R54, 50h[R6A]; 0x7217 ORB R55, #01h; 0x7224 LCALL S_6EFD; 0x7227 ORB R26, #40h; 0x722A ORB R27, #40h; 0x7237 ORB R1C, #08h; 0x723A ANDB R1C, #EFh; 0x7242 LD R1C, #4590h">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>target of an indirect jump</td></tr>
@@ -523,7 +524,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </section>
 <section class="entry" id="r-72A9">
 <h3>72A9 outchk1_seq_b_group_check <a class="tocode" href="code.html#a-72A9">full code</a></h3>
-<p>Sequence B, step 4: if PORT1.5 is still low with all four lines low, stores the group fault 0x64 (the group code of these outputs) with type bit 1 and ends the pass; otherwise tests the lines one by one. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Sequence B, step 4: if PORT1.5 is still low with all four lines low, stores the group fault 0x64 (the group code of these outputs) as type 02h and ends the pass; otherwise tests the lines one by one. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Sequence B, group check. Without RBD bit 5 it advances. With it set and bit 6 of <a class="addr" href="bits.html#v-101C">0x101C</a> clear, it stores the record with code 64h as type 02h and sets bit 6 of <a class="addr" href="bits.html#v-101C">0x101C</a> but clears bit 6 of <a class="addr" href="bits.html#v-101D">0x101D</a> (A sets both). Then it sets bit 4 of <a class="addr" href="bits.html#v-1020">0x1020</a> and jumps to slot 0x45A4 (pass end <a class="addr" href="#r-7593">0x7593</a>). <span class="badge disasm" title="0x72A9 JBS RBD, 5, L_72AF; 0x72B4 JBS R26, 6, L_72D9; 0x72BE ORB R55, #02h; 0x72CB LCALL S_6EFD; 0x72CE ORB R26, #40h; 0x72D1 ANDB R27, #BFh; 0x72DE ORB R1C, #10h; 0x72E6 LD R1C, #45A4h">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>target of an indirect jump</td></tr>
@@ -599,7 +600,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </section>
 <section class="entry" id="r-7307">
 <h3>7307 outchk_vanos_restore_after_low <a class="tocode" href="code.html#a-7307">full code</a></h3>
-<p>Puts the VANOS line back after the drive-low check: a healthy output follows the VANOS command again (RE2.2 set -&gt; bit 3 low, else high); an output with a type-0 fault is driven high, one with a type-1 fault is left as it is. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Puts the VANOS line back after the drive-low check: a healthy output follows the VANOS command again (RE2.2 set -&gt; bit 3 low, else high); an output with a type 01h fault is driven high, one with a type 02h fault is left as it is. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> Restore after low, record <a class="addr" href="prog-4000.html#d-45C2">0x45C2</a> (output bit 3). R1E and R1F hold <a class="addr" href="bits.html#v-101C">0x101C</a> and <a class="addr" href="bits.html#v-101D">0x101D</a>. With bit 4 of R1E clear (nothing stored): the output follows RE2 bit 2, set when that bit is clear, cleared (zero to 0x0405) when it is set. With bit 4 set: set the output only when bit 4 of R1F is set, else leave it. Advances. <span class="badge disasm" title="0x7307 JBS R1E, 4, L_733A; 0x730A JBS RE2, 2, L_7321; 0x730D LDB R1C, #08h; 0x7321 LDB R1C, #F7h; 0x7333 STB ZERO_REG, 0405h; 0x733A JBC R1F, 4, L_734F; 0x733D LDB R1C, #08h; 0x734F LJMP L_75F2">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -671,7 +672,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </section>
 <section class="entry" id="r-7367">
 <h3>7367 outchk_vanos_restore_after_high <a class="tocode" href="code.html#a-7367">full code</a></h3>
-<p>Puts the VANOS line back after the drive-high check: healthy -&gt; follow the VANOS command (shares 730A); faulted with type 0 -&gt; leave high; faulted with type 1 -&gt; drive low (0405h = 0). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Puts the VANOS line back after the drive-high check: healthy -&gt; follow the VANOS command (shares 730A); an output with a type 01h fault is left high, one with a type 02h fault is driven low (0405h = 0). <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> Restore after high, record <a class="addr" href="prog-4000.html#d-45C2">0x45C2</a>. With bit 4 of R1E clear it takes the same branch as <a class="addr" href="#r-7307">0x7307</a> (output follows RE2 bit 2). With bit 4 set it clears the output (zero to 0x0405) only when bit 4 of R1F is clear. Advances. <span class="badge disasm" title="0x7367 JBC R1E, 4, L_730A; 0x736A JBS R1F, 4, L_7384; 0x736D LDB R1C, #F7h; 0x737F STB ZERO_REG, 0405h; 0x7384 LJMP L_75F2">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -757,7 +758,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output stage always on (switch)</td><td>read, byte</td><td>73B0 73E9</td></tr>
+<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output held at 0 (switch)</td><td>read, byte</td><td>73B0 73E9</td></tr>
 <tr><td><a class="addr" href="bits.html#v-101A">101A</a></td><td>RAM</td><td>flags_101a</td><td>read, byte</td><td>7387</td></tr>
 <tr><td><a class="addr" href="bits.html#v-101C">101C</a></td><td>RAM</td><td>out_fault_flags</td><td>read, byte</td><td>73AB</td></tr>
 <tr><td><a class="addr" href="../map/#/v/15D8">15D8</a></td><td>RAM</td><td>port1_low_counters</td><td>written, word</td><td>73A0 7400</td></tr>
@@ -1045,7 +1046,7 @@ does not cut an injector. When the bit comes back the fault heals at once. <span
 </section>
 <section class="entry" id="r-75D9">
 <h3>75D9 outchk1_seq_a_record_restore <a class="tocode" href="code.html#a-75D9">full code</a></h3>
-<p>Sequence A per-output restore: runs the current output's 'restore after drive low' routine (record +8) with the outputs that have a type-0 fault in R1F. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Sequence A per-output restore: runs the current output's 'restore after drive low' routine (record +8) with the outputs that have a type 01h fault in R1F. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Sequence A, record restore. Loads R1E and R1F from <a class="addr" href="bits.html#v-101C">0x101C</a> and <a class="addr" href="bits.html#v-101D">0x101D</a>, sets R1F to R1F AND R1E, then jumps to the restore-after-low routine of the current record (+8). <span class="badge disasm" title="0x75D9 LD R1E, 101Ch; 0x75DE ANDB R1F, R1E; 0x75E1 LD R1C, 15F8h; 0x75E6 LD R1C, 08h[R1C]; 0x75EA BR [R1C]">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>target of an indirect jump</td></tr>
@@ -1179,7 +1180,7 @@ does not cut an injector. When the bit comes back the fault heals at once. <span
 </section>
 <section class="entry" id="r-761E">
 <h3>761E outchk1_seq_b_record_restore <a class="tocode" href="code.html#a-761E">full code</a></h3>
-<p>Sequence B per-output restore: runs the current output's 'restore after drive high' routine (record +0Ch) with the type-0 faulted outputs in R1F. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Sequence B per-output restore: runs the current output's 'restore after drive high' routine (record +0Ch) with the outputs that have a type 01h fault in R1F. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Sequence B, record restore. Same as <a class="addr" href="#r-75D9">0x75D9</a> but jumps to the restore-after-high routine (+0C). <span class="badge disasm" title="0x761E LD R1E, 101Ch; 0x7623 ANDB R1F, R1E; 0x762B LD R1C, 0Ch[R1C]; 0x762F BR [R1C]">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>target of an indirect jump</td></tr>
@@ -1248,7 +1249,7 @@ does not cut an injector. When the bit comes back the fault heals at once. <span
 </section>
 <section class="entry" id="r-7653">
 <h3>7653 outchk1_seq_a_record_check <a class="tocode" href="code.html#a-7653">full code</a></h3>
-<p>Sequence A per-output check: with this output driven low, PORT1.4 low means this output is faulty (stores its fault code with type bit 0); PORT1.4 high heals an earlier type-0 fault of this output and hands the output back to normal control. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Sequence A per-output check: with this output driven low, PORT1.4 low means this output is faulty (stores its fault code as type 01h); PORT1.4 high heals an earlier type 01h fault of this output and hands the output back to normal control. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Sequence A, record check. R1C is the record, R1E and R1F hold <a class="addr" href="bits.html#v-101C">0x101C</a> and <a class="addr" href="bits.html#v-101D">0x101D</a>, the mask is the record byte +0E. If RBD bit 4 is set: when the mask bit of <a class="addr" href="bits.html#v-101C">0x101C</a> is clear it stores the record named by the record's descriptor offset as type 01h (snapshots from the two registers of the record), and sets the mask bit in R1E; in both cases it sets the mask bit in R1F. If RBD bit 4 is clear: a stored output (mask bit set in R1E) whose bit is also set in R1F is healed, the bit is cleared in both bytes, and RBE loses the bit unless D00C has it. Then <a class="addr" href="bits.html#v-101C">0x101C</a> / <a class="addr" href="bits.html#v-101D">0x101D</a> are written back and it advances. <span class="badge disasm" title="0x7653 LD R1C, 15F8h; 0x7658 LD R1E, 101Ch; 0x765D JBC RBD, 4, L_7694; 0x7660 ANDB ZERO_REG, R1E, 0Eh[R1C]; 0x7675 ADD R20, R6A, [R1C]; 0x767F ORB R55, #01h; 0x7682 LCALL S_6EFD; 0x7685 ORB R1E, 0Eh[R1C]; 0x7689 ORB R1F, 0Eh[R1C]; 0x769B ANDB ZERO_REG, R1F, 0Eh[R1C]; 0x7705 LCALL S_6F69; 0x7710 LDB R20, 0Fh[R1C]; 0x7719 ANDB RBE, R20; 0x771C ST R1E, 101Ch">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>target of an indirect jump</td></tr>
@@ -1298,7 +1299,7 @@ does not cut an injector. When the bit comes back the fault heals at once. <span
 </section>
 <section class="entry" id="r-76A4">
 <h3>76A4 outchk1_seq_b_record_check <a class="tocode" href="code.html#a-76A4">full code</a></h3>
-<p>Sequence B per-output check: skips outputs coded off in D00C; with this output driven high, PORT1.5 low means this output is faulty (fault code with type bit 1); PORT1.5 high heals an earlier type-1 fault and hands the output back to normal control. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Sequence B per-output check: skips outputs coded off in D00C; with this output driven high, PORT1.5 low means this output is faulty (fault code stored as type 02h); PORT1.5 high heals an earlier type 02h fault and hands the output back to normal control. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Sequence B, record check. Differs from <a class="addr" href="#r-7653">0x7653</a>: it does nothing (advances) when D00C has the record's mask bit. It tests RBD bit 5. With it set it stores type 02h (when not yet stored) and clears the mask bit in R1F. With it clear it heals a stored output whose bit is clear in R1F (A heals when set), then updates RBE as <a class="addr" href="#r-7653">0x7653</a> does. <span class="badge disasm" title="0x76A9 LDB R20, 000Ah[R68]; 0x76AE ANDB R20, 0Eh[R1C]; 0x76B2 JNE L_76EE; 0x76B9 JBC RBD, 5, L_76F0; 0x76DB ORB R55, #02h; 0x76E5 ANDB R1F, 0Fh[R1C]; 0x76F0 ANDB ZERO_REG, R1E, 0Eh[R1C]; 0x76F7 ANDB ZERO_REG, R1F, 0Eh[R1C]; 0x76FC JNE L_771C; 0x7705 LCALL S_6F69">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>target of an indirect jump</td></tr>
@@ -1326,7 +1327,7 @@ does not cut an injector. When the bit comes back the fault heals at once. <span
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output stage always on (switch)</td><td>read, byte</td><td>76A9 7714</td></tr>
+<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output held at 0 (switch)</td><td>read, byte</td><td>76A9 7714</td></tr>
 <tr><td><a class="addr" href="bits.html#v-101C">101C</a></td><td>RAM</td><td>out_fault_flags</td><td>read and written, word</td><td>76B4 76E9 771C</td></tr>
 <tr><td><a class="addr" href="../map/#/v/15F8">15F8</a></td><td>RAM</td><td>outchk1_record_ptr</td><td>read, word</td><td>76A4</td></tr>
 <tr><td><a class="addr" href="atlas.html#a-0000">0000</a></td><td>CPU special register</td><td>ZERO_REG</td><td>written, byte</td><td>76BC 76F0 76F7</td></tr>
@@ -1353,7 +1354,7 @@ does not cut an injector. When the bit comes back the fault heals at once. <span
 </section>
 <section class="entry" id="r-7723">
 <h3>7723 outchk1_review_record <a class="tocode" href="code.html#a-7723">full code</a></h3>
-<p>Review step (slot 45A6h): for the current output record, re-tests an output with a stored fault: type-0 faults with sequence A steps (45A8h), type-1 faults with sequence B steps (45B4h), unless the group line was stuck in that direction. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Review step (slot 45A6h): for the current output record, re-tests an output with a stored fault: type 01h faults with sequence A steps (45A8h), type 02h faults with sequence B steps (45B4h), unless the group line was stuck in that direction. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Review, one record (slot 0x45A6). If the record's mask bit is clear in <a class="addr" href="bits.html#v-101C">0x101C</a> it goes to <a class="addr" href="#r-7753">0x7753</a>. If it is set and also set in <a class="addr" href="bits.html#v-101D">0x101D</a>, it jumps to slot 0x45A8 (an A record step) unless bit 3 or bit 5 of <a class="addr" href="bits.html#v-1020">0x1020</a> is set, then it goes to <a class="addr" href="#r-7753">0x7753</a>. If it is set only in <a class="addr" href="bits.html#v-101C">0x101C</a>, it jumps to slot 0x45B4 (a B record step) unless bit 4 of <a class="addr" href="bits.html#v-1020">0x1020</a> is set. <span class="badge disasm" title="0x772D ANDB R20, R1E, 0Eh[R1C]; 0x7732 JE ENTRY_7753; 0x7739 ANDB R20, R1F; 0x773C JE L_774A; 0x773E JBS R22, 3, ENTRY_7753; 0x7741 JBS R22, 5, ENTRY_7753; 0x7744 LD R1C, #45A8h; 0x774A JBS R22, 4, ENTRY_7753; 0x774D LD R1C, #45B4h">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>target of an indirect jump</td></tr>
@@ -1471,7 +1472,7 @@ does not cut an injector. When the bit comes back the fault heals at once. <span
 </section>
 <section class="entry" id="r-77AE">
 <h3>77AE outchk_lamp_restore_after_low <a class="tocode" href="code.html#a-77AE">full code</a></h3>
-<p>After the fault-lamp drive-low check: drives bit 1 high again if this output has a type-0 fault, and restarts the lamp timer 15BEh = R7C - D230h. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>After the fault-lamp drive-low check: drives bit 1 high again if this output has a type 01h fault, and restarts the lamp timer 15BEh = R7C - D230h. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> Restore after low, record 0x45D2. Sets bit 1 of the latch when bit 0 of R1F is set (R1F as at <a class="addr" href="#r-75D9">0x75D9</a>). In every case it then stores R7C minus the word at <a class="addr" href="cal-diagnosis-3.html#c-D230">0xD230</a> in <a class="addr" href="../map/#/v/15BE">0x15BE</a>, and advances. <span class="badge disasm" title="0x77AE JBC R1F, 0, L_77C3; 0x77B1 LDB R1C, #02h; 0x77B4 ORB R1C, 1886h; 0x77C3 SUB R1C, R7C, 012Ah[R6A]; 0x77C9 ST R1C, 15BEh; 0x77CE SJMP L_75F2">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -1537,7 +1538,7 @@ does not cut an injector. When the bit comes back the fault heals at once. <span
 </section>
 <section class="entry" id="r-77E4">
 <h3>77E4 outchk_lamp_restore_after_high <a class="tocode" href="code.html#a-77E4">full code</a></h3>
-<p>After the fault-lamp drive-high check: unless the output has a type-0 fault, drives bit 1 low (0403h = 0) and restarts the lamp timer 15BEh. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>After the fault-lamp drive-high check: unless the output has a type 01h fault, drives bit 1 low (0403h = 0) and restarts the lamp timer 15BEh. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> Restore after high, record 0x45D2. When bit 0 of R1F is clear it clears bit 1 of the latch (zero to 0x0403) and stores R7C minus the word at <a class="addr" href="cal-diagnosis-3.html#c-D230">0xD230</a> in <a class="addr" href="../map/#/v/15BE">0x15BE</a>. When it is set it does nothing. Advances. <span class="badge disasm" title="0x77E4 JBS R1F, 0, L_7809; 0x77E7 LDB R1C, #FDh; 0x77F9 STB ZERO_REG, 0403h; 0x77FE SUB R1C, R7C, 012Ah[R6A]; 0x7804 ST R1C, 15BEh; 0x7809 SJMP L_75F2">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -1608,7 +1609,7 @@ does not cut an injector. When the bit comes back the fault heals at once. <span
 </section>
 <section class="entry" id="r-7827">
 <h3>7827 outchk_ac_restore_after_low <a class="tocode" href="code.html#a-7827">full code</a></h3>
-<p>After the A/C drive-low check: drives bit 2 high again and clears RBC.6 if this output has a type-0 fault. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>After the A/C drive-low check: drives bit 2 high again and clears RBC.6 if this output has a type 01h fault. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> Restore after low, record 0x45E2. When bit 2 of R1F is set it sets bit 2 of the latch and clears RBC bit 6. When clear it does nothing. Advances. <span class="badge disasm" title="0x7827 JBC R1F, 2, L_783F; 0x782A LDB R1C, #04h; 0x782D ORB R1C, 1886h; 0x783C ANDB RBC, #BFh; 0x783F SJMP L_75F2">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -1673,7 +1674,7 @@ does not cut an injector. When the bit comes back the fault heals at once. <span
 </section>
 <section class="entry" id="r-7858">
 <h3>7858 outchk_ac_restore_after_high <a class="tocode" href="code.html#a-7858">full code</a></h3>
-<p>After the A/C drive-high check: unless the output has a type-0 fault, drives bit 2 low (0404h = 0) and sets RBC.6. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>After the A/C drive-high check: unless the output has a type 01h fault, drives bit 2 low (0404h = 0) and sets RBC.6. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> Restore after high, record 0x45E2. When bit 2 of R1F is clear it clears bit 2 of the latch (zero to 0x0404) and sets RBC bit 6. When set it does nothing. Advances. <span class="badge disasm" title="0x7858 JBS R1F, 2, L_7875; 0x785B LDB R1C, #FBh; 0x786D STB ZERO_REG, 0404h; 0x7872 ORB RBC, #40h; 0x7875 SJMP L_75F2">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -1738,7 +1739,7 @@ does not cut an injector. When the bit comes back the fault heals at once. <span
 </section>
 <section class="entry" id="r-7881">
 <h3>7881 outchk_sap_restore_after_low <a class="tocode" href="code.html#a-7881">full code</a></h3>
-<p>After the secondary-air drive-low check: sets RA5 bit 1 (08FFh) again if this output has a type-0 fault. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>After the secondary-air drive-low check: sets RA5 bit 1 (08FFh) again if this output has a type 01h fault. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> Restore after low, record 0x45F2. When bit 3 of R1F is set it sets bit 1 of RA5 and writes <a class="addr" href="../map/#/v/08FF">0x08FF</a>. When clear it does nothing. Advances. <span class="badge disasm" title="0x7881 JBC R1F, 3, L_788C; 0x7884 ORB RA5, #02h; 0x7887 STB RA5, 08FFh; 0x788C SJMP L_75F2">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -1799,7 +1800,7 @@ does not cut an injector. When the bit comes back the fault heals at once. <span
 </section>
 <section class="entry" id="r-7898">
 <h3>7898 outchk_sap_restore_after_high <a class="tocode" href="code.html#a-7898">full code</a></h3>
-<p>After the secondary-air drive-high check: clears RA5 bit 1 (08FFh) unless the output has a type-0 fault. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>After the secondary-air drive-high check: clears RA5 bit 1 (08FFh) unless the output has a type 01h fault. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> Restore after high, record 0x45F2. When bit 3 of R1F is clear it clears bit 1 of RA5 and writes <a class="addr" href="../map/#/v/08FF">0x08FF</a>. When set it does nothing. Advances. <span class="badge disasm" title="0x7898 JBS R1F, 3, L_78A3; 0x789B ANDB RA5, #FDh; 0x789E STB RA5, 08FFh; 0x78A3 SJMP L_75F2">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -1860,7 +1861,7 @@ does not cut an injector. When the bit comes back the fault heals at once. <span
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output stage always on (switch)</td><td>read, byte</td><td>78B7</td></tr>
+<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output held at 0 (switch)</td><td>read, byte</td><td>78B7</td></tr>
 <tr><td><a class="addr" href="cal-diagnosis-2.html#c-D146">D146</a></td><td>calibration</td><td>Fault 001 descriptor (blink 1261) (constant)</td><td>read, byte/word</td><td>79A9 79BB 79CD</td></tr>
 <tr><td><a class="addr" href="../map/#/v/08FF">08FF</a></td><td>RAM</td><td></td><td>written, byte</td><td>78C2 7959</td></tr>
 <tr><td><a class="addr" href="bits.html#v-101A">101A</a></td><td>RAM</td><td>flags_101a</td><td>read, byte</td><td>78A5</td></tr>
@@ -2040,7 +2041,7 @@ engine runs on other idle fuel and idle spark tables and without lambda control.
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output stage always on (switch)</td><td>read, byte</td><td>7B62</td></tr>
+<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output held at 0 (switch)</td><td>read, byte</td><td>7B62</td></tr>
 <tr><td><a class="addr" href="cal-diagnosis-2.html#c-D152">D152</a></td><td>calibration</td><td>Fault 029 descriptor (blink 1262) (constant)</td><td>read, byte/word</td><td>7A7A 7A8E</td></tr>
 <tr><td><a class="addr" href="cal-diagnosis-2.html#c-D154">D154</a></td><td>calibration</td><td>Fault 002 descriptor (blink 1262) (constant)</td><td>read, byte/word</td><td>7ACA 7ADE</td></tr>
 <tr><td><a class="addr" href="bits.html#v-101A">101A</a></td><td>RAM</td><td>flags_101a</td><td>read, byte</td><td>7B3B</td></tr>
@@ -2116,7 +2117,7 @@ engine runs on other idle fuel and idle spark tables and without lambda control.
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output stage always on (switch)</td><td>read, byte</td><td>7B95 7EA4</td></tr>
+<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output held at 0 (switch)</td><td>read, byte</td><td>7B95 7EA4</td></tr>
 <tr><td><a class="addr" href="bits.html#v-101C">101C</a></td><td>RAM</td><td>out_fault_flags</td><td>read, byte</td><td>7BB7</td></tr>
 <tr><td><a class="addr" href="bits.html#v-101E">101E</a></td><td>RAM</td><td>idle_coil_status</td><td>read, byte</td><td>7BC5</td></tr>
 <tr><td><a class="addr" href="bits.html#v-1020">1020</a></td><td>RAM</td><td>outchk_state_1020</td><td>read, byte</td><td>7B7A</td></tr>
@@ -2414,7 +2415,7 @@ engine runs on other idle fuel and idle spark tables and without lambda control.
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output stage always on (switch)</td><td>read, byte</td><td>7C9F 7CB9</td></tr>
+<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output held at 0 (switch)</td><td>read, byte</td><td>7C9F 7CB9</td></tr>
 <tr><td><a class="addr" href="bits.html#v-101C">101C</a></td><td>RAM</td><td>out_fault_flags</td><td>read, word</td><td>7C92 7CAC</td></tr>
 <tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte/word</td><td>7C92 7C9C 7C9F 7CA4 7CAC 7CB6 7CB9 7CBE</td></tr>
 <tr><td><a class="addr" href="bits.html#v-001D">001D</a></td><td>register</td><td></td><td>read and written, byte</td><td>7C97 7CB1</td></tr>
@@ -2672,7 +2673,7 @@ engine runs on other idle fuel and idle spark tables and without lambda control.
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output stage always on (switch)</td><td>read, byte</td><td>7D5F</td></tr>
+<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output held at 0 (switch)</td><td>read, byte</td><td>7D5F</td></tr>
 <tr><td><a class="addr" href="bits.html#v-101C">101C</a></td><td>RAM</td><td>out_fault_flags</td><td>read, word</td><td>7D52</td></tr>
 <tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte/word</td><td>7D52 7D5C 7D5F 7D64</td></tr>
 <tr><td><a class="addr" href="bits.html#v-001D">001D</a></td><td>register</td><td></td><td>read and written, byte</td><td>7D57</td></tr>
@@ -2744,7 +2745,7 @@ engine runs on other idle fuel and idle spark tables and without lambda control.
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output stage always on (switch)</td><td>read, byte</td><td>7D79</td></tr>
+<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output held at 0 (switch)</td><td>read, byte</td><td>7D79</td></tr>
 <tr><td><a class="addr" href="bits.html#v-101C">101C</a></td><td>RAM</td><td>out_fault_flags</td><td>read, word</td><td>7D6C</td></tr>
 <tr><td><a class="addr" href="../map/#/v/17C4">17C4</a></td><td>RAM</td><td>outchk2_step_ptr</td><td>written, word</td><td>7D8F</td></tr>
 <tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte/word</td><td>7D6C 7D76 7D79 7D7E 7D8F 7D94</td></tr>
@@ -2847,7 +2848,7 @@ engine runs on other idle fuel and idle spark tables and without lambda control.
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output stage always on (switch)</td><td>read, byte</td><td>7DD4</td></tr>
+<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output held at 0 (switch)</td><td>read, byte</td><td>7DD4</td></tr>
 <tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte/word</td><td>7DD4 7DD9 7DDE</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00BD">00BD</a></td><td>register</td><td></td><td>read, byte</td><td>7DCB</td></tr>
 </tbody></table>
@@ -3114,7 +3115,7 @@ outputs opposite to each other as in normal drive, 2233h sets both to 1, 0213h b
 </section>
 <section class="entry" id="r-7EB3">
 <h3>7EB3 fault_store_tev_0x24 <a class="tocode" href="code.html#a-7EB3">full code</a></h3>
-<p>Stores fault 0x24 (tank vent valve by documents, not shown by the code) for the 0421h bit 0 output unless already stored; type bit 0 if 101D.5 is set, else type bit 1; marks it in 101C.5. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Stores fault 0x24 (tank vent valve by documents, not shown by the code) for the 0421h bit 0 output unless already stored; type 01h if 101D.5 is set, else type 02h; marks it in 101C.5. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> Stores the record with code 24h (descriptor <a class="addr" href="cal-diagnosis-2.html#c-D148">0xD148</a>). Returns if bit 5 of R1C (a copy of <a class="addr" href="bits.html#v-101C">0x101C</a>) is set. Otherwise the type is 01h when bit 5 of R1D is set and 02h when it is clear. Snapshots RD0 and RD7. Then it sets bit 5 of <a class="addr" href="bits.html#v-101C">0x101C</a>. <span class="badge disasm" title="0x7EB3 JBS R1C, 5, L_7EE3; 0x7EB6 LD R54, 42h[R6A]; 0x7EC0 JBS R1D, 5, L_7EC6; 0x7EC3 LDBZE R1E, #01h; 0x7EC6 LDB R1E, 40E7h[R1E]; 0x7ECB ORB R55, R1E; 0x7ED8 LCALL S_6EFD; 0x7EDB ORB R1C, #20h; 0x7EDE ST R1C, 101Ch">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -3156,7 +3157,7 @@ outputs opposite to each other as in normal drive, 2233h sets both to 1, 0213h b
 </section>
 <section class="entry" id="r-7EE4">
 <h3>7EE4 fault_store_out26_0x26 <a class="tocode" href="code.html#a-7EE4">full code</a></h3>
-<p>Stores fault 0x26 for the 08FEh bit 1 output unless already stored; type bit 0 if 101D.1 is set, else type bit 1; marks it in 101C.1. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Stores fault 0x26 for the 08FEh bit 1 output unless already stored; type 01h if 101D.1 is set, else type 02h; marks it in 101C.1. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p>Device names in this description come from documents, not from the code; the code shows only the output or input bit.</p>
 <p><b>What it does.</b> Stores the record with code 26h (descriptor <a class="addr" href="cal-diagnosis-2.html#c-D14C">0xD14C</a>). Returns if bit 1 of R1C (copy of <a class="addr" href="bits.html#v-101C">0x101C</a>) is set. Otherwise the type is 01h when bit 1 of R1D is set and 02h when clear. Snapshots RD0 and RD7. Then it sets bit 1 of <a class="addr" href="bits.html#v-101C">0x101C</a>. <span class="badge disasm" title="0x7EE4 JBS R1C, 1, L_7F14; 0x7EE7 LD R54, 46h[R6A]; 0x7EF1 JBS R1D, 1, L_7EF7; 0x7EF4 LDBZE R1E, #01h; 0x7EF7 LDB R1E, 40E7h[R1E]; 0x7F09 LCALL S_6EFD; 0x7F0C ORB R1C, #02h; 0x7F0F ST R1C, 101Ch">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
@@ -3290,7 +3291,7 @@ outputs opposite to each other as in normal drive, 2233h sets both to 1, 0213h b
 <p>None: the routine calls nothing and leaves only by its own return or reset.</p>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output stage always on (switch)</td><td>read, byte</td><td>7F4F</td></tr>
+<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output held at 0 (switch)</td><td>read, byte</td><td>7F4F</td></tr>
 <tr><td><a class="addr" href="bits.html#v-101C">101C</a></td><td>RAM</td><td>out_fault_flags</td><td>read, byte</td><td>7F47</td></tr>
 <tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte</td><td>7F47 7F4C 7F4F 7F54</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00BE">00BE</a></td><td>register</td><td>output_holdoff_flags</td><td>read and written, byte</td><td>7F57</td></tr>
@@ -3323,7 +3324,7 @@ outputs opposite to each other as in normal drive, 2233h sets both to 1, 0213h b
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output stage always on (switch)</td><td>read, byte</td><td>7F5B</td></tr>
+<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output held at 0 (switch)</td><td>read, byte</td><td>7F5B</td></tr>
 <tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte</td><td>7F5B 7F60</td></tr>
 </tbody></table>
 <h4>Unknown</h4>
@@ -3420,7 +3421,7 @@ outputs opposite to each other as in normal drive, 2233h sets both to 1, 0213h b
 <p>None: the routine calls nothing and leaves only by its own return or reset.</p>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output stage always on (switch)</td><td>read, byte</td><td>7F96</td></tr>
+<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output held at 0 (switch)</td><td>read, byte</td><td>7F96</td></tr>
 <tr><td><a class="addr" href="bits.html#v-101C">101C</a></td><td>RAM</td><td>out_fault_flags</td><td>read, byte</td><td>7F8E</td></tr>
 <tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte</td><td>7F8E 7F93 7F96 7F9B</td></tr>
 <tr><td><a class="addr" href="bits.html#v-00BE">00BE</a></td><td>register</td><td>output_holdoff_flags</td><td>read and written, byte</td><td>7F9E</td></tr>
@@ -3453,7 +3454,7 @@ outputs opposite to each other as in normal drive, 2233h sets both to 1, 0213h b
 </tbody></table>
 <h4>Data</h4>
 <table><thead><tr><th>Address</th><th>Kind</th><th>Name</th><th>Use</th><th>Sites</th></tr></thead><tbody>
-<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output stage always on (switch)</td><td>read, byte</td><td>7FA2</td></tr>
+<tr><td><a class="addr" href="cal-vanos.html#c-D00C">D00C</a></td><td>calibration</td><td>VANOS output held at 0 (switch)</td><td>read, byte</td><td>7FA2</td></tr>
 <tr><td><a class="addr" href="bits.html#v-001C">001C</a></td><td>register</td><td>scratch_1C</td><td>read and written, byte</td><td>7FA2 7FA7</td></tr>
 </tbody></table>
 <h4>Unknown</h4>
@@ -3523,7 +3524,7 @@ outputs opposite to each other as in normal drive, 2233h sets both to 1, 0213h b
 </section>
 <section class="entry" id="r-7FBC">
 <h3>7FBC fault_store_group2_0x65 <a class="tocode" href="code.html#a-7FBC">full code</a></h3>
-<p>Writes the group-2 line flags (R24) to 1020h and stores the group fault 0x65 (the group code of output group 2) unless already stored: type bit 0 when the PORT2.6 flag (R24.6) is set, else type bit 1; marks it in 101C.7. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
+<p>Writes the group-2 line flags (R24) to 1020h and stores the group fault 0x65 (the group code of output group 2) unless already stored: type 01h when the PORT2.6 flag (R24.6) is set, else type 02h; marks it in 101C.7. <span class="badge disasm">disasm-confirmed</span> <i>(from the annotations)</i></p>
 <p><b>What it does.</b> Stores the group-2 record, code 65h (descriptor <a class="addr" href="cal-diagnosis-3.html#c-D176">0xD176</a>). R24 is stored in <a class="addr" href="bits.html#v-1020">0x1020</a> first. It stores only when bit 7 of <a class="addr" href="bits.html#v-101C">0x101C</a> is clear: type 01h when bit 6 of R24 is set, else 02h; snapshots RD0 and RD5; then sets bit 7 of <a class="addr" href="bits.html#v-101C">0x101C</a>. Bit 6 of R24 comes from <a class="addr" href="bits.html#v-1020">0x1020</a> itself, so a set bit 6 gives type 01h even from the port-2-bit-7 sequence. <span class="badge disasm" title="0x7FBC STB R24, 1020h; 0x7FC1 LDB R1C, 101Ch; 0x7FC6 JBS R1C, 7, L_7FF1; 0x7FC9 LD R54, 70h[R6A]; 0x7FD0 ORB R55, #01h; 0x7FD3 JBS R24, 6, L_7FDC; 0x7FD6 ANDB R55, #FEh; 0x7FD9 ORB R55, #02h; 0x7FE1 LDB R57, 00D5h; 0x7FE6 LCALL S_6EFD; 0x7FE9 ORB R1C, #80h">disasm e1</span></p>
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Kind</td><td>called routine</td></tr>

@@ -8,6 +8,8 @@ nav.tabs a{padding:2px 8px;color:#1f3a5f;text-decoration:none;border:1px solid #
 h1{font-size:1.8em}h2{margin-top:1.8em;border-bottom:1px solid #ccc}code,pre{font:13px/1.4 Consolas,monospace;background:#f0f0ea}pre{padding:.6em;overflow-x:auto}
 table{border-collapse:collapse;margin:1em 0;font:14px/1.35 system-ui,sans-serif}td,th{border:1px solid #bbb;padding:3px 7px;vertical-align:top;text-align:left}th{background:#e8e8e0}
 thead{display:table-header-group}figure{margin:1em 0;break-inside:avoid}figure svg{max-width:100%;height:auto}
+table.other-sw{border:2px solid #8a7a4a;background:#fffdf4}table.other-sw th{background:#efe6c8}table.other-sw thead tr:first-child th{font-size:1.05em}table.other-sw span:not(.badge){display:block;padding-left:.8em;text-indent:-.8em}table.other-sw tr+tr th{width:24%}table.other-sw tr+tr th:first-child{width:28%}
+@media screen and (max-width:600px){table.other-sw,.rd-flow table.other-sw{font-size:12px}table.other-sw td,table.other-sw th{padding:2px 4px}table.other-sw span:not(.badge){padding-left:.5em;text-indent:-.5em}table.other-sw tr+tr th{width:27%}table.other-sw tr+tr th:first-child{width:19%}}
 a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-ui,sans-serif;border-radius:3px;padding:0 5px;white-space:nowrap;cursor:help;border:1px solid}
 .badge.car{background:#d6f0d6;border-color:#2e7d32}.badge.sim{background:#d6e6f8;border-color:#1565c0}.badge.disasm{background:#fdf1c7;border-color:#b58900}.badge.unproven{background:#f6d5d5;border-color:#b3261e}
 .foot{margin-top:3em;border-top:1px solid #ccc;font:13px system-ui,sans-serif;color:#555}.stub-note{background:#fff3cd;border:1px solid #e0c36a;padding:.6em 1em}
@@ -101,7 +103,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="cal-lambda-2" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 8. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="cal-lambda-2" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 28 December 2026, revision 10. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -139,9 +141,8 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <a href="cal-ignition-3.html">Calibration reference: ignition and dwell (part 3 of 3)</a>
 <a href="cal-knock.html">Calibration reference: knock control (part 1 of 2)</a>
 <a href="cal-knock-2.html">Calibration reference: knock control (part 2 of 2)</a>
-<a href="cal-idle.html">Calibration reference: idle (part 1 of 3)</a>
-<a href="cal-idle-2.html">Calibration reference: idle (part 2 of 3)</a>
-<a href="cal-idle-3.html">Calibration reference: idle (part 3 of 3)</a>
+<a href="cal-idle.html">Calibration reference: idle (part 1 of 2)</a>
+<a href="cal-idle-2.html">Calibration reference: idle (part 2 of 2)</a>
 <a href="cal-vanos.html">Calibration reference: VANOS</a>
 <a href="cal-limits.html">Calibration reference: limits</a>
 <a href="cal-diagnosis.html">Calibration reference: diagnosis and fault memory (part 1 of 4)</a>
@@ -176,7 +177,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <h1>Calibration reference: lambda control, adaptation, purge (part 2 of 2)</h1>
 <p>11 entries in address order, E17A to E382. How to read an entry: <a href="cal-index.html">Calibration reference</a>. Other parts of this subsystem: <a href="cal-lambda.html">part 1</a>.</p>
 <section class="entry" id="c-E17A">
-<h2>E17A: Map (header 0xE17A) <a class="tocode" href="code.html#a-E17A">full code</a></h2>
+<h2>E17A: Purge command by engine speed and load <a class="tocode" href="code.html#a-E17A">full code</a></h2>
 <p>Map 93 of the table index, 8 x 8 values of one byte. Bytes E17A-E1CD (84). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> How far the tank-vent valve (by documents) opens, by engine speed and load. <span class="badge disasm" title="0x8F3B-0x8F4C, 0x8EBB-0x8F02; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The purge valve command by engine speed (RD0) and load (RD5). Outside idle the table value is stored in the RAM byte <a class="addr" href="../map/#/v/18A2">0x18A2</a>, and the command is the high byte of the valve ramp times that value / 256. A command below the byte at <a class="addr" href="cal-lambda.html#c-D105">0xD105</a> is sent as zero, and while the fuel is cut (bit 3 of RB6) the command is zero. The command byte is written to the output address 0x0402. <span class="badge disasm" title="0x8F3B-0x8F4C, 0x8EBB-0x8F02; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -208,7 +209,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>reference row M154, per aspect</td><td>address, axis and description shown by the code</td><td>verdict error</td></tr>
 <tr><td>our own notes on E18E</td><td><span class="badge disasm">disasm-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: program listing 0x8F42: R1A = 00BAh ; LCALL S_20CD (-&gt; 0x343C)</li><li>address, size and reader: program listing 0x343C-0x34D2: two headers; cell = i_first * count_second + i_second (MULUB R4E,R52 at 0x34CC)</li><li>address, size and reader: ROM bytes <a class="addr" href="atlas.html#a-E18E">0xE18E</a>: 8 x 8 bytes, read with LDB (u8)</li><li>meaning: our own code analysis, reference row M154</li><li>meaning: program listing 8F42,8EC6-8EEB</li><li>meaning: reference row M154: verdict error</li></ul>
+<ul><li>address, size and reader: program listing 0x8F42: R1A = 00BAh ; LCALL S_20CD (-&gt; 0x343C)</li><li>address, size and reader: program listing 0x343C-0x34D2: two headers; cell = i_first * count_second + i_second (MULUB R4E,R52 at 0x34CC)</li><li>address, size and reader: ROM bytes <a class="addr" href="#c-E17A">0xE18E</a>: 8 x 8 bytes, read with LDB (u8)</li><li>meaning: our own code analysis, reference row M154</li><li>meaning: program listing 8F42,8EC6-8EEB</li><li>meaning: reference row M154: verdict error</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD0 Engine speed /40</td><td>E17A</td><td><code>0A 05 07 0D 19 32 26 5D</code></td><td>15 25 30 37 50 75 125 163</td><td>600 1000 1200 1480 2000 3000 5000 6520 rpm</td></tr>
@@ -577,7 +578,7 @@ E1C6: FF FF FF FF FF FF FF FF</pre>
 <tr><td>ROM item record at E1D6</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list</td></tr>
 <tr><td>our own notes on E1CE</td><td><span class="badge sim">sim-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: program listing 0x8F5D: R1A = 00BCh ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: program listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM bytes <a class="addr" href="atlas.html#a-E1D6">0xE1D6</a>: 6 x 1 bytes, read with LDB (u8)</li></ul>
+<ul><li>address, size and reader: program listing 0x8F5D: R1A = 00BCh ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: program listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM bytes <a class="addr" href="#c-E1CE">0xE1D6</a>: 6 x 1 bytes, read with LDB (u8)</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD0 Engine speed /40</td><td>E1CE</td><td><code>0A 0D 19 19 0C 9C</code></td><td>15 25 38 63 88 100</td><td>600 1000 1520 2520 3520 4000 rpm</td></tr>
@@ -724,7 +725,7 @@ E1C6: FF FF FF FF FF FF FF FF</pre>
 <tr><td>ROM item record at E218</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list</td></tr>
 <tr><td>our own notes on E204</td><td><span class="badge sim">sim-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: program listing 0x60E6: R1A = 00C2h ; LCALL S_20CD (-&gt; 0x343C)</li><li>address, size and reader: program listing 0x343C-0x34D2: two headers; cell = i_first * count_second + i_second (MULUB R4E,R52 at 0x34CC)</li><li>address, size and reader: ROM bytes <a class="addr" href="atlas.html#a-E218">0xE218</a>: 10 x 6 bytes, read with LDB (u8)</li></ul>
+<ul><li>address, size and reader: program listing 0x60E6: R1A = 00C2h ; LCALL S_20CD (-&gt; 0x343C)</li><li>address, size and reader: program listing 0x343C-0x34D2: two headers; cell = i_first * count_second + i_second (MULUB R4E,R52 at 0x34CC)</li><li>address, size and reader: ROM bytes <a class="addr" href="#c-E204">0xE218</a>: 10 x 6 bytes, read with LDB (u8)</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD0 Engine speed /40</td><td>E204</td><td><code>05 05 05 08 0A 0A 14 1E 28 6A</code></td><td>17 22 27 32 40 50 60 80 110 150</td><td>680 880 1080 1280 1600 2000 2400 3200 4400 6000 rpm</td></tr>
@@ -1095,7 +1096,7 @@ E24E: 1E 37 4A 54 5B 62</pre>
 <tr><td>ROM item record at E268</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list</td></tr>
 <tr><td>our own notes on E254</td><td><span class="badge sim">sim-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: program listing 0x60F2: R1A = 00C4h ; LCALL S_20CD (-&gt; 0x343C)</li><li>address, size and reader: program listing 0x343C-0x34D2: two headers; cell = i_first * count_second + i_second (MULUB R4E,R52 at 0x34CC)</li><li>address, size and reader: ROM bytes <a class="addr" href="atlas.html#a-E268">0xE268</a>: 10 x 6 bytes, read with LDB (u8)</li></ul>
+<ul><li>address, size and reader: program listing 0x60F2: R1A = 00C4h ; LCALL S_20CD (-&gt; 0x343C)</li><li>address, size and reader: program listing 0x343C-0x34D2: two headers; cell = i_first * count_second + i_second (MULUB R4E,R52 at 0x34CC)</li><li>address, size and reader: ROM bytes <a class="addr" href="#c-E254">0xE268</a>: 10 x 6 bytes, read with LDB (u8)</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD0 Engine speed /40</td><td>E254</td><td><code>05 05 05 08 0A 0A 14 1E 28 6A</code></td><td>17 22 27 32 40 50 60 80 110 150</td><td>680 880 1080 1280 1600 2000 2400 3200 4400 6000 rpm</td></tr>
@@ -1456,7 +1457,7 @@ E29E: 28 32 3B 3C 3C 3C</pre>
 <tr><td>ROM item record at E2AB</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list</td></tr>
 <tr><td>our own notes on E2A4</td><td><span class="badge sim">sim-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: program listing 0x5627: R1A = 00C6h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: program listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM bytes <a class="addr" href="atlas.html#a-E2AB">0xE2AB</a>: 5 x 1 bytes, read with LDB (u8)</li></ul>
+<ul><li>address, size and reader: program listing 0x5627: R1A = 00C6h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: program listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM bytes <a class="addr" href="#c-E2A4">0xE2AB</a>: 5 x 1 bytes, read with LDB (u8)</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD7 Coolant temperature</td><td>E2A4</td><td><code>14 1B 56 07 48</code></td><td>44 64 91 177 184</td><td>raw counts only</td></tr>
@@ -1587,7 +1588,7 @@ E29E: 28 32 3B 3C 3C 3C</pre>
 <tr><td>ROM item record at E2B7</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list</td></tr>
 <tr><td>our own notes on E2B0</td><td><span class="badge sim">sim-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: program listing 0x5636: R1A = 00C8h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: program listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM bytes <a class="addr" href="atlas.html#a-E2B7">0xE2B7</a>: 5 x 1 bytes, read with LDB (u8)</li></ul>
+<ul><li>address, size and reader: program listing 0x5636: R1A = 00C8h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: program listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM bytes <a class="addr" href="#c-E2B0">0xE2B7</a>: 5 x 1 bytes, read with LDB (u8)</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RCE Air mass / 16</td><td>E2B0</td><td><code>04 09 0D 08 DA</code></td><td>4 8 17 30 38</td><td>16 32 68 120 152 kg/h</td></tr>
@@ -1722,7 +1723,7 @@ E29E: 28 32 3B 3C 3C 3C</pre>
 <tr><td>ROM item record at E2D0</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list</td></tr>
 <tr><td>our own notes on E2BC</td><td><span class="badge sim">sim-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: program listing 0x60FE: R1A = 00CAh ; LCALL S_20CD (-&gt; 0x343C)</li><li>address, size and reader: program listing 0x343C-0x34D2: two headers; cell = i_first * count_second + i_second (MULUB R4E,R52 at 0x34CC)</li><li>address, size and reader: ROM bytes <a class="addr" href="atlas.html#a-E2D0">0xE2D0</a>: 10 x 6 bytes, read with LDB (u8)</li></ul>
+<ul><li>address, size and reader: program listing 0x60FE: R1A = 00CAh ; LCALL S_20CD (-&gt; 0x343C)</li><li>address, size and reader: program listing 0x343C-0x34D2: two headers; cell = i_first * count_second + i_second (MULUB R4E,R52 at 0x34CC)</li><li>address, size and reader: ROM bytes <a class="addr" href="#c-E2BC">0xE2D0</a>: 10 x 6 bytes, read with LDB (u8)</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD0 Engine speed /40</td><td>E2BC</td><td><code>05 05 05 08 0A 0A 14 1E 28 6A</code></td><td>17 22 27 32 40 50 60 80 110 150</td><td>680 880 1080 1280 1600 2000 2400 3200 4400 6000 rpm</td></tr>
@@ -2097,7 +2098,7 @@ E306: 27 2F 36 38 39 3A</pre>
 <tr><td>ROM item record at E320</td><td><span class="badge sim">sim-confirmed</span></td><td>ROM item list</td></tr>
 <tr><td>our own notes on E30C</td><td><span class="badge sim">sim-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: program listing 0x6122: R1A = 00CCh ; LCALL S_20CD (-&gt; 0x343C)</li><li>address, size and reader: program listing 0x343C-0x34D2: two headers; cell = i_first * count_second + i_second (MULUB R4E,R52 at 0x34CC)</li><li>address, size and reader: ROM bytes <a class="addr" href="atlas.html#a-E320">0xE320</a>: 10 x 6 bytes, read with LDB (u8)</li></ul>
+<ul><li>address, size and reader: program listing 0x6122: R1A = 00CCh ; LCALL S_20CD (-&gt; 0x343C)</li><li>address, size and reader: program listing 0x343C-0x34D2: two headers; cell = i_first * count_second + i_second (MULUB R4E,R52 at 0x34CC)</li><li>address, size and reader: ROM bytes <a class="addr" href="#c-E30C">0xE320</a>: 10 x 6 bytes, read with LDB (u8)</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD0 Engine speed /40</td><td>E30C</td><td><code>05 05 05 08 0A 0A 14 1E 28 6A</code></td><td>17 22 27 32 40 50 60 80 110 150</td><td>680 880 1080 1280 1600 2000 2400 3200 4400 6000 rpm</td></tr>
@@ -2431,7 +2432,7 @@ E356: 01 01 01 01 01 01</pre>
 <p>The written text of this entry is shared by a group of entries of the same shape: <a href="#c-E204">E204</a>, <a href="#c-E254">E254</a>, <a href="#c-E2BC">E2BC</a>.</p>
 </section>
 <section class="entry" id="c-E35C">
-<h2>E35C: Lambda cl load ceiling by rpm <a class="tocode" href="code.html#a-E35C">full code</a></h2>
+<h2>E35C: Lambda closed loop, load ceiling by engine speed <a class="tocode" href="code.html#a-E35C">full code</a></h2>
 <p>Map 103 of the table index, 6 x 1 values of one byte. Bytes E35C-E369 (14). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Above this load the lambda control switches off, by engine speed, and no longer corrects the mixture. <span class="badge disasm" title="0x6106-0x610D, 0x8A42-0x8A86, 0x8629-0x8655, 0x8A8C-0x8A94; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>The load above which the fast lambda control stops, by engine speed. The value is looked up into the RAM byte <a class="addr" href="../map/#/v/1280">0x1280</a>. While the load count RD5 is at or below it, bit 2 of the release byte is set; with RD5 above it the bit is cleared (after the delay of <a href="cal-lambda.html#c-D03C">0xD03C</a>) and bit 0 is set. Without bit 2 the controller does not run and the integrator is put back to its neutral value, except while bit 2 of the state byte <a class="addr" href="bits.html#v-12A7">0x12A7</a> (limit fault stored) is set; then it keeps its value (0x864D). Bit 0 stops the adaptation. <span class="badge disasm" title="0x6106-0x610D, 0x8A42-0x8A86, 0x8629-0x8655, 0x8A8C-0x8A94; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -2459,7 +2460,7 @@ E356: 01 01 01 01 01 01</pre>
 <tr><td>reference row M155, per aspect</td><td>address and axis shown by the code; name shown in the simulator; scaling shown by the code</td><td>verdict confirmed</td></tr>
 <tr><td>our own notes on E364</td><td><span class="badge sim">sim-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: program listing 0x610A: R1A = 00CEh ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: program listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM bytes <a class="addr" href="atlas.html#a-E364">0xE364</a>: 6 x 1 bytes, read with LDB (u8)</li><li>meaning: our own code analysis, reference row M155</li><li>meaning: program listing 610A,8A48</li><li>meaning: reference row M155: verdict confirmed</li></ul>
+<ul><li>address, size and reader: program listing 0x610A: R1A = 00CEh ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: program listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM bytes <a class="addr" href="#c-E35C">0xE364</a>: 6 x 1 bytes, read with LDB (u8)</li><li>meaning: our own code analysis, reference row M155</li><li>meaning: program listing 610A,8A48</li><li>meaning: reference row M155: verdict confirmed</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD0 Engine speed /40</td><td>E35C</td><td><code>01 0A 08 06 06 6A</code></td><td>119 120 130 138 144 150</td><td>4760 4800 5200 5520 5760 6000 rpm</td></tr>
@@ -2598,7 +2599,7 @@ E356: 01 01 01 01 01 01</pre>
 <tr><td>reference row M157, per aspect</td><td>address, axis and name shown by the code</td><td>verdict identified</td></tr>
 <tr><td>our own notes on E37E</td><td><span class="badge disasm">disasm-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: program listing 0x6116: R1A = 00D2h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: program listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM bytes <a class="addr" href="atlas.html#a-E37E">0xE37E</a>: 4 x 1 bytes, read with LDB (u8)</li><li>meaning: our own code analysis, reference row M157</li><li>meaning: program listing 6116-6119,8BFE</li><li>meaning: reference row M157: verdict identified</li></ul>
+<ul><li>address, size and reader: program listing 0x6116: R1A = 00D2h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: program listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM bytes <a class="addr" href="#c-E378">0xE37E</a>: 4 x 1 bytes, read with LDB (u8)</li><li>meaning: our own code analysis, reference row M157</li><li>meaning: program listing 6116-6119,8BFE</li><li>meaning: reference row M157: verdict identified</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD0 Engine speed /40</td><td>E378</td><td><code>01 0F 0F 6A</code></td><td>119 120 135 150</td><td>4760 4800 5400 6000 rpm</td></tr>
@@ -2689,7 +2690,7 @@ E356: 01 01 01 01 01 01</pre>
 <ul><li>unknown: the behaviour on a car; no recording of a learning pass exists. Register entry X04.</li></ul>
 </section>
 <section class="entry" id="c-E382">
-<h2>E382: RA4 1 load threshold map <a class="tocode" href="code.html#a-E382">full code</a></h2>
+<h2>E382: Load limit for switching an output, by engine speed (document-level name: oxygen-sensor heater) <a class="tocode" href="code.html#a-E382">full code</a></h2>
 <p>Map 106 of the table index, 4 x 1 values of one byte. Bytes E382-E38B (10). Lowest level of the data files: <span class="badge disasm" title="lowest of the definition file, the ROM item record and the symbols file">disasm-confirmed</span>.</p>
 <p><b>What it does.</b> Above this load the same output changes over, and a little below it back again. <span class="badge disasm" title="0x5653-0x568C; disasm/413_623_466.29.asm">disasm e1</span></p>
 <p>A load threshold by engine speed for bit 1 of the output byte RA4, with its hysteresis. Once the heat model of <a href="#c-E2A4">the table at 0xE2A4</a> has reached its target, the bit is set when the load count RD5 is above the table value, and cleared when RD5 is at or below the table value minus the byte at <a class="addr" href="cal-lambda.html#c-D0C7">0xD0C7</a>. Between the two the bit keeps its state. The lambda controller does not read this table. <span class="badge disasm" title="0x5653-0x568C; disasm/413_623_466.29.asm">disasm e1</span></p>
@@ -2717,7 +2718,7 @@ E356: 01 01 01 01 01 01</pre>
 <tr><td>reference row M158, per aspect</td><td>address, axis and name shown by the code</td><td>verdict identified</td></tr>
 <tr><td>our own notes on E388</td><td><span class="badge disasm">disasm-confirmed</span></td><td>our own notes, level</td></tr>
 </tbody></table>
-<ul><li>address, size and reader: program listing 0x5663: R1A = 00D4h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: program listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM bytes <a class="addr" href="atlas.html#a-E388">0xE388</a>: 4 x 1 bytes, read with LDB (u8)</li><li>meaning: our own code analysis, reference row M158</li><li>meaning: program listing 5632-5687</li><li>meaning: reference row M158: verdict identified</li></ul>
+<ul><li>address, size and reader: program listing 0x5663: R1A = 00D4h ; LCALL S_20C7 (-&gt; 0x33C2)</li><li>address, size and reader: program listing 0x33C2-0x342F: header [desc][n][n breakpoints] then n data bytes</li><li>address, size and reader: ROM bytes <a class="addr" href="#c-E382">0xE388</a>: 4 x 1 bytes, read with LDB (u8)</li><li>meaning: our own code analysis, reference row M158</li><li>meaning: program listing 5632-5687</li><li>meaning: reference row M158: verdict identified</li></ul>
 <p><b>Axes.</b> Decoded by the rule of <a href="03-axis-and-lookup-rule.html">chapter 3</a>: the top breakpoint is 256 minus the last gap byte, each lower breakpoint is the one above minus its own gap byte.</p>
 <table><thead><tr><th>Axis</th><th>Input</th><th>Header at</th><th>Gap bytes</th><th>Breakpoints (counts)</th><th>Breakpoints in units</th></tr></thead><tbody>
 <tr><td>1</td><td>RD0 Engine speed /40</td><td>E382</td><td><code>32 19 32 6A</code></td><td>25 75 100 150</td><td>1000 3000 4000 6000 rpm</td></tr>
