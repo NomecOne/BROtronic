@@ -26,7 +26,7 @@ header button:hover{background:#4a505b}
 #crumbs{padding:6px 14px;font-size:13px;color:var(--mute);background:#ecebe6;border-bottom:1px solid var(--line)}
 #crumbs a{margin:0 2px}
 #recent{float:right;font-size:12px}
-#layout{display:flex;align-items:flex-start}
+#layout{display:flex;align-items:flex-start;clear:both}
 main{flex:1;min-width:0;padding:14px 18px 60px}
 aside{width:330px;flex:none;position:sticky;top:44px;max-height:calc(100vh - 50px);overflow:auto;padding:12px 14px;background:var(--panel);border-left:1px solid var(--line);font-size:13px}
 aside h3{margin:2px 0 8px;font-size:14px}
@@ -41,7 +41,7 @@ h1{font-size:21px;margin:4px 0 6px}h2{font-size:16px;margin:20px 0 8px;border-bo
 .kind{background:#5c6270}.sys{background:#46607e}
 table{border-collapse:collapse}
 table.list{width:100%;background:var(--panel);font-size:13px}
-table.list th{text-align:left;background:#ecebe6;position:sticky;top:44px;z-index:5;padding:4px 6px;border-bottom:1px solid var(--line)}
+table.list th{text-align:left;background:#ecebe6;position:sticky;top:var(--head,44px);z-index:5;padding:4px 6px;border-bottom:1px solid var(--line)}
 table.list td{padding:3px 6px;border-bottom:1px solid #eeede8;vertical-align:top}
 table.kv td{padding:2px 10px 2px 0;vertical-align:top}table.kv td:first-child{color:var(--mute);white-space:nowrap}
 .asm{font-family:var(--mono);font-size:12.5px;width:100%;background:var(--panel);border:1px solid var(--line)}
@@ -76,11 +76,15 @@ svg text{font-family:"Segoe UI",system-ui,sans-serif}
 .toolbar label{margin-left:12px;font-size:13px}
 details summary{cursor:pointer;color:var(--acc)}
 .why li{margin-bottom:4px}
-@media (max-width:1100px){#layout{flex-direction:column}aside{width:auto;position:static;max-height:none;border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:1100px){#layout{flex-direction:column;align-items:stretch}main{width:100%}aside{width:auto;position:static;max-height:none;border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:880px){table.list{display:block;overflow-x:auto}table.list th{position:static}}
 @media (max-width:700px){
 body{font-size:13.5px}main{padding:10px 8px 50px}header{padding:6px 8px;gap:6px}header nav{display:flex;flex-wrap:wrap;gap:2px 0}#searchwrap{min-width:0;flex-basis:100%;order:5;max-width:none}
 #crumbs{padding:5px 8px}#recent{float:none;display:block}h1{font-size:18px}.grid{grid-template-columns:1fr}.toolbar input[type=text]{width:100%}
-table.list th{position:static}.asm td.c{min-width:140px}.asm,.maptbl,table.list{display:block;overflow-x:auto}.hexdump{max-width:100%}aside{padding:10px 8px}}
+table.list th{position:static}.asm td.c{min-width:140px}.asm,.maptbl,table.list{display:block;overflow-x:auto}.hexdump{max-width:100%}aside{padding:10px 8px}
+main,aside,#crumbs,#romban{overflow-wrap:anywhere}.asm,.maptbl,table.list{overflow-wrap:normal}main .card,aside .card{max-width:100%}table.kv{max-width:100%}table.kv td:first-child{white-space:normal;min-width:5.5em}
+main .badge,main .chip,aside .badge,aside .chip,.legend span{white-space:normal}.toolbar label{white-space:normal}table.list td{overflow-wrap:break-word}
+.asm tbody{display:block}.asm tr{display:flex;flex-wrap:wrap;border-bottom:1px solid #f1f0ec}.asm td{border-bottom:0}.asm th{display:none}.asm td.i{white-space:normal}.asm td.c,.asm td[colspan]{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}.asm td:empty{display:none}}
 #romban{display:none;padding:8px 14px;font-size:13px;border-bottom:1px solid var(--line)}
 #romban.ok{display:block;background:#e6f4ea;border-color:#b9dcc2}#romban.no{display:block;background:#fdeeee;border-color:#e3b0b0}
 #romban .warn{background:#fff3cd;border:1px solid #e2c15a;border-radius:4px;padding:5px 9px;margin:6px 0}
@@ -183,6 +187,8 @@ function revHome() {
 }
 
 // ------------------------------------------------------------------ navigation
+// the bar at the top has two rows in a narrower window: the heading of a list stands below it, not behind it
+if (window.ResizeObserver) new ResizeObserver(function () { document.documentElement.style.setProperty('--head', document.querySelector('header').offsetHeight + 'px'); }).observe(document.querySelector('header'));
 var recent = [];
 function go(h) { if (location.hash === h) render(); else location.hash = h; }
 document.getElementById('bk').onclick = function () { history.back(); };
@@ -582,7 +588,7 @@ function viewVar(id) {
   html += '<table class="kv card"><tr><td>where</td><td>' + esc(v.area) + (parseInt(id, 16) < 0x100 ? ' (register R' + esc(id.slice(2)) + ')' : '') + '</td></tr><tr><td>access size</td><td>' + esc(v.width === 'w' ? 'word (16-bit) at first use' : v.width === 'b' ? 'byte' : v.width || '?') + '</td></tr>' +
     (ann.name ? '<tr><td>name</td><td>' + esc(ann.name) + '</td></tr>' : '') + (ann.units ? '<tr><td>units</td><td>' + esc(ann.units) + '</td></tr>' : '') + (ann.scale ? '<tr><td>scaling</td><td>' + esc(ann.scale) + '</td></tr>' : '') + (ann.role ? '<tr><td>role</td><td>' + esc(ann.role) + '</td></tr>' : '') + '</table>';
   var bits = obj(v.bits), bk = Object.keys(bits).sort(), rv = !!revData();
-  if (bk.length) html += '<h2>Bit flags</h2><table class="list"><tr><th>bit</th><th>name / meaning</th><th>status</th><th>used at</th>' + (rv ? '<th>last updated</th>' : '') + '</tr>' + bk.map(function (b) { var x = bits[b], a = obj(x.ann); return '<tr><td>' + esc(b) + '</td><td>' + (x.ann ? '<b>' + esc(a.name) + '</b> ' + txt(a.meaning) : '<span class="mute">unknown</span>') + '</td><td>' + (x.ann ? badge(a.status) : '') + '</td><td class="small">' + arr(x.uses).map(function (u) { return insLink(u[0]) + '<span class="mute">(' + esc(u[1]) + ')</span>'; }).join(' ') + '</td>' + (rv ? '<td class="small mute rev">' + esc(stampText('v/' + id + '/' + b)) + '</td>' : '') + '</tr>'; }).join('') + '</table>';
+  if (bk.length) html += '<h2>Bit flags</h2><table class="list"><tr><th>bit</th><th>name / meaning</th><th>status</th><th>used at</th>' + (rv ? '<th>last updated</th>' : '') + '</tr>' + bk.map(function (b) { var x = bits[b], a = obj(x.ann); return '<tr><td>' + esc(b) + '</td><td>' + (x.ann ? '<b>' + esc(a.name) + '</b> ' + txt(a.meaning) : '<span class="mute">unknown</span>') + '</td><td>' + (x.ann ? badge(a.status) : '') + '</td><td class="small">' + arr(x.uses).map(function (u) { return insLink(h4(Number(u[0]).toString(16))) + '<span class="mute">(' + esc(u[1]) + ')</span>'; }).join(' ') + '</td>' + (rv ? '<td class="small mute rev">' + esc(stampText('v/' + id + '/' + b)) + '</td>' : '') + '</tr>'; }).join('') + '</table>';
   html += '<h2>Written by</h2>' + accessTable(v.w, 'write') + '<h2>Read by</h2>' + accessTable(v.r, 'read');
   main.innerHTML = html;
   setCrumbs([['RAM', '#/list/ram'], [v.label]], v.label);

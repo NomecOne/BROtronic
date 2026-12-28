@@ -101,7 +101,7 @@ html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
 html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
 html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
 }
-</style></head><body data-page="cal-ignition" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 8. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+</style></head><body data-page="cal-ignition" data-part="II" data-kind="generated"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a class="cur" aria-current="true" href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 9. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -466,6 +466,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>spark_corr_rpm_max</code></td></tr>
 <tr><td>Scaling</td><td><code>rpm_x40</code>: value = x * 40, unit rpm (<span class="badge car" title="definition file, scalings">car-confirmed</span>)</td></tr>
 <tr><td>Stock value</td><td><code>7D</code> = 125 raw = 5000 rpm</td></tr>
+<tr><td>Engine speed (stock)</td><td>125 x 40 = 5000 rpm <span class="badge sim" title="the level of what the value does; the rpm scale itself is settled">sim-confirmed</span></td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D063">D063</a></td></tr>
 <tr><td>Explained in</td><td>6. Ignition and dwell: <a href="06-ignition-dwell.html#corrections">Corrections</a>, <a href="06-ignition-dwell.html#what-you-can-change">What you can change</a></td></tr>
@@ -524,6 +525,7 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <tr><td>Name in the definition file</td><td><code>spark_term_rpm_min</code></td></tr>
 <tr><td>Scaling</td><td><code>rpm_x40</code>: value = x * 40, unit rpm (<span class="badge car" title="definition file, scalings">car-confirmed</span>)</td></tr>
 <tr><td>Stock value</td><td><code>0C</code> = 12 raw = 480 rpm</td></tr>
+<tr><td>Engine speed (stock)</td><td>12 x 40 = 480 rpm <span class="badge sim" title="the level of what the value does; the rpm scale itself is settled">sim-confirmed</span></td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D065">D065</a></td></tr>
 <tr><td>Explained in</td><td>6. Ignition and dwell: <a href="06-ignition-dwell.html#corrections">Corrections</a>, <a href="06-ignition-dwell.html#what-you-can-change">What you can change</a></td></tr>
@@ -579,8 +581,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Base register</td><td>R68 + 0065h</td></tr>
 <tr><td>Name in the definition file</td><td><code>spark_ramp_rest_state_speed_margin_over_idle_reference</code></td></tr>
-<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Scaling</td><td>an engine speed or a difference of two; the definition file keeps it as a raw count, the row "Engine speed" gives rpm</td></tr>
 <tr><td>Stock value</td><td><code>00</code> = 0 raw</td></tr>
+<tr><td>Engine speed (stock)</td><td>0 x 10 = 0 rpm <span class="badge disasm" title="the level of what the value does; the rpm scale itself is settled">disasm-confirmed</span></td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D067">D067</a></td></tr>
 <tr><td>Explained in</td><td>5. Fuel: <a href="05-fuel.html#coverage-of-the-definitions-and-the-item-list">Coverage of the definitions and the item list</a>; 6. Ignition and dwell: <a href="06-ignition-dwell.html#evidence">Evidence</a>, <a href="06-ignition-dwell.html#items-of-the-ignition-path-that-are-not-in-the-tuning-table">Items of the ignition path that are not in the tuning table</a></td></tr>
@@ -826,8 +829,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Base register</td><td>R68 + 008Ch</td></tr>
 <tr><td>Name in the definition file</td><td><code>shift_retard_s_9dd5_rpm_rise_threshold</code></td></tr>
-<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Scaling</td><td>an engine speed or a difference of two; the definition file keeps it as a raw count, the row "Engine speed" gives rpm</td></tr>
 <tr><td>Stock value</td><td><code>02</code> = 2 raw</td></tr>
+<tr><td>Engine speed (stock)</td><td>2 x 40 = 80 rpm <span class="badge disasm" title="the level of what the value does; the rpm scale itself is settled">disasm-confirmed</span></td></tr>
 <tr><td>Time (stock)</td><td>compared with the change over 5 x 10 ms = 50 ms <span class="badge disasm" title="the level of the count; the conversion raises nothing">disasm-confirmed</span></td></tr>
 <tr><td>Counted by</td><td>pass of the 10 ms task, at 9E1F <code>DJNZ R1E, L_9E43</code>; 5 passes = 0xD08D. The clocks: <a href="03-axis-and-lookup-rule.html#from-counts-to-time">chapter 3</a>.</td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
@@ -920,8 +924,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Base register</td><td>R68 + 0095h</td></tr>
 <tr><td>Name in the definition file</td><td><code>ign_idle_speed_term_coast_window_min_rpm_rd0</code></td></tr>
-<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Scaling</td><td>an engine speed or a difference of two; the definition file keeps it as a raw count, the row "Engine speed" gives rpm</td></tr>
 <tr><td>Stock value</td><td><code>0E</code> = 14 raw</td></tr>
+<tr><td>Engine speed (stock)</td><td>14 x 40 = 560 rpm <span class="badge sim" title="the level of what the value does; the rpm scale itself is settled">sim-confirmed</span></td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D097">D097</a></td></tr>
 <tr><td>Explained in</td><td>6. Ignition and dwell: <a href="06-ignition-dwell.html#items-of-the-ignition-path-that-are-not-in-the-tuning-table">Items of the ignition path that are not in the tuning table</a></td></tr>
@@ -982,8 +987,9 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
 <table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
 <tr><td>Base register</td><td>R68 + 0097h</td></tr>
 <tr><td>Name in the definition file</td><td><code>ign_idle_speed_term_coast_window_max_rpm_rd0</code></td></tr>
-<tr><td>Scaling</td><td>raw counts; no unit is recorded for this item</td></tr>
+<tr><td>Scaling</td><td>an engine speed or a difference of two; the definition file keeps it as a raw count, the row "Engine speed" gives rpm</td></tr>
 <tr><td>Stock value</td><td><code>40</code> = 64 raw</td></tr>
+<tr><td>Engine speed (stock)</td><td>64 x 40 = 2560 rpm <span class="badge sim" title="the level of what the value does; the rpm scale itself is settled">sim-confirmed</span></td></tr>
 <tr><td>Car checks that name it</td><td>none</td></tr>
 <tr><td>ROM atlas</td><td><a href="atlas.html#a-D099">D099</a></td></tr>
 <tr><td>Explained in</td><td>6. Ignition and dwell: <a href="06-ignition-dwell.html#items-of-the-ignition-path-that-are-not-in-the-tuning-table">Items of the ignition path that are not in the tuning table</a></td></tr>
@@ -2246,12 +2252,24 @@ html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width
     if (p === undefined || p < 0) return show(0, focus);
     S.anchor = q.id;
     showPage(p, false);
+    still();
     var t = D.getElementById(q.id);
     if (t && focus !== false) {
       if (!t.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) t.tabIndex = -1;
       t.focus({preventScroll: true});
     }
   }
+
+  /* A browser that follows a link scrolls every box around its target, also the ones without a scroll bar: the page would
+     stand a few pixels off with its edge cut. Nothing but a scroll box may be scrolled, so put the rest back. */
+  function still() {
+    [D.scrollingElement, root, D.body, book, stage, spread, pagesBox].concat(S.shown.map(function (k) { return S.pageEls[k]; }), S.shown.map(function (k) { return S.pageEls[k].children[1]; }))
+      .forEach(function (x) { if (x) { if (x.scrollLeft) x.scrollLeft = 0; if (x.scrollTop) x.scrollTop = 0; } });
+  }
+  D.addEventListener('scroll', function (e) {
+    var t = e.target;
+    if (S.ready && (t === D || t === root || t === D.body || t === book || t === stage || t === spread || t === pagesBox || t.classList && (t.classList.contains('rd-page') || t.classList.contains('rd-body')))) still();
+  }, {capture: true, passive: true});
 
   function setSize(k) {
     var p0 = S.pages[S.shown[0]].frags[0];

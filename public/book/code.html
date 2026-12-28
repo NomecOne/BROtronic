@@ -103,8 +103,9 @@ html.cp .cp-app>nav.tabs{flex:none;flex-wrap:nowrap;overflow-x:auto;padding:3px 
 .cp-bar{flex-wrap:wrap;gap:5px;padding:4px 6px}.cp-place{order:-2;flex:1 1 60%;font-size:12px}.cp-tocbtn{order:-1}.cp-cols{flex:1 1 100%}.cp-cols button{flex:1}
 .cp-find{flex:1}.cp-find input{width:100%;box-sizing:border-box}.cp-bar input{font-size:16px;padding:2px 6px}.cp-go input{width:5.2em}
 }
-@media print{.cp-tall .r,.cp-app .cp-bar,.cp-heads,.cp-strip,.cp-tray,.cp-note{display:none}}
-</style></head><body data-page="code" data-part="III" data-kind="generated" data-view="code"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a class="cur" aria-current="true" href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 8. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+@media screen{.cp-paper{display:none}}
+@media print{html.cp body>.wrap{display:none}.cp-scroll{outline:none}.cp-tall{height:auto!important}.cp-tall .r,.cp-app .cp-bar,.cp-heads,.cp-strip,.cp-tray,.cp-note,.cp-msg,.cp-shade,.cp-legend{display:none!important}.cp-paper{font-style:italic}}
+</style></head><body data-page="code" data-part="III" data-kind="generated" data-view="code"><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-18</a><a href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a class="cur" aria-current="true" href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is unfinished and has not had its editorial pass. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part is in this draft.</div><p class="rev-stamp"><span>Last updated 27 December 2026, revision 9. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
 <a href="index.html">Title page</a>
 <a href="how-to-read.html">How to read this book</a>
 <a href="proof-levels.html">The four proof levels</a>
@@ -230,7 +231,7 @@ html.cp .cp-app>nav.tabs{flex:none;flex-wrap:nowrap;overflow-x:auto;padding:3px 
 <tr><td>Register entry X10</td><td>An entry of our list of open points.</td></tr>
 <tr><td>M155</td><td>A row number of our reference definition, the list of tables and values we compared with.</td></tr>
 </tbody></table>
-<p class="code-wait" data-code="code-data.js" data-stamp="7b4a565d6761">The code itself needs JavaScript. It is loading, or JavaScript is switched off in this browser.</p>
+<p class="code-wait" data-code="code-data.js" data-stamp="3f4ce7c56339">The code itself needs JavaScript. It is loading, or JavaScript is switched off in this browser.</p>
 
 <div class="pn"><span><a rel="prev" href="prog-b000.html">&larr; Program B000-D001</a></span><span><a rel="next" href="appendix-a.html">Appendix A: Table index &rarr;</a></span></div></main></div><script>/* The full code page of the book: the whole ROM in three linked columns (bytes, assembly, readable code) as one long page.
    Every row holds what belongs together, so the columns cannot drift apart; heights are worked out from the text alone, and
@@ -445,9 +446,9 @@ html.cp .cp-app>nav.tabs{flex:none;flex-wrap:nowrap;overflow-x:auto;padding:3px 
     wait.remove();
     box.intro.appendChild(main);
     box.intro.appendChild(legend());
+    box.intro.appendChild(el('p', 'cp-paper', 'Only this introduction is printed. The code itself is far too long for paper. To print a part of it, mark the lines in one column, copy them into a text file and print that.'));
     box.tall.appendChild(box.intro);
     box.live = {};
-    S.show = width() >= 1000 ? {b: 1, a: 1, c: 1} : width() >= 700 ? {b: 0, a: 1, c: 1} : {b: 0, a: 0, c: 1};
     S.order = [];
     box.scroll.addEventListener('scroll', onScroll, {passive: true});
     box.tall.addEventListener('click', onClick);
@@ -459,15 +460,28 @@ html.cp .cp-app>nav.tabs{flex:none;flex-wrap:nowrap;overflow-x:auto;padding:3px 
     D.addEventListener('mousedown', function (e) { if (!find.contains(e.target)) closeHits(); });
     W.addEventListener('popstate', onPop);
     var rt = null;
-    W.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { layout(); }, 120); });
+    W.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(sized, 120); });
+    if (W.ResizeObserver) new W.ResizeObserver(function () { if (!S.ready) sized(); }).observe(box.scroll);
+    ['pointerdown', 'mousedown', 'wheel', 'touchstart', 'keydown'].forEach(function (n) { W.addEventListener(n, function () { S.moved = 1; }, {capture: true, passive: true}); });
     stripEvents();
-    var st = null;
-    try { st = history.state; history.scrollRestoration = 'manual'; } catch (e) { /* not allowed on file: */ }
+    try { S.first = history.state; history.scrollRestoration = 'manual'; } catch (e) { /* not allowed on file: */ }
+    S.hash = W.location.hash;
+    sized();
+    if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { if (S.ready && charWidth() !== S.cw) sized(); });
+    box.scroll.focus({preventScroll: true});
+  }
+
+  /* The window has a size, for the first time or a new one. A tab opened in the background and a pane that is just opening
+     have none yet: nothing is laid out then. Until the reader does something himself, every new size opens the page at the
+     place of the link again; after that the place he reads is kept. */
+  function sized() {
+    if (!width() || !box.scroll.clientHeight || !box.scroll.clientWidth) return;
+    if (S.ready && S.moved) { layout(); return; }
+    S.show = width() >= 1000 ? {b: 1, a: 1, c: 1} : width() >= 700 ? {b: 0, a: 1, c: 1} : {b: 0, a: 0, c: 1};
     layout(true);
     S.ready = true;
-    if (st && st.cp) restore(st); else fromHash();
-    if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { if (charWidth() !== S.cw) layout(); });
-    box.scroll.focus({preventScroll: true});
+    if (S.first && S.first.cp) restore(S.first); else fromHash(S.hash);
+    S.put = box.scroll.scrollTop;
   }
 
   function noAddress(q) { return '\u201c' + q.trim().slice(0, 24) + '\u201d is no address of this chip. Addresses run from 0000 to FFFF, for example 9308. For a name, use the search box.'; }
@@ -560,6 +574,7 @@ html.cp .cp-app>nav.tabs{flex:none;flex-wrap:nowrap;overflow-x:auto;padding:3px 
       y += S.B[r] + h * LH;
     }
     S.Y[M.rows] = y;
+    S.w = W0; S.h = box.scroll.clientHeight;
     S.end = Math.max(60, Math.floor(box.scroll.clientHeight * (1 - TOP)) - 40);
     box.tall.style.height = (y + S.end) + 'px';
     ['b', 'a', 'c'].forEach(function (q) { root.style.setProperty('--cp-x' + q, x[q] + 'px'); });
@@ -837,6 +852,9 @@ html.cp .cp-app>nav.tabs{flex:none;flex-wrap:nowrap;overflow-x:auto;padding:3px 
 
   var frame = 0, idle = null;
   function onScroll() {
+    if (!S.ready) return;
+    /* the bar beside the page sends no other event: a place that is not ours, in a window of the same size, is the reader's */
+    if (!S.moved && Math.abs(box.scroll.scrollTop - S.put) > 2 && box.scroll.clientHeight === S.h && box.scroll.clientWidth === S.w) S.moved = 1;
     if (!frame) frame = W.requestAnimationFrame(function () { frame = 0; draw(); place(); trays(); marker(); });
     clearTimeout(idle);
     idle = setTimeout(save, 250);
@@ -861,7 +879,7 @@ html.cp .cp-app>nav.tabs{flex:none;flex-wrap:nowrap;overflow-x:auto;padding:3px 
 
   function state() { var a = anchor(); return {cp: 1, a: M.start[a.i], d: Math.round(a.d), top: box.scroll.scrollTop < 40 ? 1 : 0, s: S.sel ? S.sel.id : null}; }
   function save() {
-    if (!S.ready || S.nosave) return;
+    if (!S.ready || S.nosave || !S.moved) return;
     try { history.replaceState(state(), '', S.addr || box.scroll.scrollTop > 40 ? '#a-' + h4(S.addr) : W.location.pathname + W.location.search); } catch (e) { /* file: */ }
   }
   function restore(st) {
@@ -870,6 +888,7 @@ html.cp .cp-app>nav.tabs{flex:none;flex-wrap:nowrap;overflow-x:auto;padding:3px 
     if (st.s) select(st.s); else select(null);
   }
   function jump(a, sel) {
+    S.moved = 1;
     a = Math.max(0, Math.min(65535, a));
     clearTimeout(idle);
     save();
@@ -888,15 +907,17 @@ html.cp .cp-app>nav.tabs{flex:none;flex-wrap:nowrap;overflow-x:auto;padding:3px 
     idleStop();
   }
   function idleStop() { S.nosave = 1; setTimeout(function () { S.nosave = 0; }, 400); }
-  function fromHash() {
-    var m = /^#a-([0-9A-Fa-f]{4})$/.exec(W.location.hash);
+  function fromHash(hash) {
+    if (hash === undefined) hash = W.location.hash;
+    var m = /^#a-([0-9A-Fa-f]{4})$/.exec(hash);
     if (m) { arrive(parseInt(m[1], 16)); return; }
     place(); marker();
-    var h = W.location.hash.replace(/^#(a-)?/, '');
+    var h = hash.replace(/^#(a-)?/, '');
     if (h) say(noAddress(h));
   }
   function onPop(e) {
-    if (!S.ready) return;
+    if (!S.ready) { S.first = e.state; S.hash = W.location.hash; return; }
+    S.moved = 1;
     clearTimeout(idle);
     if (e.state && e.state.cp) restore(e.state); else if (W.location.hash) fromHash(); else { box.scroll.scrollTop = 0; select(null); }
   }
@@ -1011,6 +1032,8 @@ html.cp .cp-app>nav.tabs{flex:none;flex-wrap:nowrap;overflow-x:auto;padding:3px 
   /* == columns */
 
   function toggle(k) {
+    if (!S.ready) return;
+    S.moved = 1;
     var max = width() >= 1000 ? 3 : 2, s = S.show;
     if (s[k]) { if (s.b + s.a + s.c === 1) return; s[k] = 0; } else {
       s[k] = 1;
