@@ -6,7 +6,6 @@ import { DOMParser } from '@xmldom/xmldom';
 import { analyseRom } from '../src/rom';
 import { le16 } from '../src/rom/bytes';
 import { exportJson, exportRomRaider, exportXdf, generateDefinition, GenResult } from '../src/defgen';
-import { INFO_TITLE } from '../src/defgen/export/xdf';
 import { decodeMaps } from '../src/maps';
 import type { DefHeaderAxis, DefMap, DefReusedAxis, Definition } from '../src/maps';
 import { committedRomShas, GENERAL_AVAILABLE, loadExpected, readCatalogueRom, readCommittedRom } from './helpers/fixtures';
@@ -249,7 +248,7 @@ describe('exports', () => {
         expect(title).toContain(`[${m.proof.meaning.level}]`);
         if (m.used === false) expect(title).toContain('[NOT USED]');
       });
-      const values = Array.from(doc.getElementsByTagName('XDFCONSTANT')).filter(c => !c.getElementsByTagName('title')[0].textContent!.startsWith(INFO_TITLE));
+      const values = Array.from(doc.getElementsByTagName('XDFCONSTANT')).filter(c => !c.getElementsByTagName('title')[0].textContent!.startsWith('INFO '));
       expect(values.length).toBe((def.constants ?? []).length);
       expect(doc.getElementsByTagName('XDFFLAG').length).toBe((def.flags ?? []).length);
     });

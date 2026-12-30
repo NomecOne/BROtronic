@@ -138,7 +138,8 @@ const DefinitionManager: React.FC<DefinitionManagerProps> = ({ rom }) => {
             ))}
             <p className="text-[10px] text-slate-500 leading-relaxed">
               TunerPro and RomRaider cannot read the axis code of the M3.x maps, so their axes are fixed values from this file.
-              Generate again after changing breakpoints. Neither tool fixes the checksum: save the ROM through BROtronic.
+              Generate again after changing breakpoints. The TunerPro XDF carries the checksums, so TunerPro corrects them
+              when it saves the bin; for other tools, save the ROM through BROtronic.
             </p>
           </div>
         </div>
