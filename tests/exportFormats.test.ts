@@ -12,6 +12,7 @@ import { DOMParser } from '@xmldom/xmldom';
 import { analyseRom } from '../src/rom';
 import { exportRomRaider, exportXdf, generateDefinition, GenResult } from '../src/defgen';
 import { compileEquation } from '../src/maps/scaling';
+import { fitTunerPro, INFO_TITLE, SHORTENED_NOTE, splitTunerPro, TUNERPRO_TEXT_MAX, xmlBytes } from '../src/defgen/export/xdf';
 import { readCommittedRom } from './helpers/fixtures';
 
 const STOCK_623 = 'b7ae88a5f388c076ac35a0f36fec5be4e1d27701';
@@ -138,6 +139,10 @@ describe('TunerPro XDF structure', () => {
 
       for (const c of kids(root, 'XDFCONSTANT')) {
         const d = kid(c, 'EMBEDDEDDATA');
+        if (kid(c, 'title').textContent!.startsWith(INFO_TITLE)) {
+          expect(d.getAttribute('mmedaddress')).toBeNull(); // text only, like the master's INFO entries
+          continue;
+        }
         checkData(d, 1);
         expect(d.getAttribute('mmedrowcount')).toBeNull();
         kid(kid(c, 'MATH'), 'VAR');
@@ -151,6 +156,41 @@ describe('TunerPro XDF structure', () => {
       }
     });
   }
+
+  // TunerPro RT 5.00.10044 closes without a message on a description of 1030 characters
+  for (const [name, sha] of CASES) {
+    it(`${name}: every description fits TunerPro's text field`, () => {
+      const { rom, def } = gen(sha);
+      const text = exportXdf(def, rom);
+      const descs = Array.from(text.matchAll(/<description>([^<]*)<\/description>/g), m => m[1]);
+      expect(descs.length).toBeGreaterThan(100);
+      for (const d of descs) expect(new TextEncoder().encode(d).length, d.slice(0, 80)).toBeLessThanOrEqual(TUNERPRO_TEXT_MAX);
+    });
+  }
+
+  it('stock 623: the file text goes on in INFO entries instead of being cut', () => {
+    const { rom, def } = gen(STOCK_623);
+    const doc = parse(exportXdf(def, rom));
+    const header = doc.getElementsByTagName('XDFHEADER')[0];
+    const info = Array.from(doc.getElementsByTagName('XDFCONSTANT')).filter(c => c.getElementsByTagName('title')[0].textContent!.startsWith(INFO_TITLE));
+    expect(info.length).toBeGreaterThan(0);
+    const all = [header, ...info].map(e => e.getElementsByTagName('description')[0].textContent).join(' ');
+    expect(all).not.toContain(SHORTENED_NOTE);
+    for (const s of ['delta code', 'checksum', 'Every other one is', 'Addresses are file offsets.', 'proof level']) expect(all).toContain(s);
+  });
+
+  it('fitTunerPro keeps whole sentences and the NOT USED note, and says it shortened', () => {
+    const long = Array.from({ length: 40 }, (_, i) => `Sentence ${i} says something about the map.`).join(' ') + ' NOT USED: this program does not read this map.';
+    const fit = fitTunerPro(long, 300);
+    expect(xmlBytes(fit)).toBeLessThanOrEqual(300);
+    expect(fit.startsWith('Sentence 0 says')).toBe(true);
+    expect(fit).toContain('NOT USED: this program does not read this map.');
+    expect(fit.endsWith(SHORTENED_NOTE)).toBe(true);
+    expect(fitTunerPro('Short text.', 300)).toBe('Short text.');
+    const pieces = splitTunerPro(long, 300);
+    expect(pieces.join(' ')).toBe(long);
+    for (const p of pieces) expect(xmlBytes(p)).toBeLessThanOrEqual(300);
+  });
 
   it('16-bit and signed elements carry the right type flags', () => {
     const { rom, def } = gen(STOCK_623);

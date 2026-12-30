@@ -8,6 +8,8 @@
  *   stores it (cell = row * cols + col).
  * - Axes are static LABEL lists (see AXIS_NOTE).
  * - EMBEDDEDDATA mmedtypeflags: 0x01 signed, 0x02 LSB first.
+ * - Every <description> is fitted to TUNERPRO_TEXT_MAX (fitTunerPro):
+ *   TunerPro RT 5.00.10044 closes without a message on a longer one.
  */
 import type { DecodedArray, DecodedAxis, DecodedMap, ScalingInfo } from '../../maps/engine';
 import type { Definition, ElementType } from '../../maps/definition';
@@ -36,6 +38,79 @@ import {
   unitsOf,
   xml,
 } from './common';
+
+/**
+ * Longest description TunerPro RT reads, in bytes of the escaped XML text.
+ * Measured on build 5.00.10044.00: a description of 1020 characters of words
+ * opened, one of 1030 closed the program while loading the XDF, without a
+ * message. The owner's master XDF keeps every description under 1023.
+ */
+export const TUNERPRO_TEXT_MAX = 1000;
+
+export const SHORTENED_NOTE = '(Shortened for TunerPro; full text on the BROtronic DEFMAN page.)';
+
+/** Axis note for the file header; table descriptions leave AXIS_NOTE out to save room. */
+export const XDF_AXIS_NOTE =
+  'Axis labels are fixed values decoded from the map headers of this ROM: the M3.x DME stores breakpoints in a delta code ' +
+  'that TunerPro cannot read, so after a tune changes breakpoints, generate a new definition from that file in BROtronic (DEFMAN).';
+
+export const INFO_TITLE = 'INFO About this file';
+export const INFO_CATEGORY = 'Info';
+const INFO_POINTER = `(Continued in "${INFO_TITLE}", category ${INFO_CATEGORY}.)`;
+
+/** Sentences kept whatever the length: they change what a tuner does. */
+const MUST_KEEP = /^(NOT USED|In the OEM update area|TunerPro does not correct)/;
+
+export const xmlBytes = (s: string) => new TextEncoder().encode(xml(s)).length;
+
+const sentencesOf = (text: string) => text.split(/(?<=[.!?])\s+(?=[A-Z#(])/);
+
+/** Cuts text at a character until it fits (only for a single sentence longer than the field). */
+function cutToFit(text: string, max: number): string {
+  let cut = text;
+  while (xmlBytes(cut) > max) cut = cut.slice(0, -1);
+  return cut.trimEnd();
+}
+
+/**
+ * Text that fits TunerPro's description field: the MUST_KEEP sentences, and
+ * the other sentences in order up to the first one that does not fit, then
+ * SHORTENED_NOTE.
+ */
+export function fitTunerPro(text: string, max = TUNERPRO_TEXT_MAX): string {
+  if (xmlBytes(text) <= max) return text;
+  const sentences = sentencesOf(text);
+  const room = max - xmlBytes(SHORTENED_NOTE) - 1;
+  let budget = room - sentences.filter(s => MUST_KEEP.test(s)).reduce((n, s) => n + xmlBytes(s) + 1, 0);
+  let open = true;
+  const out = sentences.filter(s => {
+    if (MUST_KEEP.test(s)) return true;
+    const n = xmlBytes(s) + 1;
+    if (!open || n > budget) { open = false; return false; }
+    budget -= n;
+    return true;
+  });
+  return `${cutToFit(out.join(' '), room)} ${SHORTENED_NOTE}`;
+}
+
+/** Text in pieces that each fit TunerPro's description field, cut between sentences. */
+export function splitTunerPro(text: string, max = TUNERPRO_TEXT_MAX): string[] {
+  const pieces: string[] = [];
+  let cur = '';
+  for (const s of sentencesOf(text)) {
+    const next = cur ? `${cur} ${s}` : s;
+    if (xmlBytes(next) <= max) { cur = next; continue; }
+    if (cur) pieces.push(cur);
+    cur = s;
+    while (xmlBytes(cur) > max) {
+      const head = cutToFit(cur, max);
+      pieces.push(head);
+      cur = cur.slice(head.length).trimStart();
+    }
+  }
+  if (cur) pieces.push(cur);
+  return pieces;
+}
 
 const BITS: Record<ElementType, number> = { u8: 8, s8: 8, u16le: 16, s16le: 16, u16be: 16, s16be: 16 };
 
@@ -95,7 +170,7 @@ function table(t: TableSpec, uid: number): string {
   return [
     `  <XDFTABLE uniqueid="${hex4(uid)}" flags="0x0">`,
     `${ind}<title>${xml(t.title)}</title>`,
-    `${ind}<description>${xml(t.description)}</description>`,
+    `${ind}<description>${xml(fitTunerPro(t.description))}</description>`,
     `${ind}<CATEGORYMEM index="0" category="${t.category + 1}" />`,
     labelAxis('x', x.labels, x.units, ind),
     labelAxis('y', y.labels, y.units, ind),
@@ -136,7 +211,7 @@ export function exportXdf(def: Definition, data: Uint8Array): string {
   for (const m of mapsWithData) {
     body.push(table({
       title: mapTitle(m),
-      description: mapDescription(m, ctx),
+      description: mapDescription(m, ctx).replace(` ${AXIS_NOTE}`, ''),
       category: cat(m.category),
       address: ctx.fileOffset(m.dataAddr!),
       element: m.element,
@@ -171,7 +246,7 @@ export function exportXdf(def: Definition, data: Uint8Array): string {
     body.push([
       `  <XDFCONSTANT uniqueid="${hex4(uid++)}">`,
       `    <title>${xml(constantTitle(c))}</title>`,
-      `    <description>${xml(constantDescription(c, def, ctx))}</description>`,
+      `    <description>${xml(fitTunerPro(constantDescription(c, def, ctx)))}</description>`,
       `    <CATEGORYMEM index="0" category="${cat(c.category) + 1}" />`,
       `    <EMBEDDEDDATA mmedtypeflags="${typeFlags(e)}" mmedaddress="${hex4(ctx.fileOffset(parseInt(c.address, 16)))}" mmedelementsizebits="${BITS[e]}" mmedmajorstridebits="0" mmedminorstridebits="0" />`,
       `    <units>${xml(unitsOf(s))}</units>`,
@@ -188,7 +263,7 @@ export function exportXdf(def: Definition, data: Uint8Array): string {
     body.push([
       `  <XDFFLAG uniqueid="${hex4(uid++)}">`,
       `    <title>${xml(flagTitle(f))}</title>`,
-      `    <description>${xml(flagDescription(f))}</description>`,
+      `    <description>${xml(fitTunerPro(flagDescription(f)))}</description>`,
       `    <CATEGORYMEM index="0" category="${cat('Switches') + 1}" />`,
       `    <EMBEDDEDDATA mmedaddress="${hex4(ctx.fileOffset(parseInt(f.address, 16)))}" mmedelementsizebits="8" mmedmajorstridebits="0" mmedminorstridebits="0" />`,
       `    <mask>${xml(f.mask)}</mask>`,
@@ -198,16 +273,33 @@ export function exportXdf(def: Definition, data: Uint8Array): string {
 
   const v = def.version;
   const axisOnly = set.maps.filter(m => m.kind === 'axis_only').length;
-  const headerDesc = [
+  // most important first: the header holds the first piece, INFO entries the rest
+  const fileText = [
     `Generated by BROtronic from the loaded ROM: Bosch ${v.bosch_hw} / software ${v.bosch_sw}${v.ident?.example ? ` (ident ${v.ident.example})` : ''}.`,
-    v.description ? sentence(v.description) : '',
-    `Maps from this file's table index at ${v.layout.table_index.address} (${set.maps.length} entries; ${axisOnly} axis-only entries have no data and are left out).`,
-    'Addresses are file offsets.',
-    AXIS_NOTE,
-    PROOF_NOTE,
-    provenNote(def),
     'TunerPro does not correct the M3.x calibration checksum (16-bit byte sum, stored high byte first at descriptor END - 2): save through BROtronic or fix it with a checksum tool before burning.',
+    XDF_AXIS_NOTE,
+    provenNote(def),
+    PROOF_NOTE,
+    'Addresses are file offsets.',
+    `Maps from this file's table index at ${v.layout.table_index.address} (${set.maps.length} entries; ${axisOnly} axis-only entries have no data and are left out).`,
+    v.description ? sentence(v.description) : '',
   ].filter(Boolean).join(' ');
+  const [first, ...rest] = splitTunerPro(fileText, TUNERPRO_TEXT_MAX - xmlBytes(` ${INFO_POINTER}`));
+  const headerDesc = rest.length ? `${first} ${INFO_POINTER}` : first;
+  // like the INFO entries of the owner's master XDF: no address, the text is the content
+  const info = rest.map((text, i) => [
+    `  <XDFCONSTANT uniqueid="${hex4(0x0F00 + i)}">`,
+    `    <title>${xml(`${INFO_TITLE} (${i + 2} of ${rest.length + 1})`)}</title>`,
+    `    <description>${xml(text)}</description>`,
+    `    <CATEGORYMEM index="0" category="${cat(INFO_CATEGORY) + 1}" />`,
+    `    <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="0" mmedminorstridebits="0" />`,
+    `    <outputtype>2</outputtype>`,
+    `    <datatype>0</datatype>`,
+    `    <unittype>0</unittype>`,
+    `    <DALINK index="0" />`,
+    math('x', '    '),
+    `  </XDFCONSTANT>`,
+  ].join('\n'));
 
   return [
     `<!-- Written by BROtronic (src/defgen) from the loaded ROM. -->`,
@@ -223,6 +315,7 @@ export function exportXdf(def: Definition, data: Uint8Array): string {
     `    <REGION type="0xFFFFFFFF" startaddress="0x0" size="0x${data.length.toString(16).toUpperCase()}" regionflags="0x0" name="Binary File" desc="This region describes the bin file edited by this XDF" />`,
     ...cats.map((c, i) => `    <CATEGORY index="0x${i.toString(16).toUpperCase()}" name="${xml(c)}" />`),
     `  </XDFHEADER>`,
+    ...info,
     ...body,
     `</XDFFORMAT>`,
     '',
