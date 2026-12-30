@@ -3,6 +3,7 @@
  * decoded maps with static axis labels, proof wording, XML escaping.
  */
 import { analyseRom } from '../../rom';
+import type { RomAnalysis } from '../../rom';
 import type { DecodedArray, DecodedAxis, DecodedMap, MapSet, ScalingInfo } from '../../maps/engine';
 import { decodeMaps, elementRange, scalingInfo } from '../../maps/engine';
 import type { DefConstant, DefFlag, Definition, ElementType, Proof } from '../../maps/definition';
@@ -50,6 +51,7 @@ export const hex4 = (n: number) => '0x' + n.toString(16).toUpperCase().padStart(
 export interface ExportContext {
   def: Definition;
   set: MapSet;
+  analysis: RomAnalysis;
   /** CPU address of file offset 0 (0x8000 for 32K files). */
   cpuStart: number;
   /** File offset of a CPU address (both tools address the file, not the CPU). */
@@ -61,7 +63,7 @@ export function exportContext(def: Definition, data: Uint8Array): ExportContext 
   const set = decodeMaps(data, analysis, def);
   if (!set) throw new Error('The ROM has no readable map pointer block.');
   const cpuStart = analysis.layout.cpuStart;
-  return { def, set, cpuStart, fileOffset: cpu => cpu - cpuStart };
+  return { def, set, analysis, cpuStart, fileOffset: cpu => cpu - cpuStart };
 }
 
 export const isUnproven = (p: Proof | null | undefined) => !p || p.level === 'unproven';

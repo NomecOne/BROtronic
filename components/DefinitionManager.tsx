@@ -77,9 +77,10 @@ const DefinitionManager: React.FC<DefinitionManagerProps> = ({ rom }) => {
   const shown = q ? def.maps.filter(m => `${m.index.number} ${m.name} ${m.pointer} ${m.data?.address ?? ''} ${m.category ?? ''}`.toLowerCase().includes(q)) : def.maps;
 
   const downloads = [
-    { label: 'TunerPro XDF', file: `${name}.xdf`, make: () => exportXdf(def, rom.data), type: 'application/xml' },
-    { label: 'RomRaider XML', file: `${name}_romraider.xml`, make: () => exportRomRaider(def, rom.data), type: 'application/xml' },
-    { label: 'BROtronic JSON', file: `${name}.json`, make: () => exportJson(def), type: 'application/json' },
+    { label: 'TunerPro XDF', file: `${name}.xdf`, make: () => exportXdf(def, rom.data), type: 'application/xml', disabled: '' },
+    // off until the file has been opened in RomRaider itself (owner, 2026-12-30)
+    { label: 'RomRaider XML', file: `${name}_romraider.xml`, make: () => exportRomRaider(def, rom.data), type: 'application/xml', disabled: 'not yet tested in RomRaider' },
+    { label: 'BROtronic JSON', file: `${name}.json`, make: () => exportJson(def), type: 'application/json', disabled: '' },
   ];
 
   return (
@@ -125,15 +126,20 @@ const DefinitionManager: React.FC<DefinitionManagerProps> = ({ rom }) => {
             {downloads.map(d => (
               <button
                 key={d.label}
+                disabled={!!d.disabled}
+                title={d.disabled || undefined}
                 onClick={() => downloadFile(d.file, d.make(), d.type)}
-                className="w-full py-2.5 rounded-xl text-[10px] font-black uppercase bg-purple-600/20 text-purple-200 border border-purple-500/40 hover:bg-purple-600/30 transition-all"
+                className={`w-full py-2.5 rounded-xl text-[10px] font-black uppercase border transition-all ${d.disabled
+                  ? 'bg-slate-800/40 text-slate-500 border-slate-700 cursor-not-allowed'
+                  : 'bg-purple-600/20 text-purple-200 border-purple-500/40 hover:bg-purple-600/30'}`}
               >
-                Download {d.label}
+                Download {d.label}{d.disabled ? ` (${d.disabled})` : ''}
               </button>
             ))}
             <p className="text-[10px] text-slate-500 leading-relaxed">
               TunerPro and RomRaider cannot read the axis code of the M3.x maps, so their axes are fixed values from this file.
-              Generate again after changing breakpoints. Neither tool fixes the checksum: save the ROM through BROtronic.
+              Generate again after changing breakpoints. The TunerPro XDF carries the checksums, so TunerPro corrects them
+              when it saves the bin; for other tools, save the ROM through BROtronic.
             </p>
           </div>
         </div>

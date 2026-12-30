@@ -12,6 +12,7 @@ import { DOMParser } from '@xmldom/xmldom';
 import { analyseRom } from '../src/rom';
 import { exportRomRaider, exportXdf, generateDefinition, GenResult } from '../src/defgen';
 import { compileEquation } from '../src/maps/scaling';
+import { CHECKSUM_TITLE, fitTunerPro, INFO_TITLE, SHORTENED_NOTE, splitTunerPro, TUNERPRO_TEXT_MAX, xmlBytes } from '../src/defgen/export/xdf';
 import { readCommittedRom } from './helpers/fixtures';
 
 const STOCK_623 = 'b7ae88a5f388c076ac35a0f36fec5be4e1d27701';
@@ -68,7 +69,7 @@ describe('TunerPro XDF structure', () => {
         expect.arrayContaining(['XDFHEADER', 'XDFTABLE']),
       );
       expect(kids(root)[0].nodeName).toBe('XDFHEADER');
-      for (const k of kids(root)) expect(['XDFHEADER', 'XDFTABLE', 'XDFCONSTANT', 'XDFFLAG']).toContain(k.nodeName);
+      for (const k of kids(root)) expect(['XDFHEADER', 'XDFTABLE', 'XDFCONSTANT', 'XDFFLAG', 'XDFCHECKSUM']).toContain(k.nodeName);
 
       // header: base offset 0 (all exported addresses are file offsets), region = whole file
       const header = kid(root, 'XDFHEADER');
@@ -93,6 +94,7 @@ describe('TunerPro XDF structure', () => {
       for (const it of items) {
         expect(it.getAttribute('uniqueid')).toMatch(/^0x[0-9A-F]+$/);
         expect(kid(it, 'title').textContent!.length).toBeGreaterThan(0);
+        if (it.nodeName === 'XDFCHECKSUM') continue; // no category, as in the owner's master XDF
         const mem = kid(it, 'CATEGORYMEM');
         expect(num(mem.getAttribute('category'))).toBeGreaterThanOrEqual(1);
         expect(num(mem.getAttribute('category'))).toBeLessThanOrEqual(cats.length);
@@ -138,6 +140,10 @@ describe('TunerPro XDF structure', () => {
 
       for (const c of kids(root, 'XDFCONSTANT')) {
         const d = kid(c, 'EMBEDDEDDATA');
+        if (kid(c, 'title').textContent!.startsWith(INFO_TITLE)) {
+          expect(d.getAttribute('mmedaddress')).toBeNull(); // text only, like the master's INFO entries
+          continue;
+        }
         checkData(d, 1);
         expect(d.getAttribute('mmedrowcount')).toBeNull();
         kid(kid(c, 'MATH'), 'VAR');
@@ -151,6 +157,86 @@ describe('TunerPro XDF structure', () => {
       }
     });
   }
+
+  // TunerPro RT 5.00.10044 closes without a message on a description of 1030 characters
+  for (const [name, sha] of CASES) {
+    it(`${name}: every description fits TunerPro's text field`, () => {
+      const { rom, def } = gen(sha);
+      const text = exportXdf(def, rom);
+      const descs = Array.from(text.matchAll(/<description>([^<]*)<\/description>/g), m => m[1]);
+      expect(descs.length).toBeGreaterThan(100);
+      for (const d of descs) expect(new TextEncoder().encode(d).length, d.slice(0, 80)).toBeLessThanOrEqual(TUNERPRO_TEXT_MAX);
+    });
+  }
+
+  it('stock 623: the file text goes on in INFO entries instead of being cut', () => {
+    const { rom, def } = gen(STOCK_623);
+    const doc = parse(exportXdf(def, rom));
+    const header = doc.getElementsByTagName('XDFHEADER')[0];
+    const info = Array.from(doc.getElementsByTagName('XDFCONSTANT')).filter(c => c.getElementsByTagName('title')[0].textContent!.startsWith(INFO_TITLE));
+    expect(info.length).toBeGreaterThan(0);
+    const all = [header, ...info].map(e => e.getElementsByTagName('description')[0].textContent).join(' ');
+    expect(all).not.toContain(SHORTENED_NOTE);
+    for (const s of ['delta code', 'checksum', 'Every other one is', 'Addresses are file offsets.', 'proof level']) expect(all).toContain(s);
+  });
+
+  /** What TunerPro does on saving the bin: each XDFCHECKSUM in order, 16-bit byte sum, 2-byte store, flags 0x1 = LSB first. */
+  function applyTunerProChecksums(doc: Document, bin: Uint8Array): number {
+    const sums = Array.from(doc.getElementsByTagName('XDFCHECKSUM'));
+    for (const c of sums) {
+      const r = kid(c as unknown as Element, 'REGION');
+      const h = (n: string) => parseInt(kid(r, n).textContent!, 16);
+      expect(kid(r, 'calculationmethod').textContent).toBe('0x0');
+      let s = 0;
+      for (let a = h('datastart'); a <= h('dataend'); a++) s = (s + bin[a]) & 0xffff;
+      const at = h('storeaddress');
+      const lsb = (parseInt(c.getAttribute('flags') ?? '0', 16) & 1) === 1;
+      [bin[at], bin[at + 1]] = lsb ? [s & 0xff, s >> 8] : [s >> 8, s & 0xff];
+    }
+    return sums.length;
+  }
+
+  for (const [name, sha, n] of [['stock 623', STOCK_623, 3], ['OEM 623', OEM_623, 4], ['715', SW_715, 3]] as const) {
+    it(`${name}: TunerPro's checksum entries rebuild the stored words of the stock file`, () => {
+      const { rom, def } = gen(sha);
+      const doc = parse(exportXdf(def, rom));
+      const words = Array.from(doc.getElementsByTagName('XDFCHECKSUM')).map(c => parseInt(kid(kid(c as unknown as Element, 'REGION'), 'storeaddress').textContent!, 16));
+      const bin = rom.slice();
+      for (const at of words) bin[at] = bin[at + 1] = 0;
+      expect(applyTunerProChecksums(doc, bin)).toBe(n);
+      expect(Buffer.from(bin).equals(Buffer.from(rom))).toBe(true);
+      // and every stored word has an INFO scalar that reads it with the same byte order
+      const info = Array.from(doc.getElementsByTagName('XDFCONSTANT')).filter(c => c.getElementsByTagName('title')[0].textContent!.startsWith(CHECKSUM_TITLE));
+      expect(info.map(c => parseInt(c.getElementsByTagName('EMBEDDEDDATA')[0].getAttribute('mmedaddress')!, 16))).toEqual(words);
+      for (const c of info) expect(c.getElementsByTagName('description')[0].textContent).toMatch(/Stock values? for Bosch/);
+    });
+  }
+
+  it('stock 623: the INFO notes give the stock values of software 1267357623', () => {
+    const { rom, def } = gen(STOCK_623);
+    const text = exportXdf(def, rom);
+    expect(text).toContain('Stock value for Bosch 0261200413 / software 1267357623: 0xC82C (all 34 stock images in the BROtronic catalogue).');
+    expect(text).toContain('Stock value for Bosch 0261200413 / software 1267357623: 0xD200 (all 34 stock images in the BROtronic catalogue).');
+    expect(text).toMatch(/Stock values for Bosch 0261200413 \/ software 1267357623: 15 different ones in 34 stock images[^<]*0xDFC3 \(2\)/);
+    expect(text).toContain('This file stored 0xDFC3 when the definition was generated: a stock value.');
+    // a changed program word is called out
+    const tuned = rom.slice();
+    tuned[0xfffc] ^= 1;
+    expect(exportXdf(def, tuned)).toContain('not the stock value, so this area was changed');
+  });
+
+  it('fitTunerPro keeps whole sentences and the NOT USED note, and says it shortened', () => {
+    const long = Array.from({ length: 40 }, (_, i) => `Sentence ${i} says something about the map.`).join(' ') + ' NOT USED: this program does not read this map.';
+    const fit = fitTunerPro(long, 300);
+    expect(xmlBytes(fit)).toBeLessThanOrEqual(300);
+    expect(fit.startsWith('Sentence 0 says')).toBe(true);
+    expect(fit).toContain('NOT USED: this program does not read this map.');
+    expect(fit.endsWith(SHORTENED_NOTE)).toBe(true);
+    expect(fitTunerPro('Short text.', 300)).toBe('Short text.');
+    const pieces = splitTunerPro(long, 300);
+    expect(pieces.join(' ')).toBe(long);
+    for (const p of pieces) expect(xmlBytes(p)).toBeLessThanOrEqual(300);
+  });
 
   it('16-bit and signed elements carry the right type flags', () => {
     const { rom, def } = gen(STOCK_623);

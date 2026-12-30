@@ -248,7 +248,8 @@ describe('exports', () => {
         expect(title).toContain(`[${m.proof.meaning.level}]`);
         if (m.used === false) expect(title).toContain('[NOT USED]');
       });
-      expect(doc.getElementsByTagName('XDFCONSTANT').length).toBe((def.constants ?? []).length);
+      const values = Array.from(doc.getElementsByTagName('XDFCONSTANT')).filter(c => !c.getElementsByTagName('title')[0].textContent!.startsWith('INFO '));
+      expect(values.length).toBe((def.constants ?? []).length);
       expect(doc.getElementsByTagName('XDFFLAG').length).toBe((def.flags ?? []).length);
     });
 
