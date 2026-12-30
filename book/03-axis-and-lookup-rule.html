@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BROtronic Volume 1: 413/623 - 3. The axis and table lookup rule (draft)</title><link rel="prev" href="02-memory-layout-table-index.html"><link rel="next" href="04-air-and-load.html"><style>body{font:16px/1.5 Georgia,serif;margin:0;color:#1d1d1f;background:#fbfbf8}
+.wrap{display:flex;min-height:100vh}nav.toc{width:17em;flex:none;background:#eeeee6;padding:1em;font:14px/1.4 system-ui,sans-serif;border-right:1px solid #ccc}
+nav.toc h2{font-size:13px;text-transform:uppercase;margin:1em 0 .3em;color:#555}nav.toc a{display:block;color:#1f3a5f;text-decoration:none;padding:1px 0}
+nav.toc a.cur{font-weight:bold}nav.toc a.stub{color:#888}main{max-width:62em;padding:1em 2em 4em;overflow-x:auto}
+nav.tabs{display:flex;flex-wrap:wrap;gap:2px;padding:4px 1em;background:#e2e2d8;font:13px/1.4 system-ui,sans-serif;border-bottom:1px solid #ccc}
+nav.tabs a{padding:2px 8px;color:#1f3a5f;text-decoration:none;border:1px solid #bbb;border-radius:3px;background:#f4f4ee}nav.tabs a.cur{font-weight:bold;background:#fff}
+h1{font-size:1.8em}h2{margin-top:1.8em;border-bottom:1px solid #ccc}code,pre{font:13px/1.4 Consolas,monospace;background:#f0f0ea}pre{padding:.6em;overflow-x:auto}
+table{border-collapse:collapse;margin:1em 0;font:14px/1.35 system-ui,sans-serif}td,th{border:1px solid #bbb;padding:3px 7px;vertical-align:top;text-align:left}th{background:#e8e8e0}
+thead{display:table-header-group}figure{margin:1em 0;break-inside:avoid}figure svg{max-width:100%;height:auto}
+table.other-sw{border:2px solid #8a7a4a;background:#fffdf4}table.other-sw th{background:#efe6c8}table.other-sw thead tr:first-child th{font-size:1.05em}table.other-sw span:not(.badge){display:block;padding-left:.8em;text-indent:-.8em}table.other-sw tr+tr th{width:24%}table.other-sw tr+tr th:first-child{width:28%}
+@media screen and (max-width:600px){table.other-sw,.rd-flow table.other-sw{font-size:12px}table.other-sw td,table.other-sw th{padding:2px 4px}table.other-sw span:not(.badge){padding-left:.5em;text-indent:-.5em}table.other-sw tr+tr th{width:27%}table.other-sw tr+tr th:first-child{width:19%}}
+a{color:#1f3a5f}a.addr{text-decoration:underline dotted}.badge{font:11px system-ui,sans-serif;border-radius:3px;padding:0 5px;white-space:nowrap;cursor:help;border:1px solid}
+.badge.car{background:#d6f0d6;border-color:#2e7d32}.badge.sim{background:#d6e6f8;border-color:#1565c0}.badge.disasm{background:#fdf1c7;border-color:#b58900}.badge.unproven{background:#f6d5d5;border-color:#b3261e}
+.foot{margin-top:3em;border-top:1px solid #ccc;font:13px system-ui,sans-serif;color:#555}.stub-note{background:#fff3cd;border:1px solid #e0c36a;padding:.6em 1em}
+@media(max-width:760px){.wrap{display:block}nav.toc{width:auto;border-right:0}main{padding:1em}}
+@media screen and (max-width:760px){figure{overflow-x:auto}figure svg{max-width:none}}
+.pn{display:flex;justify-content:space-between;margin-top:2em;font:14px system-ui,sans-serif}
+a.tocode{font:normal 12px system-ui,sans-serif;margin-left:.6em;white-space:nowrap}
+.rev-stamp{margin:0;padding:3px 1em;font:13px/1.4 system-ui,sans-serif;color:#555;background:#f4f4ee;border-bottom:1px solid #ccc}
+.vol{position:relative;z-index:20;flex:none;font:14px/1.4 system-ui,sans-serif;background:#1f3a5f;color:#fff}
+.vol>summary{display:inline-block;cursor:pointer;padding:4px 1em;font-weight:bold;list-style:none}.vol>summary::-webkit-details-marker{display:none}
+.vol>summary::after{content:" \25BE";font-weight:normal}.vol[open]>summary::after{content:" \25B4"}
+.vol>summary:focus-visible,.vol-menu a:focus-visible{outline:3px solid #f0c040;outline-offset:-2px}
+.vol-menu{position:absolute;left:.5em;top:100%;background:#fffefa;color:#1d1d1f;border:1px solid #888;border-radius:4px;box-shadow:0 3px 10px rgba(0,0,0,.3);padding:.3em .9em .5em;width:max-content;max-width:calc(100vw - 1em);box-sizing:border-box}
+.vol-menu p{margin:.2em 0 .4em;color:#555;font-size:12px;max-width:22em}.vol-menu ul{list-style:none;margin:0;padding:0}.vol-menu li{padding:4px 0}
+.vol-menu a{display:block;color:#1f3a5f}.vol-cur>span{font-weight:bold}.vol-plan{color:#666}
+@media print{.vol{display:none}}
+@media print{nav.tabs,nav.toc,.pn{display:none}.wrap{display:block}main{max-width:none;padding:0;overflow:visible}body{background:#fff}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}}
+</style><style>/* Book reader. Every rule applies only once reader.js has set html.rd, and only on screen:
+   without the script, and in print, the page is the plain page of the base style. */
+@media screen {
+html.rd,html.rd body{height:100%;overflow:hidden}
+html.rd body{display:flex;flex-direction:column;background:#d8d4c8}
+html.rd .draft-banner{flex:none}
+html.rd .wrap{position:absolute;left:-40000px;top:0;visibility:hidden;display:block;min-height:0}
+html.rd.rd-ready .wrap{display:none}
+html.rd main#content,.rd-mbox{width:var(--rd-cw);max-width:none;padding:0;margin:0;overflow:visible}
+.rd-mbox .rd-mw2{width:var(--rd-cw2)}.rd-mbox .rd-mnat{width:max-content}
+.rd-flow{font-size:var(--rd-fs);line-height:1.5;display:flow-root}
+.rd-flow>*,.rd-flow>section.entry>*{margin-top:0!important;margin-bottom:.7em}
+.rd-flow>section.entry{margin-bottom:0;padding-top:0;padding-bottom:0}
+.rd-flow h1{font-size:1.55em;line-height:1.2;margin-bottom:.6em}
+.rd-flow h2{font-size:1.3em;line-height:1.25;padding-top:.35em;margin-bottom:.5em}
+.rd-flow h3{font-size:1.12em;line-height:1.3;padding-top:.25em;margin-bottom:.4em}
+.rd-flow h4,.rd-flow h5,.rd-flow h6{font-size:1em;margin-bottom:.3em}
+.rd-flow table{font-size:calc(var(--rd-fs)*.875)}.rd-flow table.rd-tsm{font-size:calc(var(--rd-fs)*.875*var(--rd-tf))}.rd-flow table.rd-tsm td,.rd-flow table.rd-tsm th{padding:2px 4px}.rd-flow table.rd-tsm code{font-size:calc(var(--rd-fs)*.8125*var(--rd-tf))}
+.rd-flow code,.rd-flow pre{font-size:calc(var(--rd-fs)*.8125)}.rd-flow pre code{font-size:1em}
+.rd-flow .badge{font-size:calc(var(--rd-fs)*.69)}
+.rd-flow .foot{font-size:calc(var(--rd-fs)*.8125);padding-top:.4em}
+.rd-flow ul,.rd-flow ol{padding-left:1.6em}.rd-flow li.rd-cont-li{list-style:none}
+.rd-flow table.rd-fx{table-layout:fixed}
+.rd-flow caption.rd-cont{caption-side:top;text-align:left;font:italic calc(var(--rd-fs)*.8) Georgia,serif;color:#555;height:1.6em;line-height:1.6em;padding:0}
+.rd-flow caption.rd-cont>span{display:block;width:0;min-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-flow tr.rd-cont-row>*{border-top-style:dashed}
+.rd-flow figure svg{max-width:100%;height:auto}
+.rd-wide figure svg{display:block;margin:0 auto}.rd-flow figure{text-align:left}.rd-flow .rd-zoom{overflow:hidden}.rd-flow .rd-zoom>*{transform-origin:0 0}
+.rd-flow .rd-fullp{margin:.2em 0 0;font:calc(var(--rd-fs)*.8125)/1.4 system-ui,sans-serif}
+.rd-flow .rd-over{max-height:var(--rd-bh);overflow:auto}
+.rd-flow .rd-scroll{overflow-x:auto;max-width:100%;touch-action:pan-x pan-y}.rd-flow .rd-figscroll{overflow:auto;box-sizing:border-box}.rd-flow .rd-figscroll>svg{display:block}.rd-flow .rd-scroll>*,.rd-flow .rd-over>*{margin:0}
+.rd-flow .rd-blank{margin-top:40%!important;text-align:center;font-style:italic;color:#777}
+.rd-book{flex:1;display:flex;flex-direction:column;min-height:0;font:13px/1.3 system-ui,sans-serif}
+.rd-bar{flex:none;display:flex;align-items:center;gap:8px;padding:4px 12px;background:#e2e2d8;border-bottom:1px solid #c8c4b6}
+.rd-count{flex:1;text-align:center;font-variant-numeric:tabular-nums;color:#333}
+.rd-btn{font:inherit;padding:3px 10px;border:1px solid #aaa;border-radius:4px;background:#f6f5ef;color:#1f3a5f;cursor:pointer}
+.rd-sizes{display:flex;gap:3px}.rd-sizes .rd-btn{padding:0 8px;line-height:24px;height:28px}
+.rd-sz0{font-size:12px!important}.rd-sz1{font-size:15px!important}.rd-sz2{font-size:19px!important}
+.rd-btn[aria-pressed=true]{background:#1f3a5f;color:#fff;border-color:#1f3a5f}
+.rd-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;touch-action:pan-y;overflow:hidden}
+.rd-spread{position:relative;display:flex;margin:0 calc(var(--rd-tw) + 48px) 0 48px}
+.rd-narrow .rd-spread{margin:0}
+.rd-pages{display:flex;gap:var(--rd-gut)}
+.rd-page{box-sizing:border-box;width:var(--rd-pw);height:var(--rd-ph);padding:0 var(--rd-px);background:#fffefa;box-shadow:0 1px 5px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.rd-page[hidden],.rd-ov[hidden]{display:none!important}
+.rd-page.rd-wide{width:calc(2*var(--rd-pw) + var(--rd-gut))}
+.rd-head,.rd-pfoot{flex:none;height:30px;display:flex;align-items:center;font:12px system-ui,sans-serif;color:#6a675e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-head{border-bottom:1px solid #e3dfd2;font-style:italic;margin-bottom:6px}
+.rd-pfoot{font-variant-numeric:tabular-nums}
+.rd-r .rd-head,.rd-r .rd-pfoot{justify-content:flex-end}
+.rd-body{flex:none;height:var(--rd-bh);overflow:hidden}
+.rd-book .rd-body:focus,.rd-book [tabindex="-1"]:focus{outline:none}
+.rd-arrow{position:absolute;top:50%;margin-top:-40px;width:40px;height:80px;font:36px/1 Georgia,serif;color:#1f3a5f;background:rgba(255,255,255,.55);border:1px solid #b9b4a4;border-radius:6px;cursor:pointer;padding:0}
+.rd-arrow:disabled{opacity:.3;cursor:default}
+.rd-prev{right:calc(100% + 6px)}.rd-next{left:calc(100% + var(--rd-tw) + 6px)}
+html.rd .rd-spread nav.tabs{position:absolute;left:100%;top:14px;bottom:14px;width:var(--rd-tw);display:flex;flex-direction:column;flex-wrap:nowrap;gap:3px;padding:0;margin:0;background:none;border:0;overflow:hidden}
+html.rd .rd-spread nav.tabs.rd-tabsm{width:max-content;right:auto}
+html.rd .rd-spread nav.tabs a{flex:0 1 auto;min-height:18px;padding:6px 8px 6px 7px;border:1px solid #b9b4a4;border-left:0;border-radius:0 7px 7px 0;background:#e8e2cf;white-space:nowrap;overflow:hidden;font-size:12px;box-shadow:1px 1px 2px rgba(0,0,0,.15)}
+html.rd .rd-spread nav.tabs a.cur{background:#fffefa;font-weight:bold;margin-left:-1px;padding-left:8px}
+html.rd .rd-tabstrip nav.tabs{flex-wrap:nowrap;overflow-x:auto;padding:3px 8px}
+html.rd .rd-tabstrip nav.tabs a{white-space:nowrap}
+html.rd nav.toc{width:auto;max-width:24em;border:0;background:none}
+.rd-book :focus-visible,html.rd nav.tabs a:focus-visible{outline:3px solid #1f3a5f;outline-offset:1px}
+.rd-narrow .rd-arrow{top:auto;bottom:0;margin:0;height:30px;width:48px;font-size:24px;border:0;background:none}
+.rd-narrow .rd-prev{left:0;right:auto}.rd-narrow .rd-next{right:0;left:auto}
+.rd-narrow .rd-pfoot{justify-content:center}
+.rd-ov{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.5);display:flex;z-index:10}
+.rd-ovbox{margin:auto;background:#fffefa;max-width:96vw;max-height:94vh;overflow:auto;padding:10px 14px;box-sizing:border-box}
+.rd-close{position:sticky;top:0;float:right;z-index:1}
+.rd-bookbtn{position:fixed;top:6px;right:8px;z-index:5;font:13px system-ui,sans-serif;padding:3px 10px;border:1px solid #aaa;border-radius:4px;background:#f6f5ef;color:#1f3a5f;cursor:pointer}
+.rd-ovbody{font:16px/1.5 Georgia,serif}.rd-natural svg{max-width:none!important;height:auto}
+}
+@media screen and (prefers-reduced-motion:no-preference){.rd-page{animation:rd-in .16s ease-out}@keyframes rd-in{from{opacity:.4}to{opacity:1}}}
+@media print{.rd-book,.rd-bookbtn{display:none!important}}
+/* Revision stamp. Spread view (900px and wider): the stamp has no height of its own and its text
+   lies over the free left part of the toolbar, so the stage and with it every page break stay as without a stamp.
+   Narrow single-page view: one line of its own above the toolbar. Plain view and print: the base style. */
+@media screen {
+html.rd .rev-stamp{flex:none;padding:2px 12px;font-size:12px}
+}
+@media screen and (min-width:900px) {
+html.rd .rev-stamp{height:0;padding:0;border:0;position:relative;z-index:1}
+html.rd .rev-stamp>span{position:absolute;left:100px;top:0;height:37px;max-width:calc(50vw - 235px);display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:.35em;font-size:11px;line-height:13px;overflow:hidden}
+}
+</style></head><body data-page="03-axis-and-lookup-rule" data-part="I" data-kind="chapter"><details class="vol"><summary>BROtronic Volume 1: 413/623</summary><div class="vol-menu"><p>One volume per hardware / software version (hardware 413 = DME 0261200413).</p><ul aria-label="Volumes"><li class="vol-cur"><span aria-current="true">Volume 1: 413/623</span> (this volume)</li><li class="vol-plan">413/715 <span>(planned)</span></li><li class="vol-plan">506/965 <span>(planned)</span></li></ul></div></details><nav class="tabs" aria-label="Sections"><a href="index.html">Front</a><a class="cur" aria-current="true" href="01-hardware-cpu.html">1-3</a><a href="04-air-and-load.html">4-5</a><a href="06-ignition-dwell.html">6-7</a><a href="08-lambda-adaptation.html">8-11</a><a href="12-diagnosis-fault-memory.html">12-14</a><a href="15-how-to-tune.html">15</a><a href="16-how-the-proofs-were-made.html">16-19</a><a href="cal-index.html">Calibration</a><a href="prog-2000.html">Program</a><a href="code.html">Full code</a><a href="appendix-a.html">Appendices</a><a href="atlas.html">Atlas</a></nav><div class="draft-banner" role="note" style="border:2px solid #b00;background:#fff3cd;padding:.6em 1em;margin:0;font:15px system-ui,sans-serif"><strong>DRAFT.</strong> This book is a working draft: it is still being written and corrected, and every page can change. The final editorial pass by the project&#x27;s owner is still to come, and nobody outside the project has checked it. Every statement carries its proof level; nothing here has been validated by engine tests of modified calibrations. Use at your own risk. Every planned part has a working text, and all of it is still being worked on.</div><p class="rev-stamp"><span>Last updated 28 December 2026, revision 10. <a href="revision-history.html">Revision history</a></span></p><div class="wrap"><nav class="toc" aria-label="Contents"><h2>Front</h2>
+<a href="index.html">Title page</a>
+<a href="how-to-read.html">How to read this book</a>
+<a href="proof-levels.html">The four proof levels</a>
+<h2>Part I: How the control unit works</h2>
+<a href="01-hardware-cpu.html">1. Hardware and CPU</a>
+<a href="02-memory-layout-table-index.html">2. Memory layout and the table index</a>
+<a class="cur" href="03-axis-and-lookup-rule.html">3. The axis and table lookup rule</a>
+<a href="04-air-and-load.html">4. Air mass and load</a>
+<a href="05-fuel.html">5. Fuel: base, start, warm-up, transient, overrun, injection phase</a>
+<a href="06-ignition-dwell.html">6. Ignition and dwell</a>
+<a href="07-knock.html">7. Knock control</a>
+<a href="08-lambda-adaptation.html">8. Lambda control, adaptation, purge</a>
+<a href="09-idle.html">9. Idle</a>
+<a href="10-vanos.html">10. VANOS</a>
+<a href="11-limits.html">11. Limits</a>
+<a href="12-diagnosis-fault-memory.html">12. Diagnosis and fault memory</a>
+<a href="13-serial-protocol.html">13. Serial protocol</a>
+<a href="14-checksums-eprom.html">14. Checksums and EPROM handling</a>
+<a href="15-how-to-tune.html">15. How to tune</a>
+<a href="16-how-the-proofs-were-made.html">16. How the proofs were made</a>
+<a href="17-other-versions.html">17. The other software versions</a>
+<a href="18-open-questions.html">18. Open questions</a>
+<a href="19-live-data.html">19. Live data: the stock stream and a proposed modification</a>
+<a href="glossary.html">Glossary</a>
+<h2>Part II: Calibration reference</h2>
+<a href="cal-index.html">Calibration reference</a>
+<a href="cal-fuel.html">Calibration reference: fuel (part 1 of 4)</a>
+<a href="cal-fuel-2.html">Calibration reference: fuel (part 2 of 4)</a>
+<a href="cal-fuel-3.html">Calibration reference: fuel (part 3 of 4)</a>
+<a href="cal-fuel-4.html">Calibration reference: fuel (part 4 of 4)</a>
+<a href="cal-start.html">Calibration reference: start</a>
+<a href="cal-lambda.html">Calibration reference: lambda control, adaptation, purge (part 1 of 2)</a>
+<a href="cal-lambda-2.html">Calibration reference: lambda control, adaptation, purge (part 2 of 2)</a>
+<a href="cal-ignition.html">Calibration reference: ignition and dwell (part 1 of 3)</a>
+<a href="cal-ignition-2.html">Calibration reference: ignition and dwell (part 2 of 3)</a>
+<a href="cal-ignition-3.html">Calibration reference: ignition and dwell (part 3 of 3)</a>
+<a href="cal-knock.html">Calibration reference: knock control (part 1 of 2)</a>
+<a href="cal-knock-2.html">Calibration reference: knock control (part 2 of 2)</a>
+<a href="cal-idle.html">Calibration reference: idle (part 1 of 2)</a>
+<a href="cal-idle-2.html">Calibration reference: idle (part 2 of 2)</a>
+<a href="cal-vanos.html">Calibration reference: VANOS</a>
+<a href="cal-limits.html">Calibration reference: limits</a>
+<a href="cal-diagnosis.html">Calibration reference: diagnosis and fault memory (part 1 of 4)</a>
+<a href="cal-diagnosis-2.html">Calibration reference: diagnosis and fault memory (part 2 of 4)</a>
+<a href="cal-diagnosis-3.html">Calibration reference: diagnosis and fault memory (part 3 of 4)</a>
+<a href="cal-diagnosis-4.html">Calibration reference: diagnosis and fault memory (part 4 of 4)</a>
+<a href="cal-core.html">Calibration reference: core</a>
+<a href="cal-other.html">Calibration reference: structure, checksum and everything else</a>
+<h2>Part III: Program reference</h2>
+<a href="prog-2000.html">Program 2000-2FFF</a>
+<a href="prog-3000.html">Program 3000-3FFF</a>
+<a href="prog-4000.html">Program 4000-4FFF</a>
+<a href="prog-5000.html">Program 5000-5FFF</a>
+<a href="prog-6000.html">Program 6000-6FFF</a>
+<a href="prog-7000.html">Program 7000-7FFF</a>
+<a href="prog-8000.html">Program 8000-8FFF</a>
+<a href="prog-9000.html">Program 9000-9FFF</a>
+<a href="prog-a000.html">Program A000-AFFF</a>
+<a href="prog-b000.html">Program B000-D001</a>
+<a href="code.html">The full code: ROM, assembly, readable</a>
+<h2>Part IV: Appendices</h2>
+<a href="appendix-a.html">Appendix A: Table index</a>
+<a href="appendix-b.html">Appendix B: Routines</a>
+<a href="appendix-c.html">Appendix C: Constants and switches</a>
+<a href="appendix-d.html">Appendix D: RAM cells and flags</a>
+<a href="appendix-e.html">Appendix E: Car checks</a>
+<a href="atlas.html">Appendix F: ROM atlas</a>
+<a href="bits.html">Appendix G: Bit tables</a>
+<a href="pinouts.html">Appendix H: Connector pinouts</a>
+<a href="revision-history.html">Revision history</a>
+<h2>Site</h2><a href="../">BROtronic app</a><a href="../map/">System map</a></nav><main id="content">
+<h1 id="3-the-axis-and-table-lookup-rule">3. The axis and table lookup rule</h1>
+<p>Software 623 (Bosch 0261200413, data set 466.29). Every map in this control unit is read by the same few routines. This chapter explains the rule once, so that the later chapters can say "map at address X" and the reader knows what that means.</p>
+<h2 id="in-short">In short</h2>
+<p>A map is a small table with a ruler along each side. The ruler says "this column is for 1200 rpm, the next one for 1600 rpm". The control unit takes the live value (engine speed, load, coolant temperature), finds the two ruler marks it lies between, and blends the two neighbouring table values in proportion. With two rulers (for example engine speed and throttle) the map is a grid, and the unit blends the four neighbours the same way.</p>
+<p>Three things surprise people the first time:</p>
+<ul><li>The ruler is not stored as the mark values. It is stored as the gaps between marks, and the last gap is counted down from 256. To read a ruler you have to rebuild the marks from the gaps, and to move one mark you normally change two stored bytes, the gap above it and the gap below it.</li><li>Outside the ruler the table is flat. Below the first mark the unit uses the first table value, above the last mark the last one. It never extrapolates.</li><li>All numbers are counts, whole numbers without a unit. Engine speed is in steps of 40 rpm, and that has been checked on many cars. Load, temperature, battery and throttle are counts too; their units are checked at a few points only, or not at all, and each is marked in the tables below.</li></ul>
+<p>Worked in plain words: at the logged 3440 rpm full-load point the control unit looked up a map of engine speed and throttle opening (called alpha-N) with engine speed 87 counts and throttle 149 counts above closed. The speed lies between two marks. The throttle is past the last mark, so the last column counts. The unit blended the two values of that column (123 and 133) and got 128, which is what the car's memory held.</p>
+<p>Times are counts too. The control unit counts in steps of 2 microseconds and builds its longer steps from them, for example a tick of 10 milliseconds; a stored 50 is then about half a second. The section "From counts to time" below works this out on paper and lists every clock the program uses.</p>
+<p>The proof level of every statement is given in the next section.</p>
+<h2 id="how-it-works">How it works</h2>
+<h3 id="where-a-map-is-found">Where a map is found</h3>
+<ul><li>Code never names a map by address. It puts an offset into register R1A, adds the base R6E (<a class="addr" href="cal-core.html#c-E67E">0xE67E</a> on this chip) and reads the address of the map's header from that place in the table index (<a href="02-memory-layout-table-index.html">chapter 2</a>). <span class="badge disasm" title="Listing 0x33AE-0x3430, 0x3563-0x35A7 (stubs 0x20C7, 0x20CA, 0x20D0, 0x20D3); ruler walk `33DC ADDB R51,[R4C]` / `33DF JNC`; RST at 0x3430; call sites in `xref/413_623_466.29_lookups.txt` (`notes/mask-rom.md`, `docs/agents/proof-run-rules.md`)">disasm e1</span></li><li>Five routines do all reading: <a class="addr" href="prog-3000.html#r-33C2">0x33C2</a> (one ruler plus data), <a class="addr" href="prog-3000.html#r-343C">0x343C</a> (two rulers plus data), <a class="addr" href="prog-3000.html#r-33AE">0x33AE</a> and <a class="addr" href="prog-3000.html#r-3431">0x3431</a> (data only, they re-use the position found by the previous lookup), and <a class="addr" href="prog-3000.html#r-3563">0x3563</a> (position only, no data). Code reaches them through <a href="glossary.html">jump stubs</a> at <a class="addr" href="prog-2000.html#r-20C7">0x20C7</a>, <a class="addr" href="prog-2000.html#r-20CD">0x20CD</a>, <a class="addr" href="prog-2000.html#r-20CA">0x20CA</a>, <a class="addr" href="prog-2000.html#r-20D0">0x20D0</a> and <a class="addr" href="prog-2000.html#r-20D3">0x20D3</a>. <span class="badge disasm" title="Listing 0x33AE-0x3430, 0x3563-0x35A7 (stubs 0x20C7, 0x20CA, 0x20D0, 0x20D3); ruler walk `33DC ADDB R51,[R4C]` / `33DF JNC`; RST at 0x3430; call sites in `xref/413_623_466.29_lookups.txt` (`notes/mask-rom.md`, `docs/agents/proof-run-rules.md`)">disasm e1</span></li></ul>
+<h3 id="layout-of-a-header">Layout of a header</h3>
+<ul><li>One-ruler map: byte 0 is the address of the RAM cell that holds the input (a register such as 0xD0 for engine speed, or a RAM byte), byte 1 is the count N, then N gap bytes, then N data bytes. <span class="badge disasm" title="Listing 0x33AE-0x3430, 0x3563-0x35A7 (stubs 0x20C7, 0x20CA, 0x20D0, 0x20D3); ruler walk `33DC ADDB R51,[R4C]` / `33DF JNC`; RST at 0x3430; call sites in `xref/413_623_466.29_lookups.txt` (`notes/mask-rom.md`, `docs/agents/proof-run-rules.md`)">disasm e1</span></li><li>Two-ruler map: the header of the first ruler (input byte, count N1, N1 gaps) is followed at once by the header of the second ruler (input byte, count N2, N2 gaps), then N1 x N2 data bytes. The first ruler runs down the rows, the second across the columns; the row stride is N2. <span class="badge disasm" title="Listing 0x343C-0x3562 (stub 0x20CD): `3442 LDBZE R50,[R4C]+`, `34CC MULUB R4E,R52`, `34D2 ADD R4C,R56` (`notes/mask-rom.md`)">disasm e2</span></li><li>A ruler count of 0 makes the routine execute RST: the control unit resets. <span class="badge disasm" title="Listing 0x33AE-0x3430, 0x3563-0x35A7 (stubs 0x20C7, 0x20CA, 0x20D0, 0x20D3); ruler walk `33DC ADDB R51,[R4C]` / `33DF JNC`; RST at 0x3430; call sites in `xref/413_623_466.29_lookups.txt` (`notes/mask-rom.md`, `docs/agents/proof-run-rules.md`)">disasm e1</span></li><li>15 of the 149 maps have no header of their own: they hold data only and use the position found by an earlier lookup, and 3 entries hold a ruler only. Two of the 15 (index entries 144 and 145, at <a class="addr" href="cal-knock-2.html#c-E604">0xE604</a> and <a class="addr" href="cal-knock-2.html#c-E624">0xE624</a>) are read by no instruction we found; both hold only the byte 0x80. <span class="badge disasm" title="ROM bytes of `roms/0261200413/1267357623/1703563_466.29_b7ae88a5.bin` at 0xD598, 0xD5B2, 0xDBB2; counts from `xref/413_623_466.29_maps.csv` and `definitions/623.json` (95 one-ruler, 36 two-ruler, 15 data-only, 3 ruler-only) (`notes/review-d74e-and-index.md`)">disasm e4</span></li></ul>
+<h3 id="the-breakpoint-rule">The breakpoint rule</h3>
+<ul><li>The N gap bytes are g[0] ... g[N-1]. The top breakpoint is 256 minus the last gap byte: b[N-1] = 256 - g[N-1]. Each lower breakpoint is the next one up minus its own gap byte: b[k] = b[k+1] - g[k]. The number is 256, not 255. <span class="badge disasm" title="Listing 0x33AE-0x3430, 0x3563-0x35A7 (stubs 0x20C7, 0x20CA, 0x20D0, 0x20D3); ruler walk `33DC ADDB R51,[R4C]` / `33DF JNC`; RST at 0x3430; call sites in `xref/413_623_466.29_lookups.txt` (`notes/mask-rom.md`, `docs/agents/proof-run-rules.md`)">disasm e1</span></li></ul>
+<figure id="fig-ruler-from-gaps" class="fig fig-column fig-chart" data-level="disasm">
+<svg role="img" aria-labelledby="svg-ruler-from-gaps-t svg-ruler-from-gaps-d" width="520" height="466" viewBox="0 0 520 466" font-family="sans-serif" class="fig-svg">
+<title id="svg-ruler-from-gaps-t">A ruler stored as gaps</title>
+<desc id="svg-ruler-from-gaps-d">A strip from 0 to 256 with marks at 23, 51, 77, 104 and 184 and the gap bytes 1Ch, 1Ah, 1Bh, 50h and 48h above the steps. Below it the curve of map 1 over the same marks: 0, 0, 4, 4 and 2.</desc>
+<rect x="0" y="0" width="520" height="466" fill="#fff"/>
+<g transform="translate(0,0)">
+<text x="10" y="22" font-size="12">axis D59Ah: 5 breakpoints of RD7, raw 0-256; gap bytes above, breakpoints below</text>
+<text x="10" y="38" font-size="12">top breakpoint = 256 - last gap byte 48h = 184</text>
+<path d="M30,78 H490" stroke="#111" stroke-width="1.4"/>
+<path d="M30,75 V81" stroke="#999"/>
+<path d="M145,75 V81" stroke="#999"/>
+<path d="M260,75 V81" stroke="#999"/>
+<path d="M375,75 V81" stroke="#999"/>
+<path d="M490,75 V81" stroke="#999"/>
+<text x="30" y="122" font-size="11" text-anchor="middle">0</text>
+<text x="490" y="122" font-size="11" text-anchor="middle">256</text>
+<path d="M71.3,70 V86" stroke="#111" stroke-width="1.4"/>
+<text x="71.3" y="98" font-size="11" text-anchor="middle">23</text>
+<text x="96.5" y="66" font-size="11" text-anchor="middle">1Ch</text>
+<path d="M121.6,70 V86" stroke="#111" stroke-width="1.4"/>
+<text x="121.6" y="98" font-size="11" text-anchor="middle">51</text>
+<text x="145" y="66" font-size="11" text-anchor="middle">1Ah</text>
+<path d="M168.4,70 V86" stroke="#111" stroke-width="1.4"/>
+<text x="168.4" y="98" font-size="11" text-anchor="middle">77</text>
+<text x="192.6" y="66" font-size="11" text-anchor="middle">1Bh</text>
+<path d="M216.9,70 V86" stroke="#111" stroke-width="1.4"/>
+<text x="216.9" y="98" font-size="11" text-anchor="middle">104</text>
+<text x="288.8" y="66" font-size="11" text-anchor="middle">50h</text>
+<path d="M360.6,70 V86" stroke="#111" stroke-width="1.4"/>
+<text x="360.6" y="98" font-size="11" text-anchor="middle">184</text>
+<text x="425.3" y="66" font-size="11" text-anchor="middle">48h</text>
+</g>
+<g transform="translate(0,142)">
+<text x="10" y="22" font-size="12">x: coolant temperature (RD7), raw counts (temperature scale unproven)</text>
+<text x="10" y="38" font-size="12">y: raw counts (scale unproven)</text>
+<g stroke="#bbb" stroke-width="0.6">
+<path d="M29,272 H510"/>
+<path d="M29,217 H510"/>
+<path d="M29,162 H510"/>
+<path d="M29,107 H510"/>
+<path d="M29,52 H510"/>
+<path d="M29,52 V272" stroke-dasharray="2 3"/>
+<path d="M112.7,52 V272" stroke-dasharray="2 3"/>
+<path d="M190.4,52 V272" stroke-dasharray="2 3"/>
+<path d="M271,52 V272" stroke-dasharray="2 3"/>
+<path d="M510,52 V272" stroke-dasharray="2 3"/>
+</g>
+<path d="M29,52 V272 H510" fill="none" stroke="#111"/>
+<text x="24" y="276" font-size="11" text-anchor="end">0</text>
+<text x="24" y="221" font-size="11" text-anchor="end">1</text>
+<text x="24" y="166" font-size="11" text-anchor="end">2</text>
+<text x="24" y="111" font-size="11" text-anchor="end">3</text>
+<text x="24" y="56" font-size="11" text-anchor="end">4</text>
+<path d="M29,272 V276" stroke="#111"/>
+<text x="29" y="288" font-size="11" text-anchor="middle">23</text>
+<path d="M112.7,272 V276" stroke="#111"/>
+<text x="112.7" y="288" font-size="11" text-anchor="middle">51</text>
+<path d="M190.4,272 V276" stroke="#111"/>
+<text x="190.4" y="288" font-size="11" text-anchor="middle">77</text>
+<path d="M271,272 V276" stroke="#111"/>
+<text x="271" y="288" font-size="11" text-anchor="middle">104</text>
+<path d="M510,272 V276" stroke="#111"/>
+<text x="510" y="288" font-size="11" text-anchor="middle">184</text>
+<path d="M29,272 L112.7,272 L190.4,52 L271,52 L510,162" fill="none" stroke="#111" stroke-width="1.4"/>
+<circle cx="29" cy="272" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="112.7" cy="272" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="190.4" cy="52" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="271" cy="52" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="510" cy="162" r="3.2" fill="#fff" stroke="#111"/>
+<text x="29" y="265" font-size="11" text-anchor="middle">0</text>
+<text x="112.7" y="265" font-size="11" text-anchor="middle">0</text>
+<text x="190.4" y="45" font-size="11" text-anchor="middle">4</text>
+<text x="271" y="45" font-size="11" text-anchor="middle">4</text>
+<text x="510" y="155" font-size="11" text-anchor="middle">2</text>
+</g>
+</svg>
+<figcaption><b>A ruler stored as gaps.</b> The five-point ruler of map 1. The numbers above the line are the stored gap bytes, those below are the marks the control unit rebuilds from them, counted down from 256. Under it, the map values at these marks. Drawn in raw counts: scaling raw_byte unproven. <span class="badge disasm" title="ROM bytes of `roms/0261200413/1267357623/1703563_466.29_b7ae88a5.bin` at 0xD598, 0xD5B2, 0xDBB2; counts from `xref/413_623_466.29_maps.csv` and `definitions/623.json` (95 one-ruler, 36 two-ruler, 15 data-only, 3 ruler-only)">disasm e4</span></figcaption>
+</figure>
+
+<ul><li>The search starts at the top: the routine adds the last gap byte to the input byte, and a sum of 256 or more (the byte overflows, called a carry) means the input is at or above the top breakpoint. Otherwise it adds the next lower gap byte and tests the carry again. The first carry at gap k means b[k] &lt;= input &lt; b[k+1]. <span class="badge disasm" title="Listing 0x33AE-0x3430, 0x3563-0x35A7 (stubs 0x20C7, 0x20CA, 0x20D0, 0x20D3); ruler walk `33DC ADDB R51,[R4C]` / `33DF JNC`; RST at 0x3430; call sites in `xref/413_623_466.29_lookups.txt` (`notes/mask-rom.md`, `docs/agents/proof-run-rules.md`)">disasm e1</span></li><li>If the input is at or above the top breakpoint the result is the last data byte. If no carry ever occurs (input below b[0]) the result is the first data byte. <span class="badge disasm" title="Listing 0x33AE-0x3430, 0x3563-0x35A7 (stubs 0x20C7, 0x20CA, 0x20D0, 0x20D3); ruler walk `33DC ADDB R51,[R4C]` / `33DF JNC`; RST at 0x3430; call sites in `xref/413_623_466.29_lookups.txt` (`notes/mask-rom.md`, `docs/agents/proof-run-rules.md`)">disasm e1</span></li></ul>
+<figure id="fig-one-ruler-lookup" class="fig fig-column fig-flow" data-level="disasm">
+<svg role="img" aria-labelledby="svg-one-ruler-lookup-t svg-one-ruler-lookup-d" width="473" height="600" viewBox="0 0 473 600" font-family="sans-serif" class="fig-svg">
+<title id="svg-one-ruler-lookup-t">Finding the place on a ruler</title>
+<desc id="svg-one-ruler-lookup-d">Flow chart. The last gap byte is added to the input. If the sum passes 255 the input is at or above the top mark and the last value of the map is the result. If not, the gap bytes below are added one after the other. When a sum passes 255 the two values around the input are blended. When no gap byte is left the input is below the first mark and the first value is the result.</desc>
+<defs><marker id="svg-one-ruler-lookup-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#111"/></marker></defs>
+<rect x="0" y="0" width="473" height="600" fill="#fff"/>
+<g fill="none" stroke="#111" stroke-width="1.3">
+<path d="M306.4,65 L306.4,89" marker-end="url(#svg-one-ruler-lookup-arrow)"/>
+<path d="M194,123 L107.7,123 L107.7,210" marker-end="url(#svg-one-ruler-lookup-arrow)"/>
+<path d="M306.4,157 L306.4,181" marker-end="url(#svg-one-ruler-lookup-arrow)"/>
+<path d="M225.5,230 L213.5,230 L213.5,299.5 L115.4,299.5 L115.4,312" marker-end="url(#svg-one-ruler-lookup-arrow)"/>
+<path d="M306.4,279 L306.4,312" marker-end="url(#svg-one-ruler-lookup-arrow)"/>
+<path d="M306.4,352 L306.4,384" marker-end="url(#svg-one-ruler-lookup-arrow)"/>
+<path d="M306.4,452 L306.4,476" marker-end="url(#svg-one-ruler-lookup-arrow)"/>
+<path d="M418.7,418 L462.7,418 L462.7,230 L387.2,230" marker-end="url(#svg-one-ruler-lookup-arrow)"/>
+<path d="M107.7,250 L107.7,299.5 L10,299.5 L10,312 L10,352 L10,362.5 L62.7,362.5 L62.7,384 L62.7,452 L62.7,476 L62.7,531 L62.7,541.5 L184.5,541.5 L184.5,563" marker-end="url(#svg-one-ruler-lookup-arrow)"/>
+<path d="M115.4,352 L115.4,371.5 L62.7,371.5 L62.7,384 L62.7,452 L62.7,476 L62.7,531 L62.7,541.5 L184.5,541.5 L184.5,563" marker-end="url(#svg-one-ruler-lookup-arrow)"/>
+<path d="M306.4,531 L306.4,550.5 L184.5,550.5 L184.5,563" marker-end="url(#svg-one-ruler-lookup-arrow)"/>
+</g>
+<g><rect x="217.1" y="10" width="178.5" height="55" rx="27.5" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="306.4" y="27" font-size="12" text-anchor="middle">Input value; add the last</text><text x="306.4" y="42" font-size="12" text-anchor="middle">gap byte</text><text x="306.4" y="56" font-size="11" text-anchor="middle" fill="#333">0x33DC</text></g>
+<g><path d="M306.4,89 L418.7,123 L306.4,157 L194,123 Z" fill="#ececec" stroke="#111" stroke-width="1.4"/><text x="306.4" y="120" font-size="12" text-anchor="middle">Sum above 255?</text><text x="306.4" y="134" font-size="11" text-anchor="middle" fill="#333">0x33DF</text></g>
+<g><rect x="19.9" y="210" width="175.5" height="40" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="107.7" y="227" font-size="12" text-anchor="middle">Above the ruler: last value</text><text x="107.7" y="241" font-size="11" text-anchor="middle" fill="#333">0x33E1-0x33E6</text></g>
+<g><path d="M306.4,181 L387.2,230 L306.4,279 L225.5,230 Z" fill="#ececec" stroke="#111" stroke-width="1.4"/><text x="306.4" y="219.5" font-size="12" text-anchor="middle">A lower gap</text><text x="306.4" y="234.5" font-size="12" text-anchor="middle">byte left?</text><text x="306.4" y="248.5" font-size="11" text-anchor="middle" fill="#333">0x33F0</text></g>
+<g><rect x="28" y="312" width="174.8" height="40" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="115.4" y="329" font-size="12" text-anchor="middle">Below the ruler: first value</text><text x="115.4" y="343" font-size="11" text-anchor="middle" fill="#333">0x33FF</text></g>
+<g><rect x="232.8" y="312" width="147.2" height="40" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="306.4" y="329" font-size="12" text-anchor="middle">Add that gap byte too</text><text x="306.4" y="343" font-size="11" text-anchor="middle" fill="#333">0x33F5</text></g>
+<g><path d="M306.4,384 L418.7,418 L306.4,452 L194,418 Z" fill="#ececec" stroke="#111" stroke-width="1.4"/><text x="306.4" y="415" font-size="12" text-anchor="middle">Sum above 255?</text><text x="306.4" y="429" font-size="11" text-anchor="middle" fill="#333">0x33F8</text></g>
+<g><rect x="234.7" y="476" width="143.3" height="55" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="306.4" y="493" font-size="12" text-anchor="middle">Blend the two values</text><text x="306.4" y="508" font-size="12" text-anchor="middle">around the input</text><text x="306.4" y="522" font-size="11" text-anchor="middle" fill="#333">0x3403-0x342F</text></g>
+<g><rect x="111.4" y="563" width="146.3" height="27" rx="13.5" fill="#fff" stroke="#111" stroke-width="2.2"/><text x="184.5" y="580" font-size="12" text-anchor="middle">Result to the caller</text></g>
+<rect x="166.3" y="109" width="25.7" height="13" fill="#fff"/><text x="169.3" y="119" font-size="11" font-weight="bold">yes</text>
+<rect x="309.4" y="158" width="20.1" height="13" fill="#fff"/><text x="312.4" y="168" font-size="11" font-weight="bold">no</text>
+<rect x="203.4" y="216" width="20.1" height="13" fill="#fff"/><text x="206.4" y="226" font-size="11" font-weight="bold">no</text>
+<rect x="309.4" y="280" width="25.7" height="13" fill="#fff"/><text x="312.4" y="290" font-size="11" font-weight="bold">yes</text>
+<rect x="309.4" y="453" width="25.7" height="13" fill="#fff"/><text x="312.4" y="463" font-size="11" font-weight="bold">yes</text>
+<rect x="420.7" y="404" width="20.1" height="13" fill="#fff"/><text x="423.7" y="414" font-size="11" font-weight="bold">no</text>
+</svg>
+<details class="fig-steps"><summary>The steps in words</summary><ol><li>Start: Input value; add the last gap byte (0x33DC)</li><li>Question: Sum above 255? (0x33DF) yes: step 3; no: step 4.</li><li>Step: Above the ruler: last value (0x33E1-0x33E6) Then: step 9.</li><li>Question: A lower gap byte left? (0x33F0) no: step 5; yes: step 6.</li><li>Step: Below the ruler: first value (0x33FF) Then: step 9.</li><li>Step: Add that gap byte too (0x33F5)</li><li>Question: Sum above 255? (0x33F8) yes: step 8; no: step 4.</li><li>Step: Blend the two values around the input (0x3403-0x342F)</li><li>End: Result to the caller</li></ol></details>
+<figcaption><b>Finding the place on a ruler.</b> The search on one ruler. The gaps are added to the input from the top down; the first sum above 255 marks the place. Outside the ruler the end value is used unchanged. (A ruler with no marks resets the control unit; that test is not drawn.) <span class="badge disasm" title="Listing 0x33AE-0x3430, 0x3563-0x35A7 (stubs 0x20C7, 0x20CA, 0x20D0, 0x20D3); ruler walk `33DC ADDB R51,[R4C]` / `33DF JNC`; RST at 0x3430; call sites in `xref/413_623_466.29_lookups.txt`">disasm e1</span></figcaption>
+</figure>
+
+<ul><li>Inside the interval the result is d[k] + (d[k+1] - d[k]) x (input - b[k]) / g[k]. The control unit calculates with 8 bits for the fraction and then cuts the fraction off, so the result is rounded down (towards the smaller value, whichever neighbour that is). <span class="badge sim" title="`tests/test_book_examples.py` (fast): a Python model written from the listing against the ROM routines 0x20C7 and 0x20CD run in the emulator CPU, on a seeded sample of map 1 and of the two-ruler map at index offset 0x70, plus the worked examples; the full comparison (256 inputs, 7396 input pairs, 5240 lookups over all 131 headed maps, 0 differences) was made once and its script is not kept; the three car points are also repeatable with `python -I tools/probes/p00_axes.py alphan` (`notes/proof/P00-shared-axes.md`)">sim e3</span></li><li>A two-ruler lookup does this along the second ruler for row k1 and for row k1+1, then blends the two row results along the first ruler. Three multiply-and-divide steps in all; the result keeps 8 fractional bits until the last step and is then cut to a byte. <span class="badge sim" title="`tests/test_book_examples.py` (fast): a Python model written from the listing against the ROM routines 0x20C7 and 0x20CD run in the emulator CPU, on a seeded sample of map 1 and of the two-ruler map at index offset 0x70, plus the worked examples; the full comparison (256 inputs, 7396 input pairs, 5240 lookups over all 131 headed maps, 0 differences) was made once and its script is not kept; the three car points are also repeatable with `python -I tools/probes/p00_axes.py alphan` (`notes/proof/P00-shared-axes.md`)">sim e3</span></li></ul>
+<figure id="fig-two-ruler-blend" class="fig fig-column fig-block" data-level="disasm">
+<svg role="img" aria-labelledby="svg-two-ruler-blend-t svg-two-ruler-blend-d" width="430" height="322" viewBox="0 0 430 322" font-family="sans-serif" class="fig-svg">
+<title id="svg-two-ruler-blend-t">Four neighbours, three blends</title>
+<desc id="svg-two-ruler-blend-d">Block diagram. The first ruler picks the rows k and k + 1 and gives the share toward row k + 1. The second ruler picks the columns j and j + 1 and gives the share toward column j + 1. In each of the two rows the two values are blended by the column share. The two results are blended by the row share.</desc>
+<defs><marker id="svg-two-ruler-blend-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#111"/></marker></defs>
+<rect x="0" y="0" width="430" height="322" fill="#fff"/>
+<g fill="none" stroke="#111" stroke-width="1.3">
+<path d="M156.4,65 L156.4,75.5 L75.7,75.5 L75.7,106" marker-end="url(#svg-two-ruler-blend-arrow)"/>
+<path d="M156.4,65 L156.4,93.5 L237.2,93.5 L237.2,106" marker-end="url(#svg-two-ruler-blend-arrow)"/>
+<path d="M75.7,161 L75.7,171.5 L237.2,171.5 L237.2,193" marker-end="url(#svg-two-ruler-blend-arrow)"/>
+<path d="M237.2,161 L237.2,193" marker-end="url(#svg-two-ruler-blend-arrow)"/>
+<path d="M341.5,65 L341.5,84.5 L75.7,84.5 L75.7,106" marker-end="url(#svg-two-ruler-blend-arrow)"/>
+<path d="M341.5,65 L341.5,75.5 L237.2,75.5 L237.2,106" marker-end="url(#svg-two-ruler-blend-arrow)"/>
+<path d="M341.5,65 L341.5,93.5 L320.9,93.5 L320.9,106 L320.9,161 L320.9,180.5 L237.2,180.5 L237.2,193" marker-end="url(#svg-two-ruler-blend-arrow)"/>
+<path d="M237.2,248 L237.2,272" marker-end="url(#svg-two-ruler-blend-arrow)"/>
+</g>
+<g><rect x="79.8" y="10" width="153.3" height="55" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="156.4" y="27" font-size="12" text-anchor="middle">Second ruler: column j</text><text x="156.4" y="42" font-size="12" text-anchor="middle">and share toward j + 1</text><text x="156.4" y="56" font-size="11" text-anchor="middle" fill="#333">0x34A2-0x34C0</text></g>
+<g><rect x="263.1" y="10" width="156.8" height="55" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="341.5" y="27" font-size="12" text-anchor="middle">First ruler: row k</text><text x="341.5" y="42" font-size="12" text-anchor="middle">and share toward k + 1</text><text x="341.5" y="56" font-size="11" text-anchor="middle" fill="#333">0x3459-0x3479</text></g>
+<g><rect x="10" y="106" width="131.4" height="55" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="75.7" y="123" font-size="12" text-anchor="middle">Row k: blend</text><text x="75.7" y="138" font-size="12" text-anchor="middle">columns j and j + 1</text><text x="75.7" y="152" font-size="11" text-anchor="middle" fill="#333">0x34D5-0x3508</text></g>
+<g><rect x="171.4" y="106" width="131.4" height="55" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="237.2" y="123" font-size="12" text-anchor="middle">Row k + 1: blend</text><text x="237.2" y="138" font-size="12" text-anchor="middle">columns j and j + 1</text><text x="237.2" y="152" font-size="11" text-anchor="middle" fill="#333">0x3514-0x3547</text></g>
+<g><rect x="165.1" y="193" width="144.1" height="55" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="237.2" y="210" font-size="12" text-anchor="middle">Blend the two results</text><text x="237.2" y="225" font-size="12" text-anchor="middle">by the row share</text><text x="237.2" y="239" font-size="11" text-anchor="middle" fill="#333">0x3547-0x3562</text></g>
+<g><path d="M147.8,272 L336.5,272 L326.5,312 L137.8,312 Z" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="237.2" y="289" font-size="12" text-anchor="middle">Result, one byte, cut down</text><text x="237.2" y="303" font-size="11" text-anchor="middle" fill="#333">0x3562</text></g>
+</svg>
+<details class="fig-steps"><summary>The steps in words</summary><ol><li>Step: Second ruler: column j
+and share toward j + 1 (0x34A2-0x34C0) then: step 3; then: step 4.</li><li>Step: First ruler: row k
+and share toward k + 1 (0x3459-0x3479) then: step 3; then: step 4; then: step 5.</li><li>Step: Row k: blend
+columns j and j + 1 (0x34D5-0x3508) Then: step 5.</li><li>Step: Row k + 1: blend
+columns j and j + 1 (0x3514-0x3547)</li><li>Step: Blend the two results
+by the row share (0x3547-0x3562)</li><li>Input or output: Result, one byte, cut down (0x3562) Then: end.</li></ol></details>
+<figcaption><b>Four neighbours, three blends.</b> A map with two rulers: two blends along the columns, then one between the two rows. The lower the share, the closer the result stays to the first of the two values. <span class="badge disasm" title="Listing 0x343C-0x3562 (stub 0x20CD): `3442 LDBZE R50,[R4C]+`, `34CC MULUB R4E,R52`, `34D2 ADD R4C,R56`">disasm e2</span></figcaption>
+</figure>
+
+<ul><li>The rule holds for every map of the chip, not only for the examples: a model written from this text matched the ROM routine, run in the simulator, on all 256 inputs of map 1, on 7396 input pairs of the two-ruler map at index offset 0x70, and on 5240 sampled lookups spread over all 131 maps that have a header (0 differences). <span class="badge sim" title="`tests/test_book_examples.py` (fast): a Python model written from the listing against the ROM routines 0x20C7 and 0x20CD run in the emulator CPU, on a seeded sample of map 1 and of the two-ruler map at index offset 0x70, plus the worked examples; the full comparison (256 inputs, 7396 input pairs, 5240 lookups over all 131 headed maps, 0 differences) was made once and its script is not kept; the three car points are also repeatable with `python -I tools/probes/p00_axes.py alphan` (`notes/proof/P00-shared-axes.md`)">sim e3</span></li></ul>
+<h3 id="the-inputs-what-the-shared-rulers-measure">The inputs: what the shared rulers measure</h3>
+<ul><li>All inputs are one byte; each row below gives the counts per step and what is proven about the unit. <span class="badge disasm" title="Listing 0x33AE-0x3430, 0x3563-0x35A7 (stubs 0x20C7, 0x20CA, 0x20D0, 0x20D3); ruler walk `33DC ADDB R51,[R4C]` / `33DF JNC`; RST at 0x3430; call sites in `xref/413_623_466.29_lookups.txt` (`notes/mask-rom.md`, `docs/agents/proof-run-rules.md`)">disasm e1</span></li></ul>
+<table><thead><tr><th>Input byte</th><th>Quantity</th><th>Rule from counts to unit</th><th>Proof marker</th></tr></thead><tbody><tr><td><a class="addr" href="../map/#/v/00D0">0xD0</a> (RD0)</td><td>engine speed</td><td>rpm = count x 40 (the count is rpm/40, cut down); 255 means 10200 rpm or more</td><td><span class="badge car" title="Listing 0x93B2-0x93D9 (RD0 = word 0x14CC / 40 / 4); car dumps at 840 and 6200 rpm (logged rpm = 40 x RD0), 3440 rpm one count off; `tests/test_ramdumps.py rpm_word_is_rpm_x4`, `tests/test_proof_p00.py` (`notes/proof/P00-shared-axes.md`)">car e5</span></td></tr><tr><td><a class="addr" href="../map/#/v/00D5">0xD5</a> (RD5)</td><td>engine load</td><td>count = (word <a class="addr" href="../map/#/v/153E">0x153E</a>) / 50; 0.05 "tester ms" per count, the scale the BMW tester shows; checked at 3440 rpm (9.20 ms) and 6200 rpm (10.00 ms)</td><td><span class="badge car" title="Listing 0x9392-0x93AF (RD5, RD6), 0xAFC7-0xAFDF (word 0x1540); dumps at 3440 and 6200 rpm (logged load 9.20 and 10.00 ms); `tests/test_emulator.py load_matches_real_car_logs` (`notes/proof/P00-shared-axes.md`)">car e6</span></td></tr><tr><td><a class="addr" href="../map/#/v/00D5">0xD5</a> (RD5)</td><td>what that load is physically</td><td>half the base open time of one injector per cycle if the injector opens once, the whole of it if it opens twice; the main-processor code cannot tell</td><td><span class="badge unproven" title="Listing 0x9392-0x93AF (RD5, RD6), 0xAFC7-0xAFDF (word 0x1540); dumps at 3440 and 6200 rpm (logged load 9.20 and 10.00 ms); `tests/test_emulator.py load_matches_real_car_logs` (`notes/proof/P00-shared-axes.md`)">unproven e6</span></td></tr><tr><td><a class="addr" href="../map/#/v/00D6">0xD6</a> (RD6)</td><td>raw load</td><td>count = (word <a class="addr" href="../map/#/v/1540">0x1540</a>) / 50, unfiltered; the word equals 2 x D030 x R8A / (word <a class="addr" href="../map/#/v/14CC">0x14CC</a>), reproduced bit for bit at three car points</td><td><span class="badge car" title="Listing 0x9392-0x93AF (RD5, RD6), 0xAFC7-0xAFDF (word 0x1540); dumps at 3440 and 6200 rpm (logged load 9.20 and 10.00 ms); `tests/test_emulator.py load_matches_real_car_logs` (`notes/proof/P00-shared-axes.md`)">car e6</span></td></tr><tr><td><a class="addr" href="../map/#/v/00CE">0xCE</a> (RCE)</td><td>air mass / 16</td><td>4 kg/h per count; equals the air mass the tester logged at 3440 rpm (608 kg/h) and 6200 rpm (744 kg/h)</td><td><span class="badge car" title="Listing 0x5414-0x5422 (RCE = R8A &gt;&gt; 4); `tests/test_ramdumps.py maf_word_is_quarter_kgh`; logged 608 and 744 kg/h (`notes/proof/P00-shared-axes.md`)">car e7</span></td></tr><tr><td><a class="addr" href="../map/#/v/00D3">0xD3</a> (RD3), <a class="addr" href="../map/#/v/00D7">0xD7</a> (RD7)</td><td>intake air and coolant temperature</td><td>output of the table at <a class="addr" href="cal-other.html#c-D5B2">0xD5B2</a> (map 3), then degrees C = count x 0.75 - 48; checked on a car at three points only: count 82 (intake air), counts 158 and 161 (coolant)</td><td><span class="badge car" title="Listing 0x52ED-0x5349 and 0x534C-0x53BC (lookup through stub 0x20C7, R1A = 6); dumps: raw 197 gives RD3 = 82 in all three, raw 76 and 73 give RD7 = 158 and 161; `tests/test_temperature_adc.py` (`emulator_lookup_all_counts`), `tests/test_book_examples.py` (`notes/temperature-adc.md`)">car e8</span></td></tr><tr><td><a class="addr" href="../map/#/v/00D3">0xD3</a>, 0xD7</td><td>the same at every other count</td><td>no car point there; only a fit to a sensor model supports the formula</td><td><span class="badge unproven" title="Listing 0x52ED-0x5349 and 0x534C-0x53BC (lookup through stub 0x20C7, R1A = 6); dumps: raw 197 gives RD3 = 82 in all three, raw 76 and 73 give RD7 = 158 and 161; `tests/test_temperature_adc.py` (`emulator_lookup_all_counts`), `tests/test_book_examples.py` (`notes/temperature-adc.md`)">unproven e8</span></td></tr><tr><td><a class="addr" href="../map/#/v/00D8">0xD8</a> (RD8)</td><td>battery voltage</td><td>count = 2 x floor(A/D byte / 2) on this chip (gain byte FE89 = 0xFF)</td><td><span class="badge sim" title="Listing 0x54D9-0x5569 (RD8 from channel 3, ranges at 0xD267-0xD26B); `tests/test_proof_p00.py battery_and_speed_in_dumps`: dump byte 0x1453 = 0xDB gives 14.85 V at 1/14.684 and 14.53 V at 1/15 (`notes/proof/P00-shared-axes.md`)">sim e9</span></td></tr><tr><td><a class="addr" href="../map/#/v/00D8">0xD8</a></td><td>volts per count</td><td>1/14.684 and 1/15 both fit the data equally; no voltage was logged</td><td><span class="badge unproven" title="Listing 0x54D9-0x5569 (RD8 from channel 3, ranges at 0xD267-0xD26B); `tests/test_proof_p00.py battery_and_speed_in_dumps`: dump byte 0x1453 = 0xDB gives 14.85 V at 1/14.684 and 14.53 V at 1/15 (`notes/proof/P00-shared-axes.md`)">unproven e9</span></td></tr><tr><td><a class="addr" href="../map/#/v/00CC">0xCC</a> (RCC)</td><td>throttle</td><td>count = A/D byte of channel 2 minus the learned closed position (word <a class="addr" href="../map/#/v/11E1">0x11E1</a>), 0 on underflow; 41 while the sensor is faulted</td><td><span class="badge car" title="Listing 0x96FA-0x99DE (RCC), 0x9B87-0x9BC7; dumps: 0x1454 - 0x11E1 = 0 / 149 / 148 equals 0x189C (`notes/proof/P00-shared-axes.md`)">car e10</span></td></tr><tr><td><a class="addr" href="../map/#/v/00CC">0xCC</a></td><td>throttle in percent</td><td>x/2.56 and x/2.55 differ by 0.4 percent and no percentage was logged; neither is a valve angle</td><td><span class="badge unproven" title="Listing 0x96FA-0x99DE (RCC), 0x9B87-0x9BC7; dumps: 0x1454 - 0x11E1 = 0 / 149 / 148 equals 0x189C (`notes/proof/P00-shared-axes.md`)">unproven e10</span></td></tr><tr><td><a class="addr" href="../map/#/v/00D1">0xD1</a> (RD1)</td><td>idle speed error</td><td>absolute difference between idle target and speed, 10 rpm per count; sign in bit 6 of RC1</td><td><span class="badge sim" title="Listing 0xA11F-0xA25E (RD1), 0x4FB9 and 0x5A7E (RCF), 0xAB74-0xAB7E (RD9), 0x5BD8-0x5BE5 (RD4); emulator store checks 0 mismatches (`notes/proof/P00-shared-axes.md`)">sim e11</span></td></tr><tr><td><a class="addr" href="../map/#/v/00CF">0xCF</a> (RCF)</td><td>hot-soak correction of the air mass (<a href="04-air-and-load.html#4-8-hot-soak-air-mass-correction">chapter 4</a>)</td><td>high byte of word <a class="addr" href="../map/#/v/12EE">0x12EE</a>; the air-mass mean is multiplied by 1 + RCF/256</td><td><span class="badge sim" title="Listing 0xA11F-0xA25E (RD1), 0x4FB9 and 0x5A7E (RCF), 0xAB74-0xAB7E (RD9), 0x5BD8-0x5BE5 (RD4); emulator store checks 0 mismatches (`notes/proof/P00-shared-axes.md`)">sim e11</span></td></tr><tr><td><a class="addr" href="../map/#/v/00D9">0xD9</a> (RD9)</td><td>engine cycles since start</td><td>+1 per two crank revolutions, stops at 254</td><td><span class="badge sim" title="Listing 0xA11F-0xA25E (RD1), 0x4FB9 and 0x5A7E (RCF), 0xAB74-0xAB7E (RD9), 0x5BD8-0x5BE5 (RD4); emulator store checks 0 mismatches (`notes/proof/P00-shared-axes.md`)">sim e11</span></td></tr><tr><td><a class="addr" href="../map/#/v/00D4">0xD4</a> (RD4)</td><td>time counter</td><td>2.56 s per count since the 10 ms counter R7C was cleared; freezes after 240</td><td><span class="badge disasm" title="Listing 0xA11F-0xA25E (RD1), 0x4FB9 and 0x5A7E (RCF), 0xAB74-0xAB7E (RD9), 0x5BD8-0x5BE5 (RD4); emulator store checks 0 mismatches (`notes/proof/P00-shared-axes.md`)">disasm e11</span></td></tr><tr><td>byte <a class="addr" href="../map/#/v/187B">0x187B</a></td><td>road speed</td><td>pulses counted in 655.36 ms; km/h needs the pulses per kilometre</td><td><span class="badge sim" title="Listing 0xA48A-0xA4A4 (EXTINT counting, 0x187B copied every five timer overflows); emulator run with 200 pulses per second gives 131 counts (`notes/proof/P00-shared-axes.md`)">sim e12</span></td></tr><tr><td>byte <a class="addr" href="../map/#/v/187B">0x187B</a></td><td>road speed in km/h</td><td>not proven: the pulses per kilometre of this car are not known (sources give 1 and 1.102 km/h per count)</td><td><span class="badge unproven" title="Listing 0xA48A-0xA4A4 (EXTINT counting, 0x187B copied every five timer overflows); emulator run with 200 pulses per second gives 131 counts (`notes/proof/P00-shared-axes.md`)">unproven e12</span></td></tr></tbody></table>
+<ul><li>The recordings from a car (RAM dumps) hold only the RAM chip (1000 to 1FFF). The registers 00 to FF, where RD0, RD5 and the other input bytes live, read 0xFF there. What a register held in the car is therefore worked out from its source word in RAM and the code that computes it. <span class="badge car" title="Listing 0x93B2-0x93D9 (RD0 = word 0x14CC / 40 / 4); car dumps at 840 and 6200 rpm (logged rpm = 40 x RD0), 3440 rpm one count off; `tests/test_ramdumps.py rpm_word_is_rpm_x4`, `tests/test_proof_p00.py` (`notes/proof/P00-shared-axes.md`)">car e5</span></li></ul>
+<h3 id="from-counts-to-time">From counts to time</h3>
+<p>The program has no clock that shows seconds. It counts ticks, passes and teeth. A stored value of 50 therefore says "wait 50 counts" and nothing more. To know how long that is you need one more number, the length of one count. <span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></p>
+<pre><code>time = number of counts x length of one count</code></pre>
+<p>Every time in this book is worked out this way, and the count is always printed next to the time, so that you can check it. You can redo the whole chain on paper, from the crank wheel to a delay of about half a second. <span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></p>
+<h4 id="step-1-the-engine-speed-tells-how-long-the-smallest-count-is">Step 1: the engine speed tells how long the smallest count is</h4>
+<ul><li>The processor has a counter that runs all the time, like a stopwatch nobody ever stops. It is called TIMER1. At each tooth of the crank wheel the program reads it and subtracts the reading of the tooth before (<a class="addr" href="code.html#a-A8F2">0xA8F2</a>). The result is the time from tooth to tooth, in counts. <span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></li><li>The program then divides a fixed number by that result: 2,000,000 / counts from tooth to tooth = 4 x rpm (<a class="addr" href="code.html#a-4D97">0x4D97-0x4D9F</a>). <span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></li><li>Now take an engine that turns at 840 rpm. One turn lasts 60 s / 840 = 71.43 ms. The wheel is divided into 60 teeth (two are left out as the gap), so from one tooth to the next it takes 71.43 ms / 60 = 1.190 ms. <span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></li><li>For the program to arrive at 840 rpm, the division has to give 4 x 840 = 3360. So the counter must have moved 2,000,000 / 3360 = 595.2 counts from tooth to tooth. <span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></li><li>595.2 counts took 1.190 ms, so one count is 1.190 ms / 595.2 = 0.002 ms = 2 microseconds (2 us). <span class="badge car" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">car e18</span></li><li>The running engine uses a second constant, for 20 teeth, a third of a turn: 40,000,000 / counts = 4 x rpm (<a class="addr" href="code.html#a-ACD7">0xACD7</a>). At 840 rpm a third of a turn takes 23.81 ms, and the counter must have moved 40,000,000 / 3360 = 11,905 counts. 23.81 ms / 11,905 = 2 us again. <span class="badge car" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">car e18</span></li><li>The program divides this result by 160 to get its speed byte RD0 (<a class="addr" href="code.html#a-93B9">0x93B9-0x93D6</a>), so one step of the byte is 160 / 4 = 40 rpm. <span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></li><li>This holds because the speed the program works out is the true engine speed: one step of its speed byte is 40 rpm, and that has been checked on many cars. If one count were 1 us, there would be twice as many counts from tooth to tooth, and the program would show 420 rpm on an engine that turns 840. <span class="badge car" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">car e18</span></li></ul>
+<h4 id="step-2-5000-small-counts-make-one-tick">Step 2: 5000 small counts make one tick</h4>
+<ul><li>The program sets an alarm on TIMER1. Each time it goes off, the program sets the next alarm 5000 counts later (<a class="addr" href="code.html#a-A59A">0xA59A</a>) and adds 1 to a second counter, R7C (<a class="addr" href="code.html#a-A5A1">0xA5A1</a>). <span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></li><li>5000 x 2 us = 10,000 us = 10 ms. This is "the tick" of this book: 100 ticks are one second. <span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></li></ul>
+<h4 id="step-3-a-delay-is-a-number-of-ticks">Step 3: a delay is a number of ticks</h4>
+<ul><li>Example: the byte at <a class="addr" href="cal-start.html#c-D243">0xD243</a> is 50. When the start of the engine is over, the program copies it into a counter in memory (<a class="addr" href="code.html#a-5CCF">0x5CCF</a>). On each pass of the main loop it takes off as many ticks as have gone by since the last pass (<a class="addr" href="code.html#a-53FE">0x53FE</a>). When more ticks have gone by than the counter holds (<a class="addr" href="code.html#a-5403">0x5403</a>), the air-mass check is allowed to work. <span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></li><li>More than 50 ticks means 51: (50 + 1) x 10 ms = 510 ms = 0.51 s. Put 200 there and the check waits (200 + 1) x 10 ms = 2.01 s. <span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></li><li>The "+ 1" depends on how the program asks. Some counts are over as soon as the value is reached, others have to be passed, and some are looked at before they are counted, so the end is seen one count later. For every formula of this book the jump that ends the count was read in the listing; where one count more is needed the formula shows "+ 1". <span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></li><li>The result does not depend on how fast the main loop runs, because ticks are taken off, not passes. The time printed is that of whole counts. The first count may already be running when the wait begins, so the real wait can be up to one count shorter; and the program looks once per pass, so it can act up to one pass later. <span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></li></ul>
+<figure id="fig-clock-chain" class="fig fig-column fig-block" data-level="disasm">
+<svg role="img" aria-labelledby="svg-clock-chain-t svg-clock-chain-d" width="506" height="264" viewBox="0 0 506 264" font-family="sans-serif" class="fig-svg">
+<title id="svg-clock-chain-t">How the longer times are made from the 2 microsecond count</title>
+<desc id="svg-clock-chain-d">Block diagram. TIMER1 counts once every 2 microseconds. 500 counts make the A/D sample step of 1 millisecond. 5000 counts make the 10 millisecond tick. Two ticks are the 20 millisecond unit, four ticks 40 milliseconds, 25 ticks a quarter of a second. 65536 counts are one overflow of 131.072 milliseconds, and five overflows are the road-speed window of 655.36 milliseconds.</desc>
+<defs><marker id="svg-clock-chain-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#111"/></marker></defs>
+<rect x="0" y="0" width="506" height="264" fill="#fff"/>
+<g fill="none" stroke="#111" stroke-width="1.3">
+<path d="M171.4,50 L171.4,60.5 L57.7,60.5 L57.7,89.5" marker-end="url(#svg-clock-chain-arrow)"/>
+<path d="M171.4,50 L171.4,82" marker-end="url(#svg-clock-chain-arrow)"/>
+<path d="M171.4,50 L171.4,69.5 L288.3,69.5 L288.3,82" marker-end="url(#svg-clock-chain-arrow)"/>
+<path d="M171.4,152 L171.4,191.5" marker-end="url(#svg-clock-chain-arrow)"/>
+<path d="M171.4,152 L171.4,162.5 L259.6,162.5 L259.6,191.5" marker-end="url(#svg-clock-chain-arrow)"/>
+<path d="M171.4,152 L171.4,171.5 L349.6,171.5 L349.6,191.5" marker-end="url(#svg-clock-chain-arrow)"/>
+<path d="M288.3,152 L288.3,162.5 L452.8,162.5 L452.8,184" marker-end="url(#svg-clock-chain-arrow)"/>
+</g>
+<g><rect x="75" y="10" width="192.7" height="40" rx="20" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="171.4" y="27" font-size="12" text-anchor="middle">TIMER1: one count = 2 us</text><text x="171.4" y="41" font-size="11" text-anchor="middle" fill="#333">0xACD7</text></g>
+<g><rect x="10" y="89.5" width="95.4" height="55" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="57.7" y="106.5" font-size="12" text-anchor="middle">x 500 = 1 ms</text><text x="57.7" y="121.5" font-size="12" text-anchor="middle">A/D sample</text><text x="57.7" y="135.5" font-size="11" text-anchor="middle" fill="#333">0xA4B8</text></g>
+<g><rect x="135.4" y="82" width="72" height="70" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="171.4" y="99" font-size="12" text-anchor="middle">x 5000 =</text><text x="171.4" y="114" font-size="12" text-anchor="middle">10 ms</text><text x="171.4" y="129" font-size="12" text-anchor="middle">tick, R7C</text><text x="171.4" y="143" font-size="11" text-anchor="middle" fill="#333">0xA59A</text></g>
+<g><rect x="237.4" y="82" width="101.9" height="70" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="288.3" y="99" font-size="12" text-anchor="middle">x 65536 =</text><text x="288.3" y="114" font-size="12" text-anchor="middle">131.072 ms</text><text x="288.3" y="129" font-size="12" text-anchor="middle">overflow, R7A</text><text x="288.3" y="143" font-size="11" text-anchor="middle" fill="#333">0xA48A</text></g>
+<g><rect x="142.6" y="191.5" width="57.5" height="55" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="171.4" y="208.5" font-size="12" text-anchor="middle">x 2 =</text><text x="171.4" y="223.5" font-size="12" text-anchor="middle">20 ms</text><text x="171.4" y="237.5" font-size="11" text-anchor="middle" fill="#333">0x5037</text></g>
+<g><rect x="230.1" y="191.5" width="58.9" height="55" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="259.6" y="208.5" font-size="12" text-anchor="middle">x 4 =</text><text x="259.6" y="223.5" font-size="12" text-anchor="middle">40 ms</text><text x="259.6" y="237.5" font-size="11" text-anchor="middle" fill="#333">0x505A</text></g>
+<g><rect x="319" y="191.5" width="61.3" height="55" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="349.6" y="208.5" font-size="12" text-anchor="middle">x 25 =</text><text x="349.6" y="223.5" font-size="12" text-anchor="middle">250 ms</text><text x="349.6" y="237.5" font-size="11" text-anchor="middle" fill="#333">0x96E6</text></g>
+<g><rect x="410.3" y="184" width="85" height="70" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="452.8" y="201" font-size="12" text-anchor="middle">x 5 =</text><text x="452.8" y="216" font-size="12" text-anchor="middle">655.36 ms</text><text x="452.8" y="231" font-size="12" text-anchor="middle">road speed</text><text x="452.8" y="245" font-size="11" text-anchor="middle" fill="#333">0xA48C</text></g>
+</svg>
+<details class="fig-steps"><summary>The steps in words</summary><ol><li>Start: TIMER1: one count = 2 us (0xACD7) then: step 2; then: step 3; then: step 4.</li><li>Step: x 500 = 1 ms
+A/D sample (0xA4B8) Then: end.</li><li>Step: x 5000 =
+10 ms
+tick, R7C (0xA59A) then: step 5; then: step 6; then: step 7.</li><li>Step: x 65536 =
+131.072 ms
+overflow, R7A (0xA48A) Then: step 8.</li><li>Step: x 2 =
+20 ms (0x5037) Then: end.</li><li>Step: x 4 =
+40 ms (0x505A) Then: end.</li><li>Step: x 25 =
+250 ms (0x96E6) Then: end.</li><li>Step: x 5 =
+655.36 ms
+road speed (0xA48C) Then: end.</li></ol></details>
+<figcaption><b>How the longer times are made from the 2 microsecond count.</b> Every box counts the box above it. The length of the first count follows from the engine-speed constants, all the others are that count times the number in the box. <span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py`">disasm e18</span></figcaption>
+</figure>
+
+<h4 id="where-the-2-microseconds-come-from-the-crystal">Where the 2 microseconds come from: the crystal</h4>
+<p>The steps above need no knowledge of the hardware. The board gives the same number from the other end. <span class="badge unproven" title="close photograph of the crystal of a 0261200413 board, 2026-12-27; Intel 16-Bit Embedded Controller Handbook, 1991, pages 1-5 and 1-31; the arithmetic: `tests/test_cpu_timebase.py` (`crystal_and_family`) (`notes/cpu.md` (&quot;The crystal and the timer&quot;))">unproven e22</span></p>
+<ul><li>On the board stands a small metal can with a slice of quartz in it, the crystal. It swings 12 million times a second, as steadily as a good watch: its print is 12000,00, in kilohertz, so 12 MHz. <span class="badge unproven" title="close photograph of the crystal of a 0261200413 board, 2026-12-27; Intel 16-Bit Embedded Controller Handbook, 1991, pages 1-5 and 1-31; the arithmetic: `tests/test_cpu_timebase.py` (`crystal_and_family`) (`notes/cpu.md` (&quot;The crystal and the timer&quot;))">unproven e22</span></li><li>By the Intel handbook a processor of the 8096 family takes 3 beats for one working step and moves TIMER1 by one count every 8 steps. <span class="badge unproven" title="close photograph of the crystal of a 0261200413 board, 2026-12-27; Intel 16-Bit Embedded Controller Handbook, 1991, pages 1-5 and 1-31; the arithmetic: `tests/test_cpu_timebase.py` (`crystal_and_family`) (`notes/cpu.md` (&quot;The crystal and the timer&quot;))">unproven e22</span></li></ul>
+<pre><code>one TIMER1 count = 3 x 8 beats / 12,000,000 beats per second = 24 / 12,000,000 s = 2 us
+one tick         = 5000 counts x 2 us = 10,000 us = 10 ms</code></pre>
+<ul><li>Both ways give 2 us, and they do not lean on each other: one starts at the crank wheel, the other at the print on a part. That the crystal is the clock of the processor is likely but has not been seen on the board (<a href="01-hardware-cpu.html#clock-and-timers">chapter 1</a>). The times in this book do not need it, they rest on the engine speed. <span class="badge unproven" title="close photograph of the crystal of a 0261200413 board, 2026-12-27; Intel 16-Bit Embedded Controller Handbook, 1991, pages 1-5 and 1-31; the arithmetic: `tests/test_cpu_timebase.py` (`crystal_and_family`) (`notes/cpu.md` (&quot;The crystal and the timer&quot;))">unproven e22</span></li></ul>
+<h4 id="the-clocks-that-always-run-at-the-same-rate">The clocks that always run at the same rate</h4>
+<table><thead><tr><th>Clock</th><th>How it is made</th><th>One count lasts</th><th>Example with stock values</th><th>Proof level</th></tr></thead><tbody><tr><td>TIMER1 count</td><td>the free-running counter</td><td>2 us</td><td><a class="addr" href="cal-limits.html#c-D016">0xD016</a>: (33333 + 1) x 2 us = 66.668 ms, the longest tooth time before a restart (15 rpm)</td><td><span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></td></tr><tr><td>A/D sample step</td><td>500 TIMER1 counts (<a class="addr" href="code.html#a-A4B8">0xA4B8</a>)</td><td>1 ms</td><td>the air-mass sensor is read once per ms</td><td><span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></td></tr><tr><td>tick, R7C</td><td>5000 TIMER1 counts (<a class="addr" href="code.html#a-A59A">0xA59A</a>)</td><td>10 ms</td><td><a class="addr" href="cal-diagnosis-4.html#c-D24A">0xD24A</a>: 6000 x 10 ms = 60 s</td><td><span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></td></tr><tr><td>pass of the 10 ms task</td><td>started by each tick (<a class="addr" href="code.html#a-93EA">0x93EA</a>)</td><td>10 ms</td><td><a class="addr" href="cal-diagnosis-4.html#c-D25D">0xD25D</a>: 200 x 10 ms = 2 s</td><td><span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></td></tr><tr><td>20 ms unit and idle task</td><td>every second tick (<a class="addr" href="code.html#a-5037">0x5037</a>, <a class="addr" href="code.html#a-A5A3">0xA5A3</a>)</td><td>20 ms</td><td><a class="addr" href="cal-idle.html#c-D0B2">0xD0B2</a>: 175 x 20 ms = 3.5 s</td><td><span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></td></tr><tr><td>40 ms unit</td><td>every fourth tick (<a class="addr" href="code.html#a-505A">0x505A</a>)</td><td>40 ms</td><td><a class="addr" href="cal-limits.html#c-D076">0xD076</a>: 200 x 40 ms = 8 s</td><td><span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></td></tr><tr><td>quarter-second step</td><td>25 ticks (<a class="addr" href="code.html#a-96E6">0x96E6</a>, <a class="addr" href="code.html#a-4F19">0x4F19</a>)</td><td>250 ms</td><td><a class="addr" href="cal-limits.html#c-D01D">0xD01D</a>: (24 + 1) x 250 ms = 6.25 s</td><td><span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></td></tr><tr><td>long unit, RD4 and some timers</td><td>256 ticks, the upper byte of a two-byte tick counter (<a class="addr" href="code.html#a-5BDB">0x5BDB</a>)</td><td>2.56 s</td><td><a class="addr" href="cal-ignition-3.html#c-DE59">0xDE63</a>: 86 x 2.56 s = 220.2 s</td><td><span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></td></tr><tr><td>millisecond counter</td><td>TIMER1 counts x 20 / 10,000, added up once per main-loop pass (<a class="addr" href="code.html#a-5001">0x5001</a>, <a class="addr" href="code.html#a-5BC8">0x5BC8</a>); the division at <a class="addr" href="code.html#a-5001">0x5001</a> drops the fraction of a millisecond in every pass, so it runs up to 4 % slow with 25 ms passes</td><td>1 ms; its upper byte 256 ms</td><td><a class="addr" href="cal-start.html#c-D05E">0xD05E</a>: (80 + 1) x 256 ms = 20.74 s</td><td><span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></td></tr><tr><td>TIMER1 overflow, R7A</td><td>the counter is 16 bits wide and starts again after 65536 counts (<a class="addr" href="code.html#a-A48A">0xA48A</a>)</td><td>131.072 ms</td><td>0x305B: (46 + 1) x 131.072 ms = 6.16 s</td><td><span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></td></tr><tr><td>road-speed window</td><td>5 overflows (<a class="addr" href="code.html#a-A48C">0xA48C</a>)</td><td>655.36 ms</td><td><a class="addr" href="cal-limits.html#c-D094">0xD094</a>: 175 pulses in 0.65536 s = 267 pulses per second</td><td><span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></td></tr></tbody></table>
+<h4 id="the-counts-that-have-no-fixed-length">The counts that have no fixed length</h4>
+<p>Three clocks follow the crankshaft, and one follows the work the processor has to do. For these no single time can be given, only a formula. The examples in this book name the speed they are worked out for, mostly 3000 rpm. <span class="badge disasm" title="TIMER2 counts the crank edges (`507B LDB IOS0,#84h`); segment counters 0xAB5E, 0xB0C1, 0xB3BC; cycle counter `AB7E INCB RD9`; main loop 0x4FEB-0x50F6 with 13 calls of 0x916C, which starts the 10 ms task at 0x93EA; interrupt handlers from 0x2000 (`proof/time_bases.csv`, `notes/proof/P00-shared-axes.md`)">disasm e19</span></p>
+<table><thead><tr><th>Count</th><th>How it is made</th><th>Formula</th><th>Example</th><th>Proof level</th></tr></thead><tbody><tr><td>TIMER2 count</td><td>each edge of the crank wheel, 3 degrees; the gap gives no edges, so 116 counts per turn</td><td>0.5 / rpm s</td><td><a class="addr" href="cal-start.html#c-D01A">0xD01A</a>: 40 x 3 = 120 degrees; 40 x 0.5 / 250 = 80 ms at a cranking speed of 250 rpm (12 degrees more when the gap falls into them)</td><td><span class="badge disasm" title="TIMER2 counts the crank edges (`507B LDB IOS0,#84h`); segment counters 0xAB5E, 0xB0C1, 0xB3BC; cycle counter `AB7E INCB RD9`; main loop 0x4FEB-0x50F6 with 13 calls of 0x916C, which starts the 10 ms task at 0x93EA; interrupt handlers from 0x2000 (`proof/time_bases.csv`, `notes/proof/P00-shared-axes.md`)">disasm e19</span></td></tr><tr><td>engine segment</td><td>a third of a turn, 120 degrees; one per spark</td><td>60 / (rpm x 3) s</td><td><a class="addr" href="cal-fuel.html#c-D085">0xD085</a>: 54 x 60 / (3000 x 3) = 0.36 s at 3000 rpm, twice as long at 1500 rpm</td><td><span class="badge disasm" title="TIMER2 counts the crank edges (`507B LDB IOS0,#84h`); segment counters 0xAB5E, 0xB0C1, 0xB3BC; cycle counter `AB7E INCB RD9`; main loop 0x4FEB-0x50F6 with 13 calls of 0x916C, which starts the 10 ms task at 0x93EA; interrupt handlers from 0x2000 (`proof/time_bases.csv`, `notes/proof/P00-shared-axes.md`)">disasm e19</span></td></tr><tr><td>engine cycle</td><td>two turns (<a class="addr" href="code.html#a-AB7E">0xAB7E</a>)</td><td>120 / rpm s</td><td><a class="addr" href="cal-ignition.html#c-D072">0xD072</a>: 3 x 120 / 3000 = 0.12 s at 3000 rpm</td><td><span class="badge disasm" title="TIMER2 counts the crank edges (`507B LDB IOS0,#84h`); segment counters 0xAB5E, 0xB0C1, 0xB3BC; cycle counter `AB7E INCB RD9`; main loop 0x4FEB-0x50F6 with 13 calls of 0x916C, which starts the 10 ms task at 0x93EA; interrupt handlers from 0x2000 (`proof/time_bases.csv`, `notes/proof/P00-shared-axes.md`)">disasm e19</span></td></tr><tr><td>main-loop pass</td><td>the main loop starts again as soon as it is through (<a class="addr" href="code.html#a-50F6">0x50F6</a>)</td><td>passes x pass time</td><td>0x7A75: (25 + 1) passes x 25 ms = 0.65 s, with the pass time of the idle recording</td><td><span class="badge disasm" title="TIMER2 counts the crank edges (`507B LDB IOS0,#84h`); segment counters 0xAB5E, 0xB0C1, 0xB3BC; cycle counter `AB7E INCB RD9`; main loop 0x4FEB-0x50F6 with 13 calls of 0x916C, which starts the 10 ms task at 0x93EA; interrupt handlers from 0x2000 (`proof/time_bases.csv`, `notes/proof/P00-shared-axes.md`)">disasm e19</span></td></tr></tbody></table>
+<ul><li>The program measures its own pass (word <a class="addr" href="../map/#/v/1534">0x1534</a>, in ms). The three car recordings each caught one: 25 ms at idle, 39 ms at 3440 rpm and 109 ms at 6200 rpm. <span class="badge car" title="Car dumps at 840, 3440 and 6200 rpm: word 0x1534 = 25, 39, 109; byte 0x1536 = 3, 4, 11; `tests/test_time_bases.py` (`sources/tester/ramdumps/information.txt`)">car e20</span></li><li>The crank and the sensors interrupt the main loop, and the work of an interrupt is added to the pass. A faster engine interrupts more often. <span class="badge disasm" title="TIMER2 counts the crank edges (`507B LDB IOS0,#84h`); segment counters 0xAB5E, 0xB0C1, 0xB3BC; cycle counter `AB7E INCB RD9`; main loop 0x4FEB-0x50F6 with 13 calls of 0x916C, which starts the 10 ms task at 0x93EA; interrupt handlers from 0x2000 (`proof/time_bases.csv`, `notes/proof/P00-shared-axes.md`)">disasm e19</span></li><li>The same recordings show how the ticks are kept right: the tick byte <a class="addr" href="../map/#/v/1536">0x1536</a> holds 3, 4 and 11 in them, the ticks that fell into those 25, 39 and 109 ms. <span class="badge car" title="Car dumps at 840, 3440 and 6200 rpm: word 0x1534 = 25, 39, 109; byte 0x1536 = 3, 4, 11; `tests/test_time_bases.py` (`sources/tester/ramdumps/information.txt`)">car e20</span></li><li>The 10 ms task does not wait for the end of a pass: the main loop looks for a new tick at thirteen places on its way (routine <a class="addr" href="prog-9000.html#r-916C">0x916C</a>), so the task runs once per tick as long as no stretch between two of them takes longer than 10 ms. <span class="badge disasm" title="TIMER2 counts the crank edges (`507B LDB IOS0,#84h`); segment counters 0xAB5E, 0xB0C1, 0xB3BC; cycle counter `AB7E INCB RD9`; main loop 0x4FEB-0x50F6 with 13 calls of 0x916C, which starts the 10 ms task at 0x93EA; interrupt handlers from 0x2000 (`proof/time_bases.csv`, `notes/proof/P00-shared-axes.md`)">disasm e19</span></li></ul>
+<h4 id="four-ways-a-time-can-be-stored">Four ways a time can be stored</h4>
+<ul><li>A <strong>waiting time</strong> counts down or up to a value: counts x length of one count. This is the normal case. <span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></li><li>A <strong>step</strong> is added once per count. <a class="addr" href="cal-lambda.html#c-D04C">0xD04C</a> = 43 opens the purge ramp by 43 every 10 ms; the whole way of 65535 takes 65535 / 43 = 1524.1, so 1525 passes x 10 ms = 15.25 s. A larger number means a shorter time. <span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></li><li>A <strong>filter share</strong> moves a value by a part of the gap that is left. <a class="addr" href="cal-idle.html#c-D09D">0xD09D</a> = 32 takes 32 / 256 = one eighth of the gap every 20 ms. After 256 / 32 = 8 such steps, 160 ms, about two thirds of the way is done. The rest gets slower and slower. Again a larger number means a shorter time. <span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></li><li>A <strong>window</strong> is a fixed stretch of time over which a change is measured. <a class="addr" href="cal-ignition.html#c-D070">0xD070</a> = 100 is a fall of engine speed, 100 x 1 rpm, over 10 ticks = 0.1 s. Here the value changes the size, not the time. <span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></li></ul>
+<p>The conversion proves nothing new about a value: a time in this book has the proof level of the count it is made from. Each entry of the calibration reference prints count, formula, time and the instruction that does the counting. <span class="badge disasm" title="Speed constants: `4D97 LD R1C,#8480h`, `4D9B LD R1E,#001Eh` (1E8480h = 2,000,000), `4D9F DIVU R1C,R92`; `ACD7 LD R40,#5A00h`, `ACDB LD R42,#0262h` (2625A00h = 40,000,000); tooth time 0xA8F2; tick `A59A ADD R82,#1388h`, `A5A1 INC R7C`; units 0x5001-0x506D; counter of the example 0x5CCF-0x5CD4, 0x53F9-0x540F; `tests/test_ramdumps.py rpm_word_is_rpm_x4` (logged speeds); every item with its clock and counting instruction: `tests/test_time_bases.py` (`proof/time_bases.csv`, `notes/mcs96-timing.md`)">disasm e18</span></p>
+<h3 id="worked-examples-with-real-bytes">Worked examples with real bytes</h3>
+<h4 id="example-a-the-five-point-map-1-coolant-temperature-input-header-0xd598">Example A: the five-point map 1 (coolant temperature input, header <a class="addr" href="cal-start.html#c-D598">0xD598</a>).</h4>
+<ul><li>The ROM bytes at <a class="addr" href="cal-start.html#c-D598">0xD598</a> are <code>D7 05 | 1C 1A 1B 50 48 | 00 00 04 04 02</code>. The input byte is 0xD7 (coolant temperature), N is 5. <span class="badge disasm" title="ROM bytes of `roms/0261200413/1267357623/1703563_466.29_b7ae88a5.bin` at 0xD598, 0xD5B2, 0xDBB2; counts from `xref/413_623_466.29_maps.csv` and `definitions/623.json` (95 one-ruler, 36 two-ruler, 15 data-only, 3 ruler-only) (`notes/review-d74e-and-index.md`)">disasm e4</span></li><li>Rebuilt marks: b[4] = 256 - 0x48 = 184; b[3] = 184 - 0x50 = 104; b[2] = 104 - 0x1B = 77; b[1] = 77 - 0x1A = 51; b[0] = 51 - 0x1C = 23. The marks are 23, 51, 77, 104 and 184, with data 0, 0, 4, 4, 2. <span class="badge disasm" title="ROM bytes of `roms/0261200413/1267357623/1703563_466.29_b7ae88a5.bin` at 0xD598, 0xD5B2, 0xDBB2; counts from `xref/413_623_466.29_maps.csv` and `definitions/623.json` (95 one-ruler, 36 two-ruler, 15 data-only, 3 ruler-only) (`notes/review-d74e-and-index.md`)">disasm e4</span></li><li>For coolant 158 counts (the 3440 rpm car point, 70.5 C by the formula of example B) the mark pair is 104 and 184. The result is 4 + (2 - 4) x (158 - 104) / 80 = 4 - 1.35 = 2.65, cut down to 2. The model and the ROM routine both give 2. <span class="badge sim" title="`tests/test_book_examples.py` (fast): a Python model written from the listing against the ROM routines 0x20C7 and 0x20CD run in the emulator CPU, on a seeded sample of map 1 and of the two-ruler map at index offset 0x70, plus the worked examples; the full comparison (256 inputs, 7396 input pairs, 5240 lookups over all 131 headed maps, 0 differences) was made once and its script is not kept; the three car points are also repeatable with `python -I tools/probes/p00_axes.py alphan` (`notes/proof/P00-shared-axes.md`)">sim e3</span></li></ul>
+<h4 id="example-b-the-temperature-conversion-table-map-3-header-0xd5b2-input-byte-0x27-the-raw-a-d-byte">Example B: the temperature conversion table (map 3, header <a class="addr" href="cal-other.html#c-D5B2">0xD5B2</a>, input byte 0x27 = the raw A/D byte).</h4>
+<ul><li>Gaps <code>05 05 09 10 1D 20 30 2A 1A 0D 06 04 01 01 04</code> give the marks 15, 20, 25, 34, 50, 79, 111, 159, 201, 227, 240, 246, 250, 251, 252; data <code>FF ED E0 CF B7 9C 86 6A 50 3A 28 1C 0F 09 00</code>. <span class="badge disasm" title="ROM bytes of `roms/0261200413/1267357623/1703563_466.29_b7ae88a5.bin` at 0xD598, 0xD5B2, 0xDBB2; counts from `xref/413_623_466.29_maps.csv` and `definitions/623.json` (95 one-ruler, 36 two-ruler, 15 data-only, 3 ruler-only) (`notes/review-d74e-and-index.md`)">disasm e4</span></li></ul>
+<figure id="fig-temperature-table" class="fig fig-column fig-chart" data-level="disasm">
+<svg role="img" aria-labelledby="svg-temperature-table-t svg-temperature-table-d" width="520" height="316" viewBox="0 0 520 316" font-family="sans-serif" class="fig-svg">
+<title id="svg-temperature-table-t">The temperature conversion table</title>
+<desc id="svg-temperature-table-d">A falling curve over the raw sensor reading. It starts at 255 for a reading of 15, passes 156 at 79 and 80 at 201, and reaches 0 at 252. It is steep at both ends and flatter in the middle.</desc>
+<rect x="0" y="0" width="520" height="316" fill="#fff"/>
+<g transform="translate(0,0)">
+<text x="10" y="22" font-size="12">x: raw temperature ADC byte (R27), raw counts (scale unproven)</text>
+<text x="10" y="38" font-size="12">y: raw counts (scale unproven)</text>
+<g stroke="#bbb" stroke-width="0.6">
+<path d="M43.1,276 H502"/>
+<path d="M43.1,232.9 H502"/>
+<path d="M43.1,189.7 H502"/>
+<path d="M43.1,146.6 H502"/>
+<path d="M43.1,103.5 H502"/>
+<path d="M43.1,60.3 H502"/>
+</g>
+<path d="M43.1,56 V276 H502" fill="none" stroke="#111"/>
+<text x="38.1" y="280" font-size="11" text-anchor="end">0</text>
+<text x="38.1" y="236.9" font-size="11" text-anchor="end">50</text>
+<text x="38.1" y="193.7" font-size="11" text-anchor="end">100</text>
+<text x="38.1" y="150.6" font-size="11" text-anchor="end">150</text>
+<text x="38.1" y="107.5" font-size="11" text-anchor="end">200</text>
+<text x="38.1" y="64.3" font-size="11" text-anchor="end">250</text>
+<path d="M43.1,276 V280" stroke="#111"/>
+<text x="43.1" y="292" font-size="11" text-anchor="middle">15</text>
+<path d="M52.8,276 V293" stroke="#111"/>
+<text x="52.8" y="305" font-size="11" text-anchor="middle">20</text>
+<path d="M62.5,276 V280" stroke="#111"/>
+<text x="62.5" y="292" font-size="11" text-anchor="middle">25</text>
+<path d="M79.9,276 V280" stroke="#111"/>
+<text x="79.9" y="292" font-size="11" text-anchor="middle">34</text>
+<path d="M110.9,276 V280" stroke="#111"/>
+<text x="110.9" y="292" font-size="11" text-anchor="middle">50</text>
+<path d="M167,276 V280" stroke="#111"/>
+<text x="167" y="292" font-size="11" text-anchor="middle">79</text>
+<path d="M229,276 V280" stroke="#111"/>
+<text x="229" y="292" font-size="11" text-anchor="middle">111</text>
+<path d="M321.9,276 V280" stroke="#111"/>
+<text x="321.9" y="292" font-size="11" text-anchor="middle">159</text>
+<path d="M403.2,276 V280" stroke="#111"/>
+<text x="403.2" y="292" font-size="11" text-anchor="middle">201</text>
+<path d="M453.6,276 V280" stroke="#111"/>
+<text x="453.6" y="292" font-size="11" text-anchor="middle">227</text>
+<path d="M478.8,276 V280" stroke="#111"/>
+<text x="478.8" y="292" font-size="11" text-anchor="middle">240</text>
+<path d="M490.4,276 V293" stroke="#111"/>
+<text x="490.4" y="305" font-size="11" text-anchor="middle">246</text>
+<path d="M498.1,276 V280" stroke="#111"/>
+<path d="M500.1,276 V280" stroke="#111"/>
+<path d="M502,276 V280" stroke="#111"/>
+<path d="M43.1,56 L52.8,71.5 L62.5,82.7 L79.9,97.4 L110.9,118.1 L167,141.4 L229,160.4 L321.9,184.5 L403.2,207 L453.6,226 L478.8,241.5 L490.4,251.8 L498.1,263.1 L500.1,268.2 L502,276" fill="none" stroke="#111" stroke-width="1.4"/>
+<circle cx="43.1" cy="56" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="52.8" cy="71.5" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="62.5" cy="82.7" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="79.9" cy="97.4" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="110.9" cy="118.1" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="167" cy="141.4" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="229" cy="160.4" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="321.9" cy="184.5" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="403.2" cy="207" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="453.6" cy="226" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="478.8" cy="241.5" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="490.4" cy="251.8" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="498.1" cy="263.1" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="500.1" cy="268.2" r="3.2" fill="#fff" stroke="#111"/>
+<circle cx="502" cy="276" r="3.2" fill="#fff" stroke="#111"/>
+</g>
+</svg>
+<details class="fig-table"><summary>The values as a table</summary><table class="fig-data"><caption>x: raw temperature ADC byte (R27), raw counts (scale unproven); y: raw counts (scale unproven)</caption><thead><tr><th scope="col">curve</th><th scope="col" colspan="15">breakpoint: value</th></tr></thead><tbody><tr><th scope="row">value</th><td>15: 255</td><td>20: 237</td><td>25: 224</td><td>34: 207</td><td>50: 183</td><td>79: 156</td><td>111: 134</td><td>159: 106</td><td>201: 80</td><td>227: 58</td><td>240: 40</td><td>246: 28</td><td>250: 15</td><td>251: 9</td><td>252: 0</td></tr></tbody></table></details>
+<figcaption><b>The temperature conversion table.</b> Map 3 turns the reading of both temperature sensors into the count the other maps use. A high sensor reading is a low count, and the curve straightens the sensor. Both scales are drawn in raw counts. <span class="badge disasm" title="ROM bytes of `roms/0261200413/1267357623/1703563_466.29_b7ae88a5.bin` at 0xD598, 0xD5B2, 0xDBB2; counts from `xref/413_623_466.29_maps.csv` and `definitions/623.json` (95 one-ruler, 36 two-ruler, 15 data-only, 3 ruler-only)">disasm e4</span></figcaption>
+</figure>
+
+<ul><li>Raw A/D byte 197 (intake air, all three car recordings; the tester showed 14 C) lies between 159 and 201: 106 + (80 - 106) x (197 - 159) / 42 = 106 - 23.5 = 82.5, cut down to 82. The ROM routine gives 82. <span class="badge sim" title="`tests/test_book_examples.py` (fast): a Python model written from the listing against the ROM routines 0x20C7 and 0x20CD run in the emulator CPU, on a seeded sample of map 1 and of the two-ruler map at index offset 0x70, plus the worked examples; the full comparison (256 inputs, 7396 input pairs, 5240 lookups over all 131 headed maps, 0 differences) was made once and its script is not kept; the three car points are also repeatable with `python -I tools/probes/p00_axes.py alphan` (`notes/proof/P00-shared-axes.md`)">sim e3</span></li><li>82 x 0.75 - 48 = 13.5 C by the formula, against 14 C on the tester. <span class="badge car" title="Listing 0x52ED-0x5349 and 0x534C-0x53BC (lookup through stub 0x20C7, R1A = 6); dumps: raw 197 gives RD3 = 82 in all three, raw 76 and 73 give RD7 = 158 and 161; `tests/test_temperature_adc.py` (`emulator_lookup_all_counts`), `tests/test_book_examples.py` (`notes/temperature-adc.md`)">car e8</span></li><li>The coolant bytes in the 3440 rpm and 6200 rpm recordings (76 and 73) give 158 and 161 counts, by the formula 70.5 C and 72.75 C, against 70 C and 73 C on the tester. These three points are all the car has shown; every other temperature in this book is "by the formula". <span class="badge car" title="Listing 0x52ED-0x5349 and 0x534C-0x53BC (lookup through stub 0x20C7, R1A = 6); dumps: raw 197 gives RD3 = 82 in all three, raw 76 and 73 give RD7 = 158 and 161; `tests/test_temperature_adc.py` (`emulator_lookup_all_counts`), `tests/test_book_examples.py` (`notes/temperature-adc.md`)">car e8</span></li></ul>
+<h4 id="example-c-a-two-ruler-map-index-offset-0x70-header-0xdbb2-engine-speed-down-the-rows-throttle-across">Example C: a two-ruler map (index offset 0x70, header <a class="addr" href="cal-limits.html#c-DBB2">0xDBB2</a>, engine speed down the rows, throttle across).</h4>
+<ul><li>Header bytes: <code>D0 06 | 04 08 0A 05 4B 88 | CC 07 | 08 03 05 09 17 20 B0</code>, then 42 data bytes. Engine speed marks 18, 22, 30, 40, 45, 120 counts (720 to 4800 rpm); throttle marks 0, 8, 11, 16, 25, 48, 80 counts. <span class="badge disasm" title="ROM bytes of `roms/0261200413/1267357623/1703563_466.29_b7ae88a5.bin` at 0xD598, 0xD5B2, 0xDBB2; counts from `xref/413_623_466.29_maps.csv` and `definitions/623.json` (95 one-ruler, 36 two-ruler, 15 data-only, 3 ruler-only) (`notes/review-d74e-and-index.md`)">disasm e4</span></li><li>The control unit stores this lookup in word <a class="addr" href="../map/#/v/1898">0x1898</a> whenever the throttle-sensor fault flag (bit 0 of <a class="addr" href="bits.html#v-101A">0x101A</a>, kept in register R27) is clear. <span class="badge disasm" title="Listing 0x9A4A-0x9A51 (`LD R1A,#0070h`, `LCALL S_20CD`, `STB R49,1898h`); dumps: 0x1898 = 16 / 128 / 133, 0x189C = 0 / 149 / 148 (`notes/proof/P00-shared-axes.md`)">disasm e13</span></li><li>Bit 0 of <a class="addr" href="bits.html#v-101A">0x101A</a> is clear in all three car dumps (the byte reads 0xB0), so the stored value is this lookup. <span class="badge car" title="Listing 0x9A4A-0x9A51 (`LD R1A,#0070h`, `LCALL S_20CD`, `STB R49,1898h`); dumps: 0x1898 = 16 / 128 / 133, 0x189C = 0 / 149 / 148 (`notes/proof/P00-shared-axes.md`)">car e13</span></li><li>Idle point, 840 rpm (RD0 = 21, RCC = 0): rows 18 and 22, first column: 18 + (16 - 18) x 3 / 4 = 16.5, cut down to 16. The car's memory holds 16 in <a class="addr" href="../map/#/v/1898">0x1898</a>. <span class="badge car" title="Listing 0x9A4A-0x9A51 (`LD R1A,#0070h`, `LCALL S_20CD`, `STB R49,1898h`); dumps: 0x1898 = 16 / 128 / 133, 0x189C = 0 / 149 / 148 (`notes/proof/P00-shared-axes.md`)">car e13</span></li><li>3440 rpm full load (RD0 = 87 or 86, RCC = 149): throttle is above the last mark 80, so the last column is used; rows 45 and 120: 123 + (133 - 123) x 42 / 75 = 128.6, cut down to 128. The car's memory holds 128. <span class="badge car" title="Listing 0x9A4A-0x9A51 (`LD R1A,#0070h`, `LCALL S_20CD`, `STB R49,1898h`); dumps: 0x1898 = 16 / 128 / 133, 0x189C = 0 / 149 / 148 (`notes/proof/P00-shared-axes.md`)">car e13</span></li><li>6200 rpm full load (RD0 = 155, RCC = 148): both inputs are above the last marks, so the corner value 133 is used. The car's memory holds 133. <span class="badge car" title="Listing 0x9A4A-0x9A51 (`LD R1A,#0070h`, `LCALL S_20CD`, `STB R49,1898h`); dumps: 0x1898 = 16 / 128 / 133, 0x189C = 0 / 149 / 148 (`notes/proof/P00-shared-axes.md`)">car e13</span></li><li>RD0 and RCC are registers, which the car's RAM dumps do not contain. The inputs above are derived from the stored words <a class="addr" href="../map/#/v/14CC">0x14CC</a> and <a class="addr" href="../map/#/v/189C">0x189C</a> by the code's own formulas, so the car evidence reaches the result only through those words. <span class="badge car" title="Listing 0x9A4A-0x9A51 (`LD R1A,#0070h`, `LCALL S_20CD`, `STB R49,1898h`); dumps: 0x1898 = 16 / 128 / 133, 0x189C = 0 / 149 / 148 (`notes/proof/P00-shared-axes.md`)">car e13</span></li></ul>
+<h2 id="what-you-can-change">What you can change</h2>
+<ul><li>Changing one gap byte moves its own mark and every mark below it by the same amount; to move one mark alone, change the gap above it and the gap below it. A ruler that several maps share (the data-only maps) moves all of them together. <span class="badge disasm" title="Listing 0x33AE-0x3430, 0x3563-0x35A7 (stubs 0x20C7, 0x20CA, 0x20D0, 0x20D3); ruler walk `33DC ADDB R51,[R4C]` / `33DF JNC`; RST at 0x3430; call sites in `xref/413_623_466.29_lookups.txt` (`notes/mask-rom.md`, `docs/agents/proof-run-rules.md`)">disasm e1</span></li></ul>
+<table><thead><tr><th>Address</th><th>Our name</th><th>Size</th><th>Raw-to-unit rule</th><th>Stock value</th><th>Proof level</th></tr></thead><tbody><tr><td>0xD598-0xD59E</td><td>map 1 header and ruler (coolant input)</td><td>7</td><td>gaps; marks 23 / 51 / 77 / 104 / 184 counts of RD7 = -30.75 / -9.75 / 9.75 / 30 / 90 C by the formula</td><td><code>D7 05 1C 1A 1B 50 48</code></td><td><span class="badge disasm" title="ROM bytes of `roms/0261200413/1267357623/1703563_466.29_b7ae88a5.bin` at 0xD598, 0xD5B2, 0xDBB2; counts from `xref/413_623_466.29_maps.csv` and `definitions/623.json` (95 one-ruler, 36 two-ruler, 15 data-only, 3 ruler-only) (`notes/review-d74e-and-index.md`)">disasm e4</span></td></tr><tr><td>0xD59F-0xD5A3</td><td>map 1 data: co-processor init value by coolant</td><td>5</td><td>raw byte; the start code scales it (3000 x value / 8 counts of its time unit)</td><td><code>00 00 04 04 02</code></td><td><span class="badge sim" title="Listing 0x5162-0x51AA (map 1 at index offset 2, stub 0x20C7); emulator initial block (`annotations/symbols.yaml` entry 0xD59F, `notes/proof/P06-start.md`)">sim e14</span></td></tr><tr><td>0xD5B2-0xD5D1</td><td>map 3, temperature conversion table (input: raw A/D byte, same table for coolant and intake air)</td><td>32</td><td>data byte = RD3 or RD7; degrees C = byte x 0.75 - 48 (checked on a car at bytes 82, 158 and 161 only)</td><td>gaps <code>05 05 09 10 1D 20 30 2A 1A 0D 06 04 01 01 04</code>, data <code>FF ED E0 CF B7 9C 86 6A 50 3A 28 1C 0F 09 00</code></td><td><span class="badge sim" title="Listing 0x52ED-0x5349 and 0x534C-0x53BC (lookup through stub 0x20C7, R1A = 6); dumps: raw 197 gives RD3 = 82 in all three, raw 76 and 73 give RD7 = 158 and 161; `tests/test_temperature_adc.py` (`emulator_lookup_all_counts`), `tests/test_book_examples.py` (`notes/temperature-adc.md`)">sim e8</span></td></tr><tr><td><a class="addr" href="cal-fuel.html#c-D538">0xD538</a></td><td>RCF step by coolant: how fast the hot-soak correction builds up</td><td>4</td><td>share of the gap = value / 256 per step (cell <a class="addr" href="../map/#/v/12EE">0x12EE</a>); value / 256 of the gap per 250 ms; about two thirds of the way in 256 / value x 250 ms = 12.8 s (5), 9.143 s (7)</td><td><code>05 05 07 07</code></td><td><span class="badge disasm" title="Reader sites 0x4F52, 0x80BF (D538), 0x988C, 0x9BA3 (D53C), 0x98C4, 0x9BD4 (D540); consumers 0x4F37-0x4FB9 and the filter step 0x3603-0x363C (D538), 0x9871-0x9955 (D53C), 0x98A9-0x9949 (D540) (`proof/rom_items.csv` rows 0xD538, 0xD53C, 0xD540)">disasm e15</span></td></tr><tr><td><a class="addr" href="cal-idle.html#c-D53C">0xD53C</a></td><td>throttle closed offset (idle flag threshold)</td><td>4</td><td>A/D counts above the learned closed position, picked by engine speed</td><td><code>02 03 03 04</code></td><td><span class="badge disasm" title="Reader sites 0x4F52, 0x80BF (D538), 0x988C, 0x9BA3 (D53C), 0x98C4, 0x9BD4 (D540); consumers 0x4F37-0x4FB9 and the filter step 0x3603-0x363C (D538), 0x9871-0x9955 (D53C), 0x98A9-0x9949 (D540) (`proof/rom_items.csv` rows 0xD538, 0xD53C, 0xD540)">disasm e15</span></td></tr><tr><td><a class="addr" href="cal-fuel.html#c-D540">0xD540</a></td><td>full-throttle detection threshold</td><td>4</td><td>A/D counts above the learned closed position, picked by engine speed</td><td><code>90 90 90 90</code> (144 each)</td><td><span class="badge disasm" title="Reader sites 0x4F52, 0x80BF (D538), 0x988C, 0x9BA3 (D53C), 0x98C4, 0x9BD4 (D540); consumers 0x4F37-0x4FB9 and the filter step 0x3603-0x363C (D538), 0x9871-0x9955 (D53C), 0x98A9-0x9949 (D540) (`proof/rom_items.csv` rows 0xD538, 0xD53C, 0xD540)">disasm e15</span></td></tr><tr><td>0xDE27-0xDE2C</td><td>ruler: engine speed for the post-start ignition weight</td><td>6</td><td>marks 22, 40, 55, 62, 73, 100 counts of RD0 (880 to 4000 rpm)</td><td><code>12 0F 07 0B 1B 9C</code></td><td><span class="badge sim" title="`tests/test_proof_r4.py` (header decode and 36 lookups); ROM bytes (`proof/rom_items.csv` rows 0xDE27, 0xDE2F)">sim e16</span></td></tr><tr><td>0xDE2F-0xDE34</td><td>ruler: load for the post-start ignition weight</td><td>6</td><td>marks 20, 40, 52, 64, 92, 106 counts of RD5 (1.0 to 5.3 tester ms)</td><td><code>14 0C 0C 1C 0E 96</code></td><td><span class="badge sim" title="`tests/test_proof_r4.py` (header decode and 36 lookups); ROM bytes (`proof/rom_items.csv` rows 0xDE27, 0xDE2F)">sim e16</span></td></tr><tr><td>0xE4DC-0xE4E7</td><td>shared engine-speed ruler of the knock curves 129-135</td><td>12</td><td>marks 9, 25, 41 ... 153 counts of RD0 (360 to 6120 rpm)</td><td><code>D0 0A 10 10 10 10 10 10 10 10 10 67</code></td><td><span class="badge disasm" title="Listing 0x69F7-0x6A04 (R1A = 0x100, stub 0x20D3), 0x6BB4-0x6BCB (R1A = 0x110 and 0x112); ROM bytes (`proof/rom_items.csv` rows 0xE4DC, 0xE52E, 0xE540)">disasm e17</span></td></tr><tr><td>0xE52E-0xE53F</td><td>engine-speed ruler of the knock threshold maps 138-145</td><td>18</td><td>marks 24 to 152 counts of RD0 (960 to 6080 rpm)</td><td><code>D0 10 08 ... 0C 0C 68</code></td><td><span class="badge disasm" title="Listing 0x69F7-0x6A04 (R1A = 0x100, stub 0x20D3), 0x6BB4-0x6BCB (R1A = 0x110 and 0x112); ROM bytes (`proof/rom_items.csv` rows 0xE4DC, 0xE52E, 0xE540)">disasm e17</span></td></tr><tr><td>0xE540-0xE543</td><td>load ruler of the knock threshold maps 138-145</td><td>4</td><td>marks 76 and 90 counts of RD5 (3.8 and 4.5 tester ms)</td><td><code>D5 02 0E A6</code></td><td><span class="badge disasm" title="Listing 0x69F7-0x6A04 (R1A = 0x100, stub 0x20D3), 0x6BB4-0x6BCB (R1A = 0x110 and 0x112); ROM bytes (`proof/rom_items.csv` rows 0xE4DC, 0xE52E, 0xE540)">disasm e17</span></td></tr></tbody></table>
+<h2 id="drill-down">Drill-down</h2>
+<p>Routine addresses of the lookup, as listed in the disassembly:</p>
+<table><thead><tr><th>Address</th><th>Stub</th><th>Role</th></tr></thead><tbody><tr><td><a class="addr" href="code.html#a-33C2">0x33C2</a></td><td><a class="addr" href="code.html#a-20C7">0x20C7</a></td><td>one ruler: pointer fetch, ruler walk <a class="addr" href="code.html#a-33DC">0x33DC-0x3403</a>, interpolation <a class="addr" href="code.html#a-340D">0x340D-0x342F</a>, RST at <a class="addr" href="code.html#a-3430">0x3430</a></td></tr><tr><td><a class="addr" href="code.html#a-33AE">0x33AE</a></td><td><a class="addr" href="code.html#a-20CA">0x20CA</a></td><td>data only: pointer plus the position left in R4E by the previous lookup</td></tr><tr><td><a class="addr" href="code.html#a-343C">0x343C</a></td><td><a class="addr" href="code.html#a-20CD">0x20CD</a></td><td>two rulers: ruler 1 search <a class="addr" href="code.html#a-3459">0x3459-0x3479</a>, ruler 2 search <a class="addr" href="code.html#a-34A2">0x34A2-0x34C0</a>, row address <a class="addr" href="code.html#a-34CC">0x34CC-0x34D2</a>, row blend <a class="addr" href="code.html#a-34D5">0x34D5-0x3508</a> and <a class="addr" href="code.html#a-3514">0x3514-0x3547</a>, final blend <a class="addr" href="code.html#a-3547">0x3547-0x3562</a></td></tr><tr><td><a class="addr" href="code.html#a-3431">0x3431</a></td><td><a class="addr" href="code.html#a-20D0">0x20D0</a></td><td>data only, second stage of <a class="addr" href="code.html#a-343C">0x343C</a> (jumps to <a class="addr" href="code.html#a-34D5">0x34D5</a>)</td></tr><tr><td><a class="addr" href="code.html#a-3563">0x3563</a></td><td><a class="addr" href="code.html#a-20D3">0x20D3</a></td><td>position only: same walk as <a class="addr" href="code.html#a-33C2">0x33C2</a> (<a class="addr" href="code.html#a-357D">0x357D-0x35A6</a>), returns index in R56 and fraction in R58, no data byte</td></tr></tbody></table>
+<p>Registers used by the walk: R4C points at the current gap byte, R4E (one ruler) or R56 (position only) counts the gap bytes, R51 holds the input byte plus the gaps added so far, R50 and R54 become the fraction numerator and the gap as 8.8 numbers, R48:R49 holds the 8.8 interpolation result and R49 is the byte returned. <span class="badge disasm" title="Listing 0x33AE-0x3430, 0x3563-0x35A7 (stubs 0x20C7, 0x20CA, 0x20D0, 0x20D3); ruler walk `33DC ADDB R51,[R4C]` / `33DF JNC`; RST at 0x3430; call sites in `xref/413_623_466.29_lookups.txt` (`notes/mask-rom.md`, `docs/agents/proof-run-rules.md`)">disasm e1</span></p>
+<p>The 16 input bytes that maps name as their ruler source, with the number of header rulers that use each (170 header rulers in <code>definitions/623.json</code>):</p>
+<table><thead><tr><th>Input byte</th><th>Quantity</th><th>Header rulers using it</th><th>Unit rule and level</th></tr></thead><tbody><tr><td><a class="addr" href="../map/#/v/00D0">0xD0</a></td><td>engine speed</td><td>68</td><td>x 40 rpm, car (e5)</td></tr><tr><td><a class="addr" href="../map/#/v/00D7">0xD7</a></td><td>coolant temperature</td><td>48</td><td>x 0.75 - 48 C, car at counts 158 and 161 only (e8)</td></tr><tr><td><a class="addr" href="../map/#/v/00D5">0xD5</a></td><td>load</td><td>23</td><td>x 0.05 tester ms, car (e6)</td></tr><tr><td><a class="addr" href="../map/#/v/00D3">0xD3</a></td><td>intake air temperature</td><td>7</td><td>x 0.75 - 48 C, car at count 82 only (e8)</td></tr><tr><td><a class="addr" href="../map/#/v/00CE">0xCE</a></td><td>air mass / 16</td><td>5</td><td>x 4 kg/h, car (e7)</td></tr><tr><td><a class="addr" href="../map/#/v/00D6">0xD6</a></td><td>raw load</td><td>4</td><td>x 0.05 tester ms, car (e6)</td></tr><tr><td><a class="addr" href="../map/#/v/00D8">0xD8</a></td><td>battery</td><td>3</td><td>unit unproven (e9)</td></tr><tr><td><a class="addr" href="../map/#/v/00D1">0xD1</a></td><td>idle speed error</td><td>2</td><td>x 10 rpm, sim (e11)</td></tr><tr><td><a class="addr" href="../map/#/v/00CC">0xCC</a></td><td>throttle</td><td>2</td><td>counts, car (e10)</td></tr><tr><td><a class="addr" href="bits.html#v-001C">0x1C</a></td><td>scratch register R1C</td><td>2</td><td>raw byte, unproven</td></tr><tr><td><a class="addr" href="bits.html#v-0027">0x27</a></td><td>raw temperature A/D byte</td><td>1</td><td>count, sim (e8)</td></tr><tr><td><a class="addr" href="../map/#/v/00CB">0xCB</a></td><td>CO-adjust byte</td><td>1</td><td>steps from 0x80, disasm</td></tr><tr><td><a class="addr" href="../map/#/v/00D4">0xD4</a></td><td>time counter</td><td>1</td><td>x 2.56 s, disasm (e11)</td></tr><tr><td><a class="addr" href="../map/#/v/00CF">0xCF</a></td><td>hot-soak correction of the air mass</td><td>1</td><td>x 1/256, sim (e11)</td></tr><tr><td><a class="addr" href="../map/#/v/00D9">0xD9</a></td><td>cycle counter</td><td>1</td><td>engine cycles, sim (e11)</td></tr><tr><td><a class="addr" href="../map/#/v/00D2">0xD2</a></td><td>engine slow-down byte</td><td>1</td><td>rpm lost in 0.1 s, sim (e21)</td></tr></tbody></table>
+<p>The count of rulers is the number of header rulers (170) plus 15 that reuse a ruler found earlier. <span class="badge disasm" title="ROM bytes of `roms/0261200413/1267357623/1703563_466.29_b7ae88a5.bin` at 0xD598, 0xD5B2, 0xDBB2; counts from `xref/413_623_466.29_maps.csv` and `definitions/623.json` (95 one-ruler, 36 two-ruler, 15 data-only, 3 ruler-only) (`notes/review-d74e-and-index.md`)">disasm e4</span></p>
+<p>Evidence:</p>
+<table><thead><tr><th>Key</th><th>Code address, test name or dump</th><th>Note file</th></tr></thead><tbody><tr><td>e1</td><td>Listing <a class="addr" href="code.html#a-33AE">0x33AE-0x3430</a>, <a class="addr" href="code.html#a-3563">0x3563-0x35A7</a> (stubs <a class="addr" href="code.html#a-20C7">0x20C7</a>, <a class="addr" href="code.html#a-20CA">0x20CA</a>, <a class="addr" href="code.html#a-20D0">0x20D0</a>, <a class="addr" href="code.html#a-20D3">0x20D3</a>); ruler walk <code>33DC ADDB R51,[R4C]</code> / <code>33DF JNC</code>; RST at <a class="addr" href="code.html#a-3430">0x3430</a>; call sites in <code>xref/413_623_466.29_lookups.txt</code></td><td><code>notes/mask-rom.md</code>, <code>docs/agents/proof-run-rules.md</code></td></tr><tr><td>e2</td><td>Listing <a class="addr" href="code.html#a-343C">0x343C-0x3562</a> (stub <a class="addr" href="code.html#a-20CD">0x20CD</a>): <code>3442 LDBZE R50,[R4C]+</code>, <code>34CC MULUB R4E,R52</code>, <code>34D2 ADD R4C,R56</code></td><td><code>notes/mask-rom.md</code></td></tr><tr><td>e3</td><td><code>tests/test_book_examples.py</code> (fast): a Python model written from the listing against the ROM routines <a class="addr" href="code.html#a-20C7">0x20C7</a> and <a class="addr" href="code.html#a-20CD">0x20CD</a> run in the emulator CPU, on a seeded sample of map 1 and of the two-ruler map at index offset 0x70, plus the worked examples; the full comparison (256 inputs, 7396 input pairs, 5240 lookups over all 131 headed maps, 0 differences) was made once and its script is not kept; the three car points are also repeatable with <code>python -I tools/probes/p00_axes.py alphan</code></td><td><code>notes/proof/P00-shared-axes.md</code></td></tr><tr><td>e4</td><td>ROM bytes of <code>roms/0261200413/1267357623/1703563_466.29_b7ae88a5.bin</code> at <a class="addr" href="cal-start.html#c-D598">0xD598</a>, <a class="addr" href="cal-other.html#c-D5B2">0xD5B2</a>, <a class="addr" href="cal-limits.html#c-DBB2">0xDBB2</a>; counts from <code>xref/413_623_466.29_maps.csv</code> and <code>definitions/623.json</code> (95 one-ruler, 36 two-ruler, 15 data-only, 3 ruler-only)</td><td><code>notes/review-d74e-and-index.md</code></td></tr><tr><td>e5</td><td>Listing <a class="addr" href="code.html#a-93B2">0x93B2-0x93D9</a> (RD0 = word <a class="addr" href="../map/#/v/14CC">0x14CC</a> / 40 / 4); car dumps at 840 and 6200 rpm (logged rpm = 40 x RD0), 3440 rpm one count off; <code>tests/test_ramdumps.py rpm_word_is_rpm_x4</code>, <code>tests/test_proof_p00.py</code></td><td><code>notes/proof/P00-shared-axes.md</code></td></tr><tr><td>e6</td><td>Listing <a class="addr" href="code.html#a-9392">0x9392-0x93AF</a> (RD5, RD6), <a class="addr" href="code.html#a-AFC7">0xAFC7-0xAFDF</a> (word <a class="addr" href="../map/#/v/1540">0x1540</a>); dumps at 3440 and 6200 rpm (logged load 9.20 and 10.00 ms); <code>tests/test_emulator.py load_matches_real_car_logs</code></td><td><code>notes/proof/P00-shared-axes.md</code></td></tr><tr><td>e7</td><td>Listing <a class="addr" href="code.html#a-5414">0x5414-0x5422</a> (RCE = R8A &gt;&gt; 4); <code>tests/test_ramdumps.py maf_word_is_quarter_kgh</code>; logged 608 and 744 kg/h</td><td><code>notes/proof/P00-shared-axes.md</code></td></tr><tr><td>e8</td><td>Listing <a class="addr" href="code.html#a-52ED">0x52ED-0x5349</a> and <a class="addr" href="code.html#a-534C">0x534C-0x53BC</a> (lookup through stub <a class="addr" href="code.html#a-20C7">0x20C7</a>, R1A = 6); dumps: raw 197 gives RD3 = 82 in all three, raw 76 and 73 give RD7 = 158 and 161; <code>tests/test_temperature_adc.py</code> (<code>emulator_lookup_all_counts</code>), <code>tests/test_book_examples.py</code></td><td><code>notes/temperature-adc.md</code></td></tr><tr><td>e9</td><td>Listing <a class="addr" href="code.html#a-54D9">0x54D9-0x5569</a> (RD8 from channel 3, ranges at 0xD267-0xD26B); <code>tests/test_proof_p00.py battery_and_speed_in_dumps</code>: dump byte <a class="addr" href="../map/#/v/1453">0x1453</a> = 0xDB gives 14.85 V at 1/14.684 and 14.53 V at 1/15</td><td><code>notes/proof/P00-shared-axes.md</code></td></tr><tr><td>e10</td><td>Listing <a class="addr" href="code.html#a-96FA">0x96FA-0x99DE</a> (RCC), <a class="addr" href="code.html#a-9B87">0x9B87-0x9BC7</a>; dumps: 0x1454 - 0x11E1 = 0 / 149 / 148 equals <a class="addr" href="../map/#/v/189C">0x189C</a></td><td><code>notes/proof/P00-shared-axes.md</code></td></tr><tr><td>e11</td><td>Listing <a class="addr" href="code.html#a-A11F">0xA11F-0xA25E</a> (RD1), <a class="addr" href="code.html#a-4FB9">0x4FB9</a> and <a class="addr" href="code.html#a-5A7E">0x5A7E</a> (RCF), <a class="addr" href="code.html#a-AB74">0xAB74-0xAB7E</a> (RD9), <a class="addr" href="code.html#a-5BD8">0x5BD8-0x5BE5</a> (RD4); emulator store checks 0 mismatches</td><td><code>notes/proof/P00-shared-axes.md</code></td></tr><tr><td>e12</td><td>Listing <a class="addr" href="code.html#a-A48A">0xA48A-0xA4A4</a> (EXTINT counting, <a class="addr" href="../map/#/v/187B">0x187B</a> copied every five timer overflows); emulator run with 200 pulses per second gives 131 counts</td><td><code>notes/proof/P00-shared-axes.md</code></td></tr><tr><td>e13</td><td>Listing <a class="addr" href="code.html#a-9A4A">0x9A4A-0x9A51</a> (<code>LD R1A,#0070h</code>, <code>LCALL S_20CD</code>, <code>STB R49,1898h</code>); dumps: <a class="addr" href="../map/#/v/1898">0x1898</a> = 16 / 128 / 133, <a class="addr" href="../map/#/v/189C">0x189C</a> = 0 / 149 / 148</td><td><code>notes/proof/P00-shared-axes.md</code></td></tr><tr><td>e14</td><td>Listing <a class="addr" href="code.html#a-5162">0x5162-0x51AA</a> (map 1 at index offset 2, stub <a class="addr" href="code.html#a-20C7">0x20C7</a>); emulator initial block</td><td><code>annotations/symbols.yaml</code> entry <a class="addr" href="cal-start.html#c-D598">0xD59F</a>, <code>notes/proof/P06-start.md</code></td></tr><tr><td>e15</td><td>Reader sites <a class="addr" href="code.html#a-4F52">0x4F52</a>, <a class="addr" href="code.html#a-80BF">0x80BF</a> (D538), <a class="addr" href="code.html#a-988C">0x988C</a>, <a class="addr" href="code.html#a-9BA3">0x9BA3</a> (D53C), <a class="addr" href="code.html#a-98C4">0x98C4</a>, <a class="addr" href="code.html#a-9BD4">0x9BD4</a> (D540); consumers <a class="addr" href="code.html#a-4F37">0x4F37-0x4FB9</a> and the filter step <a class="addr" href="code.html#a-3603">0x3603-0x363C</a> (D538), <a class="addr" href="code.html#a-9871">0x9871-0x9955</a> (D53C), <a class="addr" href="code.html#a-98A9">0x98A9-0x9949</a> (D540)</td><td><code>proof/rom_items.csv</code> rows <a class="addr" href="cal-fuel.html#c-D538">0xD538</a>, <a class="addr" href="cal-idle.html#c-D53C">0xD53C</a>, <a class="addr" href="cal-fuel.html#c-D540">0xD540</a></td></tr><tr><td>e16</td><td><code>tests/test_proof_r4.py</code> (header decode and 36 lookups); ROM bytes</td><td><code>proof/rom_items.csv</code> rows <a class="addr" href="cal-ignition-3.html#c-DE25">0xDE27</a>, <a class="addr" href="cal-ignition-3.html#c-DE25">0xDE2F</a></td></tr><tr><td>e17</td><td>Listing <a class="addr" href="code.html#a-69F7">0x69F7-0x6A04</a> (R1A = 0x100, stub <a class="addr" href="code.html#a-20D3">0x20D3</a>), <a class="addr" href="code.html#a-6BB4">0x6BB4-0x6BCB</a> (R1A = 0x110 and 0x112); ROM bytes</td><td><code>proof/rom_items.csv</code> rows <a class="addr" href="cal-knock-2.html#c-E4DC">0xE4DC</a>, <a class="addr" href="cal-knock-2.html#c-E52E">0xE52E</a>, <a class="addr" href="cal-knock-2.html#c-E540">0xE540</a></td></tr><tr><td>e18</td><td>Speed constants: <code>4D97 LD R1C,#8480h</code>, <code>4D9B LD R1E,#001Eh</code> (1E8480h = 2,000,000), <code>4D9F DIVU R1C,R92</code>; <code>ACD7 LD R40,#5A00h</code>, <code>ACDB LD R42,#0262h</code> (2625A00h = 40,000,000); tooth time <a class="addr" href="code.html#a-A8F2">0xA8F2</a>; tick <code>A59A ADD R82,#1388h</code>, <code>A5A1 INC R7C</code>; units <a class="addr" href="code.html#a-5001">0x5001-0x506D</a>; counter of the example <a class="addr" href="code.html#a-5CCF">0x5CCF-0x5CD4</a>, <a class="addr" href="code.html#a-53F9">0x53F9-0x540F</a>; <code>tests/test_ramdumps.py rpm_word_is_rpm_x4</code> (logged speeds); every item with its clock and counting instruction: <code>tests/test_time_bases.py</code></td><td><code>proof/time_bases.csv</code>, <code>notes/mcs96-timing.md</code></td></tr><tr><td>e22</td><td>close photograph of the crystal of a 0261200413 board, 2026-12-27; Intel 16-Bit Embedded Controller Handbook, 1991, pages 1-5 and 1-31; the arithmetic: <code>tests/test_cpu_timebase.py</code> (<code>crystal_and_family</code>)</td><td><code>notes/cpu.md</code> ("The crystal and the timer")</td></tr><tr><td>e19</td><td>TIMER2 counts the crank edges (<code>507B LDB IOS0,#84h</code>); segment counters <a class="addr" href="code.html#a-AB5E">0xAB5E</a>, <a class="addr" href="code.html#a-B0C1">0xB0C1</a>, <a class="addr" href="code.html#a-B3BC">0xB3BC</a>; cycle counter <code>AB7E INCB RD9</code>; main loop <a class="addr" href="code.html#a-4FEB">0x4FEB-0x50F6</a> with 13 calls of <a class="addr" href="code.html#a-916C">0x916C</a>, which starts the 10 ms task at <a class="addr" href="code.html#a-93EA">0x93EA</a>; interrupt handlers from <a class="addr" href="code.html#a-2000">0x2000</a></td><td><code>proof/time_bases.csv</code>, <code>notes/proof/P00-shared-axes.md</code></td></tr><tr><td>e20</td><td>Car dumps at 840, 3440 and 6200 rpm: word <a class="addr" href="../map/#/v/1534">0x1534</a> = 25, 39, 109; byte <a class="addr" href="../map/#/v/1536">0x1536</a> = 3, 4, 11; <code>tests/test_time_bases.py</code></td><td><code>sources/tester/ramdumps/information.txt</code></td></tr><tr><td>e21</td><td><a class="addr" href="code.html#a-9438">0x9438-0x945A</a> (speed word ten passes ago minus now, divided by 4; ten passes x 10 ms = 0.1 s); <code>tests/test_open_questions_slow.py</code> run speed_fall</td><td><code>proof/open_questions.csv</code> (A07)</td></tr></tbody></table>
+<p>All other maps are listed with their rulers in appendix A of this book; their chapters give the meaning.</p>
+<p>Coverage against the data files: the five axis rows (<a class="addr" href="cal-ignition-3.html#c-DE25">0xDE27</a>, <a class="addr" href="cal-ignition-3.html#c-DE25">0xDE2F</a>, <a class="addr" href="cal-knock-2.html#c-E4DC">0xE4DC</a>, <a class="addr" href="cal-knock-2.html#c-E52E">0xE52E</a>, <a class="addr" href="cal-knock-2.html#c-E540">0xE540</a>) and the three R6C tables (<a class="addr" href="cal-fuel.html#c-D538">0xD538</a>, <a class="addr" href="cal-idle.html#c-D53C">0xD53C</a>, <a class="addr" href="cal-fuel.html#c-D540">0xD540</a>) of <code>proof/rom_items.csv</code> are all in the table above; maps 1 and 3 are examples; all 16 axis input bytes of <code>definitions/623.json</code> are in the table in this section. The scaling names of <code>definitions/623.json</code> that are not axis units (raw word, blink code, injector constant, duty, liters and the like) belong to the chapters that use them.</p>
+<h2 id="not-settled">Not settled</h2>
+<ul><li>Temperature at every count but 82 (intake air), 158 and 161 (coolant): the formula count x 0.75 - 48 is a fit to a sensor model there, not a car measurement. Car-check id: T01.</li><li>Battery volts per count (1/14.684 or 1/15): no voltage was logged with the dumps. Car-check id: B01.</li><li>Throttle percent and throttle angle: needs the sensor travel and a logged percentage. Car-check id: P01.</li><li>Road speed in km/h and mph: pulses per kilometre of this car are unknown. Car-check id: S01.</li><li>Load: whether the milliseconds of the load are the whole open time of an injector per cycle or half of it. Car-check id: F01.</li><li>Air mass sensor calibration: the tester scale is reproduced, but the sensor table itself was not checked against a flow bench. Car-check ids: R01 and F05.</li><li>The 2 microsecond count follows from the engine speed, and the 12 MHz marked on the crystal fits it. That this crystal is the clock of the processor has not been measured: car-check id D02. A direct reading of the tick against a stopwatch would only be a cross-check: H03.</li><li>How the hot-soak correction RCF behaves on a car (<a href="04-air-and-load.html">chapter 4</a>). Car-check id: L04.</li><li>What the ROM does with a gap byte of 0 or with gaps that sum to more than 255: the search is a plain add-and-carry loop, but no run with such a ruler was made. No test known; it needs one emulator run on a patched image.</li><li>The rounding rule was run on a random sample of lookups, not on every map with every input. No test known beyond that sample.</li></ul>
+<div class="foot">Proof markers in this chapter: 19 car-confirmed, 14 sim-confirmed, 67 disasm-confirmed, 9 unproven. Hover a marker to see its evidence.</div>
+<div class="pn"><span><a rel="prev" href="02-memory-layout-table-index.html">&larr; 2. Memory layout and the table index</a></span><span><a rel="next" href="04-air-and-load.html">4. Air mass and load &rarr;</a></span></div></main></div><script>/* Book reader: shows <main id="content"> as fixed-size pages, two at a time on a wide screen
+   (one on a narrow one), turned a whole spread at a time. Self-contained: no network, no build step.
+   Without this script the page reads top to bottom; print always gives the plain page. */
+(function () {
+  'use strict';
+  var EPS = 0.5;
+
+  /* == pure layout logic (tested in Node) */
+
+  function splittable(it, H) {
+    return !!(it.rows && it.rows.length > 1 && !(it.tallOnly && it.h <= H + EPS));
+  }
+
+  function minChunk(it, H) {
+    return splittable(it, H) ? it.head + it.rows[0] + it.tail : Math.min(it.h, H);
+  }
+
+  /* items: {h, mb, keep, spread, rows, head, cont, tail, tallOnly}; o: {H, wide, breaks: {"i:row": 1}}.
+     Returns pages [{span, blank, frags: [{i, a, b, over}]}]; a..b is the row range (0..0 = the whole block). */
+  function paginate(items, o) {
+    var H = o.H, wide = !!o.wide, br = o.breaks || {}, pages = [], cur = null, used = 0, num = 0;
+    function open(span) { cur = {span: span, frags: []}; pages.push(cur); num += span; used = 0; }
+    function add(f, h, mb) { cur.frags.push(f); used += h + mb; }
+    function forced(i, r) { return br[i + ':' + r]; }
+    /* A wide block starts a spread; a short left page before it becomes the spread's top. */
+    function spreadStart(need) {
+      if (num % 2 === 0 || !cur) return;
+      if (cur.span === 1 && used <= H / 2 && used + need <= H + EPS) { cur.span = 2; num += 1; } else { open(1); cur.blank = true; }
+    }
+    function place(i, span) {
+      var it = items[i];
+      if (!cur || cur.span !== span) open(span);
+      if (splittable(it, H)) {
+        var r = 0, n = it.rows.length;
+        while (r < n) {
+          var top = r ? it.cont : it.head;
+          if (cur.frags.length && (forced(i, r) || used + top + it.rows[r] + it.tail > H + EPS)) open(span);
+          var h = top + it.tail + it.rows[r], k = r + 1;
+          while (k < n && !forced(i, k) && used + h + it.rows[k] <= H + EPS) { h += it.rows[k]; k++; }
+          add({i: i, a: r, b: k, over: h > H + EPS}, h, it.mb);
+          r = k;
+          if (r < n) open(span);
+        }
+      } else {
+        if (cur.frags.length && (forced(i, 0) || used + it.h > H + EPS)) open(span);
+        add({i: i, a: 0, b: 0, over: it.h > H + EPS}, it.h, it.mb);
+      }
+    }
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (wide && it.spread) {
+        if (!cur || cur.span !== 2) spreadStart(minChunk(it, H));
+        place(i, 2);
+        continue;
+      }
+      if (it.keep) {
+        var j = i, need = 0;
+        while (j < items.length && items[j].keep) { need += items[j].h + items[j].mb; j++; }
+        if (j < items.length && wide && items[j].spread) {
+          /* headings that introduce a wide block go on the spread with it */
+          if (!cur || cur.span !== 2) spreadStart(need + minChunk(items[j], H));
+          for (; i <= j; i++) place(i, 2);
+          i--;
+          continue;
+        }
+        need = j < items.length ? need + minChunk(items[j], H) : need - items[j - 1].mb;
+        if (cur && cur.span === 1 && cur.frags.length && used + need > H + EPS && need <= H + EPS) open(1);
+      }
+      place(i, 1);
+    }
+    if (!pages.length) open(1);
+    return pages;
+  }
+
+  /* Page numbers and spreads: a wide page is a spread of its own; narrow pages pair up odd-even. */
+  function spreadsOf(pages, wide) {
+    var out = [], n = 1;
+    for (var k = 0; k < pages.length; k++) {
+      var p = pages[k];
+      p.num = n;
+      n += p.span;
+      if (!wide || p.span === 2 || p.num % 2 === 1 || !out.length) out.push([k]);
+      else out[out.length - 1].push(k);
+    }
+    return {list: out, total: n - 1};
+  }
+
+  /* Figure fit, never split: scaled to a page, or to the spread when clearly larger. On a narrow page (a phone) a
+     figure that would shrink below MINFIG of its size keeps that size and scrolls in its box, sideways and, when it
+     is higher than the page, up and down; `box` is the height of that box, barH the height of the scroll bar. */
+  var MINFIG = 0.9;
+  function fitFigure(f, W, W2, H, wide, linkH, barH) {
+    function s(w, rest) { return Math.max(0.05, Math.min(1, w / f.nw, (H - rest) / f.nh)); }
+    var sp = s(W, f.rest), ss = wide ? s(W2, f.rest) : 0;
+    var spread = wide && f.nw > W + 1 && (ss > sp * 1.1 || (f.full && ss >= sp && ss > sp + 1e-6));
+    var w = spread ? W2 : W, sc = spread ? ss : sp, link = sc < 0.95;
+    if (link) sc = s(w, f.rest + linkH);
+    if (!wide) {
+      var box = Math.min(f.nh * MINFIG + (barH || 0), H - f.rest - linkH);
+      if (sc < MINFIG - 1e-6 && box > 0.25 * H) return {s: MINFIG, spread: false, link: true, scroll: true, box: box};
+    }
+    return {s: sc, spread: spread, link: link, scroll: false};
+  }
+
+  /* Page geometry from the stage (the area below the draft banner and the toolbar). */
+  function geometry(vw, stageW, stageH, tabsW, fs) {
+    var g = {wide: vw >= 900, gut: 28, head: 36, foot: 30, tw: tabsW};
+    if (g.wide) {
+      g.ph = Math.floor(Math.min(stageH - 20, 1150));
+      g.pw = Math.floor(Math.min((stageW - 2 * 46 - tabsW - g.gut - 16) / 2, g.ph * 0.8, 46 * fs));
+      if (g.pw < 300 || g.ph < 300) g.wide = false;
+    }
+    if (!g.wide) {
+      g.gut = 0;
+      g.pw = Math.floor(Math.min(stageW - 12, 42 * fs));
+      g.ph = Math.floor(stageH - 10);
+    }
+    g.px = g.wide ? Math.round(Math.max(20, g.pw * 0.055)) : 12;
+    g.cw = g.pw - 2 * g.px;
+    g.cw2 = 2 * g.pw + g.gut - 2 * g.px;
+    g.bh = g.ph - g.head - g.foot;
+    return g;
+  }
+
+  function keyCmp(a, b) { return a[0] - b[0] || a[1] - b[1]; }
+
+  /* Index of the last page whose first block starts at or before key [item, row]. */
+  function pageOfKey(pages, key) {
+    var best = 0;
+    for (var k = 0; k < pages.length; k++) {
+      var f = pages[k].frags[0];
+      if (f && keyCmp([f.i, f.a], key) <= 0) best = k;
+    }
+    return best;
+  }
+
+  function parseHash(h) {
+    h = (h || '').replace(/^#/, '');
+    try { h = decodeURIComponent(h); } catch (e) { /* keep as written */ }
+    if (!h) return {first: true};
+    if (h === 'rd-end') return {last: true};
+    var m = /^rd-(\d+)(?:-(\d+))?$/.exec(h);
+    if (m) return {key: [+m[1], +(m[2] || 0)]};
+    return {id: h};
+  }
+
+  var api = {paginate: paginate, spreadsOf: spreadsOf, fitFigure: fitFigure, geometry: geometry,
+             pageOfKey: pageOfKey, parseHash: parseHash};
+  if (typeof module === 'object' && module.exports) { module.exports = api; return; }
+  if (typeof document === 'undefined') return;
+
+  /* == the reader in the page */
+
+  var D = document, root = D.documentElement, main = D.getElementById('content');
+  if (!main || !root.classList || !window.getComputedStyle || !D.createRange) return;
+  var SIZES = [14, 16, 19], S = {sizeIx: 1, spread: 0, list: [], pages: [], items: [], nodes: [],
+    breaks: {}, overs: {}, fixes: 0, shown: [], ready: false, ms: 0, idPage: {}, anchor: null};
+  var el = function (tag, cls, text) {
+    var e = D.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  };
+  var title = (main.querySelector('h1') || {}).textContent || D.title.replace(/ \(draft\)$/, '');
+  var relHref = function (r) { var l = D.querySelector('link[rel="' + r + '"]'); return l ? l.getAttribute('href') : ''; };
+  var tabs = D.querySelector('nav.tabs'), toc = D.querySelector('nav.toc'), wrap = main.parentNode;
+  try { var sv = +localStorage.getItem('rd-size'); if (sv >= 0 && sv < SIZES.length) S.sizeIx = sv; } catch (e) { /* none */ }
+  function remember(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* none */ } }
+
+  /* Plain view (remembered): the page as without the script, plus a button back. */
+  var plain = false;
+  try { plain = localStorage.getItem('rd-plain') === '1'; } catch (e) { /* none */ }
+  if (plain) {
+    var bk = el('button', 'rd-bookbtn', 'Book view');
+    bk.type = 'button';
+    bk.setAttribute('aria-label', 'Show the book as two-page spreads');
+    bk.onclick = function () { remember('rd-plain', null); location.reload(); };
+    D.body.insertBefore(bk, D.body.firstChild);
+    api.state = function () { return {ready: true, plain: true}; };
+    window.bookReader = api;
+    return;
+  }
+
+  /* chrome: toolbar, stage, spread, arrows, overlay */
+  var book = el('div', 'rd-book'), bar = el('div', 'rd-bar'), stage = el('div', 'rd-stage'),
+    spread = el('div', 'rd-spread'), pagesBox = el('div', 'rd-pages');
+  book.setAttribute('role', 'region');
+  book.setAttribute('aria-label', 'Book pages');
+  var tocBtn = el('button', 'rd-btn', 'Contents');
+  tocBtn.type = 'button';
+  tocBtn.setAttribute('aria-expanded', 'false');
+  var count = el('span', 'rd-count');
+  count.setAttribute('aria-live', 'polite');
+  count.setAttribute('aria-atomic', 'true');
+  var sizes = el('span', 'rd-sizes');
+  sizes.setAttribute('role', 'group');
+  sizes.setAttribute('aria-label', 'Text size');
+  ['small', 'medium', 'large'].forEach(function (n, k) {
+    var b = el('button', 'rd-btn rd-sz' + k, 'A');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Text size ' + n);
+    b.onclick = function () { setSize(k); };
+    sizes.appendChild(b);
+  });
+  bar.appendChild(tocBtn);
+  bar.appendChild(count);
+  bar.appendChild(sizes);
+  var plainBtn = el('button', 'rd-btn', 'Plain view');
+  plainBtn.type = 'button';
+  plainBtn.setAttribute('aria-label', 'Show the page as one plain scrolling page');
+  plainBtn.onclick = function () {
+    remember('rd-plain', '1');
+    if (S.ready) setUrl();
+    location.reload();
+  };
+  bar.appendChild(plainBtn);
+  var tabStrip = el('div', 'rd-tabstrip');
+  function arrow(cls, label, sym, fn) {
+    var b = el('button', 'rd-arrow ' + cls, sym);
+    b.type = 'button';
+    b.setAttribute('aria-label', label);
+    b.onclick = fn;
+    return b;
+  }
+  var prevBtn = arrow('rd-prev', 'Previous pages', '‹', function () { turn(-1); });
+  var nextBtn = arrow('rd-next', 'Next pages', '›', function () { turn(1); });
+  spread.appendChild(pagesBox);
+  spread.appendChild(prevBtn);
+  spread.appendChild(nextBtn);
+  stage.appendChild(spread);
+  book.appendChild(bar);
+  book.appendChild(tabStrip);
+  book.appendChild(stage);
+  var ov = el('div', 'rd-ov'), ovBox = el('div', 'rd-ovbox'), ovClose = el('button', 'rd-btn rd-close', 'Close'),
+    ovBody = el('div', 'rd-ovbody');
+  ov.hidden = true;
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  ovClose.type = 'button';
+  ovBox.appendChild(ovClose);
+  ovBox.appendChild(ovBody);
+  ov.appendChild(ovBox);
+  book.appendChild(ov);
+  var mbox = el('div', 'rd-mbox rd-flow');
+  wrap.parentNode.insertBefore(book, wrap);
+  wrap.appendChild(mbox);
+  root.classList.add('rd');
+
+  /* == measuring */
+
+  function ids(on) {
+    var list = on ? main.querySelectorAll('[data-rd-id]') : main.querySelectorAll('[id]');
+    for (var k = 0; k < list.length; k++) {
+      var e = list[k];
+      if (on) { e.id = e.getAttribute('data-rd-id'); e.removeAttribute('data-rd-id'); }
+      else if (e !== main) { e.setAttribute('data-rd-id', e.id); e.removeAttribute('id'); }
+    }
+  }
+
+  function blocksOf() {
+    var out = [], c = main.children;
+    for (var k = 0; k < c.length; k++) {
+      var e = c[k];
+      if (e.classList.contains('pn')) continue;
+      if (e.tagName === 'SECTION' && e.classList.contains('entry') && e.children.length) {
+        for (var j = 0; j < e.children.length; j++) out.push({el: e.children[j], wrap: e});
+      } else out.push({el: e});
+    }
+    return out;
+  }
+
+  function lineBoxes(e) {
+    var rg = D.createRange();
+    rg.selectNodeContents(e);
+    var rs = Array.prototype.slice.call(rg.getClientRects()).filter(function (r) { return r.height > 0; });
+    rs.sort(function (a, b) { return a.top - b.top; });
+    var ls = [];
+    rs.forEach(function (r) {
+      var l = ls[ls.length - 1];
+      if (l && r.top < l.bottom - 2) l.bottom = Math.max(l.bottom, r.bottom);
+      else ls.push({top: r.top, bottom: r.bottom});
+    });
+    return ls;
+  }
+
+  function svgSize(sv) {
+    var w = parseFloat(sv.getAttribute('width')), h = parseFloat(sv.getAttribute('height'));
+    if (!(w > 0 && h > 0) || /%/.test((sv.getAttribute('width') || '') + (sv.getAttribute('height') || ''))) {
+      var vb = (sv.getAttribute('viewBox') || '').split(/[\s,]+/).map(parseFloat);
+      if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) { w = vb[2]; h = vb[3]; } else return null;
+    }
+    return {w: w, h: h};
+  }
+
+  function measure(g) {
+    mbox.textContent = '';
+    var sbx = mbox.appendChild(el('div', 'rd-scroll'));
+    sbx.style.overflowX = 'scroll';
+    sbx.appendChild(el('div')).style.width = '200%';
+    S.sb = sbx.offsetHeight - sbx.clientHeight;
+    sbx.remove();
+    var bl = blocksOf(), items = [], nodes = [], prevHead = '', wideT = [], figT = [];
+    var rects = bl.map(function (b) { return b.el.getBoundingClientRect(); });
+    for (var k = 0; k < bl.length; k++) {
+      var e = bl[k].el, r = rects[k], t = e.tagName, cs = getComputedStyle(e);
+      var it = {h: r.height, mb: parseFloat(cs.marginBottom) || 0}, nd = {el: e, wrap: bl[k].wrap, prev: prevHead};
+      if (bl[k].wrap && e === bl[k].wrap.firstElementChild) {
+        var wr = bl[k].wrap.getBoundingClientRect();
+        it.h += r.top - wr.top;
+      }
+      if (/^H[1-6]$/.test(t)) {
+        it.keep = true;
+        var hd = e.cloneNode(true), tc = hd.querySelector('a.tocode');     /* the link to the full code is no part of the title */
+        if (tc) tc.remove();
+        prevHead = hd.textContent.trim();
+      }
+      else if (t === 'TABLE') {
+        var rows = [];
+        for (var b = 0; b < e.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(e.tBodies[b].rows));
+        var cap = e.caption ? e.caption.getBoundingClientRect().height : 0;
+        if (rows.length > 1) {
+          var tops = rows.map(function (x) { return x.getBoundingClientRect(); });
+          setRows(it, r, tops);
+          nd.thead = e.tHead ? tops[0].top - e.tHead.getBoundingClientRect().top : 0;
+          nd.cap = cap;
+          nd.rows = rows;
+          nd.cols = colWidths(e);
+          nd.tw = r.width;
+          if (r.width <= g.cw + 1) rowLines(it, nd, tops);
+        }
+        if (r.width > g.cw + 1) { it.spread = true; wideT.push(k); }
+      } else if (t === 'UL' || t === 'OL') {
+        var lis = Array.prototype.filter.call(e.children, function (x) { return x.tagName === 'LI'; });
+        if (lis.length && lis.length === e.children.length && (lis.length > 1 || r.height > g.bh)) {
+          var lr = lis.map(function (x) { return x.getBoundingClientRect(); });
+          setRows(it, r, lr);
+          nd.rows = lis;
+          listLines(it, nd, lr, g.bh);
+        }
+      } else if ((t === 'P' && r.height > g.bh) || t === 'PRE') {
+        var ls = lineBoxes(e);
+        if (ls.length > 1) {
+          setRows(it, r, ls);
+          it.tallOnly = t === 'P';
+          it.cont = it.head;
+          nd.lines = ls.map(function (l) { return l.top - r.top; });
+        }
+      } else if (t === 'FIGURE') {
+        var sv = e.querySelector('svg'), ct = sv || e.querySelector('table');
+        if (ct) {
+          var cr = ct.getBoundingClientRect();
+          nd.fig = {rest: r.height - cr.height, full: e.classList.contains('fig-full'), ct: ct};
+          var sz = sv && svgSize(sv);
+          if (sz) { nd.fig.nw = sz.w; nd.fig.nh = sz.h; } else if (!sv) figT.push(k);
+          else nd.fig = null;
+        }
+      }
+      if ((it.h > g.bh + EPS && !it.rows && !nd.fig) || S.overs[k + ':0']) nd.over = true;
+      items.push(it);
+      nodes.push(nd);
+    }
+    /* Second pass in mbox (kept until the build): wide tables, table figures, sample heights. */
+    var probes = [];
+    var later = [];
+    wideT.forEach(function (k) {
+      /* slightly wide: smaller type on the page; else the spread (or, on one page, a scroll box) */
+      var nd = nodes[k], tw = rects[k].width, n = nd.cols ? nd.cols.length : 1,
+        f = Math.min(1, Math.max(0.78, 0.98 * (g.cw - 9 * n) / Math.max(1, tw - 15 * n))), c1 = null;
+      if (tw <= 1.3 * g.cw) {
+        c1 = nd.el.cloneNode(true);
+        c1.classList.add('rd-tsm');
+        c1.style.setProperty('--rd-tf', f);
+        mbox.appendChild(el('div')).appendChild(c1);
+      }
+      probes.push(function () {
+        if (c1 && c1.getBoundingClientRect().width <= g.cw + 1) {
+          items[k].spread = false;
+          nd.tf = f;
+          measureTable(items[k], nd, c1, g.cw);
+        } else later.push(k);
+      });
+    });
+    figT.forEach(function (k) {
+      var w = el('div', 'rd-mnat'), c = nodes[k].fig.ct.cloneNode(true);
+      w.appendChild(c);
+      mbox.appendChild(w);
+      probes.push(function () { var r = c.getBoundingClientRect(); nodes[k].fig.nw = r.width; nodes[k].fig.nh = r.height; });
+    });
+    var st = el('table', 'rd-fx'), sc = el('caption', 'rd-cont'), sl = el('p', 'rd-fullp', 'x');
+    sc.appendChild(el('span', '', '(continued)'));
+    st.appendChild(sc);
+    mbox.appendChild(st);
+    mbox.appendChild(el('div')).appendChild(sl);
+    probes.forEach(function (f) { f(); });
+    if (later.length) {
+      var w2 = later.map(function (k) {
+        var c = nodes[k].el.cloneNode(true);
+        mbox.appendChild(el('div', g.wide ? 'rd-mw2' : '')).appendChild(c);
+        return c;
+      });
+      later.forEach(function (k, j) { measureTable(items[k], nodes[k], w2[j], g.wide ? g.cw2 : g.cw); });
+    }
+    var contH = sc.getBoundingClientRect().height, linkH = sl.getBoundingClientRect().height +
+      (parseFloat(getComputedStyle(sl).marginTop) || 0);
+    st.remove();
+    sl.parentNode.remove();
+    for (var k2 = 0; k2 < items.length; k2++) {
+      var it2 = items[k2], nd2 = nodes[k2];
+      if (nd2.thead !== undefined && it2.rows) it2.cont = nd2.thead + contH;
+      if (nd2.fig) {
+        var f = nd2.fig, fit = fitFigure(f, g.cw, g.cw2, g.bh, g.wide, linkH, S.sb);
+        nd2.fit = fit;
+        it2.h = (fit.scroll ? fit.box : f.nh * fit.s) + f.rest + (fit.link ? linkH : 0);
+        it2.spread = fit.spread;
+      }
+      if (nd2.over) it2.h = Math.max(it2.h, g.bh + 1);
+    }
+    return {items: items, nodes: nodes};
+  }
+
+  /* A list item taller than a page breaks between lines; nd.map: row -> [item, line] (-1 = whole). */
+  function listLines(it, nd, lr, bh) {
+    var rows = [], map = [], tall = false;
+    nd.rows.forEach(function (li, j) {
+      var adv = it.rows[j], ls = adv > bh ? lineBoxes(li) : [];
+      if (ls.length > 1) {
+        var base = lr[j].top, end = base + adv;
+        nd.liLines = nd.liLines || {};
+        nd.liLines[j] = ls.map(function (l) { return l.top - base; });
+        for (var m = 0; m < ls.length; m++) {
+          rows.push((m + 1 < ls.length ? ls[m + 1].top : end) - (m ? ls[m].top : base));
+          map.push([j, m]);
+        }
+        tall = true;
+      } else { rows.push(adv); map.push([j, -1]); }
+    });
+    if (tall) { it.rows = rows; nd.map = map; nd.liCuts = {}; }
+  }
+
+  function measureTable(it, nd, c, maxW) {
+    var r = c.getBoundingClientRect(), rows = [];
+    for (var b = 0; b < c.tBodies.length; b++) rows = rows.concat(Array.prototype.slice.call(c.tBodies[b].rows));
+    nd.scroll = r.width > maxW + 1;
+    it.h = r.height + (nd.scroll ? S.sb : 0);
+    if (nd.rows) {
+      var rr = rows.map(function (x) { return x.getBoundingClientRect(); });
+      setRows(it, r, rr);
+      nd.thead = c.tHead ? rr[0].top - c.tHead.getBoundingClientRect().top : 0;
+      nd.cols = colWidths(c);
+      nd.tw = r.width;
+      nd.rows = rows;
+      if (nd.scroll) it.tail += S.sb;
+      rowLines(it, nd, rr);
+    }
+  }
+
+  /* A row taller than a page breaks at heights where no line of any cell is cut (nd.map as for lists). */
+  function rowLines(it, nd, rr) {
+    var lim = S.g.bh - (nd.thead || 0) - 40, rows = [], map = [], tall = false;
+    nd.rowLines = {};
+    nd.rowCuts = {};
+    nd.rows.forEach(function (tr, j) {
+      var adv = it.rows[j], ls = adv > lim ? rowCutLines(tr) : [];
+      if (ls.length > 1) {
+        var base = rr[j].top, end = base + adv;
+        nd.rowLines[j] = ls.map(function (l) { return l.top - base; });
+        for (var m = 0; m < ls.length; m++) {
+          rows.push((m + 1 < ls.length ? ls[m + 1].top : end) - (m ? ls[m].top : base));
+          map.push([j, m]);
+        }
+        tall = true;
+      } else { rows.push(adv); map.push([j, -1]); }
+    });
+    if (tall) { it.rows = rows; nd.map = map; } else nd.map = null;
+  }
+
+  /* Line tops that cut no line of any cell. */
+  function rowCutLines(tr) {
+    var all = [];
+    Array.prototype.forEach.call(tr.cells, function (c) { all = all.concat(lineBoxes(c)); });
+    all.sort(function (a, b) { return a.top - b.top; });
+    var out = [], last = -1e9;
+    all.forEach(function (l) {
+      var y = l.top;
+      if (y - last < 2) return;
+      for (var q = 0; q < all.length; q++) if (all[q].top < y - 1 && all[q].bottom > y + 1) return;
+      out.push({top: y});
+      last = y;
+    });
+    return out;
+  }
+
+  function rowPiece(tr, lines, cuts, a, b) {
+    var t2 = tr.cloneNode(false), top = tr.getBoundingClientRect().top, n = lines.length, rg = D.createRange();
+    if (a) { t2.removeAttribute('id'); t2.classList.add('rd-cont-row'); }
+    Array.prototype.forEach.call(tr.cells, function (c, ci) {
+      function at(k) {
+        if (k <= 0) return [c, 0];
+        if (k >= n) return [c, c.childNodes.length];
+        var key = ci + ':' + k;
+        return cuts[key] || (cuts[key] = caretAt(c, top + lines[k]));
+      }
+      var s0 = at(a), s1 = at(b), c2 = c.cloneNode(false);
+      rg.setStart(s0[0], s0[1]);
+      rg.setEnd(s1[0], s1[1]);
+      c2.appendChild(rg.cloneContents());
+      t2.appendChild(c2);
+    });
+    return t2;
+  }
+
+  function setRows(it, r, rr) {
+    var n = rr.length;
+    it.head = rr[0].top - r.top;
+    it.rows = [];
+    for (var k = 0; k < n; k++) it.rows.push(k + 1 < n ? rr[k + 1].top - rr[k].top : rr[k].bottom - rr[k].top);
+    it.tail = Math.max(0, r.bottom - rr[n - 1].bottom);
+    it.cont = it.head;
+  }
+
+  function colWidths(t) {
+    var best = null, rs = t.rows;
+    for (var k = 0; k < Math.min(rs.length, 4); k++) {
+      var ok = Array.prototype.every.call(rs[k].cells, function (c) { return c.colSpan === 1; });
+      if (ok && (!best || rs[k].cells.length > best.cells.length)) best = rs[k];
+    }
+    return best ? Array.prototype.map.call(best.cells, function (c) { return c.getBoundingClientRect().width; }) : null;
+  }
+
+  /* == building pages */
+
+  function caretAt(e, y) {
+    var tw = D.createTreeWalker(e, NodeFilter.SHOW_TEXT), n, rg = D.createRange();
+    /* a collapsed space belongs to the line of the character before it */
+    function top(node, o) {
+      for (var q = o; q >= 0; q--) {
+        rg.setStart(node, q);
+        rg.setEnd(node, q + 1);
+        var r = rg.getBoundingClientRect();
+        if (r.height) return r.top;
+      }
+      return -1e9;
+    }
+    while ((n = tw.nextNode())) {
+      var L = n.length;
+      if (!L || top(n, L - 1) < y - 1) continue;
+      var lo = 0, hi = L - 1;
+      while (lo < hi) { var m = (lo + hi) >> 1; if (top(n, m) >= y - 1) hi = m; else lo = m + 1; }
+      return [n, lo];
+    }
+    return [e, e.childNodes.length];
+  }
+
+  function linePiece(e, lines, cuts, a, b) {
+    var n = lines.length, top = e.getBoundingClientRect().top, rg = D.createRange();
+    function at(k) {
+      if (k <= 0) return [e, 0];
+      if (k >= n) return [e, e.childNodes.length];
+      return cuts[k] || (cuts[k] = caretAt(e, top + lines[k]));
+    }
+    var s = at(a), t = at(b);
+    rg.setStart(s[0], s[1]);
+    rg.setEnd(t[0], t[1]);
+    var sh = e.cloneNode(false);
+    sh.appendChild(rg.cloneContents());
+    if (a) sh.classList.add('rd-cont-p');
+    return sh;
+  }
+
+  function tablePiece(nd, a, b, cont) {
+    var e = nd.el, t = e.cloneNode(false), cg = el('colgroup');
+    t.classList.add('rd-fx');
+    t.style.width = nd.tw + 'px';
+    if (nd.cols) nd.cols.forEach(function (w) { var c = el('col'); c.style.width = w + 'px'; cg.appendChild(c); });
+    if (cont) t.appendChild(el('caption', 'rd-cont')).appendChild(el('span', '', (nd.prev ? nd.prev + ' ' : '') + '(continued)'));
+    else if (e.caption) t.appendChild(e.caption.cloneNode(true));
+    if (nd.cols) t.appendChild(cg);
+    if (e.tHead) t.appendChild(e.tHead.cloneNode(true));
+    var tb = (e.tBodies[0] || el('tbody')).cloneNode(false), map = nd.map, k = a;
+    while (k < b) {
+      if (!map || map[k][1] < 0) { tb.appendChild(nd.rows[map ? map[k][0] : k].cloneNode(true)); k++; continue; }
+      var j = map[k][0], k2 = k;
+      while (k2 < b && map[k2][0] === j) k2++;
+      var m2 = k2 < map.length && map[k2][0] === j ? map[k2][1] : nd.rowLines[j].length;
+      tb.appendChild(rowPiece(nd.rows[j], nd.rowLines[j], nd.rowCuts[j] || (nd.rowCuts[j] = {}), map[k][1], m2));
+      k = k2;
+    }
+    t.appendChild(tb);
+    return t;
+  }
+
+  function makeFrag(i, f) {
+    var it = S.items[i], nd = S.nodes[i], e = nd.el, out;
+    var whole = !(it.rows && f.b > f.a) || (f.a === 0 && f.b === it.rows.length && !nd.scroll);
+    if (whole) {
+      out = e.cloneNode(true);
+      if (nd.fit) fitClone(out, nd, i);
+      if (f.over || nd.over) out.classList.add('rd-over');
+      if (nd.scroll) out = scroller(out);
+    } else if (nd.lines) out = linePiece(e, nd.lines, nd.cuts || (nd.cuts = {}), f.a, f.b);
+    else if (e.tagName === 'TABLE') {
+      out = tablePiece(nd, f.a, f.b, f.a > 0);
+      if (nd.scroll) out = scroller(out);
+    } else if (nd.map) out = listPiece(nd, f.a, f.b);
+    else {
+      out = e.cloneNode(false);
+      if (e.tagName === 'OL') out.start = (e.start || 1) + f.a;
+      for (var k = f.a; k < f.b; k++) out.appendChild(nd.rows[k].cloneNode(true));
+    }
+    if (nd.tf) {
+      var tb = out.tagName === 'TABLE' ? out : out.querySelector('table');
+      tb.classList.add('rd-tsm');
+      tb.style.setProperty('--rd-tf', nd.tf);
+    }
+    if ((f.over || S.overs[i + ':' + f.a]) && !whole && !nd.lines) out = scroller(out, 'rd-over');
+    if (f.a) out.removeAttribute('id');
+    out.setAttribute('data-rd-k', i + '-' + f.a + '-' + f.b);
+    return out;
+  }
+
+  function listPiece(nd, a, b) {
+    var e = nd.el, out = e.cloneNode(false), map = nd.map, k = a;
+    if (e.tagName === 'OL') out.start = (e.start || 1) + map[a][0];
+    while (k < b) {
+      var j = map[k][0], m = map[k][1];
+      if (m < 0) { out.appendChild(nd.rows[j].cloneNode(true)); k++; continue; }
+      var k2 = k;
+      while (k2 < b && map[k2][0] === j) k2++;
+      var L = nd.liLines[j].length, m2 = k2 < map.length && map[k2][0] === j ? map[k2][1] : L;
+      var li = linePiece(nd.rows[j], nd.liLines[j], nd.liCuts[j] || (nd.liCuts[j] = {}), m, m2);
+      if (m > 0) li.classList.add('rd-cont-li');
+      out.appendChild(li);
+      k = k2;
+    }
+    return out;
+  }
+
+  function scroller(x, cls) { var d = el('div', cls || 'rd-scroll'); d.appendChild(x); return d; }
+
+  function fitClone(c, nd, i) {
+    var f = nd.fit, fi = nd.fig, sv = c.querySelector(fi.ct.tagName === 'svg' || fi.ct.tagName === 'SVG' ? 'svg' : 'table');
+    if (!sv) return;
+    var w = fi.nw * f.s, h = fi.nh * f.s;
+    if (/svg/i.test(sv.tagName)) {
+      sv.style.width = w + 'px';
+      sv.style.height = h + 'px';
+      sv.style.maxWidth = 'none';
+    } else {
+      var z = el('div', 'rd-zoom');
+      z.style.width = w + 'px';
+      z.style.height = h + 'px';
+      sv.parentNode.insertBefore(z, sv);
+      z.appendChild(sv);
+      sv.style.transform = 'scale(' + f.s + ')';
+      sv.style.width = fi.nw + 'px';
+      sv = z;
+    }
+    if (f.scroll) {
+      var bx = el('div', 'rd-scroll rd-figscroll');
+      bx.style.height = f.box + 'px';
+      sv.parentNode.insertBefore(bx, sv);
+      bx.appendChild(sv);
+    }
+    if (f.link) {
+      var p = el('p', 'rd-fullp'), a = el('a', 'rd-full', 'Open full size');
+      a.href = '#' + (nd.el.id || nd.el.getAttribute('data-rd-id') || '');
+      a.setAttribute('data-rd-full', i);
+      p.appendChild(a);
+      c.appendChild(p);
+    }
+  }
+
+  function build() {
+    var frag = D.createDocumentFragment(), g = S.g;
+    S.pageEls = S.pages.map(function (p, k) {
+      var pe = el('div', 'rd-page' + (p.span === 2 ? ' rd-wide' : '')), hd = el('div', 'rd-head', title),
+        body = el('div', 'rd-body rd-flow'), ft = el('div', 'rd-pfoot');
+      pe.hidden = true;
+      pe.rdIndex = k;
+      pe.setAttribute('role', 'group');
+      var last = null, lastWrap = null;
+      p.frags.forEach(function (f) {
+        var nd = S.nodes[f.i], x = makeFrag(f.i, f);
+        if (nd.wrap) {
+          if (lastWrap !== nd.wrap) {
+            last = nd.wrap.cloneNode(false);
+            if (nd.el !== nd.wrap.firstElementChild || f.a) last.removeAttribute('id');
+            lastWrap = nd.wrap;
+            body.appendChild(last);
+          }
+          last.appendChild(x);
+        } else { lastWrap = null; body.appendChild(x); }
+      });
+      if (p.blank) body.appendChild(el('p', 'rd-blank', 'Continued on the next pages.'));
+      pe.appendChild(hd);
+      pe.appendChild(body);
+      pe.appendChild(ft);
+      frag.appendChild(pe);
+      return pe;
+    });
+    pagesBox.textContent = '';
+    pagesBox.appendChild(frag);
+    /* one element per id in the reader: keep the first copy (split pieces repeat their wrappers) */
+    var seen = {}, all = pagesBox.querySelectorAll('[id]');
+    S.idPage = {};
+    for (var k = 0; k < all.length; k++) {
+      var x = all[k];
+      if (seen[x.id]) { x.removeAttribute('id'); continue; }
+      seen[x.id] = 1;
+      S.idPage[x.id] = x.closest('.rd-page').rdIndex;
+    }
+    var sp = spreadsOf(S.pages, g.wide);
+    S.list = sp.list;
+    S.total = sp.total;
+    S.pages.forEach(function (p, k) {
+      var pe = S.pageEls[k], n = p.span === 2 ? p.num + '-' + (p.num + 1) : '' + p.num;
+      pe.lastChild.textContent = n;
+      pe.setAttribute('aria-label', 'Page ' + n + ' of ' + S.total);
+      pe.classList.toggle('rd-r', g.wide && p.span === 1 && p.num % 2 === 0);
+    });
+  }
+
+  /* == layout, show, turn */
+
+  function layout(keep) {
+    var t0 = performance.now();
+    S.ready = false;
+    ids(true);
+    root.classList.remove('rd-ready');
+    var fs = SIZES[S.sizeIx];
+    root.style.setProperty('--rd-fs', fs + 'px');
+    Array.prototype.forEach.call(sizes.children, function (b, k) { b.setAttribute('aria-pressed', k === S.sizeIx ? 'true' : 'false'); });
+    var narrow = window.innerWidth < 900;
+    root.classList.toggle('rd-narrow', narrow);
+    if (tabs) (narrow ? tabStrip : spread).appendChild(tabs);
+    var tw = 0;
+    if (tabs && !narrow) {
+      tabs.classList.add('rd-tabsm');
+      tw = Math.ceil(Math.min(130, Math.max(56, tabs.scrollWidth + 2)));
+      tabs.classList.remove('rd-tabsm');
+    }
+    var sr = stage.getBoundingClientRect(), g = geometry(window.innerWidth, sr.width, sr.height, tw, fs);
+    if (!g.wide && !narrow) {
+      root.classList.add('rd-narrow');
+      if (tabs) tabStrip.appendChild(tabs);
+      sr = stage.getBoundingClientRect();
+      g = geometry(0, sr.width, sr.height, 0, fs);
+    }
+    S.g = g;
+    [['pw', g.pw], ['ph', g.ph], ['px', g.px], ['cw', g.cw], ['cw2', g.cw2], ['bh', g.bh], ['gut', g.gut], ['tw', g.tw]]
+      .forEach(function (v) { root.style.setProperty('--rd-' + v[0], v[1] + 'px'); });
+    main.classList.add('rd-flow');
+    var t1 = performance.now(), m = measure(g);
+    S.items = m.items;
+    S.nodes = m.nodes;
+    var t2 = performance.now();
+    var t3 = performance.now();
+    /* lay out, check every page box in one layout, repeat with corrections */
+    for (var pass = 0; pass < 12; pass++) {
+      S.pages = paginate(S.items, {H: g.bh, wide: g.wide, breaks: S.breaks});
+      build();
+      S.pageEls.forEach(function (pe) { pe.hidden = false; });
+      var changed = 0;
+      S.pageEls.forEach(function (pe) { if (fixPage(pe)) changed++; });
+      S.pageEls.forEach(function (pe) { pe.hidden = true; });
+      S.passes = pass + 1;
+      S.fixes += changed;
+      if (!changed) break;
+    }
+    mbox.textContent = '';
+    S.parts = [t1 - t0, t2 - t1, t3 - t2, performance.now() - t3].map(Math.round);
+    ids(false);
+    main.classList.remove('rd-flow');
+    root.classList.add('rd-ready');
+    S.shown = [];
+    S.ms = Math.round(performance.now() - t0);
+    S.ready = true;
+    /* the entry a link opened stays in view when the pages change; else the first block shown before */
+    if (S.anchor) goHash('#' + encodeURIComponent(S.anchor), false);
+    else if (keep) showPage(pageOfKey(S.pages, keep), false);
+    else goHash(location.hash, false);
+  }
+
+  function spreadOfPage(p) {
+    for (var s = 0; s < S.list.length; s++) if (S.list[s].indexOf(p) >= 0) return s;
+    return 0;
+  }
+
+  function label(s) {
+    var l = S.list[s], a = S.pages[l[0]], z = S.pages[l[l.length - 1]], hi = z.num + z.span - 1;
+    return (a.num === hi ? '' + a.num : a.num + '-' + hi) + ' of ' + S.total;
+  }
+
+  function show(s, focus) {
+    s = Math.max(0, Math.min(S.list.length - 1, s));
+    var old = S.shown || [], act = D.activeElement, inOld = false;
+    old.forEach(function (k) { var pe = S.pageEls[k]; if (pe && pe.contains(act)) inOld = true; pe && (pe.hidden = true); });
+    S.spread = s;
+    S.shown = S.list[s].slice();
+    S.shown.forEach(function (k) { S.pageEls[k].hidden = false; S.pageEls[k].children[1].scrollTop = 0; });
+    count.textContent = (S.g.wide ? 'Pages ' : 'Page ') + label(s);
+    prevBtn.disabled = s === 0 && !relHref('prev');
+    nextBtn.disabled = s === S.list.length - 1 && !relHref('next');
+    if (verify()) return;
+    if (focus === true || (focus !== false && inOld)) {
+      var b = S.pageEls[S.shown[0]].children[1];
+      b.tabIndex = -1;
+      b.focus({preventScroll: true});
+    }
+  }
+
+  /* An overflowing page gets a forced break before the overflowing block or row (or a scroll box when
+     nothing can move). True when something changed. */
+  function fixPage(pe) {
+    var body = pe.children[1], bottom = body.getBoundingClientRect().bottom, lc = body.lastElementChild;
+    if (!lc || lc.getBoundingClientRect().bottom <= bottom + 1) return false;
+    var over = lc.getBoundingClientRect().bottom - bottom, xs = body.querySelectorAll('[data-rd-k]'), key = null;
+    for (var k = 0; k < xs.length && !key; k++) {
+      if (xs[k].getBoundingClientRect().bottom <= bottom + 1) continue;
+      var kk = xs[k].getAttribute('data-rd-k').split('-').map(Number), it = S.items[kk[0]], nd = S.nodes[kk[0]];
+      if (it.rows && splittable(it, S.g.bh) && !nd.map && !nd.lines) {
+        var rows = xs[k].querySelectorAll('tbody > tr, :scope > li'), r = kk[1];
+        for (var q = 0; q < rows.length; q++) if (rows[q].getBoundingClientRect().bottom > bottom + 1) { r = kk[1] + q; break; }
+        key = [kk[0], r];
+      } else if (it.rows && splittable(it, S.g.bh)) {
+        /* split rows or lines: step back by as many as the overflow needs */
+        var sum = 0;
+        for (var q2 = kk[1]; q2 < kk[2]; q2++) sum += it.rows[q2];
+        var back = Math.max(1, Math.ceil(over / Math.max(1, sum / Math.max(1, kk[2] - kk[1]))));
+        key = [kk[0], Math.max(kk[1], kk[2] - back)];
+      } else key = [kk[0], 0];
+      if ((k === 0 && key[1] === kk[1]) || S.breaks[key[0] + ':' + key[1]]) { S.overs[kk[0] + ':' + kk[1]] = 1; key = null; break; }
+    }
+    if (key) S.breaks[key[0] + ':' + key[1]] = 1;
+    return true;
+  }
+
+  /* After showing: the safety net for a page the layout pass did not catch. */
+  function verify() {
+    for (var j = 0; j < S.shown.length; j++) {
+      if (!fixPage(S.pageEls[S.shown[j]])) continue;
+      if (++S.fixes > 400) {
+        if (S.fixes === 401 && window.console) console.warn('book reader: a page still overflows after 400 corrections');
+        continue;
+      }
+      var p0 = S.pages[S.shown[0]].frags[0];
+      layout(p0 ? [p0.i, p0.a] : [0, 0]);
+      return true;
+    }
+    return false;
+  }
+
+  function anchorOf(s) {
+    if (s === 0) return '';
+    var l = S.list[s];
+    for (var j = 0; j < l.length; j++) {
+      var x = S.pageEls[l[j]].querySelectorAll('[id]');
+      for (var k = 0; k < x.length; k++) if (!x[k].closest('svg')) return '#' + x[k].id;
+    }
+    var f = S.pages[l[0]].frags[0] || (S.pages[l[1]] || {frags: []}).frags[0];
+    return f ? '#rd-' + f.i + (f.a ? '-' + f.a : '') : '';
+  }
+
+  function showPage(p, focus) { show(spreadOfPage(p), focus); }
+
+  function setUrl() {
+    var h = anchorOf(S.spread);
+    if (h !== location.hash && history.replaceState) {
+      try { history.replaceState(history.state, '', location.pathname + location.search + h); } catch (e) { /* file: */ }
+    }
+  }
+
+  function turn(d) {
+    if (!S.ready) return;
+    var s = S.spread + d;
+    if (s < 0) { if (relHref('prev')) location.href = relHref('prev') + '#rd-end'; return; }
+    if (s >= S.list.length) { if (relHref('next')) location.href = relHref('next'); return; }
+    S.anchor = null;
+    show(s);
+    setUrl();
+  }
+
+  function goHash(h, focus) {
+    var q = parseHash(h);
+    S.anchor = null;
+    if (q.first) return show(0, focus);
+    if (q.last) return show(S.list.length - 1, focus);
+    if (q.key) return showPage(pageOfKey(S.pages, q.key), focus);
+    var p = S.idPage[q.id];
+    if (p === undefined || p < 0) return show(0, focus);
+    S.anchor = q.id;
+    showPage(p, false);
+    still();
+    var t = D.getElementById(q.id);
+    if (t && focus !== false) {
+      if (!t.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) t.tabIndex = -1;
+      t.focus({preventScroll: true});
+    }
+  }
+
+  /* A browser that follows a link scrolls every box around its target, also the ones without a scroll bar: the page would
+     stand a few pixels off with its edge cut. Nothing but a scroll box may be scrolled, so put the rest back. */
+  function still() {
+    [D.scrollingElement, root, D.body, book, stage, spread, pagesBox].concat(S.shown.map(function (k) { return S.pageEls[k]; }), S.shown.map(function (k) { return S.pageEls[k].children[1]; }))
+      .forEach(function (x) { if (x) { if (x.scrollLeft) x.scrollLeft = 0; if (x.scrollTop) x.scrollTop = 0; } });
+  }
+  D.addEventListener('scroll', function (e) {
+    var t = e.target;
+    if (S.ready && (t === D || t === root || t === D.body || t === book || t === stage || t === spread || t === pagesBox || t.classList && (t.classList.contains('rd-page') || t.classList.contains('rd-body')))) still();
+  }, {capture: true, passive: true});
+
+  function setSize(k) {
+    var p0 = S.pages[S.shown[0]].frags[0];
+    S.sizeIx = k;
+    S.breaks = {};
+    S.fixes = 0;
+    remember('rd-size', k);
+    layout(p0 ? [p0.i, p0.a] : [0, 0]);
+  }
+
+  /* == overlay (contents, full-size figure, figure details) */
+
+  var ovReturn = null;
+  function openOv(content, lab, ret) {
+    ovBody.textContent = '';
+    ovBody.appendChild(content);
+    ov.setAttribute('aria-label', lab);
+    ov.hidden = false;
+    ovReturn = ret || D.activeElement;
+    ovClose.focus();
+  }
+  function closeOv() {
+    if (ov.hidden) return;
+    if (toc && ovBody.contains(toc)) { wrap.insertBefore(toc, wrap.firstChild); tocBtn.setAttribute('aria-expanded', 'false'); }
+    ov.hidden = true;
+    ovBody.textContent = '';
+    if (ovReturn && ovReturn.focus) ovReturn.focus();
+  }
+  ovClose.onclick = closeOv;
+  ov.addEventListener('click', function (e) { if (e.target === ov) closeOv(); });
+  tocBtn.onclick = function () {
+    if (!toc) return;
+    tocBtn.setAttribute('aria-expanded', 'true');
+    openOv(toc, 'Contents', tocBtn);
+  };
+  function bare(x) {
+    var c = x.cloneNode(true), all = c.querySelectorAll('[id]');
+    c.removeAttribute && c.removeAttribute('id');
+    for (var k = 0; k < all.length; k++) all[k].removeAttribute('id');
+    return c;
+  }
+
+  /* == events */
+
+  book.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href], summary') : null;
+    if (!a || !book.contains(a) || ovBody.contains(a) && !a.matches('a[href^="#"]')) return;
+    if (a.tagName === 'SUMMARY') {
+      var det = a.parentNode;
+      if (!pagesBox.contains(det)) return;
+      e.preventDefault();
+      var c = bare(det);
+      c.open = true;
+      return openOv(c, a.textContent, a);
+    }
+    if (a.hasAttribute('data-rd-full')) {
+      e.preventDefault();
+      var nd = S.nodes[+a.getAttribute('data-rd-full')], f = bare(nd.el);
+      f.classList.add('rd-natural');
+      return openOv(f, 'Figure, full size', a);
+    }
+    var u;
+    try { u = new URL(a.href, location.href); } catch (x) { return; }
+    if (u.origin !== location.origin || u.pathname !== location.pathname || u.search !== location.search || !u.hash) return;
+    e.preventDefault();
+    closeOv();
+    if (u.hash !== location.hash && history.pushState) history.pushState(null, '', u.hash);
+    goHash(u.hash, true);
+  });
+  window.addEventListener('popstate', function () { if (S.ready) goHash(location.hash, false); });
+  window.addEventListener('hashchange', function () { if (S.ready) goHash(location.hash, true); });
+  D.addEventListener('keydown', function (e) {
+    if (!ov.hidden) { if (e.key === 'Escape') { e.preventDefault(); closeOv(); } return; }
+    var t = e.target;
+    if (e.altKey || e.ctrlKey || e.metaKey || (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))) return;
+    var k = e.key, d = 0;
+    if (k === 'ArrowRight' || k === 'PageDown') d = 1;
+    else if (k === 'ArrowLeft' || k === 'PageUp') d = -1;
+    else if (k === ' ' || k === 'Spacebar') {
+      if (t && /^(BUTTON|A|SUMMARY)$/.test(t.tagName)) return;  /* Space activates the focused control */
+      d = e.shiftKey ? -1 : 1;
+    } else if (k === 'Home' || k === 'End') {
+      e.preventDefault();
+      S.anchor = null;
+      show(k === 'Home' ? 0 : S.list.length - 1);
+      return setUrl();
+    }
+    if (d) { e.preventDefault(); turn(d); }
+  });
+  var tx = null;
+  stage.addEventListener('touchstart', function (e) {
+    var sc = e.target.closest && e.target.closest('.rd-scroll,.rd-over');      /* a box that scrolls sideways keeps the swipe */
+    tx = e.touches.length === 1 && !(sc && sc.scrollWidth > sc.clientWidth + 1) ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+  }, {passive: true});
+  stage.addEventListener('touchend', function (e) {
+    if (!tx || !e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - tx[0], dy = e.changedTouches[0].clientY - tx[1];
+    tx = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) turn(dx < 0 ? 1 : -1);
+  }, {passive: true});
+  var rt = null, lastSize = '';
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () {
+      var sz = window.innerWidth + 'x' + window.innerHeight;
+      if (sz === lastSize || !S.ready) return;
+      lastSize = sz;
+      var p0 = S.pages[S.shown[0]].frags[0];
+      S.breaks = {};
+      S.fixes = 0;
+      layout(p0 ? [p0.i, p0.a] : [0, 0]);
+    }, 150);
+  });
+
+  lastSize = window.innerWidth + 'x' + window.innerHeight;
+  layout(null);
+  api.state = function () {
+    return {ready: S.ready, wide: S.g.wide, spread: S.spread, spreads: S.list.length, total: S.total,
+            shown: S.shown.slice(), nums: S.shown.map(function (k) { return S.pages[k].num; }), label: count.textContent, ms: S.ms, parts: S.parts, fixes: S.fixes, passes: S.passes, geometry: S.g, pages: S.pages.length};
+  };
+  api.turn = turn;
+  api.show = function (s, focus) { S.anchor = null; show(s, focus); };
+  api.goHash = goHash;
+  api.layout = function () { S.breaks = {}; S.anchor = null; layout([0, 0]); };
+  window.bookReader = api;
+})();
+</script></body></html>
